@@ -375,20 +375,25 @@ manifest. Use `enabled: false` only when another link checker owns the build gat
 
 ### navigation
 
-- **Type:** `{ viewTransitions?: boolean; speculation?: false | "prefetch" | "prerender" }`
-- **Default:** both off
+- **Type:** `{ viewTransitions?: boolean; speculation?: false | "prefetch" | "prerender"; prefetchNavigation?: boolean }`
+- **Default:** all options off
 
 Every link loads a full page. `viewTransitions: true` cross-fades between pages with a
 cross-document view transition, which skips readers who prefer reduced motion. `speculation`
 starts loading a page when the pointer rests on its link: `"prefetch"` downloads the HTML, and
 `"prerender"` also renders it, so the click shows it at once. Speculation runs in production
-builds only, and skips links with `download`, `target`, or `data-ardo-no-speculation`. Neither
-option adds client JavaScript, and browsers without support navigate as before.
+builds only, and skips links with `download`, `target`, or `data-ardo-no-speculation`. These two options use native browser features and work as ordinary links in browsers without support.
+
+Enable `prefetchNavigation` to prefetch nearby internal links in the header, sidebar, and mobile
+menu after the initial page load. Ardo sends small groups to the browser as readers scroll the
+navigation or open the mobile menu. Pair it with `speculation: "prerender"` to prepare a full page
+when the reader shows stronger intent. Navigation prefetching runs in production on browsers
+that support the Speculation Rules API.
 
 ```ts
 defineArdoConfig({
   title: "My Docs",
-  navigation: { viewTransitions: true, speculation: "prerender" },
+  navigation: { viewTransitions: true, speculation: "prerender", prefetchNavigation: true },
 })
 ```
 

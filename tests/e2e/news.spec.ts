@@ -105,7 +105,7 @@ test("release articles keep responsive images and usable navigation on a narrow 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto("/en/news/ardo-6/")
-  const image = page.locator(".ardo-post-body picture img")
+  const image = page.getByRole("img", { name: /^An Ardo guide with its section navigation/ })
   await expect(image).toHaveAttribute("src", /\.jpg$/)
   await expect
     .poll(() =>

@@ -94,3 +94,32 @@ it("selects AVIF resolutions per crop and leaves the single JPEG fallback out of
   expect(fallback?.getAttribute("width")).toBe("1280")
   expect(fallback?.getAttribute("height")).toBe("960")
 })
+
+it("uses the same media query for the preview and full crop and keeps the full sources in HTML", () => {
+  const wide = "data:image/webp;base64,d2lkZQ=="
+  const compact = "data:image/webp;base64,Y29tcGFjdA=="
+  const html = renderToStaticMarkup(
+    <ArdoProvider config={{ title: "Example" }} sidebar={[]}>
+      <ArdoImage
+        image={{
+          ...framed,
+          families: [
+            { ...framed.families[0], type: "image/webp", placeholder: wide },
+            { ...framed.families[1], type: "image/webp", placeholder: compact },
+          ],
+        }}
+      />
+    </ArdoProvider>
+  )
+  const container = document.createElement("div")
+  container.innerHTML = html
+  const preview = container.querySelector('picture:has(img[aria-hidden="true"])')
+  const image = container.querySelector("picture:has(img:not([aria-hidden]))")
+  expect(preview?.querySelector("source")?.media).toBe(image?.querySelector("source")?.media)
+  expect(preview?.querySelector("source")?.srcset).toBe(wide)
+  expect(preview?.querySelector("source")?.type).toBe("image/webp")
+  expect(preview?.querySelector("img")?.getAttribute("src")).toBe(compact)
+  expect(image?.querySelector("source")?.srcset).toContain("/wide-640.webp")
+  expect(image?.querySelector("img")?.getAttribute("src")).toBe("/compact-640.webp")
+  expect(image?.querySelector("img")?.getAttribute("loading")).toBe("lazy")
+})

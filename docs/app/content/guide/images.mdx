@@ -17,6 +17,12 @@ export default defineArdoConfig({
 
 Relative paths resolve beside the original Markdown file; paths starting with `/` resolve inside `public`. Add framing and preset overrides in the page's `images` frontmatter map, keyed by the image path. See [publication images](./publications#local-images-and-framing) for the shared framing model and presets.
 
+## Inline previews
+
+Set `images: { placeholder: true }` to show a small preview while a prepared local raster image loads. Ardo makes a preview up to 32 pixels along its longest edge for each crop. The desktop and mobile previews follow the same media queries as the full images, and the full image dimensions reserve space from the start.
+
+The preview is embedded in the HTML. The browser discovers the real image and its responsive sources as usual. On a lazy image, the transition to the full image respects the reader's reduced-motion preference. Remote images, SVGs, and animated images keep their existing behavior.
+
 ## Delivery providers
 
 Sharp remains the default: responsive AVIF files and one JPEG fallback. A provider replaces raster encoding with URLs while Ardo still owns crop planning, presets, HTML, feeds, and social metadata. Development uses local Sharp output so unpublished originals remain viewable.

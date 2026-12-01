@@ -66,7 +66,11 @@ describe("navigation config", () => {
   })
 
   it("reaches the server render through the virtual config module", async () => {
-    const navigation = { viewTransitions: true, speculation: "prefetch" } as const
+    const navigation = {
+      viewTransitions: true,
+      speculation: "prefetch",
+      prefetchNavigation: true,
+    } as const
     const state = {
       routesDir: "/project/app/routes",
       resolvedConfig: resolveConfig({ title: "Test", navigation }, "/project"),

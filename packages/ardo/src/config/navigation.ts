@@ -10,9 +10,12 @@ export function validateNavigationConfig(config: ArdoConfig, errors: string[]): 
     return
   }
 
-  const { viewTransitions, speculation } = navigation as Record<string, unknown>
+  const { viewTransitions, speculation, prefetchNavigation } = navigation as Record<string, unknown>
   if (viewTransitions !== undefined && typeof viewTransitions !== "boolean") {
     errors.push("navigation.viewTransitions must be true or false.")
+  }
+  if (prefetchNavigation !== undefined && typeof prefetchNavigation !== "boolean") {
+    errors.push("navigation.prefetchNavigation must be true or false.")
   }
   if (speculation !== undefined && !speculationModes.has(speculation)) {
     errors.push('navigation.speculation must be false, "prefetch", or "prerender".')

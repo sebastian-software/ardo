@@ -336,6 +336,8 @@ export type NavigationConfig = {
    * only.
    */
   speculation?: false | "prefetch" | "prerender"
+  /** Prefetch visible links in built-in navigation after the initial page load. Production only. */
+  prefetchNavigation?: boolean
 }
 
 export type LinkCheckConfig = {

@@ -1,5 +1,6 @@
 import { globalStyle, style } from "@vanilla-extract/css"
 
+import { frame, finalPicture } from "../PostImage.css"
 import { vars } from "../theme/contract.css"
 
 export const root = style({
@@ -31,7 +32,7 @@ export const layer = style({})
 
 // Both views must line up exactly, so media fill the width and lose the frame content images get.
 globalStyle(
-  `${layer} > img, ${layer} > svg, ${layer} > video, ${layer} > picture, ${layer} > picture > img`,
+  `${layer} > img, ${layer} > svg, ${layer} > video, ${layer} > picture, ${layer} > picture > img, ${layer} > .${frame}, ${layer} > .${frame} > .${finalPicture} > img`,
   {
     display: "block",
     width: "100%",

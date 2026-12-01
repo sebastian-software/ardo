@@ -1,4 +1,4 @@
-import type { ImgHTMLAttributes } from "react"
+import type { ImgHTMLAttributes, ReactNode } from "react"
 import type {
   ImageCropFamily,
   ImagePreset,
@@ -7,6 +7,8 @@ import type {
   PostImage,
 } from "../publication/types"
 import { useArdoPageData } from "../runtime/hooks"
+import { joinClassNames } from "./classnames"
+import * as styles from "./PostImage.css"
 
 export type ArdoImageProps = ImgHTMLAttributes<HTMLImageElement> & {
   image?: PostImage
@@ -28,34 +30,43 @@ export function ArdoImage({
   const resolved = image ?? pageImage(src, post?.images, page?.images)
   if (resolved == null)
     return <img {...props} src={src} alt={alt} loading={loading} decoding={decoding} />
-  const presentation = preset ?? resolved.preset
-  const family = (composition: string) => {
-    const original = resolved.families.find((entry) => entry.composition === "original")
-    const selected =
-      original ?? resolved.families.find((entry) => entry.composition === composition)
-    if (selected == null)
-      throw new Error(
-        `[ardo] Image preset requests unavailable composition ${composition}; framed images provide 16:10 and 4:3.`
-      )
-    return selected
-  }
-  const fallback = family(presentation.fallback)
-  const rendition = resolved.fallback ?? lastRendition(fallback.renditions)
   return (
-    <picture>
-      {presentation.sources?.map((source) => (
+    <PreparedImage
+      {...props}
+      image={resolved}
+      preset={preset}
+      alt={alt}
+      loading={loading}
+      decoding={decoding}
+    />
+  )
+}
+
+function PreparedImage({
+  image,
+  preset,
+  alt,
+  loading,
+  decoding,
+  ...props
+}: ArdoImageProps & { image: PostImage }) {
+  const presentation = preset ?? image.preset
+  const fallback = imageFamily(image, presentation.fallback)
+  const rendition = image.fallback ?? lastRendition(fallback.renditions)
+  const placeholder = fallback.placeholder
+  const sources = imageSources(image, presentation)
+  const picture = (
+    <picture className={placeholder == null ? undefined : styles.finalPicture}>
+      {sources?.map((source) => (
         <PictureSource
           key={`${source.media}-${source.composition}`}
-          family={family(source.composition)}
+          family={source.crop}
           media={source.media}
           sizes={source.sizes ?? presentation.sizes}
-          type={
-            family(source.composition).type ??
-            (resolved.fallback == null ? undefined : "image/avif")
-          }
+          type={source.type}
         />
       ))}
-      {resolved.fallback != null && (
+      {image.fallback != null && (
         <PictureSource
           family={fallback}
           sizes={props.sizes ?? presentation.sizes}
@@ -64,12 +75,13 @@ export function ArdoImage({
       )}
       <img
         {...props}
+        {...(placeholder == null ? undefined : previewImageProps(props, loading))}
         src={rendition.src}
         srcSet={
-          resolved.fallback == null ? (srcset(fallback.renditions) ?? props.srcSet) : props.srcSet
+          image.fallback == null ? (srcset(fallback.renditions) ?? props.srcSet) : props.srcSet
         }
         sizes={props.sizes ?? presentation.sizes}
-        alt={alt ?? resolved.alt}
+        alt={alt ?? image.alt}
         width={rendition.width || props.width}
         height={rendition.height || props.height}
         loading={loading}
@@ -77,6 +89,95 @@ export function ArdoImage({
       />
     </picture>
   )
+  if (placeholder == null) return picture
+  return (
+    <ImagePreviewFrame key={rendition.src} placeholder={placeholder} sources={sources}>
+      {picture}
+    </ImagePreviewFrame>
+  )
+}
+
+type ImageSource = {
+  media: string
+  composition: string
+  crop: ImageCropFamily
+  type?: string
+  sizes?: string
+}
+
+function imageFamily(image: PostImage, composition: string): ImageCropFamily {
+  const family =
+    image.families.find((entry) => entry.composition === "original") ??
+    image.families.find((entry) => entry.composition === composition)
+  if (family == null)
+    throw new Error(
+      `[ardo] Image preset requests unavailable composition ${composition}; framed images provide 16:10 and 4:3.`
+    )
+  return family
+}
+
+function imageSources(image: PostImage, preset: ImagePreset): ImageSource[] | undefined {
+  return preset.sources?.map((source) => {
+    const crop = imageFamily(image, source.composition)
+    const type = crop.type ?? (image.fallback == null ? undefined : "image/avif")
+    return { ...source, crop, type }
+  })
+}
+
+function ImagePreviewFrame({
+  placeholder,
+  sources,
+  children,
+}: {
+  placeholder: string
+  sources?: ImageSource[]
+  children: ReactNode
+}) {
+  return (
+    <span className={styles.frame} data-ardo-image-preview="" ref={markCachedImageReady}>
+      <picture className={styles.preview}>
+        {sources?.map(({ media, composition, crop, type }) =>
+          crop.placeholder == null ? null : (
+            <source
+              key={`${media}-${composition}`}
+              media={media}
+              type={type}
+              srcSet={crop.placeholder}
+            />
+          )
+        )}
+        <img aria-hidden="true" className={styles.previewImage} src={placeholder} alt="" />
+      </picture>
+      {children}
+    </span>
+  )
+}
+
+function previewImageProps(
+  props: ArdoImageProps,
+  loading: ArdoImageProps["loading"]
+): ArdoImageProps {
+  return {
+    className: joinClassNames(props.className, styles.finalImage),
+    onLoad(event) {
+      markImageReady(event.currentTarget, loading === "lazy" ? "fade" : "true")
+      props.onLoad?.(event)
+    },
+    onError(event) {
+      markImageReady(event.currentTarget, "true")
+      props.onError?.(event)
+    },
+  }
+}
+
+function markCachedImageReady(frame: HTMLSpanElement | null): void {
+  const image = frame?.querySelector<HTMLImageElement>(`img.${styles.finalImage}`)
+  if (image?.complete) markImageReady(image, "true")
+}
+
+function markImageReady(image: HTMLImageElement, status: "true" | "fade"): void {
+  const frame = image.closest<HTMLElement>("[data-ardo-image-preview]")
+  if (frame != null) frame.dataset.imageReady ??= status
 }
 
 function PictureSource({
