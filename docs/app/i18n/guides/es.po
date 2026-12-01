@@ -1096,12 +1096,17 @@ msgid "<0>Default:</0> <1/>"
 msgstr "<0>Predeterminado:</0><1/>"
 
 #: docs/app/content/guide/configuration.mdx
+msgid "<0>Default:</0> all options off"
+msgstr "<0>Valor predeterminado:</0> todas las opciones desactivadas"
+
+#: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> automatic"
 msgstr "<0>Predeterminado:</0> automático"
 
-#: docs/app/content/guide/configuration.mdx
-msgid "<0>Default:</0> both off"
-msgstr "<0>Predeterminado:</0> ambos desactivados"
+#~ #@ obsolete-since: 2026-12-01
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Default:</0> both off"
+#~ msgstr "<0>Predeterminado:</0> ambos desactivados"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> disabled"
@@ -4951,6 +4956,23 @@ msgstr "Incrustaciones"
 msgid "Emphasis"
 msgstr "Énfasis"
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Enable <0/> to prefetch nearby internal links in the header, sidebar, and "
+"mobile menu after the initial page load. Ardo sends small groups to the "
+"browser as readers scroll the navigation or open the mobile menu. Pair it with"
+" <1/> to prepare a full page when the reader shows stronger intent. Navigation"
+" prefetching runs in production on browsers that support the Speculation Rules"
+" API."
+msgstr ""
+"Activa <0/> para precargar enlaces internos cercanos del encabezado, la barra "
+"lateral y el menú móvil tras la carga inicial. Ardo envía pequeños grupos "
+"de enlaces al navegador conforme el lector se desplaza por la navegación o "
+"abre el menú móvil. Combina la opción con <1/> para preparar la página "
+"completa cuando el lector muestre una intención más clara de abrirla. La "
+"precarga funciona en compilaciones de producción en navegadores compatibles "
+"con la API Speculation Rules."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Enable a publication in <0/>. Keep canonical posts in a local directory; Ardo "
@@ -5047,6 +5069,26 @@ msgstr ""
 "interactivas se hidratan en el navegador. No hay router del cliente que "
 "configurar; la compilación comprueba los destinos internos."
 
+#~ #@ obsolete-since: 2026-12-01
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Every link loads a full page. <0/> cross-fades between pages with a "
+#~ "cross-document view transition, which skips readers who prefer reduced motion."
+#~ " <1/> starts loading a page when the pointer rests on its link: <2/> downloads"
+#~ " the HTML, and <3/> also renders it, so the click shows it at once. "
+#~ "Speculation runs in production builds only, and skips links with <4/>, <5/>, "
+#~ "or <6/>. Neither option adds client JavaScript, and browsers without support "
+#~ "navigate as before."
+#~ msgstr ""
+#~ "Cada enlace carga una página completa. <0/> hace un fundido entre páginas "
+#~ "con una transición de vista entre documentos, salvo para quienes prefieren "
+#~ "reducir el movimiento. <1/> empieza a cargar una página cuando el puntero se "
+#~ "detiene sobre su enlace: <2/> descarga el HTML y <3/> además la renderiza, "
+#~ "así que aparece en cuanto se hace clic. La carga especulativa solo funciona "
+#~ "en las compilaciones de producción y omite los enlaces con <4/>, <5/> o <6/>."
+#~ " Ninguna de las dos opciones añade JavaScript al cliente, y los navegadores "
+#~ "sin soporte navegan como antes."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Every link loads a full page. <0/> cross-fades between pages with a "
@@ -5054,17 +5096,16 @@ msgid ""
 " <1/> starts loading a page when the pointer rests on its link: <2/> downloads"
 " the HTML, and <3/> also renders it, so the click shows it at once. "
 "Speculation runs in production builds only, and skips links with <4/>, <5/>, "
-"or <6/>. Neither option adds client JavaScript, and browsers without support "
-"navigate as before."
+"or <6/>. These two options use native browser features and work as ordinary "
+"links in browsers without support."
 msgstr ""
-"Cada enlace carga una página completa. <0/> hace un fundido entre páginas "
-"con una transición de vista entre documentos, salvo para quienes prefieren "
-"reducir el movimiento. <1/> empieza a cargar una página cuando el puntero se "
-"detiene sobre su enlace: <2/> descarga el HTML y <3/> además la renderiza, "
-"así que aparece en cuanto se hace clic. La carga especulativa solo funciona "
-"en las compilaciones de producción y omite los enlaces con <4/>, <5/> o <6/>."
-" Ninguna de las dos opciones añade JavaScript al cliente, y los navegadores "
-"sin soporte navegan como antes."
+"Cada enlace carga una página completa. <0/> aplica un fundido entre "
+"documentos y respeta la preferencia del lector por reducir el movimiento. <1/>"
+" empieza a cargar una página cuando el puntero se detiene sobre su enlace. "
+"<2/> descarga el HTML y <3/> también renderiza la página. La carga "
+"especulativa se ejecuta en compilaciones de producción y omite los enlaces "
+"con <4/>, <5/> o <6/>. Ambas opciones usan funciones nativas. En otros "
+"navegadores, los enlaces funcionan como de costumbre."
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -6436,6 +6477,10 @@ msgstr "Infraestructura y seguridad"
 #: docs/app/content/guide/components.mdx
 msgid "Initial active tab value. Defaults to the first tab."
 msgstr "Pestaña inicial. Predeterminado: la primera."
+
+#: docs/app/content/guide/images.mdx
+msgid "Inline previews"
+msgstr "Vistas previas integradas"
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -9034,6 +9079,19 @@ msgstr ""
 msgid "Set <0/> to publish nothing."
 msgstr "Establece <0/> para no publicar nada."
 
+#: docs/app/content/guide/images.mdx
+msgid ""
+"Set <0/> to show a small preview while a prepared local raster image loads. "
+"Ardo makes a preview up to 32 pixels along its longest edge for each crop. The"
+" desktop and mobile previews follow the same media queries as the full images,"
+" and the full image dimensions reserve space from the start."
+msgstr ""
+"Activa <0/> para mostrar una vista previa mientras se carga una imagen ráster"
+" local procesada. Ardo crea una vista previa de hasta 32 píxeles en el lado "
+"más largo de cada recorte. Las vistas previas de escritorio y móvil siguen "
+"las mismas consultas de medios que las imágenes completas. Las dimensiones de"
+" estas reservan el espacio desde el principio."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Set <0/> to skip sitemap generation. Set <1/> in page frontmatter to exclude a"
@@ -10287,6 +10345,19 @@ msgid ""
 msgstr ""
 "El preset configura <0/>, <1/> y las declaraciones de Ardo, de modo que los "
 "imports de React, MDX y <2/> se comprueban sin más ajustes."
+
+#: docs/app/content/guide/images.mdx
+msgid ""
+"The preview is embedded in the HTML. The browser discovers the real image and "
+"its responsive sources as usual. On a lazy image, the transition to the full "
+"image respects the reader's reduced-motion preference. Remote images, SVGs, "
+"and animated images keep their existing behavior."
+msgstr ""
+"La vista previa se integra en el HTML. El navegador detecta la imagen real y "
+"sus fuentes adaptativas como de costumbre. En una imagen con carga diferida, "
+"la transición a la imagen completa respeta la preferencia del lector por "
+"reducir el movimiento. Las imágenes remotas, los SVG y las imágenes animadas"
+" conservan su comportamiento habitual."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "The Problem with Documentation Frameworks"

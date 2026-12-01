@@ -29,6 +29,8 @@ export type ImageCropFamily = {
   composition: ImageComposition
   /** Responsive resolutions, or the unchanged SVG/animated/remote source. */
   renditions: ImageRendition[]
+  /** Inline preview encoded from this composition. */
+  placeholder?: string
   /** Provider MIME type. Absent preserves the default AVIF presentation. */
   type?: ImageMimeType
 }
@@ -75,4 +77,6 @@ export type ImagesConfig = {
   widths?: number[]
   presets?: Record<string, ImagePreset>
   provider?: ImageProvider
+  /** Generate small inline previews for still local raster images. */
+  placeholder?: boolean
 }

@@ -21,7 +21,8 @@ export const VIEW_TRANSITION_CSS =
  * Links that leave the page tree: file downloads, new windows, and generated files such as
  * `llms.txt` or a page's Markdown. A link can also opt out with `data-ardo-no-speculation`.
  */
-const NOT_SPECULATED_LINKS = "[download], [target], [rel~='nofollow'], [data-ardo-no-speculation]"
+export const NOT_SPECULATED_LINKS =
+  "[download], [target], [rel~='nofollow'], [data-ardo-no-speculation]"
 
 /**
  * Speculation rules for every page link below the deployment base. Moderate eagerness starts

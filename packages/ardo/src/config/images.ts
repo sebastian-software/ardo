@@ -11,6 +11,8 @@ export function validateImagesConfig(images: ImagesConfig | undefined): void {
       images.widths.some((width) => !Number.isInteger(width) || width <= 0 || width > 8192))
   )
     throw new Error("[ardo] Image widths must be positive integers no greater than 8192.")
+  if (images.placeholder !== undefined && typeof images.placeholder !== "boolean")
+    throw new Error("[ardo] images.placeholder must be true or false.")
   if (
     images.provider != null &&
     (typeof images.provider !== "object" ||

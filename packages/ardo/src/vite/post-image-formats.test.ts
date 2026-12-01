@@ -118,3 +118,27 @@ it("keeps SVG and external images as a single untouched source", async () => {
   expect(remote.families[0].renditions[0].src).toBe("https://example.test/photo.png")
   expect(remote.fallback).toBeUndefined()
 })
+
+it("encodes a separate inline preview with the exact proportions of each responsive crop", async () => {
+  const context = await input()
+  const image = await preparePostImage({
+    ...context,
+    image: { ...context.image, core: { x: 0.5, y: 0.5, size: 0.4 } },
+    config: { widths: [32], placeholder: true },
+  })
+  for (const [family, height] of [
+    [image.families[0], 20],
+    [image.families[1], 24],
+  ] as const) {
+    expect(family.placeholder).toMatch(/^data:image\/avif;base64,/u)
+    const bytes = Buffer.from(family.placeholder!.slice("data:image/avif;base64,".length), "base64")
+    expect(await sharp(bytes).metadata()).toMatchObject({
+      format: "heif",
+      compression: "av1",
+      width: 32,
+      height,
+    })
+    expect(family.renditions[0]).toMatchObject({ width: 32, height })
+  }
+  expect(image.families[0].placeholder).not.toBe(image.families[1].placeholder)
+})

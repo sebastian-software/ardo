@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import fs from "node:fs/promises"
 import path from "node:path"
-import sharp, { type Metadata, type OutputInfo } from "sharp"
+import sharp, { type Metadata } from "sharp"
 import type {
   ImageComposition,
   ImageCropFamily,
@@ -12,6 +12,13 @@ import type {
 } from "../images/types"
 import { cachedRasterImage } from "./image-cache"
 import { renderProviderImage } from "./image-provider"
+import {
+  cropRaster,
+  readRaster,
+  renderPlaceholder,
+  renditionWidths,
+  type Raster,
+} from "./image-raster"
 import { ardoImagePresets } from "../images/presets"
 import { calculateImageCrop, type CropRectangle } from "./image-framing"
 
@@ -36,7 +43,6 @@ export type ImageInput = {
 }
 type ImageContext = ImageInput & { preset: ImagePreset }
 type Composition = { composition: ImageComposition; crop: CropRectangle }
-type Raster = { data: Buffer; info: OutputInfo }
 
 export async function prepareImage(input: ImageInput): Promise<PostImage> {
   const { image } = input
@@ -53,7 +59,7 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
     const source = await fs.readFile(file)
     const metadata = await sharp(source).metadata()
     if (context.config?.provider != null)
-      return prepareProviderSource({ source, metadata, file }, context)
+      return await prepareProviderSource({ source, metadata, file }, context)
     return metadata.format === "svg" || (metadata.pages ?? 1) > 1
       ? passthroughImage({ source, metadata, file }, context)
       : await cachedRasterImage(source, context, (assets) =>
@@ -90,10 +96,10 @@ export async function prepareShareImage(
   }
 }
 
-function prepareProviderSource(
+async function prepareProviderSource(
   input: { source: Buffer; metadata: Metadata; file: string },
   context: ImageContext
-): PostImage {
+): Promise<PostImage> {
   const { metadata } = input
   const swap = (metadata.orientation ?? 1) >= 5
   const width = (swap ? metadata.height : metadata.width) ?? 0
@@ -148,8 +154,7 @@ function passthroughImage(
 }
 
 async function rasterImage(source: Buffer, context: ImageContext): Promise<PostImage> {
-  // Raw pixels avoid a lossy intermediate JPEG encode after EXIF orientation.
-  const raster = await sharp(source).autoOrient().raw().toBuffer({ resolveWithObject: true })
+  const raster = await readRaster(source)
   const { width, height } = raster.info
   const plan = createImagePlan(context, { width, height })
   const families: ImageCropFamily[] = []
@@ -241,10 +246,7 @@ async function renderFamily(
   const { crop, raster } = input
   const renditions = []
   for (const width of input.widths) {
-    const output = await sharp(raster.data, {
-      raw: { width: raster.info.width, height: raster.info.height, channels: raster.info.channels },
-    })
-      .extract(crop)
+    const output = await cropRaster(raster, crop)
       .resize({ width, withoutEnlargement: true })
       .toColourspace("srgb")
       .avif({ quality: 55, effort: 4 })
@@ -255,17 +257,20 @@ async function renderFamily(
       height: output.info.height,
     })
   }
-  return { composition: input.composition, renditions }
+  const placeholder =
+    context.config?.placeholder === true ? await renderPlaceholder(raster, crop) : undefined
+  return {
+    composition: input.composition,
+    renditions,
+    ...(placeholder == null ? {} : { placeholder }),
+  }
 }
 
 async function renderJpeg(
   { raster, crop }: Composition & { raster: Raster },
   context: ImageContext
 ) {
-  const output = await sharp(raster.data, {
-    raw: { width: raster.info.width, height: raster.info.height, channels: raster.info.channels },
-  })
-    .extract(crop)
+  const output = await cropRaster(raster, crop)
     .resize({ width: 1280, withoutEnlargement: true })
     .toColourspace("srgb")
     .flatten({ background: "#ffffff" })
@@ -276,18 +281,6 @@ async function renderJpeg(
     width: output.info.width,
     height: output.info.height,
   }
-}
-
-function renditionWidths(configured: number[] | undefined, max: number): number[] {
-  const widths = configured ?? [384, 640, 960, 1280, 1920]
-  if (
-    widths.length === 0 ||
-    widths.some((value) => !Number.isInteger(value) || value <= 0 || value > 8192)
-  )
-    throw new Error("Image widths must be positive integers no greater than 8192.")
-  return [
-    ...new Set([...widths.filter((value) => value <= max), Math.min(max, Math.max(...widths))]),
-  ].sort((a, b) => a - b)
 }
 
 function storeImage(

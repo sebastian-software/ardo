@@ -4,11 +4,12 @@ import type { Metadata } from "sharp"
 import type { ImageCropFamily, ImageProvider, PostImage } from "../images/types"
 import type { ImageInput, ImageAsset, ImagePlan } from "./image-pipeline"
 import { hasGpsMetadata } from "./image-metadata"
+import { readRaster, renderPlaceholder } from "./image-raster"
 
 type Source = ReturnType<ImageProvider["source"]>
 const sources = new WeakMap<Map<string, ImageAsset>, WeakMap<ImageProvider, Map<string, Source>>>()
 
-export function renderProviderImage(input: {
+export async function renderProviderImage(input: {
   source: Buffer
   metadata: Metadata
   file: string
@@ -16,7 +17,7 @@ export function renderProviderImage(input: {
   height: number
   plan?: ImagePlan
   context: ImageInput & { preset: PostImage["preset"] }
-}): PostImage {
+}): Promise<PostImage> {
   const { context, width, height, plan } = input
   const provider = context.config?.provider
   if (provider == null) throw new Error("Image provider is unavailable.")
@@ -28,27 +29,37 @@ export function renderProviderImage(input: {
       preset: context.preset,
       families: [{ composition: "original", renditions: [{ src: original.url, width, height }] }],
     }
-  const families = plan.families.map((family): ImageCropFamily => {
-    let type: ImageCropFamily["type"]
-    const renditions = family.widths.map((renditionWidth) => {
-      const rendition = providerRendition({
-        provider,
-        source: original.url,
-        crop: family.crop,
-        width: renditionWidth,
-        kind: "rendition",
+  const raster = context.config?.placeholder === true ? await readRaster(input.source) : undefined
+  const families = await Promise.all(
+    plan.families.map(async (family): Promise<ImageCropFamily> => {
+      let type: ImageCropFamily["type"]
+      const renditions = family.widths.map((renditionWidth) => {
+        const rendition = providerRendition({
+          provider,
+          source: original.url,
+          crop: family.crop,
+          width: renditionWidth,
+          kind: "rendition",
+        })
+        if (type != null && type !== rendition.type)
+          throw new Error("Image provider renditions in one family must use the same MIME type.")
+        type = rendition.type
+        return {
+          src: rendition.url,
+          width: renditionWidth,
+          height: targetHeight(family.crop, renditionWidth),
+        }
       })
-      if (type != null && type !== rendition.type)
-        throw new Error("Image provider renditions in one family must use the same MIME type.")
-      type = rendition.type
+      const placeholder =
+        raster == null ? undefined : await renderPlaceholder(raster, family.crop, type)
       return {
-        src: rendition.url,
-        width: renditionWidth,
-        height: targetHeight(family.crop, renditionWidth),
+        composition: family.composition,
+        type,
+        renditions,
+        ...(placeholder == null ? {} : { placeholder }),
       }
     })
-    return { composition: family.composition, type, renditions }
-  })
+  )
   const fallbackWidth = Math.min(1280, plan.fallback.crop.width)
   const fallback =
     context.jpegFallback === false

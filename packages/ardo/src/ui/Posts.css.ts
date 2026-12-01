@@ -1,4 +1,5 @@
 import { globalStyle, style } from "@vanilla-extract/css"
+import { frame as imageFrame } from "./PostImage.css"
 import { vars } from "./theme/contract.css"
 
 export const article = style({ padding: "3rem 1.5rem 4rem", width: "100%", minWidth: 0 })
@@ -122,6 +123,10 @@ export const thumbnail = style({
   flex: "0 0 35%",
   width: "35%",
   "@media": { "(max-width: 40rem)": { width: "100%" } },
+})
+globalStyle(`${cover} .${imageFrame}, ${thumbnail} .${imageFrame}`, {
+  display: "grid",
+  width: "100%",
 })
 globalStyle(`${thumbnail} img`, {
   display: "block",

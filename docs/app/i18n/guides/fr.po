@@ -1111,12 +1111,17 @@ msgid "<0>Default:</0> <1/>"
 msgstr "<0>Défaut :</0><1/>"
 
 #: docs/app/content/guide/configuration.mdx
+msgid "<0>Default:</0> all options off"
+msgstr "<0>Valeur par défaut :</0> toutes les options sont désactivées"
+
+#: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> automatic"
 msgstr "<0>Défaut :</0> automatique"
 
-#: docs/app/content/guide/configuration.mdx
-msgid "<0>Default:</0> both off"
-msgstr "<0>Par défaut :</0> les deux désactivés"
+#~ #@ obsolete-since: 2026-12-01
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Default:</0> both off"
+#~ msgstr "<0>Par défaut :</0> les deux désactivés"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> disabled"
@@ -5010,6 +5015,24 @@ msgstr "Intégrations"
 msgid "Emphasis"
 msgstr "Emphase"
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Enable <0/> to prefetch nearby internal links in the header, sidebar, and "
+"mobile menu after the initial page load. Ardo sends small groups to the "
+"browser as readers scroll the navigation or open the mobile menu. Pair it with"
+" <1/> to prepare a full page when the reader shows stronger intent. Navigation"
+" prefetching runs in production on browsers that support the Speculation Rules"
+" API."
+msgstr ""
+"Activez <0/> pour précharger les liens internes à proximité dans "
+"l’en-tête, la barre latérale et le menu mobile après le chargement "
+"initial. Ardo transmet les liens au navigateur par petits groupes à mesure "
+"que le lecteur fait défiler la navigation ou ouvre le menu mobile. Associez "
+"cette option à <1/> pour préparer la page complète quand le lecteur "
+"manifeste plus clairement son intention de l’ouvrir. Le préchargement "
+"fonctionne en production sur les navigateurs compatibles avec l’API "
+"Speculation Rules."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Enable a publication in <0/>. Keep canonical posts in a local directory; Ardo "
@@ -5108,6 +5131,27 @@ msgstr ""
 "interactives s’hydratent dans le navigateur. Aucun routeur client à "
 "configurer, et le build vérifie les destinations internes."
 
+#~ #@ obsolete-since: 2026-12-01
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Every link loads a full page. <0/> cross-fades between pages with a "
+#~ "cross-document view transition, which skips readers who prefer reduced motion."
+#~ " <1/> starts loading a page when the pointer rests on its link: <2/> downloads"
+#~ " the HTML, and <3/> also renders it, so the click shows it at once. "
+#~ "Speculation runs in production builds only, and skips links with <4/>, <5/>, "
+#~ "or <6/>. Neither option adds client JavaScript, and browsers without support "
+#~ "navigate as before."
+#~ msgstr ""
+#~ "Chaque lien charge une page complète. <0/> fait un fondu entre les pages avec"
+#~ " une transition de vue entre documents, sauf pour les lecteurs qui préfèrent"
+#~ " réduire les animations. <1/> commence à charger une page dès que le "
+#~ "pointeur s’attarde sur son lien : <2/> télécharge le HTML, et <3/> "
+#~ "l’affiche aussi en arrière-plan, si bien qu’elle apparaît dès le clic. "
+#~ "Le chargement spéculatif ne fonctionne que dans les builds de production et "
+#~ "ignore les liens avec <4/>, <5/> ou <6/>. Aucune des deux options n’ajoute "
+#~ "de JavaScript côté client, et les navigateurs qui ne les prennent pas en "
+#~ "charge naviguent comme avant."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Every link loads a full page. <0/> cross-fades between pages with a "
@@ -5115,18 +5159,16 @@ msgid ""
 " <1/> starts loading a page when the pointer rests on its link: <2/> downloads"
 " the HTML, and <3/> also renders it, so the click shows it at once. "
 "Speculation runs in production builds only, and skips links with <4/>, <5/>, "
-"or <6/>. Neither option adds client JavaScript, and browsers without support "
-"navigate as before."
+"or <6/>. These two options use native browser features and work as ordinary "
+"links in browsers without support."
 msgstr ""
-"Chaque lien charge une page complète. <0/> fait un fondu entre les pages avec"
-" une transition de vue entre documents, sauf pour les lecteurs qui préfèrent"
-" réduire les animations. <1/> commence à charger une page dès que le "
-"pointeur s’attarde sur son lien : <2/> télécharge le HTML, et <3/> "
-"l’affiche aussi en arrière-plan, si bien qu’elle apparaît dès le clic. "
-"Le chargement spéculatif ne fonctionne que dans les builds de production et "
-"ignore les liens avec <4/>, <5/> ou <6/>. Aucune des deux options n’ajoute "
-"de JavaScript côté client, et les navigateurs qui ne les prennent pas en "
-"charge naviguent comme avant."
+"Chaque lien charge une page entière. <0/> applique un fondu entre documents "
+"et respecte la préférence du lecteur pour la réduction des animations. <1/>"
+" commence à charger une page lorsque le pointeur reste sur son lien. <2/> "
+"télécharge le HTML, tandis que <3/> effectue aussi le rendu de la page. Le "
+"chargement spéculatif fonctionne en production et ignore les liens dotés de "
+"<4/>, <5/> ou <6/>. Ces deux options utilisent des fonctions natives. Sur les "
+"autres navigateurs, les liens fonctionnent normalement."
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -6518,6 +6560,10 @@ msgstr "Infrastructure et sécurité"
 #: docs/app/content/guide/components.mdx
 msgid "Initial active tab value. Defaults to the first tab."
 msgstr "Onglet initial. Défaut : le premier."
+
+#: docs/app/content/guide/images.mdx
+msgid "Inline previews"
+msgstr "Aperçus intégrés"
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -9134,6 +9180,19 @@ msgstr ""
 msgid "Set <0/> to publish nothing."
 msgstr "Définissez <0/> pour ne rien publier."
 
+#: docs/app/content/guide/images.mdx
+msgid ""
+"Set <0/> to show a small preview while a prepared local raster image loads. "
+"Ardo makes a preview up to 32 pixels along its longest edge for each crop. The"
+" desktop and mobile previews follow the same media queries as the full images,"
+" and the full image dimensions reserve space from the start."
+msgstr ""
+"Activez <0/> pour afficher un aperçu pendant le chargement d’une image "
+"matricielle locale traitée. Ardo crée pour chaque recadrage un aperçu dont "
+"le côté le plus long mesure au plus 32 pixels. Les aperçus sur ordinateur "
+"et sur mobile suivent les mêmes requêtes média que les images complètes. "
+"Les dimensions de ces dernières réservent l’espace dès le départ."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Set <0/> to skip sitemap generation. Set <1/> in page frontmatter to exclude a"
@@ -10402,6 +10461,19 @@ msgid ""
 msgstr ""
 "Le preset définit <0/>, <1/> et les déclarations Ardo. Les imports React, "
 "MDX et <2/> sont ainsi vérifiés sans autre configuration."
+
+#: docs/app/content/guide/images.mdx
+msgid ""
+"The preview is embedded in the HTML. The browser discovers the real image and "
+"its responsive sources as usual. On a lazy image, the transition to the full "
+"image respects the reader's reduced-motion preference. Remote images, SVGs, "
+"and animated images keep their existing behavior."
+msgstr ""
+"L’aperçu est intégré au HTML. Le navigateur découvre l’image finale et"
+" ses sources adaptatives comme d’habitude. Quand une image se charge en "
+"différé, le passage à l’image complète respecte la préférence du "
+"lecteur pour la réduction des animations. Les images distantes, les SVG et "
+"les images animées conservent leur comportement habituel."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "The Problem with Documentation Frameworks"

@@ -57,6 +57,7 @@ export function rasterImageKey(
     margin,
     preset: context.preset,
     widths: context.config?.widths,
+    placeholder: context.config?.placeholder === true ? "32px-matching-format-v1" : undefined,
     base: context.base,
     jpegFallback: context.jpegFallback,
   })

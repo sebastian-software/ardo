@@ -79,7 +79,8 @@ export default defineConfig({
         // Publish the repository's agent skills at /.well-known/agent-skills/.
         agentSkills: { directory: "../skills" },
       },
-      navigation: { viewTransitions: true, speculation: "prerender" },
+      navigation: { viewTransitions: true, speculation: "prerender", prefetchNavigation: true },
+      images: { placeholder: true },
       publication: {
         from: "posts",
         name: "Ardo News",

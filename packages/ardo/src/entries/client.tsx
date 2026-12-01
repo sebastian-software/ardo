@@ -21,6 +21,23 @@ const root: ArdoRootModule = rootModule
 const container = document.getElementById(ARDO_APP_ELEMENT_ID)
 const pageData = container?.getAttribute(ARDO_PAGE_DATA_ATTRIBUTE)
 
+if (
+  !import.meta.env.DEV &&
+  config.navigation?.prefetchNavigation === true &&
+  HTMLScriptElement.supports?.("speculationrules") &&
+  typeof IntersectionObserver === "function"
+) {
+  const start = () => {
+    void import("../runtime/navigation-prefetch")
+      .then(({ prefetchVisibleNavigation }) => prefetchVisibleNavigation(config.deploymentBase))
+      .catch(() => {
+        // Navigation remains available if the optional prefetch module fails to load.
+      })
+  }
+  if (document.readyState === "complete") start()
+  else globalThis.addEventListener("load", start, { once: true })
+}
+
 // Hydrate with the same route module the server rendered for this page. The
 // entry knows the logical paths of all routes, not their modules.
 if (container != null && pageData != null) {

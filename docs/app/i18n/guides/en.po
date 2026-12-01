@@ -1108,12 +1108,17 @@ msgid "<0>Default:</0> <1/>"
 msgstr "<0>Default:</0> <1/>"
 
 #: docs/app/content/guide/configuration.mdx
+msgid "<0>Default:</0> all options off"
+msgstr "<0>Default:</0> all options off"
+
+#: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> automatic"
 msgstr "<0>Default:</0> automatic"
 
-#: docs/app/content/guide/configuration.mdx
-msgid "<0>Default:</0> both off"
-msgstr "<0>Default:</0> both off"
+#~ #@ obsolete-since: 2026-12-01
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Default:</0> both off"
+#~ msgstr "<0>Default:</0> both off"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> disabled"
@@ -4985,6 +4990,22 @@ msgstr "Embeds"
 msgid "Emphasis"
 msgstr "Emphasis"
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Enable <0/> to prefetch nearby internal links in the header, sidebar, and "
+"mobile menu after the initial page load. Ardo sends small groups to the "
+"browser as readers scroll the navigation or open the mobile menu. Pair it with"
+" <1/> to prepare a full page when the reader shows stronger intent. Navigation"
+" prefetching runs in production on browsers that support the Speculation Rules"
+" API."
+msgstr ""
+"Enable <0/> to prefetch nearby internal links in the header, sidebar, and "
+"mobile menu after the initial page load. Ardo sends small groups to the "
+"browser as readers scroll the navigation or open the mobile menu. Pair it with"
+" <1/> to prepare a full page when the reader shows stronger intent. Navigation"
+" prefetching runs in production on browsers that support the Speculation Rules"
+" API."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Enable a publication in <0/>. Keep canonical posts in a local directory; Ardo "
@@ -5083,6 +5104,25 @@ msgstr ""
 "router to configure, and the build checks that every internal link points to a"
 " page that exists."
 
+#~ #@ obsolete-since: 2026-12-01
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Every link loads a full page. <0/> cross-fades between pages with a "
+#~ "cross-document view transition, which skips readers who prefer reduced motion."
+#~ " <1/> starts loading a page when the pointer rests on its link: <2/> downloads"
+#~ " the HTML, and <3/> also renders it, so the click shows it at once. "
+#~ "Speculation runs in production builds only, and skips links with <4/>, <5/>, "
+#~ "or <6/>. Neither option adds client JavaScript, and browsers without support "
+#~ "navigate as before."
+#~ msgstr ""
+#~ "Every link loads a full page. <0/> cross-fades between pages with a "
+#~ "cross-document view transition, which skips readers who prefer reduced motion."
+#~ " <1/> starts loading a page when the pointer rests on its link: <2/> downloads"
+#~ " the HTML, and <3/> also renders it, so the click shows it at once. "
+#~ "Speculation runs in production builds only, and skips links with <4/>, <5/>, "
+#~ "or <6/>. Neither option adds client JavaScript, and browsers without support "
+#~ "navigate as before."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Every link loads a full page. <0/> cross-fades between pages with a "
@@ -5090,16 +5130,16 @@ msgid ""
 " <1/> starts loading a page when the pointer rests on its link: <2/> downloads"
 " the HTML, and <3/> also renders it, so the click shows it at once. "
 "Speculation runs in production builds only, and skips links with <4/>, <5/>, "
-"or <6/>. Neither option adds client JavaScript, and browsers without support "
-"navigate as before."
+"or <6/>. These two options use native browser features and work as ordinary "
+"links in browsers without support."
 msgstr ""
 "Every link loads a full page. <0/> cross-fades between pages with a "
 "cross-document view transition, which skips readers who prefer reduced motion."
 " <1/> starts loading a page when the pointer rests on its link: <2/> downloads"
 " the HTML, and <3/> also renders it, so the click shows it at once. "
 "Speculation runs in production builds only, and skips links with <4/>, <5/>, "
-"or <6/>. Neither option adds client JavaScript, and browsers without support "
-"navigate as before."
+"or <6/>. These two options use native browser features and work as ordinary "
+"links in browsers without support."
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -6487,6 +6527,10 @@ msgstr "Infrastructure and security"
 #: docs/app/content/guide/components.mdx
 msgid "Initial active tab value. Defaults to the first tab."
 msgstr "Initial active tab value. Defaults to the first tab."
+
+#: docs/app/content/guide/images.mdx
+msgid "Inline previews"
+msgstr "Inline previews"
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -9091,6 +9135,18 @@ msgstr ""
 msgid "Set <0/> to publish nothing."
 msgstr "Set <0/> to publish nothing."
 
+#: docs/app/content/guide/images.mdx
+msgid ""
+"Set <0/> to show a small preview while a prepared local raster image loads. "
+"Ardo makes a preview up to 32 pixels along its longest edge for each crop. The"
+" desktop and mobile previews follow the same media queries as the full images,"
+" and the full image dimensions reserve space from the start."
+msgstr ""
+"Set <0/> to show a small preview while a prepared local raster image loads. "
+"Ardo makes a preview up to 32 pixels along its longest edge for each crop. The"
+" desktop and mobile previews follow the same media queries as the full images,"
+" and the full image dimensions reserve space from the start."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Set <0/> to skip sitemap generation. Set <1/> in page frontmatter to exclude a"
@@ -10350,6 +10406,18 @@ msgid ""
 msgstr ""
 "The preset sets <0/>, <1/>, and Ardo's type declarations, so React, MDX, and "
 "<2/> imports typecheck without further setup."
+
+#: docs/app/content/guide/images.mdx
+msgid ""
+"The preview is embedded in the HTML. The browser discovers the real image and "
+"its responsive sources as usual. On a lazy image, the transition to the full "
+"image respects the reader's reduced-motion preference. Remote images, SVGs, "
+"and animated images keep their existing behavior."
+msgstr ""
+"The preview is embedded in the HTML. The browser discovers the real image and "
+"its responsive sources as usual. On a lazy image, the transition to the full "
+"image respects the reader's reduced-motion preference. Remote images, SVGs, "
+"and animated images keep their existing behavior."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "The Problem with Documentation Frameworks"
