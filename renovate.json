@@ -1,4 +1,112 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>sebastian-software/renovate-config"]
+  "extends": ["github>sebastian-software/renovate-config"],
+  "prConcurrentLimit": 9,
+  "packageRules": [
+    {
+      "description": "Batch routine React rendering, type and UI asset updates.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": [
+        "react",
+        "react-dom",
+        "react-is",
+        "react-test-renderer",
+        "react-server-dom-*",
+        "@types/react",
+        "@types/react-dom",
+        "@types/react-is",
+        "react-compare-slider",
+        "@fontsource-variable/*"
+      ],
+      "groupName": "React and UI"
+    },
+    {
+      "description": "Review the processors for generated docs together, including highlighting, link checks, search and images.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": [
+        "@ferrigura/core",
+        "@ferriki/core",
+        "@resvg/resvg-js",
+        "ferrolink",
+        "ferromark",
+        "minisearch",
+        "sharp",
+        "yaml"
+      ],
+      "groupName": "content and media"
+    },
+    {
+      "description": "Batch routine updates to the compiler, bundler and their integrations.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": [
+        "typescript",
+        "@types/node",
+        "vite",
+        "@vitejs/plugin-react",
+        "@vanilla-extract/*",
+        "@jridgewell/sourcemap-codec",
+        "@svgr/cli",
+        "jiti",
+        "oxc-parser",
+        "oxc-transform-react",
+        "tsdown"
+      ],
+      "groupName": "build and TypeScript"
+    },
+    {
+      "description": "Add component test utilities to the regular Vitest and coverage update batch.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": [
+        "vitest",
+        "@vitest/coverage-*",
+        "@vitest/ui",
+        "@vitest/browser",
+        "@vitest/browser-*",
+        "@testing-library/*",
+        "jsdom"
+      ],
+      "groupName": "Vitest and component tests"
+    },
+    {
+      "description": "Review the Playwright runner, its CI browser image and the fixture server together.",
+      "matchPackageNames": [
+        "@playwright/test",
+        "playwright",
+        "playwright-core",
+        "mcr.microsoft.com/playwright",
+        "http-server"
+      ],
+      "groupName": "Playwright and browser image"
+    },
+    {
+      "description": "Batch lint, formatting and the hooks that run those tools.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchPackageNames": [
+        "eslint-config-setup",
+        "husky",
+        "lint-staged",
+        "oxfmt",
+        "oxlint",
+        "oxlint-tsgolint",
+        "@oxfmt/*",
+        "@oxlint/*",
+        "prettier"
+      ],
+      "groupName": "lint and formatting"
+    },
+    {
+      "description": "Batch routine workflow and mise tool updates. The Playwright image moves with Playwright.",
+      "matchManagers": ["github-actions", "mise"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pin", "pinDigest"],
+      "matchPackageNames": ["!mcr.microsoft.com/playwright"],
+      "groupName": "CI and release tooling"
+    },
+    {
+      "description": "Include the package manager and Node pins in the CI update batch.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "matchPackageNames": ["node", "pnpm"],
+      "groupName": "CI and release tooling"
+    }
+  ]
 }
