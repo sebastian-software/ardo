@@ -82,6 +82,27 @@ describe("documentation package ownership", () => {
     }).toThrow(/Import outside the documentation package/u)
   })
 
+  it.each([
+    { peer: "no Ardo peer", manifest: {} },
+    {
+      peer: "an optional Ardo peer",
+      manifest: {
+        peerDependencies: { ardo: "1" },
+        peerDependenciesMeta: { ardo: { optional: true } },
+      },
+    },
+  ])("uses the docs manifest inside a linked parent with $peer", ({ manifest }) => {
+    const brand = writePackage("brand", { name: "brand", ...manifest })
+    const docs = writePackage("brand/docs", { dependencies: { ardo: "1", brand: "file:.." } })
+    writePackage("brand/docs/node_modules/ardo", { name: "ardo" })
+    symlinkSync(brand, path.join(docs, "node_modules/brand"), "dir")
+    const packages = new ProjectPackages(docs)
+    const importer = path.join(docs, "index.js")
+
+    expect(packages.checkImport("ardo/ui", importer)).toBe(true)
+    expect(() => packages.checkFile(path.join(brand, "index.js"), { importer })).not.toThrow()
+  })
+
   it("allows declared local workspace source and its own declared dependencies", () => {
     const components = writePackage("packages/components", {
       name: "components",
