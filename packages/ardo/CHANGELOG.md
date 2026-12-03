@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.10.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.9.1...ardo-v6.10.0) (2026-12-03)
+
+
+### Features
+
+* prefetch navigation and preview responsive images ([#579](https://github.com/sebastian-software/ardo/issues/579)) ([ca1da4e](https://github.com/sebastian-software/ardo/commit/ca1da4e09ea9d34eca1d06daac7cbdd13d0aaa2a))
+
+
+### Bug Fixes
+
+* resolve imports from nested docs packages ([#582](https://github.com/sebastian-software/ardo/issues/582)) ([92237cb](https://github.com/sebastian-software/ardo/commit/92237cb1699827e9f9e06f80920daa1974b8f53f))
+
 ## [6.9.1](https://github.com/sebastian-software/ardo/compare/ardo-v6.9.0...ardo-v6.9.1) (2026-11-23)
 
 
