@@ -232,13 +232,12 @@ export class ProjectPackages {
       )
       if (name != null) return this.owner(path.join(file.slice(0, index), "node_modules", name))
     }
-    // Match the most specific installed source package, never an arbitrary
-    // ancestor package.json or a sibling reached only through a path alias.
-    const workspace = [...this.workspacePackages.values()]
+    // The project and its installed source packages can contain one another.
+    // Use the most specific root among those known packages.
+    const containing = [this.project, ...this.workspacePackages.values()]
       .filter((owner) => isPathInsideDirectory(file, owner.root))
       .sort((left, right) => right.root.length - left.root.length)[0]
-    if (workspace != null) return workspace
-    if (isPathInsideDirectory(file, this.root)) return this.project
+    if (containing != null) return containing
     // Ardo's own workspace installation still exposes only its published files.
     if (isPathInsideDirectory(file, path.join(this.frameworkRoot, "dist"))) {
       return this.owner(this.frameworkRoot)
