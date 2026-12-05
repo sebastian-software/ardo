@@ -12,10 +12,10 @@ catalog:
   "@types/react-dom": "^19.3.0"
   "@vanilla-extract/css": "^1.21.3"
   "@vanilla-extract/vite-plugin": "^5.2.6"
-  "oxc-parser": "^0.158.0"
+  "oxc-parser": "^0.161.0"
   "react": "^19.3.1"
   "react-dom": "^19.3.1"
-  "typescript": "7.1.0-dev.20261109.1"
+  "typescript": "7.1.0-dev.20261202.1"
   "vite": "^8.3.5"
   "vitest": "^5.0.5"
 
