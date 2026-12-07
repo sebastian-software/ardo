@@ -200,7 +200,10 @@ function oneLine(value: string): string {
 }
 
 function escapeHeading(value: string): string {
-  return oneLine(value).replace(/[\\[]`*_~<>${}#&!]/gu, "\\$&")
+  const markdownPunctuation = "\\[]`*_~<>${}#&!"
+  return Array.from(oneLine(value), (character) =>
+    markdownPunctuation.includes(character) ? `\\${character}` : character
+  ).join("")
 }
 
 function inlineCode(value: string): string {

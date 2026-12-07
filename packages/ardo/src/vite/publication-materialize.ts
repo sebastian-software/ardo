@@ -21,6 +21,7 @@ export type PublicationBuilder = {
   site: {
     resolvedConfig?: ResolvedConfig
     routesDir: string
+    publicDir?: string
     imageSession?: ImageSession
     command?: "build" | "serve"
   }
