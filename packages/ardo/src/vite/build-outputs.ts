@@ -103,10 +103,12 @@ export function generateRedirectHtml(to: string) {
   ].join("\n")
 }
 
+function netlifyRedirectField(value: string): string {
+  return value.replaceAll(/[\s\p{Cc}#]/gu, (character) => encodeURIComponent(character))
+}
+
 export function generateNetlifyRedirects(redirects: Array<{ from: string; to: string }>) {
-  const field = (value: string) =>
-    value.replace(/[\s\p{Cc}#]/gu, (character) => encodeURIComponent(character))
-  return `${redirects.map(({ from, to }) => `${field(from)} ${field(to)} 301`).join("\n")}\n`
+  return `${redirects.map(({ from, to }) => `${netlifyRedirectField(from)} ${netlifyRedirectField(to)} 301`).join("\n")}\n`
 }
 
 export function generateVercelRedirects(redirects: Array<{ from: string; to: string }>) {

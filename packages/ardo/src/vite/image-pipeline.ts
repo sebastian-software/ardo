@@ -11,6 +11,7 @@ import type {
   ImagesConfig,
 } from "../images/types"
 import { cachedRasterImage } from "./image-cache"
+import { resolveLocalImageFile } from "./image-source"
 import { renderProviderImage } from "./image-provider"
 import {
   cropRaster,
@@ -55,7 +56,7 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
   const preset = readPreset(input)
   const context = { ...input, preset }
   if (/^(?:https?:)?\/\//iu.test(image.src)) return remoteImage(context)
-  const file = await imageFile(input)
+  const file = await resolveLocalImageFile(input)
   input.dependencies?.add(file)
   try {
     const source = await fs.readFile(file)
@@ -84,7 +85,7 @@ export async function prepareShareImage(
     src: string
   }
 ): Promise<string> {
-  const file = await imageFile({ ...input, image: { src: input.src, alt: "" } })
+  const file = await resolveLocalImageFile({ ...input, image: { src: input.src, alt: "" } })
   input.dependencies?.add(file)
   try {
     const source = await fs.readFile(file)
@@ -115,45 +116,6 @@ async function prepareProviderSource(
     throw new Error("Framing SVG or animated images is unsupported; use a still raster image.")
   const plan = passthrough ? undefined : createImagePlan(context, { width, height })
   return renderProviderImage({ ...input, width, height, plan, context })
-}
-
-async function imageFile(input: ImageInput): Promise<string> {
-  const { src } = input.image
-  const isPublic = src.startsWith("/")
-  const relative = decodeURIComponent(isPublic ? src.slice(1) : src)
-  if (
-    relative === "" ||
-    /^[a-z][\d+.a-z-]*:/iu.test(relative) ||
-    path.isAbsolute(relative) ||
-    /[?#\\\p{Cc}]/u.test(relative)
-  ) {
-    throw new Error(`[ardo] Expected a local image path or an HTTP URL: ${JSON.stringify(src)}`)
-  }
-  const publicDir = input.publicDir ?? path.join(input.root, "public")
-  if (isPublic && publicDir === "")
-    throw new Error(`[ardo] Cannot resolve ${JSON.stringify(src)} because publicDir is disabled.`)
-  const directory = isPublic ? publicDir : path.dirname(input.sourceFile)
-  const roots = isPublic
-    ? [publicDir]
-    : [input.root, ...(input.contentRoot == null ? [] : [input.contentRoot])]
-  const file = await fs.realpath(path.resolve(directory, relative))
-  const allowed = await Promise.all(roots.map((root) => fs.realpath(root)))
-  if (
-    !allowed.some((root) => {
-      const fromRoot = path.relative(root, file)
-      return (
-        fromRoot !== "" &&
-        fromRoot !== ".." &&
-        !fromRoot.startsWith(`..${path.sep}`) &&
-        !path.isAbsolute(fromRoot)
-      )
-    })
-  ) {
-    throw new Error(
-      `[ardo] Image ${JSON.stringify(src)} in ${input.sourceFile} is outside the configured image roots.`
-    )
-  }
-  return file
 }
 
 function remoteImage(context: ImageContext): PostImage {

@@ -196,11 +196,11 @@ function escapeSpecHtml(page: string): string {
 }
 
 function oneLine(value: string): string {
-  return value.replace(/[\r\n\u2028\u2029]+/gu, " ")
+  return value.replaceAll(/[\r\n\u2028\u2029]+/gu, " ")
 }
 
 function escapeHeading(value: string): string {
-  const markdownPunctuation = "\\[]`*_~<>${}#&!"
+  const markdownPunctuation = "\\[]`*_~<>{}#$&!"
   return Array.from(oneLine(value), (character) =>
     markdownPunctuation.includes(character) ? `\\${character}` : character
   ).join("")

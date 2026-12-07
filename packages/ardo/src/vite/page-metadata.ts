@@ -205,18 +205,20 @@ function normalizePrevious(value: unknown): PageFrontmatterMetadata | undefined 
   return isPaginationLink(value) ? { prev: value } : undefined
 }
 
+function invalidRedirectSegment(segment: string): boolean {
+  const decoded = segment.replaceAll(/%([0-9a-f]{2})/giu, (_, hex: string) =>
+    String.fromCharCode(Number.parseInt(hex, 16))
+  )
+  return decoded === "." || decoded === ".." || /[\s\p{Cc}\\/#?*:[\](){}!]/u.test(decoded)
+}
+
 function normalizeRedirectFrom(value: unknown): PageFrontmatterMetadata | undefined {
   const values = Array.isArray(value) ? value : [value]
   const redirectFrom = values.filter(
     (item): item is string =>
       typeof item === "string" &&
       /^\/(?!\/)(?:[\p{L}\p{N}._~/-]|%[0-9a-f]{2})*$/iu.test(item) &&
-      !item.split("/").some((segment) => {
-        const decoded = segment.replace(/%([0-9a-f]{2})/giu, (_, hex: string) =>
-          String.fromCharCode(Number.parseInt(hex, 16))
-        )
-        return decoded === "." || decoded === ".." || /[\s\p{Cc}\\/#?*:\[\](){}!]/u.test(decoded)
-      })
+      !item.split("/").some(invalidRedirectSegment)
   )
   if (redirectFrom.length === 0) return undefined
   return { redirectFrom }

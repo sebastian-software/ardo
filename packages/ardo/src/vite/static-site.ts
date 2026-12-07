@@ -106,6 +106,15 @@ export function toHtmlFile(pagePath: string): string {
   return `${trimmed}/index.html`
 }
 
+function assertUniquePrerenderPaths(paths: string[]): void {
+  const outputFiles = new Set<string>()
+  for (const pagePath of paths) {
+    const file = toHtmlFile(pagePath)
+    if (outputFiles.has(file)) throw new Error(`[ardo] Duplicate prerender output: ${file}.`)
+    outputFiles.add(file)
+  }
+}
+
 /**
  * Render every static route of the built site into HTML files. Assets move
  * below the base path first, so the output mirrors the deployed URL space.
@@ -132,12 +141,7 @@ export async function prerenderSite(options: {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   const server = (await import(pathToFileURL(options.serverEntry).href)) as ServerEntry
   const paths = server.getStaticPaths()
-  const outputFiles = new Set<string>()
-  for (const pagePath of paths) {
-    const file = toHtmlFile(pagePath)
-    if (outputFiles.has(file)) throw new Error(`[ardo] Duplicate prerender output: ${file}.`)
-    outputFiles.add(file)
-  }
+  assertUniquePrerenderPaths(paths)
   const write = async (pagePath: string, notFound = false) => {
     const result = await server.renderPage(pagePath, { assets, base, notFound })
     if (!notFound && (result.status < 200 || result.status >= 300)) {
