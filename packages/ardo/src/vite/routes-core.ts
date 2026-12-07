@@ -1,7 +1,7 @@
 import fsSync from "node:fs"
 import path from "node:path"
 
-import { stripTrailingExtension } from "./path-utils"
+import { routeFileStem, stripTrailingExtension } from "./path-utils"
 
 export type RouteInfo = {
   /** Absolute path of the route file */
@@ -44,9 +44,10 @@ function scanRouteDirectory({ dir, rootDir }: { dir: string; rootDir: string }):
 function assertUniqueRoutePaths(routes: RouteInfo[]): void {
   const filesByPath = new Map<string, string[]>()
   for (const route of routes) {
-    const files = filesByPath.get(route.path) ?? []
+    const key = route.path.replace(/\/$/u, "") || "/"
+    const files = filesByPath.get(key) ?? []
     files.push(route.filePath)
-    filesByPath.set(route.path, files)
+    filesByPath.set(key, files)
   }
   const collisions = [...filesByPath].filter(([, files]) => files.length > 1)
   if (collisions.length === 0) return
@@ -132,13 +133,13 @@ function toRoutePath(params: {
 }): string {
   const { baseName, extension, relativePath } = params
 
+  const withoutExtension = routeFileStem(relativePath, extension)
   if (isIndexRoute(baseName)) {
     const parentDir = path.dirname(relativePath)
     const normalizedParent = parentDir === "." ? "" : parentDir.replaceAll("\\", "/")
     return applyDynamicSegments(`/${normalizedParent}`)
   }
 
-  const withoutExtension = stripTrailingExtension(relativePath, extension)
   return applyDynamicSegments(`/${withoutExtension.replaceAll("\\", "/")}`)
 }
 

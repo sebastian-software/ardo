@@ -21,6 +21,7 @@ export type PublicationBuilder = {
   site: {
     resolvedConfig?: ResolvedConfig
     routesDir: string
+    publicDir?: string
     imageSession?: ImageSession
     command?: "build" | "serve"
   }
@@ -87,6 +88,7 @@ async function prepareAll(
             : input.config,
         imageSession: builder.site.imageSession,
         routesDir: builder.site.routesDir,
+        publicDir: builder.site.publicDir,
         localeId,
         now,
       })

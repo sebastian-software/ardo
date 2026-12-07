@@ -41,7 +41,7 @@ import { configureVirtualModuleInvalidation } from "./virtual-module-invalidatio
 import { createVanillaExtractPlugins } from "./vanilla-extract-plugin"
 import { createViteDefaults } from "./vite-defaults"
 
-type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession"> & {
+type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession" | "publicDir"> & {
   /** The pinned build moment in canonical ISO form; absent when `buildTime` is not configured. */
   buildTime?: string
   collections?: CollectionsConfig
@@ -191,6 +191,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
     },
     configResolved(config) {
       state.command = config.command
+      state.publicDir = config.publicDir
       state.routesDir = resolveRoutesDir(config.root, options.routesDirOption)
       state.resolvedConfig = resolveArdoConfig({
         root: config.root,

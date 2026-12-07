@@ -17,10 +17,11 @@ export function preparePageImages(input: {
   session: ImageSession
   content: ContentSourceMapping[]
   routesDir: string
+  publicDir?: string
 }): PrepareRouteImages {
   return async ({ prepared, frontmatter }) => {
     const result = Object.create(null)
-    const sourceFile = originalFile(input)
+    const source = originalFile(input)
     for (const [src, image] of collectImageInputs({
       data: frontmatter,
       prepared,
@@ -29,7 +30,8 @@ export function preparePageImages(input: {
       if (/^(?:https?:)?\/\//iu.test(src)) continue
       result[src] = await prepareImage({
         image,
-        sourceFile,
+        ...source,
+        publicDir: input.publicDir,
         root: input.config.root,
         base: input.config.deploymentBase,
         config: input.options,
@@ -46,21 +48,25 @@ function originalFile(input: {
   config: ResolvedConfig
   content: ContentSourceMapping[]
   routesDir: string
-}): string {
+}): { sourceFile: string; contentRoot?: string } {
   for (const source of input.content) {
     const target = resolveContentSourceTarget(input.routesDir, source.to)
     const relative = path.relative(target, input.file)
-    if (relative.startsWith("..") || path.isAbsolute(relative)) continue
+    if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative))
+      continue
     const from = path.resolve(input.config.root, source.from)
-    return fs.statSync(from).isDirectory() ? path.join(from, relative) : from
+    return fs.statSync(from).isDirectory()
+      ? { sourceFile: path.join(from, relative), contentRoot: from }
+      : { sourceFile: from, contentRoot: path.dirname(from) }
   }
-  return input.file
+  return { sourceFile: input.file }
 }
 
 export function pageImagesContext(input: {
   state: {
     resolvedConfig?: ResolvedConfig
     routesDir: string
+    publicDir?: string
     command?: "serve" | "build"
     publicationPost?: (file: string) => PublicationPostBinding | undefined
   }
@@ -83,6 +89,7 @@ export function pageImagesContext(input: {
       ...input,
       config: state.resolvedConfig,
       routesDir: state.routesDir,
+      publicDir: state.publicDir,
       options: {
         ...resolveImagesConfig(input.options, input.legacy),
         ...(state.command === "serve" ? { provider: undefined } : {}),

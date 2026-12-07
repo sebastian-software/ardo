@@ -11,6 +11,7 @@ import type {
   ImagesConfig,
 } from "../images/types"
 import { cachedRasterImage } from "./image-cache"
+import { resolveLocalImageFile } from "./image-source"
 import { renderProviderImage } from "./image-provider"
 import {
   cropRaster,
@@ -33,6 +34,8 @@ export type ImageAsset = {
 export type ImageInput = {
   image: PostImageInput
   sourceFile: string
+  publicDir?: string
+  contentRoot?: string
   root: string
   base: string
   config?: ImagesConfig
@@ -53,7 +56,7 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
   const preset = readPreset(input)
   const context = { ...input, preset }
   if (/^(?:https?:)?\/\//iu.test(image.src)) return remoteImage(context)
-  const file = imageFile(input)
+  const file = await resolveLocalImageFile(input)
   input.dependencies?.add(file)
   try {
     const source = await fs.readFile(file)
@@ -75,11 +78,14 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
 
 /** A prepared share image keeps its size and format; orientation is applied and metadata dropped. */
 export async function prepareShareImage(
-  input: Pick<ImageInput, "sourceFile" | "root" | "base" | "assets" | "dependencies"> & {
+  input: Pick<
+    ImageInput,
+    "sourceFile" | "root" | "publicDir" | "contentRoot" | "base" | "assets" | "dependencies"
+  > & {
     src: string
   }
 ): Promise<string> {
-  const file = imageFile({ ...input, image: { src: input.src, alt: "" } })
+  const file = await resolveLocalImageFile({ ...input, image: { src: input.src } })
   input.dependencies?.add(file)
   try {
     const source = await fs.readFile(file)
@@ -110,14 +116,6 @@ async function prepareProviderSource(
     throw new Error("Framing SVG or animated images is unsupported; use a still raster image.")
   const plan = passthrough ? undefined : createImagePlan(context, { width, height })
   return renderProviderImage({ ...input, width, height, plan, context })
-}
-
-function imageFile(input: ImageInput): string {
-  if (/^[a-z][\d+.a-z-]*:/iu.test(input.image.src) || /[?#]/u.test(input.image.src))
-    throw new Error(`Expected a local image path or an HTTP URL: ${input.image.src}`)
-  return input.image.src.startsWith("/")
-    ? path.join(input.root, "public", decodeURIComponent(input.image.src))
-    : path.resolve(path.dirname(input.sourceFile), decodeURIComponent(input.image.src))
 }
 
 function remoteImage(context: ImageContext): PostImage {

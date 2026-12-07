@@ -1,3 +1,4 @@
+import { routeFileStem } from "./path-utils"
 import type { JsxHeading, TextExtraction } from "ferromark"
 import type { Dirent } from "node:fs"
 
@@ -188,6 +189,7 @@ export function resolveRouteFileIdentity(input: {
 }): { identity: RouteIdentity; localeId: string | undefined; relativePath: string } {
   const { extension, filePath, options, routesDir } = input
   const relativePath = path.relative(routesDir, filePath)
+  routeFileStem(relativePath, extension)
   const localizedRoute = splitLocaleRoute(relativePath, options.localeIds)
   const routePath = toRoutePath(localizedRoute.relativePath, extension)
   const identity = createManifestRouteIdentity(
@@ -240,8 +242,7 @@ function getRouteExtension(filePath: string): ".md" | ".mdx" | ".tsx" | null {
 }
 
 function toRoutePath(relativePath: string, extension: ".md" | ".mdx" | ".tsx") {
-  const normalizedPath = relativePath.replaceAll("\\", "/")
-  const withoutExtension = normalizedPath.slice(0, -extension.length)
+  const withoutExtension = routeFileStem(relativePath, extension)
   const segments = withoutExtension.split("/")
   const lastSegment = segments.at(-1)
 

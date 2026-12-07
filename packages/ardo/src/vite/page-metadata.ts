@@ -95,6 +95,18 @@ export function validatePageFrontmatter(
       continue
     }
 
+    if (
+      field === "redirectFrom" &&
+      Array.isArray(value) &&
+      normalized.redirectFrom?.length !== value.length &&
+      value.some((entry) => typeof entry === "string" && normalizeRedirectFrom(entry) == null)
+    ) {
+      diagnostics.push({
+        field,
+        kind: "invalid",
+        message: 'Invalid path in frontmatter field "redirectFrom".',
+      })
+    }
     Object.assign(frontmatter, normalized)
   }
 
@@ -193,12 +205,23 @@ function normalizePrevious(value: unknown): PageFrontmatterMetadata | undefined 
   return isPaginationLink(value) ? { prev: value } : undefined
 }
 
-function normalizeRedirectFrom(value: unknown): PageFrontmatterMetadata | undefined {
-  if (typeof value === "string") return { redirectFrom: [value] }
-  if (!Array.isArray(value)) return undefined
+function invalidRedirectSegment(segment: string): boolean {
+  const decoded = segment.replaceAll(/%([0-9a-f]{2})/giu, (_, hex: string) =>
+    String.fromCharCode(Number.parseInt(hex, 16))
+  )
+  return decoded === "." || decoded === ".." || /[\s\p{Cc}\\/#?*:[\](){}!]/u.test(decoded)
+}
 
-  const redirectFrom = value.filter((item): item is string => isString(item))
-  return redirectFrom.length === 0 ? undefined : { redirectFrom }
+function normalizeRedirectFrom(value: unknown): PageFrontmatterMetadata | undefined {
+  const values = Array.isArray(value) ? value : [value]
+  const redirectFrom = values.filter(
+    (item): item is string =>
+      typeof item === "string" &&
+      /^\/(?!\/)(?:[\p{L}\p{N}._~/-]|%[0-9a-f]{2})*$/iu.test(item) &&
+      !item.split("/").some((segment) => invalidRedirectSegment(segment))
+  )
+  if (redirectFrom.length === 0) return undefined
+  return { redirectFrom }
 }
 
 function isPaginationLink(value: unknown): value is NonNullable<PageFrontmatter["next"]> {
@@ -264,8 +287,4 @@ function isOptionalString(value: unknown): boolean {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value != null && !Array.isArray(value)
-}
-
-function isString(value: unknown): value is string {
-  return typeof value === "string"
 }

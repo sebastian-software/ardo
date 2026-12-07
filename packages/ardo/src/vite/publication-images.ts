@@ -35,6 +35,7 @@ async function prepareAvatar(
     image: { src: author.avatar ?? "", alt: author.name },
     sourceFile: path.join(context.config.root, "_author"),
     root: context.config.root,
+    publicDir: context.publicDir,
     base: context.config.deploymentBase,
     config: { widths: [96, 192], provider: context.options.images?.provider },
     jpegFallback: false,
@@ -58,7 +59,9 @@ export async function preparePostImages(
   const images: Record<string, PostImage> = Object.create(null)
   const options = {
     sourceFile,
+    contentRoot: path.resolve(context.config.root, context.options.from),
     root: context.config.root,
+    publicDir: context.publicDir,
     base: context.config.deploymentBase,
     config: context.options.images,
     assets: context.assets,
@@ -89,7 +92,9 @@ export async function preparePostOgImage(
   return prepareShareImage({
     src: value,
     sourceFile,
+    contentRoot: path.resolve(context.config.root, context.options.from),
     root: context.config.root,
+    publicDir: context.publicDir,
     base: context.config.deploymentBase,
     assets: context.assets,
     dependencies: context.dependencies,

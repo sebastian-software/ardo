@@ -28,3 +28,25 @@ function trimTrailingSlashes(value: string): string {
   }
   return value.slice(0, end)
 }
+
+/** Validate route-derived output names before URL normalization or filesystem joins. */
+export function assertRouteSegments(value: string): void {
+  if (
+    value
+      .split("/")
+      .some(
+        (segment) =>
+          segment === "" ||
+          /^(?:\.|%2e){1,2}$/iu.test(segment) ||
+          /[\\#?\p{Cc}]|%2f|%5c/iu.test(segment)
+      )
+  ) {
+    throw new Error(`[ardo] Invalid route path segment in ${JSON.stringify(value)}.`)
+  }
+}
+
+export function routeFileStem(file: string, extension: string): string {
+  const stem = stripTrailingExtension(file, extension).split(path.sep).join("/")
+  assertRouteSegments(stem)
+  return stem
+}

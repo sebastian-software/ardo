@@ -49,12 +49,12 @@ export async function generateOpenApiDocs(input: {
     {
       content: renderIndex(document, operations),
       frontmatter: { contentWidth: "page", title: document.info?.title ?? "API Reference" },
-      path: "index.mdx",
+      path: "index.md",
     },
     ...operations.map((operation): GeneratedDoc => ({
       content: renderOperation(operation),
       frontmatter: { contentWidth: "page", title: `${operation.method} ${operation.path}` },
-      path: `${operation.tag}/${operation.slug}.mdx`,
+      path: `${operation.tag}/${operation.slug}.md`,
     })),
   ]
   await writeGeneratedDocs(
@@ -147,100 +147,72 @@ function compareCodeUnits(left: string, right: string): number {
 }
 
 function renderIndex(document: OpenApiDocument, operations: CollectedOperation[]): string {
-  const spec = new SpecText()
   const title = document.info?.title ?? "API Reference"
   const groups = new Map<string, CollectedOperation[]>()
-  for (const operation of operations)
-    groups.set(operation.tag, [...(groups.get(operation.tag) ?? []), operation])
-  return spec.finish(
-    `# ${spec.text(title)}\n\n${spec.text(document.info?.description ?? "")}\n\n${[...groups].map(([tag, items]) => `## ${tag}\n\n${items.map((item) => `- [${inlineCode(`${item.method} ${item.path}`)}](./${tag}/${item.slug})`).join("\n")}`).join("\n\n")}\n`
+  for (const operation of operations) {
+    const group = groups.get(operation.tag)
+    if (group == null) groups.set(operation.tag, [operation])
+    else group.push(operation)
+  }
+  return escapeSpecHtml(
+    `# ${escapeHeading(title)}\n\n${document.info?.description ?? ""}\n\n${[...groups].map(([tag, items]) => `## ${tag}\n\n${items.map((item) => `- [${inlineCode(`${item.method} ${item.path}`)}](./${tag}/${item.slug})`).join("\n")}`).join("\n\n")}\n`
   )
 }
 
 function renderOperation(operation: CollectedOperation): string {
-  const spec = new SpecText()
   const parametersList = operation.parameters ?? []
   const parameters =
     parametersList.length > 0
-      ? `## Parameters\n\n${parametersList.map((parameter) => `- ${inlineCode(parameter.name ?? "")} (${spec.text(parameter.in ?? "")}${parameter.required ? ", required" : ""}): ${spec.text(parameter.description ?? "")}`).join("\n")}\n`
+      ? `## Parameters\n\n${parametersList.map((parameter) => `- ${inlineCode(parameter.name ?? "")} (${oneLine(parameter.in ?? "")}${parameter.required ? ", required" : ""}): ${parameter.description ?? ""}`).join("\n")}\n`
       : ""
   const responses =
     operation.responses == null
       ? ""
       : `## Responses\n\n${Object.entries(operation.responses)
-          .map(
-            ([status, response]) =>
-              `- ${inlineCode(status)}: ${spec.text(response.description ?? "")}`
-          )
+          .map(([status, response]) => `- ${inlineCode(status)}: ${response.description ?? ""}`)
           .join("\n")}\n`
-  return spec.finish(
-    `# ${spec.text(`${operation.method} ${operation.path}`)}\n\n${spec.text(operation.summary ?? operation.description ?? "")}\n\n${parameters}\n${responses}`
+  return escapeSpecHtml(
+    `# ${escapeHeading(`${operation.method} ${operation.path}`)}\n\n${operation.summary ?? operation.description ?? ""}\n\n${parameters}\n${responses}`
   )
 }
 
-const firstMarker = 0xf_00_00
-const markerPattern = /[\u{F0000}-\u{FFFFD}]/gu
-const specialPattern = /[{}<\u{F0000}-\u{FFFFD}]/gu
+/** Render spec prose as Markdown, with raw HTML displayed as text. */
+function escapeSpecHtml(page: string): string {
+  const ranges = prepareNativeMarkdown(page, "md")
+    .prepared.projectMarkdown()
+    .diagnostics.filter(({ code }) => code === "raw-html-omitted")
+  if (ranges.length === 0) return page
 
-/**
- * Spec text is CommonMark, but the pages are MDX, where `{`, `}` and `<` start
- * expressions and JSX. Every such character in spec text first becomes a
- * unique marker; Ferromark then parses the finished page, and only the markers
- * outside code get a backslash. Code stays byte-identical, prose renders
- * literally with its Markdown formatting, and raw HTML in the spec shows as text.
- */
-class SpecText {
-  private readonly characters: Array<{ literal: boolean; value: string }> = []
-
-  text(value: string): string {
-    return value.replaceAll(specialPattern, (character, offset: number) => {
-      let backslashes = 0
-      while (value[offset - backslashes - 1] === "\\") backslashes += 1
-      // A marker-range character in the spec is kept as it is.
-      const literal = backslashes % 2 === 1 || markerIndex(character) >= 0
-      this.characters.push({ literal, value: character })
-      return String.fromCodePoint(firstMarker + this.characters.length - 1)
-    })
+  const bytes = Buffer.from(page)
+  const segments: string[] = []
+  let offset = 0
+  for (const { start, end } of ranges) {
+    segments.push(bytes.toString("utf8", offset, start))
+    segments.push(bytes.toString("utf8", start, end).replaceAll("<", "&lt;"))
+    offset = end
   }
-
-  finish(page: string): string {
-    const code = this.markersInCode(page)
-    return page.replaceAll(markerPattern, (marker) => {
-      const index = markerIndex(marker)
-      const character = this.characters[index]
-      if (character == null) return marker
-      return code.has(index) || character.literal ? character.value : `\\${character.value}`
-    })
-  }
-
-  private markersInCode(page: string): Set<number> {
-    const code: string[] = []
-    const { prepared, renderOptions } = prepareNativeMarkdown(page, "mdx")
-    const result = prepared.render(renderOptions, (block, language, meta) => {
-      code.push(block, language ?? "", meta ?? "")
-      return "<pre />"
-    })
-    // Inline code renders as a `<code>` element holding only its text.
-    for (const match of result.body.matchAll(/<code>([\s\S]*?)<\/code>/gu))
-      code.push(match[1] ?? "")
-    return new Set(
-      code.flatMap((text) =>
-        [...text.matchAll(markerPattern)].map((match) => markerIndex(match[0]))
-      )
-    )
-  }
+  segments.push(bytes.toString("utf8", offset))
+  return segments.join("")
 }
 
-/** The marker's index; negative for characters below the marker range. */
-function markerIndex(character: string): number {
-  return (character.codePointAt(0) ?? 0) - firstMarker
+function oneLine(value: string): string {
+  return value.replaceAll(/[\r\n\u2028\u2029]+/gu, " ")
+}
+
+function escapeHeading(value: string): string {
+  const markdownPunctuation = "\\[]`*_~<>{}#$&!"
+  return Array.from(oneLine(value), (character) =>
+    markdownPunctuation.includes(character) ? `\\${character}` : character
+  ).join("")
 }
 
 function inlineCode(value: string): string {
-  const longestRun = Math.max(0, ...[...value.matchAll(/`+/gu)].map((match) => match[0].length))
+  const text = oneLine(value)
+  let longestRun = 0
+  for (const run of text.matchAll(/`+/gu)) longestRun = Math.max(longestRun, run[0].length)
   const delimiter = "`".repeat(longestRun + 1)
-  const padding = value.startsWith("`") || value.endsWith("`") ? " " : ""
-  return `${delimiter}${padding}${value}${padding}${delimiter}`
+  const padding = /^[ `]|[ `]$/u.test(text) ? " " : ""
+  return `${delimiter}${padding}${text}${padding}${delimiter}`
 }
 
 function slugify(value: string): string {

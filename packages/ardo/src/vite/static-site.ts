@@ -1,3 +1,4 @@
+import { assertRouteSegments } from "./path-utils"
 import type { Logger } from "vite"
 
 import { check, formatIssues } from "ferrolink"
@@ -100,7 +101,20 @@ function trimSlashes(value: string): string {
 /** HTML file of a page path inside the page directory. */
 export function toHtmlFile(pagePath: string): string {
   const trimmed = pagePath.replaceAll(/^\/+|\/+$/gu, "")
-  return trimmed === "" ? "index.html" : `${trimmed}/index.html`
+  if (trimmed === "") return "index.html"
+  assertRouteSegments(trimmed)
+  return `${trimmed}/index.html`
+}
+
+function uniquePrerenderPaths(server: ServerEntry): string[] {
+  const paths = server.getStaticPaths()
+  const outputFiles = new Set<string>()
+  for (const pagePath of paths) {
+    const file = toHtmlFile(pagePath)
+    if (outputFiles.has(file)) throw new Error(`[ardo] Duplicate prerender output: ${file}.`)
+    outputFiles.add(file)
+  }
+  return paths
 }
 
 /**
@@ -128,7 +142,7 @@ export async function prerenderSite(options: {
   // The server build is plain ESM that Vite just wrote.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   const server = (await import(pathToFileURL(options.serverEntry).href)) as ServerEntry
-  const paths = server.getStaticPaths()
+  const paths = uniquePrerenderPaths(server)
   const write = async (pagePath: string, notFound = false) => {
     const result = await server.renderPage(pagePath, { assets, base, notFound })
     if (!notFound && (result.status < 200 || result.status >= 300)) {

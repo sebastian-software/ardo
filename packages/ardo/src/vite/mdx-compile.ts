@@ -79,13 +79,26 @@ type MdxRouteInput = {
 }
 
 function prepareMdxRoute(input: MdxRouteInput) {
-  return prepareNativeMarkdown(
+  const route = prepareNativeMarkdown(
     input.source,
     input.format,
     input.prepareImages == null
       ? input.markdownConfig
       : { ...input.markdownConfig, trackReferences: true }
   )
+  if (input.format === "md" && input.source.includes("<")) {
+    const source = Buffer.from(input.source)
+    const rawHtml = route.prepared.projectMarkdown().diagnostics.find(({ code, start, end }) => {
+      if (code !== "raw-html-omitted") return false
+      const html = source.toString("utf8", start, end).trim()
+      return !/^<br\s*\/?>$/iu.test(html) && !/^<!--(?:(?!-->)[\s\S])*-->$/u.test(html)
+    })
+    if (rawHtml != null)
+      throw new Error(
+        `[ardo] ${input.id}: raw HTML in Markdown requires a trusted .mdx route (byte ${rawHtml.start}).`
+      )
+  }
+  return route
 }
 
 function renderMdxRouteModule(

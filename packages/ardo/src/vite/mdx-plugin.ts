@@ -114,7 +114,7 @@ async function compileRouteModulePersisted(
   input: CompileInput
 ): Promise<CompiledRouteModule> {
   const cache = cacheRoot == null ? undefined : getBuildCache(cacheRoot)
-  const entry = buildCacheKey("compiled-route", key, input.source)
+  const entry = buildCacheKey("compiled-route", "markdown-html-policy-v1", key, input.source)
   const cached = cache?.read<CompiledRouteModule>("compiled-route", entry)
   if (cached != null) return cached
   const fallbacks = countFallbacks()

@@ -9,7 +9,7 @@ import { createManifestRouteIdentity, type RouteManifestOptions } from "./route-
 
 import { readNativeMarkdownFrontmatter } from "../markdown/native-metadata"
 import { parsePageFrontmatterMetadata, toFrontmatterRecord } from "./page-metadata"
-import { stripTrailingExtension } from "./path-utils"
+import { routeFileStem, stripTrailingExtension } from "./path-utils"
 import type { RouteIdentity } from "./route-identity"
 import { isIgnoredRouteFile, isIndexRoute } from "./routes-core"
 import { sortNodesBySectionOrder } from "./sidebar-order"
@@ -200,7 +200,7 @@ async function createMarkdownNode(
 
   const title = frontmatter.title ?? formatTitle(stripTrailingExtension(entry.name, extension))
   const relativePath = path.relative(context.rootDir, fullPath)
-  const routePath = `/${stripTrailingExtension(relativePath, extension).replaceAll("\\", "/")}`
+  const routePath = `/${routeFileStem(relativePath, extension)}`
   const identity = createSidebarRouteIdentity(routePath, context.options)
 
   return {

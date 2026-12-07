@@ -3545,15 +3545,31 @@ msgstr "Usage idéal"
 msgid "Body content."
 msgstr "Contenu de la carte."
 
+#~ #@ obsolete-since: 2026-12-07
+#~ #: docs/app/content/guide/markdown.mdx
+#~ msgid ""
+#~ "Both <0/> and <1/> routes are parsed by Ferromark. MDX adds JavaScript "
+#~ "expressions, imports, exports, and JSX components; React compiles the "
+#~ "generated JSX through Vite. Use YAML frontmatter for page metadata."
+#~ msgstr ""
+#~ "Ferromark analyse <0/> et <1/>. MDX ajoute expressions JavaScript, imports, "
+#~ "exports et composants JSX ; React compile le JSX via Vite. Utilisez le "
+#~ "frontmatter YAML pour les métadonnées."
+
 #: docs/app/content/guide/markdown.mdx
 msgid ""
-"Both <0/> and <1/> routes are parsed by Ferromark. MDX adds JavaScript "
-"expressions, imports, exports, and JSX components; React compiles the "
-"generated JSX through Vite. Use YAML frontmatter for page metadata."
+"Both <0/> and <1/> routes are parsed by Ferromark. Plain <2/> allows HTML "
+"comments and bare <3/> tags. Other raw HTML in a <4/> route causes a build "
+"error. Use <5/> for trusted pages that need authored HTML, JavaScript "
+"expressions, imports, exports, or JSX components. Use YAML frontmatter for "
+"page metadata."
 msgstr ""
-"Ferromark analyse <0/> et <1/>. MDX ajoute expressions JavaScript, imports, "
-"exports et composants JSX ; React compile le JSX via Vite. Utilisez le "
-"frontmatter YAML pour les métadonnées."
+"Ferromark analyse les routes <0/> et <1/>. Le format <2/> accepte les "
+"commentaires HTML et les balises <3/> sans attribut. Tout autre code HTML brut"
+" dans une route <4/> provoque une erreur de compilation. Utilisez <5/> pour "
+"les pages de confiance qui nécessitent du HTML personnalisé, des expressions"
+" JavaScript, des imports, des exports ou des composants JSX. Utilisez le "
+"frontmatter YAML pour les métadonnées de la page."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
