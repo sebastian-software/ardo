@@ -218,7 +218,7 @@ function normalizeRedirectFrom(value: unknown): PageFrontmatterMetadata | undefi
     (item): item is string =>
       typeof item === "string" &&
       /^\/(?!\/)(?:[\p{L}\p{N}._~/-]|%[0-9a-f]{2})*$/iu.test(item) &&
-      !item.split("/").some(invalidRedirectSegment)
+      !item.split("/").some((segment) => invalidRedirectSegment(segment))
   )
   if (redirectFrom.length === 0) return undefined
   return { redirectFrom }
