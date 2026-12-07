@@ -123,7 +123,12 @@ function getSourceRoute(
   id: string,
   state: MarkdownMetaState
 ): { localeId?: string; publicPath: string } {
-  const relative = path.relative(state.routesDir, id)
+  const { routesDir } = state
+  const useWindowsPaths =
+    path.sep === "\\" || /^[a-z]:[\\/]/iu.test(routesDir) || routesDir.startsWith("\\\\")
+  const relative = useWindowsPaths
+    ? path.win32.relative(routesDir, id).replaceAll("\\", "/")
+    : path.posix.relative(routesDir, id)
   const extension = relative.endsWith(".mdx") ? ".mdx" : ".md"
   const name = routeFileStem(relative, extension).replace(/(?:^|\/)(?:index|home)$/u, "")
   const routePath = `/${name}`

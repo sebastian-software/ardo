@@ -66,18 +66,16 @@ describe("generateOpenApiDocs", () => {
     expect(get).toContain(
       "- `filter` (query): Shared filter\n- `id` (path, required): GET id\n- `filter` (header): Header filter"
     )
-    expect(get).not.toContain("Shared \\{id\\}")
+    expect(get).not.toContain("Shared {id}")
     const post = await readPage("endpoints/post-pets-id.md")
     expect(post).toContain(
-      "- `id` (path, required): Shared \\{id\\} \\< 10\n- `filter` (query): Shared filter\n- `body` (query): POST only"
+      "- `id` (path, required): Shared {id} < 10\n- `filter` (query): Shared filter\n- `body` (query): POST only"
     )
     expect(post).not.toContain("GET id")
     const del = await readPage("endpoints/delete-pets-id.md")
-    expect(del).toContain("Shared \\{id\\} \\< 10")
+    expect(del).toContain("Shared {id} < 10")
     expect(del).not.toContain("POST only")
-    expect(compilePage(post)).toContain(
-      '{" (path, required): Shared "}{"{"}{"id"}{"}"}{" "}{"<"}{" 10"}'
-    )
+    expect(compilePage(post)).toContain('{" (path, required): Shared {id} "}{"<"}{" 10"}')
   })
 
   it("generates distinct GET and TRACE pages while excluding path metadata", async () => {
