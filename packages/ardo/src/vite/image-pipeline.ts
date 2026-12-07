@@ -85,7 +85,7 @@ export async function prepareShareImage(
     src: string
   }
 ): Promise<string> {
-  const file = await resolveLocalImageFile({ ...input, image: { src: input.src, alt: "" } })
+  const file = await resolveLocalImageFile({ ...input, image: { src: input.src } })
   input.dependencies?.add(file)
   try {
     const source = await fs.readFile(file)
