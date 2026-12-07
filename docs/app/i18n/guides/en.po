@@ -3524,15 +3524,30 @@ msgstr "Best fit"
 msgid "Body content."
 msgstr "Body content."
 
+#~ #@ obsolete-since: 2026-12-07
+#~ #: docs/app/content/guide/markdown.mdx
+#~ msgid ""
+#~ "Both <0/> and <1/> routes are parsed by Ferromark. MDX adds JavaScript "
+#~ "expressions, imports, exports, and JSX components; React compiles the "
+#~ "generated JSX through Vite. Use YAML frontmatter for page metadata."
+#~ msgstr ""
+#~ "Both <0/> and <1/> routes are parsed by Ferromark. MDX adds JavaScript "
+#~ "expressions, imports, exports, and JSX components; React compiles the "
+#~ "generated JSX through Vite. Use YAML frontmatter for page metadata."
+
 #: docs/app/content/guide/markdown.mdx
 msgid ""
-"Both <0/> and <1/> routes are parsed by Ferromark. MDX adds JavaScript "
-"expressions, imports, exports, and JSX components; React compiles the "
-"generated JSX through Vite. Use YAML frontmatter for page metadata."
+"Both <0/> and <1/> routes are parsed by Ferromark. Plain <2/> allows HTML "
+"comments and bare <3/> tags. Other raw HTML in a <4/> route causes a build "
+"error. Use <5/> for trusted pages that need authored HTML, JavaScript "
+"expressions, imports, exports, or JSX components. Use YAML frontmatter for "
+"page metadata."
 msgstr ""
-"Both <0/> and <1/> routes are parsed by Ferromark. MDX adds JavaScript "
-"expressions, imports, exports, and JSX components; React compiles the "
-"generated JSX through Vite. Use YAML frontmatter for page metadata."
+"Both <0/> and <1/> routes are parsed by Ferromark. Plain <2/> allows HTML "
+"comments and bare <3/> tags. Other raw HTML in a <4/> route causes a build "
+"error. Use <5/> for trusted pages that need authored HTML, JavaScript "
+"expressions, imports, exports, or JSX components. Use YAML frontmatter for "
+"page metadata."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
