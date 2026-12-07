@@ -13,6 +13,7 @@ export type PublicationInput = {
   options: PublicationConfig
   config: ResolvedConfig
   routesDir: string
+  publicDir?: string
   now?: Date
   localeId?: string
   imageSession?: ImageSession

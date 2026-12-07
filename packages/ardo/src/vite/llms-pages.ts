@@ -1,3 +1,4 @@
+import { assertRouteSegments } from "./path-utils"
 import type { ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
 
@@ -63,9 +64,11 @@ export function toPageMarkdownPath(publicPath: string): string {
 /** The page's Markdown file, relative to the deployment output root. */
 export function toPageMarkdownFileName(publicPath: string, deploymentBase: string): string {
   const markdownPath = toPageMarkdownPath(publicPath)
-  return markdownPath.startsWith(deploymentBase)
+  const file = markdownPath.startsWith(deploymentBase)
     ? markdownPath.slice(deploymentBase.length)
     : markdownPath.replace(/^\/+/u, "")
+  assertRouteSegments(file)
+  return file
 }
 
 function collectRoutePaths(entries: RouteManifestEntry[]): ReadonlySet<string> {

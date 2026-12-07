@@ -1,8 +1,9 @@
+import path from "node:path"
 import type { MetadataConfig, ResolvedConfig } from "../config/types"
 
 import { extractFrontmatterValue, extractTopLevelFrontmatterValue } from "./markdown-frontmatter"
 import { buildBlogPostingEntry, buildTechArticleEntry } from "./markdown-structured-data"
-import { isPathInsideDirectory, normalizePath } from "./path-utils"
+import { isPathInsideDirectory, routeFileStem } from "./path-utils"
 import { createSourceRouteIdentity } from "./route-identity"
 import { spellPagePath } from "../runtime/trailing-slash"
 import type { PublicationPostArticle, PublicationPostBinding } from "./publication-routes"
@@ -122,10 +123,9 @@ function getSourceRoute(
   id: string,
   state: MarkdownMetaState
 ): { localeId?: string; publicPath: string } {
-  const relative = normalizePath(id)
-    .slice(normalizePath(state.routesDir).length)
-    .replace(/^\//u, "")
-  const name = relative.replace(/\.(?:md|mdx)$/u, "").replace(/(?:^|\/)(?:index|home)$/u, "")
+  const relative = path.relative(state.routesDir, id)
+  const extension = relative.endsWith(".mdx") ? ".mdx" : ".md"
+  const name = routeFileStem(relative, extension).replace(/(?:^|\/)(?:index|home)$/u, "")
   const routePath = `/${name}`
   if (state.resolvedConfig == null) {
     return { publicPath: routePath }

@@ -87,6 +87,7 @@ async function prepareAll(
             : input.config,
         imageSession: builder.site.imageSession,
         routesDir: builder.site.routesDir,
+        publicDir: builder.site.publicDir,
         localeId,
         now,
       })

@@ -318,7 +318,7 @@ export default function MyPage() {
 
 ## How MDX Compiles
 
-Both `.md` and `.mdx` routes are parsed by Ferromark. MDX adds JavaScript expressions, imports, exports, and JSX components; React compiles the generated JSX through Vite. Use YAML frontmatter for page metadata.
+Both `.md` and `.mdx` routes are parsed by Ferromark. Plain `.md` allows HTML comments and bare `<br />` tags. Other raw HTML in a `.md` route causes a build error. Use `.mdx` for trusted pages that need authored HTML, JavaScript expressions, imports, exports, or JSX components. Use YAML frontmatter for page metadata.
 
 Ferromark compiles each route into an MDX module, following the same contract as `@mdx-js/mdx`:
 

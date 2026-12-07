@@ -139,12 +139,13 @@ export function createRoutesModule({
       mountedPath = `/${publicPath.slice(config.base.length)}`.replace(/\/$/u, "") || "/"
       identityFields = `logicalPath: ${JSON.stringify(route.path)}, publicPath: ${JSON.stringify(publicPath)}, `
     }
-    const collision = publicPaths.get(mountedPath)
+    const key = mountedPath.replace(/\/$/u, "") || "/"
+    const collision = publicPaths.get(key)
     if (collision != null)
       throw new Error(
         `[ardo] Multiple routes resolve to the same public URL ${mountedPath}: ${collision} and ${route.filePath}.`
       )
-    publicPaths.set(mountedPath, route.filePath)
+    publicPaths.set(key, route.filePath)
     return `  { id: ${JSON.stringify(toRouteId(root, route))}, path: ${JSON.stringify(mountedPath)}, ${identityFields}load: () => import(${JSON.stringify(normalizePath(route.filePath))}), source: ${JSON.stringify(source)} },`
   })
   return `${createRootPrelude(routesDir)}export { rootModule }\nexport const routes = [\n${entries.join("\n")}\n]\n`

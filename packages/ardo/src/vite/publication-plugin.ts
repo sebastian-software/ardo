@@ -21,6 +21,7 @@ import {
 export type PublicationSite = {
   resolvedConfig?: ResolvedConfig
   routesDir: string
+  publicDir?: string
   imageSession?: ImageSession
   command?: "build" | "serve"
   /** The binding of a generated post route, or undefined for any other file. */

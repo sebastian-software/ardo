@@ -33,8 +33,8 @@ async function readPage(page: string): Promise<string> {
 
 function compilePage(source: string): string {
   return compileMdxRouteModule({
-    format: "mdx",
-    id: "page.mdx",
+    format: "md",
+    id: "page.md",
     markdownConfig: undefined,
     source,
   }).code
@@ -62,17 +62,17 @@ describe("generateOpenApiDocs", () => {
       },
     })
 
-    const get = await readPage("endpoints/get-pets-id.mdx")
+    const get = await readPage("endpoints/get-pets-id.md")
     expect(get).toContain(
       "- `filter` (query): Shared filter\n- `id` (path, required): GET id\n- `filter` (header): Header filter"
     )
     expect(get).not.toContain("Shared \\{id\\}")
-    const post = await readPage("endpoints/post-pets-id.mdx")
+    const post = await readPage("endpoints/post-pets-id.md")
     expect(post).toContain(
       "- `id` (path, required): Shared \\{id\\} \\< 10\n- `filter` (query): Shared filter\n- `body` (query): POST only"
     )
     expect(post).not.toContain("GET id")
-    const del = await readPage("endpoints/delete-pets-id.mdx")
+    const del = await readPage("endpoints/delete-pets-id.md")
     expect(del).toContain("Shared \\{id\\} \\< 10")
     expect(del).not.toContain("POST only")
     expect(compilePage(post)).toContain(
@@ -94,9 +94,9 @@ describe("generateOpenApiDocs", () => {
     })
 
     expect(count).toBe(3)
-    await expect(readPage("endpoints/get-pets.mdx")).resolves.toContain("List pets")
-    await expect(readPage("endpoints/trace-pets.mdx")).resolves.toContain("Trace pets")
-    const index = await readPage("index.mdx")
+    await expect(readPage("endpoints/get-pets.md")).resolves.toContain("List pets")
+    await expect(readPage("endpoints/trace-pets.md")).resolves.toContain("Trace pets")
+    const index = await readPage("index.md")
     expect(index).toContain("[`GET /pets`](./endpoints/get-pets)")
     expect(index).toContain("[`TRACE /pets`](./endpoints/trace-pets)")
     expect(index).not.toContain("Path metadata")
@@ -115,9 +115,9 @@ describe("generateOpenApiDocs", () => {
       })
     ).resolves.toBe(2)
     await expect(
-      fs.readFile(path.join(root, "app", "routes", "api", "pets", "get-pets.mdx"), "utf8")
+      fs.readFile(path.join(root, "app", "routes", "api", "pets", "get-pets.md"), "utf8")
     ).resolves.toContain("# GET /pets")
-    const operation = await fs.readFile(path.join(root, "app/routes/api/pets/get-pets.mdx"), "utf8")
+    const operation = await fs.readFile(path.join(root, "app/routes/api/pets/get-pets.md"), "utf8")
     expect(operation).toContain("contentWidth: page")
     expect(operation).toContain("editLink: false")
     expect(operation).toContain("lastUpdated: false")
@@ -140,17 +140,29 @@ describe("generateOpenApiDocs", () => {
       },
     })
 
-    const index = compilePage(await readPage("index.mdx"))
+    const index = compilePage(await readPage("index.md"))
     expect(index).toContain('"title":"Pets <v1> {beta}"')
-    expect(index).toContain('{"Accepts "}{"{"}{"\\"a\\": 1"}{"}"}{" and "}{"<"}{"b>tags"}')
+    expect(index).toContain('{"Accepts {\\"a\\": 1} and "}{"<"}{"b>tags"}')
 
-    const operation = compilePage(await readPage("pets/get-pets-petid.mdx"))
+    const operation = compilePage(await readPage("pets/get-pets-petid.md"))
     expect(operation).toContain('"title":"GET /pets/{petId}"')
     // Outside the frontmatter string, `{petId}` would be a JSX expression.
     expect(operation).not.toMatch(/\{petId\}(?!")/u)
     expect(operation).toContain('{"returns List"}{"<"}{"Pet>"}')
     expect(operation).toContain('{": A Map"}{"<"}{"string, Pet>"}')
-    expect(operation).toContain('{" (path): Id like "}{"{"}{"id"}{"}"}{" "}{"<"}{" 10"}')
+    expect(operation).toContain('{" (path): Id like {id} "}{"<"}{" 10"}')
+  })
+
+  it("treats spec prose starting with import and export as text", async () => {
+    await generate({
+      openapi: "3.1.0",
+      paths: {
+        "/pets": { get: { summary: "import examples from the old API\n\nexport options" } },
+      },
+    })
+    const code = compilePage(await readPage("endpoints/get-pets.md"))
+    expect(code).toContain('{"import examples from the old API"}')
+    expect(code).toContain('{"export options"}')
   })
 
   it("keeps Markdown formatting and code in spec descriptions", async () => {
@@ -166,10 +178,10 @@ describe("generateOpenApiDocs", () => {
       },
     })
 
-    const operation = compilePage(await readPage("endpoints/get-pets.mdx"))
+    const operation = compilePage(await readPage("endpoints/get-pets.md"))
     expect(operation).toContain('<_components.code>{"List<Pet>"}</_components.code>')
     expect(operation).toContain('<_components.strong>{"JSON"}</_components.strong>')
-    expect(operation).toContain('{"\\\\"}{"{"}{"x"}{"}"}')
+    expect(operation).toContain('{"\\\\"}{"{x}."}')
     expect(operation).toContain('code={"{\\"a\\": <b>}\\n"}')
   })
 
@@ -191,11 +203,11 @@ describe("generateOpenApiDocs", () => {
       },
     })
 
-    const source = await readPage("endpoints/post-pets.mdx")
+    const source = await readPage("endpoints/post-pets.md")
     expect(source).toContain(quoted)
     expect(source).toContain('  {"name": "{name}"}\n')
     expect(source).toContain(tilde)
-    expect(source).toContain("```a{b}``` stays code, \\{c\\} does not")
+    expect(source).toContain(inline)
     const operation = compilePage(source)
     expect(operation).toContain('code={"{\\"id\\": \\"<id>\\"}\\n"}')
     expect(operation).toContain('code={"{\\"name\\": \\"{name}\\"}\\n"}')
@@ -220,16 +232,16 @@ describe("generateOpenApiDocs", () => {
     expect(pageCount).toBe(6)
     const files = await fs.readdir(path.join(root, "app/routes/api/endpoints"))
     expect([...files].sort()).toStrictEqual([
-      "get-pets-petid-2.mdx",
-      "get-pets-petid.mdx",
-      "get-user-2.mdx",
-      "get-user-3.mdx",
-      "get-user.mdx",
+      "get-pets-petid-2.md",
+      "get-pets-petid.md",
+      "get-user-2.md",
+      "get-user-3.md",
+      "get-user.md",
     ])
-    await expect(readPage("endpoints/get-pets-petid.mdx")).resolves.toContain("By id")
-    await expect(readPage("endpoints/get-pets-petid-2.mdx")).resolves.toContain("Literal")
-    await expect(readPage("endpoints/get-user-3.mdx")).resolves.toContain("Dotted")
-    const index = await readPage("index.mdx")
+    await expect(readPage("endpoints/get-pets-petid.md")).resolves.toContain("By id")
+    await expect(readPage("endpoints/get-pets-petid-2.md")).resolves.toContain("Literal")
+    await expect(readPage("endpoints/get-user-3.md")).resolves.toContain("Dotted")
+    const index = await readPage("index.md")
     expect(index).toContain("(./endpoints/get-pets-petid-2)")
     expect(index).toContain("(./endpoints/get-user-3)")
   })
@@ -246,7 +258,7 @@ describe("generateOpenApiDocs", () => {
       },
     })
 
-    const index = await readPage("index.mdx")
+    const index = await readPage("index.md")
     expect(index.indexOf("## a-b")).toBeLessThan(index.indexOf("## a\n"))
   })
 })
