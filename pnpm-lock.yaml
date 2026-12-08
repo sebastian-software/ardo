@@ -366,7 +366,7 @@ importers:
     dependencies:
       '@ferriki/core':
         specifier: ^1.3.0
-        version: 1.4.1
+        version: 1.4.2
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -1176,53 +1176,53 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ferriki/core@1.4.1':
-    resolution: {integrity: sha512-uuLzNYu9gKzZvVyeenltvejvkY/26Wrp+PExPBMkEfSOsHY9FdHGh1bqH0mHdpVQXXt+fH1lEzAE+LCY6bmXUw==}
+  '@ferriki/core@1.4.2':
+    resolution: {integrity: sha512-H7hGzv1yqn8nQIN0hY4tj+7voKEPSrFT4jrUQUdXXvYvYhWH3gmMtOSxLhPqQFMvXq/IsNUhx2eEo2cjmlljRw==}
     engines: {node: '>=22.13.0'}
     hasBin: true
 
-  '@ferriki/darwin-arm64@1.4.1':
-    resolution: {integrity: sha512-EgJXB5ifzBzfigHQqK4d/fBMyc3UEAX+ySKc+Lm+3Th6cmUaiAgydHzHB3s4ayPvNG1apmDWQc4zFDeVP0w05g==}
+  '@ferriki/darwin-arm64@1.4.2':
+    resolution: {integrity: sha512-TWW6Y/r8PO428p7gq1zHEo5uh1GLtNGvm/1OVDlQF/liAybU0mKa9JJ81pyhkxxwCIc9E+yzCh2i3w+ipFk8IA==}
     engines: {node: '>=22.13.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@ferriki/linux-arm64-gnu@1.4.1':
-    resolution: {integrity: sha512-0nuB2gb4dQi+qZLsjuWDtzazoqU3y7HFLm/LEMHfnTh0EfLTZnyWa81GynVSbgOwq0ySu0TSdXHSsRMR6A4klg==}
+  '@ferriki/linux-arm64-gnu@1.4.2':
+    resolution: {integrity: sha512-KUNe8/m5gEJyM6+/cykgyCz2mK5FfuEFhXLDR8Qb1SVlmUf0iFEfgaSVXmW0m1e419VOervQbtcyahC/xYU+EQ==}
     engines: {node: '>=22.13.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@ferriki/linux-arm64-musl@1.4.1':
-    resolution: {integrity: sha512-aHLnh9LBZ4uS2lDNQ6azel6TtbD2pcU4iEqfoOA3NpKd/yHhFnS0JPKBqZmjZ8lZFmTKd9fHfCtiG5VQvm5/lQ==}
+  '@ferriki/linux-arm64-musl@1.4.2':
+    resolution: {integrity: sha512-BSGWnPKqsV5SH/Zy6FHjfWIspgC8pJtNFZzwEsOpUHHKrsCpcpR4AXyVO3oNTFAsh4Zz0mycCkBRRihSkrMgTQ==}
     engines: {node: '>=22.13.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@ferriki/linux-x64-gnu@1.4.1':
-    resolution: {integrity: sha512-vHrqnLR74UFcEiugFGbIz3Sb5v0AMtC6G9H2ZS7qf2zY6PDOCFIgkXZk7zaNh3deqmn3ZezIm+6Wi2tph3Zdqw==}
+  '@ferriki/linux-x64-gnu@1.4.2':
+    resolution: {integrity: sha512-D6yv5tL1Rjv6KiPm5yBSN2nbL3ZFFwBzfw2jzU82jXOGVxL4a8gfFtgezaXGKKQhgEFW/Fj9LJa9yUItvQubvw==}
     engines: {node: '>=22.13.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@ferriki/linux-x64-musl@1.4.1':
-    resolution: {integrity: sha512-p7/WmX3/vgGl/MymjuxpM3PskKftLnkzI71yyGQF8Bachy6auMOP+7963AMmPbPW4p902aRUVSjsrz4tASdABQ==}
+  '@ferriki/linux-x64-musl@1.4.2':
+    resolution: {integrity: sha512-HzEXdRKtnjCNNZySttQ5MWPXQNa+feY2c11fy4YrCReSWu51eWccmmYiqc88I/0ezyZI8V0PIeLtWE/b5iMeZg==}
     engines: {node: '>=22.13.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@ferriki/win32-arm64-msvc@1.4.1':
-    resolution: {integrity: sha512-ukbxLY5/KMmJCxjCCKxIGAorV5DXIOfhi8gX0oMBnIzfti3d/pnnh0MJ+lkV2y1frN7ltB4PXiTYMuCYzsXq9A==}
+  '@ferriki/win32-arm64-msvc@1.4.2':
+    resolution: {integrity: sha512-EeXmS8U8ViyKbC0pdUjYzEkTFmw2wHcdrF/UCm7ES4ti3mihvhC2juKC+SWxBtpc2nkLjqOrMy7+ODbv6Gf/AA==}
     engines: {node: '>=22.13.0'}
     cpu: [arm64]
     os: [win32]
 
-  '@ferriki/win32-x64-msvc@1.4.1':
-    resolution: {integrity: sha512-hQ+u3/hLivs+cxyxlbW9dH44F4yONV3EN+qztnFOmaIGNkfWrCzqs3Ep04+X9kRAigwhuJpyf//yKENLm4RfKA==}
+  '@ferriki/win32-x64-msvc@1.4.2':
+    resolution: {integrity: sha512-kP9qchu0eSiFoly5UJ4t2HF2uV5l3osSJxXfeRhAKPGcv40w1PxuHMrqeeAxEeRqZwGIrIwQe6up4m3zKlYBNw==}
     engines: {node: '>=22.13.0'}
     cpu: [x64]
     os: [win32]
@@ -6610,35 +6610,35 @@ snapshots:
   '@ferrigura/win32-x64-msvc@0.11.0':
     optional: true
 
-  '@ferriki/core@1.4.1':
+  '@ferriki/core@1.4.2':
     optionalDependencies:
-      '@ferriki/darwin-arm64': 1.4.1
-      '@ferriki/linux-arm64-gnu': 1.4.1
-      '@ferriki/linux-arm64-musl': 1.4.1
-      '@ferriki/linux-x64-gnu': 1.4.1
-      '@ferriki/linux-x64-musl': 1.4.1
-      '@ferriki/win32-arm64-msvc': 1.4.1
-      '@ferriki/win32-x64-msvc': 1.4.1
+      '@ferriki/darwin-arm64': 1.4.2
+      '@ferriki/linux-arm64-gnu': 1.4.2
+      '@ferriki/linux-arm64-musl': 1.4.2
+      '@ferriki/linux-x64-gnu': 1.4.2
+      '@ferriki/linux-x64-musl': 1.4.2
+      '@ferriki/win32-arm64-msvc': 1.4.2
+      '@ferriki/win32-x64-msvc': 1.4.2
 
-  '@ferriki/darwin-arm64@1.4.1':
+  '@ferriki/darwin-arm64@1.4.2':
     optional: true
 
-  '@ferriki/linux-arm64-gnu@1.4.1':
+  '@ferriki/linux-arm64-gnu@1.4.2':
     optional: true
 
-  '@ferriki/linux-arm64-musl@1.4.1':
+  '@ferriki/linux-arm64-musl@1.4.2':
     optional: true
 
-  '@ferriki/linux-x64-gnu@1.4.1':
+  '@ferriki/linux-x64-gnu@1.4.2':
     optional: true
 
-  '@ferriki/linux-x64-musl@1.4.1':
+  '@ferriki/linux-x64-musl@1.4.2':
     optional: true
 
-  '@ferriki/win32-arm64-msvc@1.4.1':
+  '@ferriki/win32-arm64-msvc@1.4.2':
     optional: true
 
-  '@ferriki/win32-x64-msvc@1.4.1':
+  '@ferriki/win32-x64-msvc@1.4.2':
     optional: true
 
   '@ferrolink/darwin-arm64@0.2.3':
