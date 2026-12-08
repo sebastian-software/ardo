@@ -1,8 +1,7 @@
-import { type AnchorHTMLAttributes, use } from "react"
+import { use } from "react"
 
 import { ArdoMDXComponentsContext, type ArdoMDXComponents } from "./components-context"
-
-import { ArdoLink } from "../runtime/page"
+import { SmartLink } from "./SmartLink"
 
 import { ArdoAccordion, ArdoAccordionGroup } from "../ui/components/Accordion"
 import { ArdoBadge } from "../ui/components/Badge"
@@ -20,45 +19,6 @@ import { ArdoSteps } from "../ui/components/Steps"
 import { ArdoTab, ArdoTabList, ArdoTabPanel, ArdoTabPanels, ArdoTabs } from "../ui/components/Tabs"
 import { ArdoImage } from "../ui/PostImage"
 import { ArdoMarkdownContent } from "../ui/PostContent"
-
-/**
- * Apply Ardo's deployment base to internal links and use regular anchors
- * for external links.
- */
-function SmartLink({
-  href,
-  children,
-  className,
-  ...props
-}: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  const hrefValue = href ?? ""
-  const hasHref = hrefValue !== ""
-  const isExternal = /^https?:\/\//i.test(hrefValue) || hrefValue.startsWith("//")
-  const isAnchor = hrefValue.startsWith("#")
-
-  if (isExternal) {
-    return (
-      <a href={href} className={className} target="_blank" rel="noopener noreferrer" {...props}>
-        {children}
-      </a>
-    )
-  }
-
-  if (isAnchor || !hasHref) {
-    return (
-      <a href={href} className={className} {...props}>
-        {children}
-      </a>
-    )
-  }
-
-  // Internal link: ArdoLink applies the site's base path
-  return (
-    <ArdoLink to={hrefValue} className={className} {...props}>
-      {children}
-    </ArdoLink>
-  )
-}
 
 /**
  * Provides MDX components for rendering documentation content.
