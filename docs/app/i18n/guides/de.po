@@ -384,6 +384,16 @@ msgstr ""
 "an anderer Stelle scrollt also die Seite. Die vorgerenderte Seite zeigt den "
 "Trenner an seiner Startposition; er bewegt sich, sobald die Seite geladen ist."
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"<0/> leaves out <1/>, and with it the <2/> cascade layer. Use it for a site "
+"whose own <3/> and CSS style every page, such as a marketing site in a "
+"<4>custom shell</4>. Ardo's components then render unstyled."
+msgstr ""
+"<0/> lässt <1/> weg und damit auch den Layer <2/>. Das passt zu einer Site, "
+"deren eigenes <3/> und CSS jede Seite gestalten, etwa eine Marketing-Site in "
+"einer <4>eigenen Hülle</4>. Ardos Komponenten erscheinen dann ohne Stile."
+
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
 "<0/> manages optional usage reporting, which is off until you consent. "
@@ -1118,6 +1128,10 @@ msgid "<0>Default:</0> all options off"
 msgstr "<0>Standard:</0> alle Optionen aus"
 
 #: docs/app/content/guide/configuration.mdx
+msgid "<0>Default:</0> Ardo's stylesheet on every page"
+msgstr "<0>Standard:</0> Ardos Stylesheet auf jeder Seite"
+
+#: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> automatic"
 msgstr "<0>Standard:</0> automatisch"
 
@@ -1800,6 +1814,14 @@ msgstr ""
 "vollständige Rendern einer Seite bereitzustellen. Dieses Modul landet nur im "
 "Server-Bundle. Metadatenauflösung und wartende React-Komponenten laufen im "
 "selben Kontext:"
+
+#: docs/app/content/guide/theming.mdx
+msgid ""
+"A site that styles every page itself sets <0><1/></0>, and Ardo loads none of "
+"it."
+msgstr ""
+"Eine Site, die jede Seite selbst gestaltet, setzt <0><1/></0>; dann lädt Ardo"
+" nichts davon."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -9693,6 +9715,10 @@ msgstr "URL oder <0/>."
 msgid "Structured data and comparisons"
 msgstr "Strukturierte Daten und Vergleiche"
 
+#: docs/app/content/guide/configuration.mdx
+msgid "styles"
+msgstr "styles"
+
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Styles Not Applied"
 msgstr "Stile werden nicht angewendet"
@@ -10571,6 +10597,18 @@ msgid ""
 "Markdown."
 msgstr ""
 "Dieselben Varianten gibt es als <0>GitHub-Hinweise</0> in reinem Markdown."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The shell renders on the server only, inside the page it wraps: <0/> returns "
+"that page, so the shell can mark <1/> per page, for example from a route's "
+"<2/> or a page's frontmatter. A site that brings all of its own CSS also sets "
+"<3><4/></3>:"
+msgstr ""
+"Die Hülle wird nur auf dem Server gerendert, innerhalb der Seite, die sie "
+"umgibt: <0/> liefert diese Seite, also kann die Hülle <1/> pro Seite "
+"markieren, etwa aus dem <2/> einer Route oder dem Frontmatter einer Seite. "
+"Eine Site, die ihr gesamtes CSS selbst mitbringt, setzt außerdem <3><4/></3>:"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "The sidebar items of the current section."

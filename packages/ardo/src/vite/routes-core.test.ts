@@ -4,7 +4,7 @@ import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { scanRoutesSync } from "./routes-core"
-import { createRoutesModule } from "./routes-plugin"
+import { createClientRoutesModule, createRoutesModule } from "./routes-plugin"
 
 let routesDir: string
 
@@ -119,6 +119,17 @@ describe("createRoutesModule", () => {
       'import { ArdoRoot } from "ardo/ui"\nconst rootModule = { default: ArdoRoot }'
     )
     expect(source).not.toContain("import * as rootModule")
+  })
+
+  it("leaves out Ardo's stylesheet with styles: false", () => {
+    const routes = path.join(routesDir, "routes")
+    expect(createRoutesModule({ root: routesDir, routesDir: routes, styles: false })).not.toContain(
+      "ardo/ui/styles.css"
+    )
+    expect(createClientRoutesModule({ routesDir: routes, styles: false })).not.toContain(
+      "ardo/ui/styles.css"
+    )
+    expect(createClientRoutesModule({ routesDir: routes })).toContain('import "ardo/ui/styles.css"')
   })
 })
 

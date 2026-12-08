@@ -7,7 +7,7 @@ import { rootModule, routes } from "virtual:ardo/routes"
 
 import type { ResolvedConfig } from "../config/types"
 
-import { ArdoApp } from "../runtime/app"
+import { ArdoApp, ArdoPageScope } from "../runtime/app"
 import { ArdoDocumentProvider } from "../runtime/document"
 import { type ArdoDocumentIcons, ArdoDocumentIconsContext } from "../runtime/document-context"
 import { resolveNavigationHead } from "../runtime/navigation"
@@ -103,13 +103,16 @@ export async function renderPage(
         ...icons,
       }}
     >
-      <Layout>
-        <div
-          id={ARDO_APP_ELEMENT_ID}
-          style={{ display: "contents" }}
-          {...{ [ARDO_PAGE_DATA_ATTRIBUTE]: serializePageData(page.data, assets) }}
-        />
-      </Layout>
+      {/* The shell renders on the server only; it reads the page it wraps but does not hydrate. */}
+      <ArdoPageScope config={config} page={page}>
+        <Layout>
+          <div
+            id={ARDO_APP_ELEMENT_ID}
+            style={{ display: "contents" }}
+            {...{ [ARDO_PAGE_DATA_ATTRIBUTE]: serializePageData(page.data, assets) }}
+          />
+        </Layout>
+      </ArdoPageScope>
     </ArdoDocumentProvider>
   )
   const html = insertAppHtml(shell, body)

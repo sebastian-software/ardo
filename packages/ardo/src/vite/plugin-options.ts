@@ -7,7 +7,7 @@ import type { ArdoRoutesPluginOptions } from "./routes-plugin"
 
 export type SiteConfigOptions = Omit<
   ArdoPluginOptions,
-  "api" | "collections" | "content" | "icons" | "routes" | "routesDir"
+  "api" | "collections" | "content" | "icons" | "routes" | "routesDir" | "styles"
 >
 
 export type ArdoPluginOptions = {
@@ -30,6 +30,13 @@ export type ArdoPluginOptions = {
    * @default true
    */
   icons?: ArdoIconOptions
+  /**
+   * `false` leaves out Ardo's stylesheet, together with its `ardo` cascade layer. For a site
+   * whose own `app/root.tsx` and CSS style every page; Ardo's components render unstyled.
+   *
+   * @default true
+   */
+  styles?: false
   /**
    * Directory where routes are located.
    * @default "./app/routes"

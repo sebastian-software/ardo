@@ -377,6 +377,16 @@ msgstr ""
 "prerenderizada muestra el divisor en su posición inicial; se mueve en cuanto "
 "la página ha cargado."
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"<0/> leaves out <1/>, and with it the <2/> cascade layer. Use it for a site "
+"whose own <3/> and CSS style every page, such as a marketing site in a "
+"<4>custom shell</4>. Ardo's components then render unstyled."
+msgstr ""
+"<0/> omite <1/> y, con ella, la capa <2/>. Úsalo en un sitio cuyo propio <3/>"
+" y CSS dan estilo a cada página, como un sitio de marketing en un <4>shell "
+"propio</4>. Los componentes de Ardo se muestran entonces sin estilos."
+
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
 "<0/> manages optional usage reporting, which is off until you consent. "
@@ -1100,6 +1110,10 @@ msgid "<0>Default:</0> all options off"
 msgstr "<0>Valor predeterminado:</0> todas las opciones desactivadas"
 
 #: docs/app/content/guide/configuration.mdx
+msgid "<0>Default:</0> Ardo's stylesheet on every page"
+msgstr "<0>Predeterminado:</0> la hoja de estilos de Ardo en cada página"
+
+#: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> automatic"
 msgstr "<0>Predeterminado:</0> automático"
 
@@ -1771,6 +1785,14 @@ msgstr ""
 "renderizado completo de una página. Este módulo solo entra en el bundle del "
 "servidor. La resolución de metadatos y los componentes React suspendidos se "
 "ejecutan en el mismo contexto:"
+
+#: docs/app/content/guide/theming.mdx
+msgid ""
+"A site that styles every page itself sets <0><1/></0>, and Ardo loads none of "
+"it."
+msgstr ""
+"Un sitio que da estilo a cada página por sí mismo define <0><1/></0>, y Ardo"
+" no carga ninguna hoja de estilos propia."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -9583,6 +9605,10 @@ msgstr "URL o variantes <0/>."
 msgid "Structured data and comparisons"
 msgstr "Datos estructurados y comparaciones"
 
+#: docs/app/content/guide/configuration.mdx
+msgid "styles"
+msgstr "styles"
+
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Styles Not Applied"
 msgstr "Los estilos no se aplican"
@@ -10445,6 +10471,18 @@ msgid ""
 msgstr ""
 "Estas variantes también existen como <0>alertas de GitHub</0> en Markdown "
 "simple."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The shell renders on the server only, inside the page it wraps: <0/> returns "
+"that page, so the shell can mark <1/> per page, for example from a route's "
+"<2/> or a page's frontmatter. A site that brings all of its own CSS also sets "
+"<3><4/></3>:"
+msgstr ""
+"El shell solo se renderiza en el servidor, dentro de la página que envuelve: "
+"<0/> devuelve esa página, así que el shell puede marcar <1/> por página, "
+"por ejemplo a partir del <2/> de una ruta o del frontmatter de una página. Un"
+" sitio que aporta todo su propio CSS también define <3><4/></3>:"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "The sidebar items of the current section."

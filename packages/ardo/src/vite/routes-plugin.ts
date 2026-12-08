@@ -15,6 +15,9 @@ export type ArdoRoutesPluginOptions = {
   routesDir?: string
 }
 
+/** Whether the route modules import Ardo's stylesheet; see the `styles` option. */
+type RoutesStyles = { styles?: false }
+
 export const VIRTUAL_ROUTES_ID = "virtual:ardo/routes"
 /** The root module and every logical route path: what the client entry needs for links. */
 export const VIRTUAL_CLIENT_ROUTES_ID = "virtual:ardo/client-routes"
@@ -42,7 +45,7 @@ type VirtualId = keyof typeof RESOLVED
  */
 export function ardoRoutesPlugin(
   options: ArdoRoutesPluginOptions = {},
-  state?: { resolvedConfig?: ResolvedConfig }
+  state?: { resolvedConfig?: ResolvedConfig } & RoutesStyles
 ): Plugin {
   let root = process.cwd()
   let routesDir = resolveRoutesDir(root, options.routesDir)
@@ -65,12 +68,19 @@ export function ardoRoutesPlugin(
     load(id) {
       if (id === RESOLVED[VIRTUAL_ROUTES_ID]) {
         const routes = scan.read(this.environment?.name, id)
-        return createRoutesModule({ root, routesDir, config: state?.resolvedConfig, routes })
+        return createRoutesModule({
+          root,
+          routesDir,
+          config: state?.resolvedConfig,
+          routes,
+          styles: state?.styles,
+        })
       }
       if (id === RESOLVED[VIRTUAL_CLIENT_ROUTES_ID]) {
         return createClientRoutesModule({
           routesDir,
           routes: scan.read(this.environment?.name, id),
+          styles: state?.styles,
         })
       }
       if (id === RESOLVED[VIRTUAL_PAGE_LOADERS_ID]) {
@@ -116,12 +126,13 @@ export function createRoutesModule({
   routesDir,
   config,
   routes = scanRoutesSync({ dir: routesDir, rootDir: routesDir }),
+  styles,
 }: {
   root: string
   routesDir: string
   config?: ResolvedConfig
   routes?: readonly RouteInfo[]
-}) {
+} & RoutesStyles) {
   // Keys are relative to the routes directory, which a staged copy shares with its source.
   const timestamps = getGitFileTimestamps(sourceHistoryDirectory(routesDir, config))
   const publicPaths = new Map<string, string>()
@@ -148,7 +159,7 @@ export function createRoutesModule({
     publicPaths.set(key, route.filePath)
     return `  { id: ${JSON.stringify(toRouteId(root, route))}, path: ${JSON.stringify(mountedPath)}, ${identityFields}load: () => import(${JSON.stringify(normalizePath(route.filePath))}), source: ${JSON.stringify(source)} },`
   })
-  return `${createRootPrelude(routesDir)}export { rootModule }\nexport const routes = [\n${entries.join("\n")}\n]\n`
+  return `${createRootPrelude(routesDir, styles)}export { rootModule }\nexport const routes = [\n${entries.join("\n")}\n]\n`
 }
 
 /**
@@ -159,12 +170,13 @@ export function createRoutesModule({
 export function createClientRoutesModule({
   routesDir,
   routes = scanRoutesSync({ dir: routesDir, rootDir: routesDir }),
+  styles,
 }: {
   routesDir: string
   routes?: readonly RouteInfo[]
-}): string {
+} & RoutesStyles): string {
   const paths = sortRoutes(routes).map((route) => route.path)
-  return `${createRootPrelude(routesDir)}export { rootModule }\nexport const paths = ${JSON.stringify(paths)}\n`
+  return `${createRootPrelude(routesDir, styles)}export { rootModule }\nexport const paths = ${JSON.stringify(paths)}\n`
 }
 
 /**
@@ -191,16 +203,16 @@ export function createPageLoadersModule({
  * Import the root module and Ardo's stylesheet, in that order. The root
  * module's CSS comes first, so a cascade-layer order it declares, such as
  * Tailwind's, also places Ardo's `ardo` layer. Unlayered site CSS beats that
- * layer whatever the order.
+ * layer whatever the order. With `styles: false` the site ships only its own CSS.
  */
-function createRootPrelude(routesDir: string): string {
+function createRootPrelude(routesDir: string, styles?: false): string {
   const rootFile = rootFilePath(routesDir)
   // Without app/root.tsx the site is `<ArdoRoot />`, which is a complete site.
   // Only such sites import it here, so a custom root never bundles it.
   const rootImport = existsSync(rootFile)
     ? `import * as rootModule from ${JSON.stringify(normalizePath(rootFile))}`
     : 'import { ArdoRoot } from "ardo/ui"\nconst rootModule = { default: ArdoRoot }'
-  return `${rootImport}\nimport "ardo/ui/styles.css"\n`
+  return styles === false ? `${rootImport}\n` : `${rootImport}\nimport "ardo/ui/styles.css"\n`
 }
 
 /** Route id: the route file relative to the project root, as Vite's manifest keys it. */

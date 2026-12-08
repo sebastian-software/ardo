@@ -385,6 +385,16 @@ msgstr ""
 "comparison scrolls the page. The prerendered page shows the divider at its "
 "start position, and it moves once the page has loaded."
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"<0/> leaves out <1/>, and with it the <2/> cascade layer. Use it for a site "
+"whose own <3/> and CSS style every page, such as a marketing site in a "
+"<4>custom shell</4>. Ardo's components then render unstyled."
+msgstr ""
+"<0/> leaves out <1/>, and with it the <2/> cascade layer. Use it for a site "
+"whose own <3/> and CSS style every page, such as a marketing site in a "
+"<4>custom shell</4>. Ardo's components then render unstyled."
+
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
 "<0/> manages optional usage reporting, which is off until you consent. "
@@ -1112,6 +1122,10 @@ msgid "<0>Default:</0> all options off"
 msgstr "<0>Default:</0> all options off"
 
 #: docs/app/content/guide/configuration.mdx
+msgid "<0>Default:</0> Ardo's stylesheet on every page"
+msgstr "<0>Default:</0> Ardo's stylesheet on every page"
+
+#: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> automatic"
 msgstr "<0>Default:</0> automatic"
 
@@ -1784,6 +1798,14 @@ msgstr ""
 "A site can export <0/> from <1/> to scope work around one complete page "
 "render. This module is only included in the server bundle. Metadata resolution"
 " and suspended React components run inside the same context:"
+
+#: docs/app/content/guide/theming.mdx
+msgid ""
+"A site that styles every page itself sets <0><1/></0>, and Ardo loads none of "
+"it."
+msgstr ""
+"A site that styles every page itself sets <0><1/></0>, and Ardo loads none of "
+"it."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -9638,6 +9660,10 @@ msgstr "String URL or <0/> logo variants."
 msgid "Structured data and comparisons"
 msgstr "Structured data and comparisons"
 
+#: docs/app/content/guide/configuration.mdx
+msgid "styles"
+msgstr "styles"
+
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Styles Not Applied"
 msgstr "Styles Not Applied"
@@ -10504,6 +10530,18 @@ msgid ""
 msgstr ""
 "The same variants are available as <0>GitHub-style alerts</0> in plain "
 "Markdown."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The shell renders on the server only, inside the page it wraps: <0/> returns "
+"that page, so the shell can mark <1/> per page, for example from a route's "
+"<2/> or a page's frontmatter. A site that brings all of its own CSS also sets "
+"<3><4/></3>:"
+msgstr ""
+"The shell renders on the server only, inside the page it wraps: <0/> returns "
+"that page, so the shell can mark <1/> per page, for example from a route's "
+"<2/> or a page's frontmatter. A site that brings all of its own CSS also sets "
+"<3><4/></3>:"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "The sidebar items of the current section."

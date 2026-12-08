@@ -827,6 +827,15 @@ Ardo generates a lean favicon set from its owl at build time and serves it durin
 A file of the same name in `public/` replaces the generated one, and `icons: false` leaves all three
 to you.
 
+### styles
+
+- **Type:** `false`
+- **Default:** Ardo's stylesheet on every page
+
+`styles: false` leaves out `ardo/ui/styles.css`, and with it the `ardo` cascade layer. Use it for a
+site whose own `app/root.tsx` and CSS style every page, such as a marketing site in a
+[custom shell](/en/guide/layout-and-navigation#layout-the-html-shell). Ardo's components then render unstyled.
+
 ### content
 
 - **Type:** `Array<{ from: string; to: string; frontmatter?: (file) => Record<string, string | number | boolean | string[] | undefined> }>`

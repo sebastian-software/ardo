@@ -1,8 +1,10 @@
 import { defineArdoConfig } from "ardo/config"
 
-// A site with its own document shell: no ArdoRoot, ArdoProvider, or ArdoRootLayout.
+// A site with its own document shell: no ArdoRoot, ArdoProvider, or ArdoRootLayout, and no
+// stylesheet from Ardo.
 export default defineArdoConfig({
   title: "Custom shell example",
+  styles: false,
   siteUrl: "https://example.test",
   publication: {
     from: "posts",

@@ -22,6 +22,10 @@ export type ArdoRootModule = ArdoRouteModule & {
   /** Independent native client recovery copy/presentation; not a React error boundary. */
   clientRecovery?: ArdoClientRecovery
   ErrorBoundary?: ComponentType
+  /**
+   * The HTML shell around every page. It renders on the server only, inside the page's context:
+   * `useArdoPage()` returns the page it wraps, for example to set a class on `<body>`.
+   */
   Layout?: ComponentType<{ children: ReactNode }>
 }
 
