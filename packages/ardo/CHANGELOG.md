@@ -1,5 +1,25 @@
 # Changelog
 
+## [6.10.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.9.1...ardo-v6.10.0) (2026-12-08)
+
+
+### Features
+
+* let a custom shell read its page ([#596](https://github.com/sebastian-software/ardo/issues/596)) ([a895a86](https://github.com/sebastian-software/ardo/commit/a895a86550bb89b4b33e7d8197d2e9116ad3f4ac))
+* prefetch navigation and preview responsive images ([#579](https://github.com/sebastian-software/ardo/issues/579)) ([ca1da4e](https://github.com/sebastian-software/ardo/commit/ca1da4e09ea9d34eca1d06daac7cbdd13d0aaa2a))
+
+
+### Bug Fixes
+
+* **deps:** update build and typescript ([#585](https://github.com/sebastian-software/ardo/issues/585)) ([2388369](https://github.com/sebastian-software/ardo/commit/23883690a50c0505e4360e95217ff85ebc98ca83))
+* **deps:** update build and typescript ([#600](https://github.com/sebastian-software/ardo/issues/600)) ([cf4e5f4](https://github.com/sebastian-software/ardo/commit/cf4e5f434cb603c54f105b153a681024b1c9bf01))
+* **deps:** update content and media ([#591](https://github.com/sebastian-software/ardo/issues/591)) ([2dba18f](https://github.com/sebastian-software/ardo/commit/2dba18fbdc65ea0aba13a5d30723dbb9bfd172e8))
+* **deps:** update dependency @sebastian-software/app-tracking to ^0.8.0 ([#592](https://github.com/sebastian-software/ardo/issues/592)) ([4cccaee](https://github.com/sebastian-software/ardo/commit/4cccaeeef802b328dcfcc91de17ec4599098d4f3))
+* harden generated docs and route output paths ([#593](https://github.com/sebastian-software/ardo/issues/593)) ([859cfef](https://github.com/sebastian-software/ardo/commit/859cfefba37c562f9174350cea36052714a60b94))
+* keep oxc-transform-react within plugin-react's peer range ([#595](https://github.com/sebastian-software/ardo/issues/595)) ([772f88b](https://github.com/sebastian-software/ardo/commit/772f88bfb557808906f3651e970f96fa1f16661d))
+* keep the lint budget after the oxlint update ([#594](https://github.com/sebastian-software/ardo/issues/594)) ([a41a1d8](https://github.com/sebastian-software/ardo/commit/a41a1d87c0b1c017f89e450ccf0af0ae216043b8))
+* resolve imports from nested docs packages ([#582](https://github.com/sebastian-software/ardo/issues/582)) ([92237cb](https://github.com/sebastian-software/ardo/commit/92237cb1699827e9f9e06f80920daa1974b8f53f))
+
 ## [6.9.1](https://github.com/sebastian-software/ardo/compare/ardo-v6.9.0...ardo-v6.9.1) (2026-11-23)
 
 
