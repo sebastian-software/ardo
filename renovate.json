@@ -4,6 +4,11 @@
   "prConcurrentLimit": 9,
   "packageRules": [
     {
+      "description": "@vitejs/plugin-react accepts oxc-transform-react below 0.157 as an optional peer. A newer version makes npm nest it where the plugin cannot import it, which breaks every npm-installed site. Raise this limit together with the plugin's peer range.",
+      "matchPackageNames": ["oxc-transform-react"],
+      "allowedVersions": "<0.157.0"
+    },
+    {
       "description": "Batch routine React rendering, type and UI asset updates.",
       "matchUpdateTypes": ["minor", "patch"],
       "matchPackageNames": [
