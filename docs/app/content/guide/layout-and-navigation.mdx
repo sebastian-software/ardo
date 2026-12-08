@@ -758,8 +758,7 @@ A custom shell does not include `ArdoRootLayout`'s theme bootstrap or favicons. 
 
 The shell renders on the server only, inside the page it wraps: `useArdoPage()` returns that page,
 so the shell can mark `<body>` per page, for example from a route's `handle` or a page's
-frontmatter. A site that brings all of its own CSS also sets
-[`styles: false`](/en/guide/configuration#styles):
+frontmatter:
 
 ```tsx
 import type { ReactNode } from "ardo/react"

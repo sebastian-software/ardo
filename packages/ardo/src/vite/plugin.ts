@@ -54,8 +54,6 @@ type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession" | "p
   referenceDirs: string[]
   resolvedConfig?: ResolvedConfig
   routesDir: string
-  /** `false` when the site leaves out Ardo's stylesheet. */
-  styles?: false
 }
 
 type MainPluginOptions = {
@@ -71,7 +69,6 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
     collections,
     publication,
     icons,
-    styles,
     openapi,
     routes,
     api,
@@ -91,7 +88,6 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
       ...(openapi == null ? [] : [openapi.out ?? "api"]),
     ],
     routesDir: resolveRoutesDir(process.cwd(), routesDirOption),
-    ...(styles === false ? { styles } : {}),
   }
   const plugins: Plugin[] = [
     createMainPlugin(state, {

@@ -9,7 +9,6 @@ const optionNames = {
   publication: true,
   images: true,
   icons: true,
-  styles: true,
   routesDir: true,
   title: true,
   description: true,

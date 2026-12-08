@@ -260,9 +260,6 @@ Ardo loads `ardo/ui/styles.css` for every site, after the CSS your root module i
 includes the complete UI, reset, and theme styles in the named `ardo` cascade layer. Component
 imports do not load another copy of the stylesheet, and neither does importing it yourself.
 
-A site that styles every page itself sets [`styles: false`](/en/guide/configuration#styles), and
-Ardo loads none of it.
-
 Normal unlayered app CSS takes precedence over Ardo's normal layered rules,
 regardless of stylesheet load order. You can override `.ardo-footer` directly
 without adding extra selectors. If your app uses layers, declare their order in the
