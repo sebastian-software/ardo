@@ -152,6 +152,3 @@ export function NavProvider({ children }: NavProviderProps) {
 
   return <NavContext value={contextValue}>{children}</NavContext>
 }
-
-// Export context hook for external use
-export { useNavContext }
