@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { toHtmlWithCodeRenderer } from "ferromark"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
@@ -15,6 +17,11 @@ async function render(source: string, mermaid: boolean) {
   return toHtmlWithCodeRenderer(source, hooks)
 }
 
+function mermaidCodeText(html: string) {
+  const document = new DOMParser().parseFromString(html, "text/html")
+  return document.querySelector("pre code.language-mermaid")?.textContent
+}
+
 describe("Ardo code hooks", () => {
   it("renders Mermaid fences to static SVG when markdown.mermaid is on", async () => {
     const html = await render("```mermaid\nflowchart LR\n  A --> B\n```\n", true)
@@ -28,7 +35,7 @@ describe("Ardo code hooks", () => {
     const html = await render("```mermaid\nflowchart LR\n  A --> B\n```\n", false)
 
     expect(html).not.toContain("<svg")
-    expect(html).toContain("flowchart LR")
+    expect(mermaidCodeText(html)).toContain("flowchart LR")
   })
 
   it("writes diagram colors that follow the page's color-scheme", async () => {
@@ -46,7 +53,7 @@ describe("Ardo code hooks", () => {
     )
 
     expect(html).not.toContain("<svg")
-    expect(html).toContain("A[unterminated")
+    expect(mermaidCodeText(html)).toContain("A[unterminated")
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining("guide/diagrams.md:5"),
       expect.anything()
