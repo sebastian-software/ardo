@@ -756,6 +756,33 @@ export function Layout({ children }: { children: ReactNode }) {
 A custom shell does not include `ArdoRootLayout`'s theme bootstrap or favicons. Prefer wrapping
 `ArdoRootLayout` unless the site needs full control over the document.
 
+The shell renders on the server only, inside the page it wraps: `useArdoPage()` returns that page,
+so the shell can mark `<body>` per page, for example from a route's `handle` or a page's
+frontmatter:
+
+```tsx
+import type { ReactNode } from "ardo/react"
+import { ArdoHead, ArdoScripts, useArdoPage } from "ardo/runtime"
+
+export function Layout({ children }: { children: ReactNode }) {
+  const { handle } = useArdoPage()
+  const bodyClass = (handle as { bodyClass?: string } | undefined)?.bodyClass
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <ArdoHead />
+      </head>
+      <body className={bodyClass}>
+        {children}
+        <ArdoScripts />
+      </body>
+    </html>
+  )
+}
+```
+
 A root without `ArdoRoot` renders the page with `ArdoOutlet` from `ardo/runtime`. Markdown and MDX
 pages and [publications](./publications) work there too. Ordinary Markdown pages render in a
 plain content container, without the outline, sidebar, and previous and next links of the

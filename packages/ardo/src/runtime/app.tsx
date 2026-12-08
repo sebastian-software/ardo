@@ -22,6 +22,22 @@ import {
 export function ArdoPageTree({ config, page, root }: ArdoAppProps) {
   const keepsRoot = page.error == null || isArdoNotFound(page.error)
   const Root = keepsRoot ? (root.default ?? DefaultRoot) : page.component
+  return (
+    <ArdoPageScope config={config} page={page}>
+      <Root />
+    </ArdoPageScope>
+  )
+}
+
+/**
+ * The site config and the current page for everything inside: the page tree, and on the server
+ * also the root's `Layout`, so the HTML shell can read the page it wraps.
+ */
+export function ArdoPageScope({
+  config,
+  page,
+  children,
+}: Omit<ArdoAppProps, "root"> & { children: ReactNode }) {
   const tree = (
     <ArdoPageProvider
       base={page.data.base}
@@ -32,7 +48,7 @@ export function ArdoPageTree({ config, page, root }: ArdoAppProps) {
       path={page.data.path}
       source={page.source}
     >
-      <Root />
+      {children}
     </ArdoPageProvider>
   )
   return config == null ? tree : <ArdoConfigProvider config={config}>{tree}</ArdoConfigProvider>

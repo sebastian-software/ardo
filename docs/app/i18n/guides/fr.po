@@ -10564,6 +10564,17 @@ msgstr ""
 "Ces variantes existent aussi comme <0>alertes GitHub</0> en Markdown simple."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The shell renders on the server only, inside the page it wraps: <0/> returns "
+"that page, so the shell can mark <1/> per page, for example from a route's "
+"<2/> or a page's frontmatter:"
+msgstr ""
+"Le shell n’est rendu que sur le serveur, dans le contexte de la page qu’il"
+" enveloppe : <0/> renvoie cette page, si bien que le shell peut marquer <1/> "
+"page par page, par exemple à partir du <2/> d’une route ou du frontmatter "
+"d’une page :"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
 msgid "The sidebar items of the current section."
 msgstr "Éléments de navigation de la section courante."
 

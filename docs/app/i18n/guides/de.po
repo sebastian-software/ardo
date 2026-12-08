@@ -10573,6 +10573,16 @@ msgstr ""
 "Dieselben Varianten gibt es als <0>GitHub-Hinweise</0> in reinem Markdown."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The shell renders on the server only, inside the page it wraps: <0/> returns "
+"that page, so the shell can mark <1/> per page, for example from a route's "
+"<2/> or a page's frontmatter:"
+msgstr ""
+"Die Hülle wird nur auf dem Server gerendert, innerhalb der Seite, die sie "
+"umgibt: <0/> liefert diese Seite, also kann die Hülle <1/> pro Seite "
+"markieren, etwa aus dem <2/> einer Route oder dem Frontmatter einer Seite:"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
 msgid "The sidebar items of the current section."
 msgstr "Seitenleisteneinträge des aktuellen Abschnitts."
 

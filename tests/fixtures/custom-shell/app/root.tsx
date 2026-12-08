@@ -2,8 +2,9 @@ import type { ReactNode } from "ardo/react"
 import { ArdoHead, ArdoOutlet, ArdoScripts, useArdoPage } from "ardo/runtime"
 
 // The fully custom shell from the layout guide: Ardo renders the head, the page, and the client
-// entry, and nothing else of its documentation frame.
+// entry, and nothing else of its documentation frame. The shell reads the page it wraps.
 export function Layout({ children }: { children: ReactNode }) {
+  const { path } = useArdoPage()
   return (
     <html lang="en">
       <head>
@@ -11,7 +12,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <ArdoHead />
       </head>
-      <body>
+      <body data-page={path}>
         {children}
         <ArdoScripts />
       </body>

@@ -33,6 +33,12 @@ describe("Markdown and publications in a custom shell", () => {
     expect(read("guide/getting-started/index.html")).toContain("ardo-markdown")
   })
 
+  it("renders the shell inside the page it wraps", () => {
+    expect(read("index.html")).toContain('<body data-page="/">')
+    expect(read("notes/index.html")).toContain('<body data-page="/notes">')
+    expect(read("news/hello/index.html")).toContain('<body data-page="/news/hello">')
+  })
+
   it("prerenders a Markdown post with Ardo's frame, tag links, and feed links", () => {
     const post = read("news/hello/index.html")
     expect(post).toContain('<main data-shell="custom">')
