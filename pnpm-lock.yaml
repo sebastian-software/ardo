@@ -297,14 +297,14 @@ importers:
         specifier: ^5.3.0
         version: 5.3.1
       '@palamedes/core':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: ^2.4.0
+        version: 2.4.0
       '@palamedes/react':
-        specifier: ^2.2.0
-        version: 2.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^2.4.0
+        version: 2.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@palamedes/runtime':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: ^2.4.0
+        version: 2.4.0
       ardo:
         specifier: workspace:*
         version: link:../packages/ardo
@@ -319,14 +319,14 @@ importers:
         specifier: ^0.11.0
         version: 0.11.0
       '@palamedes/cli':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: ^2.4.0
+        version: 2.4.0
       '@palamedes/core-node':
-        specifier: ^2.2.0
-        version: 2.2.0
+        specifier: ^2.4.0
+        version: 2.4.0
       '@palamedes/vite-plugin':
-        specifier: ^2.2.0
-        version: 2.2.0(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: ^2.4.0
+        version: 2.4.0(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
@@ -392,8 +392,8 @@ importers:
         specifier: ^6.2.1
         version: 6.3.1(oxc-transform-react@0.156.0)(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       ferrolink:
-        specifier: ^0.2.2
-        version: 0.2.3(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: ^0.2.4
+        version: 0.2.4(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       ferromark:
         specifier: ^4.1.0
         version: 4.1.0
@@ -1227,54 +1227,54 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ferrolink/darwin-arm64@0.2.3':
-    resolution: {integrity: sha512-/wDsJlXbIpP2Fk7hUhiZJ7kD/4dqHnUgZLWgk+ELBlM5kijnz3H/LGOrKzjFDJGp+OC8yqQ+c8nm0Q99VA4W+g==}
+  '@ferrolink/darwin-arm64@0.2.4':
+    resolution: {integrity: sha512-DuUGuWF06iCjFcMUelZxsN+GMrpc2uE4IfKk1qu94NpRJvppPpdVH/W3Su4Lt3zKaqB+CdLbj8UwqoP0vLqcpw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
 
-  '@ferrolink/darwin-x64@0.2.3':
-    resolution: {integrity: sha512-7YzO03X0x32RqHFhmjLwG1PjAmCxMbLmjRQvAq221grsCmNxpDbISP4feKJoSf58R85e22CZKRyg9Ej4SYv2ew==}
+  '@ferrolink/darwin-x64@0.2.4':
+    resolution: {integrity: sha512-WAVnCqai5pqzu0uWQmGFoYL47ufiNfLS0OQR2dxxr9VlNP+tLKG0kryp/nYTBGmFDNfPJfDyx3cI+PGB7hf1xQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
 
-  '@ferrolink/linux-arm64-gnu@0.2.3':
-    resolution: {integrity: sha512-mgxLBkHIIr1lYT1WRWTprHY0p4Jc4a4xdvoC9x4D3qqvWv0ujYusq1+PiE0oF4uUcRjG78JtJ8DSHtZDbolh7Q==}
+  '@ferrolink/linux-arm64-gnu@0.2.4':
+    resolution: {integrity: sha512-SXll+8ldCWnf3HG5cEPl8BDaes+PUcsATQ3QH895LBF3431ZJkX4GsIe/fz4/t0OuGi1QQU6epIMG2ggy99/2w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@ferrolink/linux-arm64-musl@0.2.3':
-    resolution: {integrity: sha512-9as/ZVfERfoYCDoz9fUTO7pi5r6K5ymJ9RNOfBq9VWfz7VkEkWDujlJsBj7QJgYAnijUJ6gM4ldxTjaTQlRGyg==}
+  '@ferrolink/linux-arm64-musl@0.2.4':
+    resolution: {integrity: sha512-l4iFC4rsuKRq/YiAyTkw66S58tOCEoJX9mnUSNMcydpdA8SmXo0SoX7onTGrTn7fY/AFpGKcydASZj7PPSIAxw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@ferrolink/linux-x64-gnu@0.2.3':
-    resolution: {integrity: sha512-l2hnDoxxVwEfjY5l0VmzL2NA4um9CeV4C4si3IPNHDdAIYS+cyJKgijokXj53ORwjNzisAGZjjQuKPgxMfdylQ==}
+  '@ferrolink/linux-x64-gnu@0.2.4':
+    resolution: {integrity: sha512-QIUiPq3ahPGNhwxDjAYTRJJ6XtE6UdgHkBgjgg6klQsgq7GbktePxz+otQcxHg4sGV+GPPzGI/TsvXo2ksvy2w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@ferrolink/linux-x64-musl@0.2.3':
-    resolution: {integrity: sha512-sUtvJOZvzr24JBTVKpUbAz1yZNzOpKJSnxwdeoIF8q15SR9okIXcLfcL764AayTimBMLMy/DUEbgSSLcgqkxwg==}
+  '@ferrolink/linux-x64-musl@0.2.4':
+    resolution: {integrity: sha512-oiB0KWZQAvG/sMGXnixPKgKfMvCDt8iiS5GECSEGNaF+cIVY2OXD5ky58gdLgzEjJ4FtgPPT+7mirqMkX2O03w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@ferrolink/win32-arm64-msvc@0.2.3':
-    resolution: {integrity: sha512-88KTMFqznQiDqVjsvWnZtPrVZn4ldm7a6U+umAkHIafxtKrfECRX0OeRdUVAa1OhwoekcWJME6rk6T0mYaWbnA==}
+  '@ferrolink/win32-arm64-msvc@0.2.4':
+    resolution: {integrity: sha512-vGrVM2UPlhJdxE/jpsq7TEjI3Ju699+Bj8tMLUjl756GFqv9cGpT3wO8/T0Biozp6knfg9cc5+NiLTGeJmNS7A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
 
-  '@ferrolink/win32-x64-msvc@0.2.3':
-    resolution: {integrity: sha512-+Br+Yc9MQhmIt/kK+ApUAl/nZgpY62V0g8aJTuMQRuzGzWAR6iIVjIbRDPtcCxlwy0HEMBqvJINm7w+JsTFFuw==}
+  '@ferrolink/win32-x64-msvc@0.2.4':
+    resolution: {integrity: sha512-u3R9/UMZ8+3U5fvCNxaoD/YkfSqvNAM82ZyP0gsJT0uj44TmoV/KuVMUQYI3gxaHU6xkOfELP70d0qnaZLiUFQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -2048,120 +2048,120 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@palamedes/cli-darwin-arm64@2.2.0':
-    resolution: {integrity: sha512-DeaaWfbf7MoAyyDobu7yDv5zxyMuJT1KAo+P0b4Tzt2zY+EjEll/lzLvjVVSiEcE0RIrcLKS5rmSOzT7LDGdVA==}
+  '@palamedes/cli-darwin-arm64@2.4.0':
+    resolution: {integrity: sha512-LE6Fr2a+5qFKizqjO1vhuBp9kSYZ6dtKQXJmEXqnT2IIKhd8gVwhUnW1iA5Xw7bKD2FFk+kdwFghfRqwW6JINA==}
     cpu: [arm64]
     os: [darwin]
     hasBin: true
 
-  '@palamedes/cli-linux-arm64-gnu@2.2.0':
-    resolution: {integrity: sha512-UC7daLiJhCtt/KeYBCNNuNesL1faHmfTz2DIoecUwiazg4waJNvWCyjj88eqaTxPLWVnNIjsYdUSmCHYlqx+dg==}
+  '@palamedes/cli-linux-arm64-gnu@2.4.0':
+    resolution: {integrity: sha512-ThrFrmaWqLM/yLGLvA1J9vurx2JheRUsihVicIymHsIi1HTRNCCoPxNPuoM5qQ9ykSttjKh1Sjpcs+rO1EQZUQ==}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
     hasBin: true
 
-  '@palamedes/cli-linux-arm64-musl@2.2.0':
-    resolution: {integrity: sha512-ReGYUXKUvaoSeuHhdfAm9S+riaYZcxYAOFppuKVfUnVkWBkuigioOIRQSZeeu4HFXYur6GVpLKpOQ3zE2+tfUg==}
+  '@palamedes/cli-linux-arm64-musl@2.4.0':
+    resolution: {integrity: sha512-ZRnCaFQoXboytB/3LdZf/dMsTNr+vz/cMM+G499MPSN2PY0+L8EHzjsF2Qgg2/ATRS9FT7hQwXg1DsoUpy8kwg==}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
     hasBin: true
 
-  '@palamedes/cli-linux-x64-gnu@2.2.0':
-    resolution: {integrity: sha512-/99Z4xwYa/qpqIcuUPZjvfLNt/zCCYkhWKPSSFV3gHjTGzNnD3UohPTqOIL6+2xLLPhg3ogdnanLTOgT0KVZ8Q==}
+  '@palamedes/cli-linux-x64-gnu@2.4.0':
+    resolution: {integrity: sha512-ybRkToyEFCTOHTRUVmXgwDrfH2NdUDNvETA2d52TC0lRsCdHN/M1XbeiUi53vW56ryI89lDJYdekQhF7Dq+YfA==}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
     hasBin: true
 
-  '@palamedes/cli-linux-x64-musl@2.2.0':
-    resolution: {integrity: sha512-S2WRZh96VOefXfO8BZdTFDJ6+XRkl1kmZgJCVSHVT0runMXQBGzndrac2aHoecQ/70y+ADFJjxkW2rTRWpfp3A==}
+  '@palamedes/cli-linux-x64-musl@2.4.0':
+    resolution: {integrity: sha512-naBMh8Xn9iD8wDObM+JMHzETDxGVsh4KoXpqVPU8VNkTSPKInngV9ea4yoKeFX/smk1wqC0AtANlPel6+hufFw==}
     cpu: [x64]
     os: [linux]
     libc: [musl]
     hasBin: true
 
-  '@palamedes/cli-win32-x64-msvc@2.2.0':
-    resolution: {integrity: sha512-zRk5Jm2L2w81QklwTCMfHu4/0xU7eX2sV0ga8VDR/SF0dVxjUl2fKyrZ7ucBkqm6iobfVWDPGXWE2xFIbKCBtA==}
+  '@palamedes/cli-win32-x64-msvc@2.4.0':
+    resolution: {integrity: sha512-5zQFyyQyh3iTKdR6jQgPeti0+sb8/XkiB68YVCi6VTd5Y7rEeueBP03m5tFALpipcE4EO69fhinSAizu620jjw==}
     cpu: [x64]
     os: [win32]
     hasBin: true
 
-  '@palamedes/cli@2.2.0':
-    resolution: {integrity: sha512-g/LZIV/0HbgR/n0BGdtsHOlNTbxH3iCFeoWboMK8j2JWVLNTz2TT9V3b7XroMaPkKKyRxkx7ThcxSXhWNaMJAA==}
+  '@palamedes/cli@2.4.0':
+    resolution: {integrity: sha512-juCDBfyvDDR633MfnPWLL4D3vq+Jrh2G0D8R20kKoVaQiT0tFIGu0kSR3vEkg5Rkh+aZquEffK/cmGbrl34+gw==}
     engines: {node: '>=24.3.0'}
     hasBin: true
 
-  '@palamedes/config@2.2.0':
-    resolution: {integrity: sha512-0t46YRnaiVCEijmZLmq8lmZ8Bp/P3FLUWk82fkmCJV1aywxQMRCT/AzGqU671v3NKyoNgU/VGf4yFhinBqBeaw==}
+  '@palamedes/config@2.4.0':
+    resolution: {integrity: sha512-1QSNuMGEr7rS9WGuOvMEKqzRSEwpt1AW++L/93BdoIIo+LCy6TNG3dF6kxk5RQO6dfR4zOpM4QcmQw5WMltajg==}
     engines: {node: '>=24.3.0'}
 
-  '@palamedes/core-node-darwin-arm64@2.2.0':
-    resolution: {integrity: sha512-ytVIMCDOFggmYXyahM1j9d8naXi9VI4tw+pIfhcsdcGoZKFjbzhnG5NdsLy5gNMfkwvdNqCgKQmXRpRrLog55Q==}
+  '@palamedes/core-node-darwin-arm64@2.4.0':
+    resolution: {integrity: sha512-4uRXOoGVyikmi8F83dWqj966VLhx+O4MhKh5AmEiU68JAzhMaCpvhWAXSOmB4v7J6DW0v4HVKClCs6uPI8HLmw==}
     engines: {node: '>=24.3.0'}
     cpu: [arm64]
     os: [darwin]
 
-  '@palamedes/core-node-linux-arm64-gnu@2.2.0':
-    resolution: {integrity: sha512-lhZXQAQuF/G8r1GlSeVqurGZ3M3Tc7AIOKB5P1ysM4oFDyF1Keo/taiVGJ45bI7lANkNaUzMAiRsufvFGdcm6Q==}
+  '@palamedes/core-node-linux-arm64-gnu@2.4.0':
+    resolution: {integrity: sha512-ZC7u1pZMgqjXuJgqOrgNxtB+bY+qDrJA0nHcs6ZlYRHP8UWtZHREu7zrNKjQY0ZcUVwTX2MSrojSfZK++Mz9wA==}
     engines: {node: '>=24.3.0'}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@palamedes/core-node-linux-arm64-musl@2.2.0':
-    resolution: {integrity: sha512-NxwIWjX24oHa3I/BIo9j5Fq+ppNZmevHB+Q65zyLVS2iDVzj9at1rDChCWV9sejiM1HGQiVuAEYCRq9Y+fdl1Q==}
+  '@palamedes/core-node-linux-arm64-musl@2.4.0':
+    resolution: {integrity: sha512-4CVC7Wq2iPuaMcQDiL99EkTxebsQDzJm7bzRJj40aNIuCyuzOQSjP06hPLga6doFOA1UTXhvTtW2pk7e3scMaw==}
     engines: {node: '>=24.3.0'}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@palamedes/core-node-linux-x64-gnu@2.2.0':
-    resolution: {integrity: sha512-Zm9j5Fe4Enuc4vM6K2+4/RIj31sU/TAHksW/sSpPJZ+F91HGZ5YXLC7mj1y8YPH6qJ+UNxc7W0MS1niCrvcgmA==}
+  '@palamedes/core-node-linux-x64-gnu@2.4.0':
+    resolution: {integrity: sha512-CLDY/woEwQ0uIx4UPlg16ggn6wIrjZxmQ293WZzBIKNIj2UHNn9DytOXXx60J0DS8yHKqDoJnsL4TwZHos6PiQ==}
     engines: {node: '>=24.3.0'}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@palamedes/core-node-linux-x64-musl@2.2.0':
-    resolution: {integrity: sha512-nB4F89nkdWj4OCJ/CyTlIGdQbUYmV212v5LyZG5Vbp1lyiVvEF9MhTDhUXuOk6wL1PBqfvQrvOjME0VhJ497Bw==}
+  '@palamedes/core-node-linux-x64-musl@2.4.0':
+    resolution: {integrity: sha512-MLFMauQd1MkLd3+03oyN+FRS7YKCyXpEqp4bOaHIEFZVL8VqbErpo5j6JwcvkfPNwKauFm3L2tVXyq2sgr6Y8A==}
     engines: {node: '>=24.3.0'}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@palamedes/core-node-win32-x64-msvc@2.2.0':
-    resolution: {integrity: sha512-WcjC/Xl2RVBqpg8LvVHv4XPMNajq1nmku1wdi78O0sKCS6rMuostSS1T0D7jRCsRrbXnvmiAVKM8kBQc4pqSPg==}
+  '@palamedes/core-node-win32-x64-msvc@2.4.0':
+    resolution: {integrity: sha512-33TmjhxNsPSA2A04neesSMDaO8/q9p6NfA0lu8vXLDoyqzcdgXdGlWtBwBhlbEVkLvwyFTUpPjYmC1IP5quQKg==}
     engines: {node: '>=24.3.0'}
     cpu: [x64]
     os: [win32]
 
-  '@palamedes/core-node@2.2.0':
-    resolution: {integrity: sha512-mWdX+5FmHDnq73zVyrTCV4HX50Z8Lioa4IZDlKizIOsKQhQuZHjH6wPcJfiTlf893Ugq/wp9S/TQfsoTo6ZyJQ==}
+  '@palamedes/core-node@2.4.0':
+    resolution: {integrity: sha512-JO0dhuPC3RjtrpC5OGSWwJoRvAAcj+MHq/VueYeL5QWc4R/DkUs7eTj9aoEoSWJ4xqhWmA5b57OjolqkRWFdzA==}
     engines: {node: '>=24.3.0'}
 
-  '@palamedes/core@2.2.0':
-    resolution: {integrity: sha512-/etOnJprO8u3dibi/KY3yt0M0Pnfa5cexY/vY9fn9V6yM4hsocad/EKomCwt6+KxAXh5e+sqaV+/f2Kr4mp5Tg==}
+  '@palamedes/core@2.4.0':
+    resolution: {integrity: sha512-Jfe78S4+8HZi6BKHZqaYItxdpPpC2Rhs9+HarWa9/7vFaynMg/2TvWb3hWefB8dDgGFxmHJwxCgFd8zesqw6Wg==}
     engines: {node: '>=24.3.0'}
 
-  '@palamedes/react@2.2.0':
-    resolution: {integrity: sha512-r0oB63UL90GpWCi1tQ2C6kXovxP98Zaz/VBge1X+ENSPOgsy9cFnu8FYe1ggfpi6vHmOCoi7XocoH0Zs9KlUGg==}
+  '@palamedes/react@2.4.0':
+    resolution: {integrity: sha512-juqOqwbgAKaJefI7KF/nl9+aKukwJED7NfKrDnVugK/qin8IrL2biM31E9UVLCUWpnGAFUedfZuy7z5HwSTpxQ==}
     engines: {node: '>=24.3.0'}
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
 
-  '@palamedes/runtime@2.2.0':
-    resolution: {integrity: sha512-ONhVZaoW/9UmPMNm2R+VAH73QVPop+QGNol+M7sHlqErJw9JSNxswwzHwJ+T2LVoQc4IG+LSNOzxWxng9pSXdw==}
+  '@palamedes/runtime@2.4.0':
+    resolution: {integrity: sha512-nJ1lmnkd8abocphlZ6TjhZHV3HflnO43NeRUBeWzHuH9BJJvO4KZnYhhiSrDitHJmpwhFX5r4u0We8S8xGXJTQ==}
     engines: {node: '>=24.3.0'}
 
-  '@palamedes/transform@2.2.0':
-    resolution: {integrity: sha512-uod+Jhd87NtzRfY7feRZGMRMZED7reznNpZh8X3P3sMWgcdnQ1vRIb/7tOJvuqPg3T0BzkivLDKGYxB8dSQWoA==}
+  '@palamedes/transform@2.4.0':
+    resolution: {integrity: sha512-LkJq8Bm3243PXxx41XotXcfa9Q4+C5HuIq52mdVrqsT0S64b7tvYb3C9sZRjMvCYsaj1ND3i87sfY53iv7Lh8g==}
     engines: {node: '>=24.3.0'}
 
-  '@palamedes/vite-plugin@2.2.0':
-    resolution: {integrity: sha512-GzJ+jrr2n4uOAWdMR4FEMdUae4wogVq5a9wtXxQtzZGZBNtuEvxsoARHusX71L6mTPSO9RsbzfYjCY4B+Y6LQw==}
+  '@palamedes/vite-plugin@2.4.0':
+    resolution: {integrity: sha512-K9JfKMaOacQZj0SRXaAbYuhTRi8TO41M+oeszNxuft4jwSXusCFz40q3fwKPSGgs7oMRXhdp01hX08HgzRKqJw==}
     engines: {node: '>=24.3.0'}
     peerDependencies:
       vite: ^8.3.5
@@ -3669,6 +3669,10 @@ packages:
     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
     engines: {node: '>=0.12'}
 
+  entities@8.1.0:
+    resolution: {integrity: sha512-kxL7msIffSuh9aaFAMD7rxAIuTRMAHMeBtgHW2yUdWw732ZNh4MehkF2gdjvtdmikkaIP9bFDDJOPlsvm7avrA==}
+    engines: {node: '>=20.19.0'}
+
   entities@9.0.0:
     resolution: {integrity: sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==}
     engines: {node: '>=20.19.0'}
@@ -4088,8 +4092,8 @@ packages:
       picomatch:
         optional: true
 
-  ferrolink@0.2.3:
-    resolution: {integrity: sha512-cbs+/wIMbjUCP3XR61nnlurjD3+YClkRRHLTF997QyodOCaL6Axs71IoOiHU+odh6u4CIWkmXDIHVTpSzgUYLA==}
+  ferrolink@0.2.4:
+    resolution: {integrity: sha512-GCc8BOvoIB/4QmhZFJwzWVboZSMVUxFMSPwFqm/eRqyZseLrUQezzEwFM0AD+POt76UT2MpKwvtVAQSNtF2+8g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
       vite: ^8.3.5
@@ -5104,6 +5108,9 @@ packages:
 
   parse5-parser-stream@8.1.1:
     resolution: {integrity: sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==}
+
+  parse5@8.0.1:
+    resolution: {integrity: sha512-z1e/HMG90obSGeidlli3hj7cbocou0/wa5HacvI3ASx34PecNjNQeaHNo5WIZpWofN9kgkqV1q5YvXe3F0FoPw==}
 
   parse5@8.1.1:
     resolution: {integrity: sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==}
@@ -6645,28 +6652,28 @@ snapshots:
   '@ferriki/win32-x64-msvc@1.4.2':
     optional: true
 
-  '@ferrolink/darwin-arm64@0.2.3':
+  '@ferrolink/darwin-arm64@0.2.4':
     optional: true
 
-  '@ferrolink/darwin-x64@0.2.3':
+  '@ferrolink/darwin-x64@0.2.4':
     optional: true
 
-  '@ferrolink/linux-arm64-gnu@0.2.3':
+  '@ferrolink/linux-arm64-gnu@0.2.4':
     optional: true
 
-  '@ferrolink/linux-arm64-musl@0.2.3':
+  '@ferrolink/linux-arm64-musl@0.2.4':
     optional: true
 
-  '@ferrolink/linux-x64-gnu@0.2.3':
+  '@ferrolink/linux-x64-gnu@0.2.4':
     optional: true
 
-  '@ferrolink/linux-x64-musl@0.2.3':
+  '@ferrolink/linux-x64-musl@0.2.4':
     optional: true
 
-  '@ferrolink/win32-arm64-msvc@0.2.3':
+  '@ferrolink/win32-arm64-msvc@0.2.4':
     optional: true
 
-  '@ferrolink/win32-x64-msvc@0.2.3':
+  '@ferrolink/win32-x64-msvc@0.2.4':
     optional: true
 
   '@fontsource-variable/bricolage-grotesque@5.3.1': {}
@@ -7131,92 +7138,93 @@ snapshots:
   '@oxlint/binding-win32-x64-msvc@1.97.0':
     optional: true
 
-  '@palamedes/cli-darwin-arm64@2.2.0':
+  '@palamedes/cli-darwin-arm64@2.4.0':
     optional: true
 
-  '@palamedes/cli-linux-arm64-gnu@2.2.0':
+  '@palamedes/cli-linux-arm64-gnu@2.4.0':
     optional: true
 
-  '@palamedes/cli-linux-arm64-musl@2.2.0':
+  '@palamedes/cli-linux-arm64-musl@2.4.0':
     optional: true
 
-  '@palamedes/cli-linux-x64-gnu@2.2.0':
+  '@palamedes/cli-linux-x64-gnu@2.4.0':
     optional: true
 
-  '@palamedes/cli-linux-x64-musl@2.2.0':
+  '@palamedes/cli-linux-x64-musl@2.4.0':
     optional: true
 
-  '@palamedes/cli-win32-x64-msvc@2.2.0':
+  '@palamedes/cli-win32-x64-msvc@2.4.0':
     optional: true
 
-  '@palamedes/cli@2.2.0':
+  '@palamedes/cli@2.4.0':
     optionalDependencies:
-      '@palamedes/cli-darwin-arm64': 2.2.0
-      '@palamedes/cli-linux-arm64-gnu': 2.2.0
-      '@palamedes/cli-linux-arm64-musl': 2.2.0
-      '@palamedes/cli-linux-x64-gnu': 2.2.0
-      '@palamedes/cli-linux-x64-musl': 2.2.0
-      '@palamedes/cli-win32-x64-msvc': 2.2.0
+      '@palamedes/cli-darwin-arm64': 2.4.0
+      '@palamedes/cli-linux-arm64-gnu': 2.4.0
+      '@palamedes/cli-linux-arm64-musl': 2.4.0
+      '@palamedes/cli-linux-x64-gnu': 2.4.0
+      '@palamedes/cli-linux-x64-musl': 2.4.0
+      '@palamedes/cli-win32-x64-msvc': 2.4.0
 
-  '@palamedes/config@2.2.0':
+  '@palamedes/config@2.4.0':
     dependencies:
       jiti: 2.7.0
       picomatch: 4.0.7
       smol-toml: 1.9.1
       yaml: 2.9.1
 
-  '@palamedes/core-node-darwin-arm64@2.2.0':
+  '@palamedes/core-node-darwin-arm64@2.4.0':
     optional: true
 
-  '@palamedes/core-node-linux-arm64-gnu@2.2.0':
+  '@palamedes/core-node-linux-arm64-gnu@2.4.0':
     optional: true
 
-  '@palamedes/core-node-linux-arm64-musl@2.2.0':
+  '@palamedes/core-node-linux-arm64-musl@2.4.0':
     optional: true
 
-  '@palamedes/core-node-linux-x64-gnu@2.2.0':
+  '@palamedes/core-node-linux-x64-gnu@2.4.0':
     optional: true
 
-  '@palamedes/core-node-linux-x64-musl@2.2.0':
+  '@palamedes/core-node-linux-x64-musl@2.4.0':
     optional: true
 
-  '@palamedes/core-node-win32-x64-msvc@2.2.0':
+  '@palamedes/core-node-win32-x64-msvc@2.4.0':
     optional: true
 
-  '@palamedes/core-node@2.2.0':
+  '@palamedes/core-node@2.4.0':
     optionalDependencies:
-      '@palamedes/core-node-darwin-arm64': 2.2.0
-      '@palamedes/core-node-linux-arm64-gnu': 2.2.0
-      '@palamedes/core-node-linux-arm64-musl': 2.2.0
-      '@palamedes/core-node-linux-x64-gnu': 2.2.0
-      '@palamedes/core-node-linux-x64-musl': 2.2.0
-      '@palamedes/core-node-win32-x64-msvc': 2.2.0
+      '@palamedes/core-node-darwin-arm64': 2.4.0
+      '@palamedes/core-node-linux-arm64-gnu': 2.4.0
+      '@palamedes/core-node-linux-arm64-musl': 2.4.0
+      '@palamedes/core-node-linux-x64-gnu': 2.4.0
+      '@palamedes/core-node-linux-x64-musl': 2.4.0
+      '@palamedes/core-node-win32-x64-msvc': 2.4.0
 
-  '@palamedes/core@2.2.0': {}
+  '@palamedes/core@2.4.0': {}
 
-  '@palamedes/react@2.2.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@palamedes/react@2.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@palamedes/core': 2.2.0
-      '@palamedes/runtime': 2.2.0
+      '@palamedes/core': 2.4.0
+      '@palamedes/runtime': 2.4.0
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@palamedes/runtime@2.2.0':
+  '@palamedes/runtime@2.4.0':
     dependencies:
-      '@palamedes/core': 2.2.0
+      '@palamedes/core': 2.4.0
 
-  '@palamedes/transform@2.2.0':
+  '@palamedes/transform@2.4.0':
     dependencies:
-      '@palamedes/core-node': 2.2.0
-      '@palamedes/runtime': 2.2.0
+      '@palamedes/core-node': 2.4.0
+      '@palamedes/runtime': 2.4.0
 
-  '@palamedes/vite-plugin@2.2.0(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@palamedes/vite-plugin@2.4.0(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
-      '@palamedes/config': 2.2.0
-      '@palamedes/core': 2.2.0
-      '@palamedes/core-node': 2.2.0
-      '@palamedes/runtime': 2.2.0
-      '@palamedes/transform': 2.2.0
+      '@palamedes/config': 2.4.0
+      '@palamedes/core': 2.4.0
+      '@palamedes/core-node': 2.4.0
+      '@palamedes/runtime': 2.4.0
+      '@palamedes/transform': 2.4.0
+      parse5: 8.0.1
       vite: 8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@pkgjs/parseargs@0.11.0':
@@ -8490,6 +8498,8 @@ snapshots:
 
   entities@4.5.0: {}
 
+  entities@8.1.0: {}
+
   entities@9.0.0: {}
 
   env-paths@4.0.0:
@@ -9098,16 +9108,16 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  ferrolink@0.2.3(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  ferrolink@0.2.4(vite@8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     optionalDependencies:
-      '@ferrolink/darwin-arm64': 0.2.3
-      '@ferrolink/darwin-x64': 0.2.3
-      '@ferrolink/linux-arm64-gnu': 0.2.3
-      '@ferrolink/linux-arm64-musl': 0.2.3
-      '@ferrolink/linux-x64-gnu': 0.2.3
-      '@ferrolink/linux-x64-musl': 0.2.3
-      '@ferrolink/win32-arm64-msvc': 0.2.3
-      '@ferrolink/win32-x64-msvc': 0.2.3
+      '@ferrolink/darwin-arm64': 0.2.4
+      '@ferrolink/darwin-x64': 0.2.4
+      '@ferrolink/linux-arm64-gnu': 0.2.4
+      '@ferrolink/linux-arm64-musl': 0.2.4
+      '@ferrolink/linux-x64-gnu': 0.2.4
+      '@ferrolink/linux-x64-musl': 0.2.4
+      '@ferrolink/win32-arm64-msvc': 0.2.4
+      '@ferrolink/win32-x64-msvc': 0.2.4
       vite: 8.3.5(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   ferromark-darwin-arm64@4.1.0:
@@ -10347,6 +10357,10 @@ snapshots:
   parse5-parser-stream@8.1.1:
     dependencies:
       parse5: 8.1.1
+
+  parse5@8.0.1:
+    dependencies:
+      entities: 8.1.0
 
   parse5@8.1.1:
     dependencies:
