@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.10.1](https://github.com/sebastian-software/ardo/compare/ardo-v6.10.0...ardo-v6.10.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* require Ferrolink 0.2.4 and update Palamedes ([#602](https://github.com/sebastian-software/ardo/issues/602)) ([e41af06](https://github.com/sebastian-software/ardo/commit/e41af062e7274bc7ee9f1dc199d8b3291b8c6974))
+
 ## [6.10.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.9.1...ardo-v6.10.0) (2026-12-08)
 
 
