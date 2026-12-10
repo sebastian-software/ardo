@@ -12120,6 +12120,18 @@ msgstr ""
 "When enabled, Ardo always includes the locale in canonical public URLs. With "
 "versioning active, the version segment comes first:"
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"When entry points export different declarations under the same name, a type "
+"name links to the declaration from the same file, then to the one from the "
+"same entry point. A name that neither decides stays unlinked, and Ardo reports"
+" it as a diagnostic."
+msgstr ""
+"When entry points export different declarations under the same name, a type "
+"name links to the declaration from the same file, then to the one from the "
+"same entry point. A name that neither decides stays unlinked, and Ardo reports"
+" it as a diagnostic."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "When migrating a project, move options from <0/> into <1/> before removing the"

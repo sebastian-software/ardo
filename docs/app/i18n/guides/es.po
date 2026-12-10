@@ -12064,6 +12064,18 @@ msgstr ""
 "Ardo siempre incluye el idioma en las URL canónicas públicas. Con "
 "versionado, el segmento de versión va primero:"
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"When entry points export different declarations under the same name, a type "
+"name links to the declaration from the same file, then to the one from the "
+"same entry point. A name that neither decides stays unlinked, and Ardo reports"
+" it as a diagnostic."
+msgstr ""
+"Cuando varios puntos de entrada exportan declaraciones distintas con el mismo "
+"nombre, un nombre de tipo enlaza con la declaración del mismo archivo y, si "
+"no, con la del mismo punto de entrada. Un nombre que ninguno de los dos decide"
+" queda sin enlace, y Ardo lo informa como diagnóstico."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "When migrating a project, move options from <0/> into <1/> before removing the"
