@@ -361,6 +361,14 @@ msgstr ""
 "générés et les commandes pour l’exécuter dans le dépôt Ardo ou "
 "indépendamment."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"<0/> is the project directory and defaults to the current directory. Every "
+"command accepts <1/> (<2/>) and prints its options."
+msgstr ""
+"<0/> est le répertoire du projet, par défaut le répertoire courant. Chaque "
+"commande accepte <1/> (<2/>) et affiche alors ses options."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "<0/> knows the <1/>, <2/>, <3/>, <4/>, <5/>, and <6/> icons."
 msgstr "<0/> connaît les icônes <1/>, <2/>, <3/>, <4/>, <5/> et <6/>."
@@ -718,7 +726,7 @@ msgid ""
 "<5/>, and <6/>. Its findings are warnings, and only rules that <7><8/></7> "
 "raises to <9/> make it exit with 1. Pages opt out with <10><11/></10>. Both "
 "commands print text by default, accept <12/> for an array of <13/>, and accept"
-" <14/>."
+" <14/> to load a specific Vite config file."
 msgstr ""
 "<0/> vérifie la version de Node.js, la configuration du projet et le "
 "frontmatter de chaque page, sans build. Son code de sortie vaut 1 lorsqu’un "
@@ -728,7 +736,28 @@ msgstr ""
 "échouer la commande avec le code 1. Les pages désactivent des règles avec "
 "<10><11/></10> dans leur frontmatter. Les deux commandes affichent du texte "
 "par défaut et acceptent <12/> pour un tableau d’objets <13/>, ainsi que "
-"<14/>."
+"<14/> pour charger un fichier de configuration Vite précis."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "<0/> validates the Node.js version, the project config, and every page's "
+#~ "frontmatter without building. Its exit code is 1 when a finding is an error. "
+#~ "<1/> reports authoring rules for Markdown and MDX pages: <2/>, <3/>, <4/>, "
+#~ "<5/>, and <6/>. Its findings are warnings, and only rules that <7><8/></7> "
+#~ "raises to <9/> make it exit with 1. Pages opt out with <10><11/></10>. Both "
+#~ "commands print text by default, accept <12/> for an array of <13/>, and accept"
+#~ " <14/>."
+#~ msgstr ""
+#~ "<0/> vérifie la version de Node.js, la configuration du projet et le "
+#~ "frontmatter de chaque page, sans build. Son code de sortie vaut 1 lorsqu’un "
+#~ "constat est une erreur. <1/> signale les règles de rédaction des pages "
+#~ "Markdown et MDX : <2/>, <3/>, <4/>, <5/> et <6/>. Les constats sont des "
+#~ "avertissements ; seules les règles que <7><8/></7> passe à <9/> font "
+#~ "échouer la commande avec le code 1. Les pages désactivent des règles avec "
+#~ "<10><11/></10> dans leur frontmatter. Les deux commandes affichent du texte "
+#~ "par défaut et acceptent <12/> pour un tableau d’objets <13/>, ainsi que "
+#~ "<14/>."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> with <1/> and anchor attributes"
@@ -742,6 +771,7 @@ msgstr "<0/> avec <1/> et <2/> facultatif"
 msgid "<0/> with one code block per package manager covers this today."
 msgstr "Déjà possible avec <0/> et un bloc par gestionnaire."
 
+#: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/>"
@@ -751,6 +781,7 @@ msgstr "<0/>,<1/>"
 msgid "<0/>, <1/> from <2/>"
 msgstr "<0/>, <1/> from<2/>"
 
+#: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
@@ -762,6 +793,7 @@ msgstr "<0/>, <1/>,<2/>"
 msgid "<0/>, <1/>, <2/>, <3/>"
 msgstr "<0/>, <1/>, <2/>,<3/>"
 
+#: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>"
@@ -3541,6 +3573,13 @@ msgstr ""
 msgid "Best fit"
 msgstr "Usage idéal"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Binds to a host. Without a value, listens on all addresses. Default: <0/>"
+msgstr ""
+"Écoute sur un hôte. Sans valeur, écoute sur toutes les adresses. Par "
+"défaut : <0/>"
+
 #: docs/app/content/guide/components.mdx
 msgid "Body content."
 msgstr "Contenu de la carte."
@@ -3733,6 +3772,10 @@ msgstr ""
 msgid "buildHash"
 msgstr "buildHash"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Builds the site into static HTML under <0/>"
+msgstr "Construit le site en HTML statique dans <0/>"
+
 #: docs/app/content/guide/configuration.mdx
 msgid "buildTime"
 msgstr "buildTime"
@@ -3920,6 +3963,10 @@ msgstr ""
 msgid "Checklists and setup requirements"
 msgstr "Listes de contrôle et prérequis"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Checks for a newer stable Ardo release"
+msgstr "Vérifie s’il existe une version stable plus récente d’Ardo"
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Checks internal links in the finished build output with <0>ferrolink</0>. "
@@ -3938,6 +3985,13 @@ msgstr ""
 "destinations dans <3/> et <4/> et les chemins de version dans <5/>. Par "
 "défaut, chaque <6/> doit correspondre à un identifiant de la page cible. Les"
 " sources de redirection sont valides puisqu’Ardo génère leurs pages."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Checks the Node.js version, the config, and page frontmatter without building"
+msgstr ""
+"Vérifie la version de Node.js, la configuration et le frontmatter des pages, "
+"sans build"
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -4105,6 +4159,20 @@ msgstr ""
 msgid "Classes"
 msgstr "Classes"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Clears or keeps existing files in the output directories. Default: clear"
+msgstr ""
+"Vide les répertoires de sortie ou conserve les fichiers existants. Par "
+"défaut : vider"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Clears the screen before logging"
+msgstr "Efface l’écran avant d’afficher les journaux"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "CLI Reference"
+msgstr "Référence de la CLI"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid "Client recovery"
 msgstr "Récupération côté client"
@@ -4213,6 +4281,10 @@ msgstr "Commande"
 #: docs/app/content/guide/components.mdx
 msgid "Command-line tools and shell examples"
 msgstr "Outils CLI et exemples shell"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Commands"
+msgstr "Commandes"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Common Tasks"
@@ -5027,6 +5099,10 @@ msgstr "Playgrounds intégrés"
 msgid "Embeds"
 msgstr "Intégrations"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Emits source maps for the client build"
+msgstr "Génère des source maps pour le build client"
+
 #: docs/app/content/guide/markdown.mdx
 msgid "Emphasis"
 msgstr "Emphase"
@@ -5076,6 +5152,10 @@ msgstr ""
 "Active les versions majeures de documentation. Ardo construit sous le chemin "
 "courant, expose les versions au sélecteur, écrit <0/> et génère par "
 "défaut une redirection <1/> vers la version courante."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Enables CORS"
+msgstr "Active CORS"
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid "endpoint method and path;"
@@ -5227,6 +5307,11 @@ msgid ""
 msgstr ""
 "Exclut une route Markdown du sitemap généré sans la masquer de la "
 "navigation."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Exits when the port is already in use instead of trying the next one"
+msgstr ""
+"S’arrête si le port est déjà utilisé au lieu d’essayer le suivant"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid "Experimental"
@@ -6952,6 +7037,10 @@ msgstr "Listes"
 msgid "Lists and tables of contents"
 msgstr "Listes et sommaires"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Lists the agent recipes, or prints one as Markdown"
+msgstr "Liste les recettes pour agents, ou en affiche une en Markdown"
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid "llms"
 msgstr "llms"
@@ -7015,6 +7104,13 @@ msgstr "Vérifiez que toutes les dépendances requises sont installées :"
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "Make the Smallest Compatible Change"
 msgstr "Faire le plus petit changement compatible"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Manages optional usage reporting; see <0>Update Checks and Usage Reporting</0>"
+msgstr ""
+"Gère le rapport d’utilisation facultatif ; voir <0>Vérification des mises "
+"à jour et rapport d’utilisation</0>"
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "Manual Installation"
@@ -7763,6 +7859,10 @@ msgstr "Références OpenAPI"
 msgid "OpenAPI Specs"
 msgstr "Spécifications OpenAPI"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Opens the site in a browser, at <0/> when given"
+msgstr "Ouvre le site dans un navigateur, à <0/> si indiqué"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Opt-in <0/> renders <1/> fences to static SVG at build time with the optional "
@@ -7770,6 +7870,10 @@ msgid ""
 msgstr ""
 "L’option <0/> convertit les blocs <1/> en SVG statique au moment du build "
 "avec le paquet optionnel <2/> ; voir <3>Diagrammes Mermaid</3>."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Option"
+msgstr "Option"
 
 #: docs/app/content/compare/nimbus.mdx
 msgid ""
@@ -7890,6 +7994,14 @@ msgstr "Formats de sortie"
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Override default UI chrome strings."
 msgstr "Remplace les textes de l’interface."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Overrides the configured base path"
+msgstr "Remplace le chemin de base configuré"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Overrides the static client build directory"
+msgstr "Remplace le répertoire du build client statique"
 
 #: docs/app/content/guide/publications.mdx
 msgid "Own presentation and metadata"
@@ -8227,6 +8339,14 @@ msgid "Previous setting or API"
 msgstr "Ancien réglage ou API"
 
 #: docs/app/content/guide/getting-started.mdx
+msgid "Prints <0/> (default) or <1/>"
+msgstr "Affiche <0/> (par défaut) ou <1/>"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Prints the command list or the installed version"
+msgstr "Affiche la liste des commandes ou la version installée"
+
+#: docs/app/content/guide/getting-started.mdx
 msgid "Prints the disclosure and the subcommands"
 msgstr "Affiche l’avis d’information et les sous-commandes"
 
@@ -8405,6 +8525,13 @@ msgstr ""
 "projet de documentation ; <1/> doit être un sous-répertoire des routes. <2/>"
 " utilise <3/>, <4/>, ainsi que la sortie et le titre par défaut ci-dessus. "
 "<5/> est le backend de documentation du code source."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Re-bundles dependencies instead of using Vite's optimized dependency cache"
+msgstr ""
+"Regroupe à nouveau les dépendances au lieu d’utiliser le cache de "
+"dépendances optimisées de Vite"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "React"
@@ -8700,6 +8827,10 @@ msgstr ""
 "référence ou la révision, les résultats des vérifications et les lacunes "
 "restantes. Ne déployez pas et ne changez pas les responsabilités "
 "d’hébergement sans demande explicite."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Reports authoring rules for Markdown and MDX pages"
+msgstr "Signale les règles de rédaction des pages Markdown et MDX"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
@@ -9078,6 +9209,10 @@ msgstr "Contexte du rendu serveur"
 msgid "Servers and backend services"
 msgstr "Serveurs et services backend"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Serves the built site"
+msgstr "Sert le site construit"
+
 #: docs/app/content/guide/configuration.mdx
 msgid "Set <0/> if you want to manage these files yourself from <1/>."
 msgstr "Définissez <0/> pour gérer ces fichiers dans <1/>."
@@ -9300,6 +9435,19 @@ msgstr ""
 "hash et n’exécute aucune commande Git. Le pied de page n’affiche le hash "
 "qu’avec l’heure du build, et la prop <1/> le remplace toujours. Une valeur"
 " qui n’est pas une chaîne fait échouer le build avec <2/> suivi de <3/>"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Sets the log level: <0/>, <1/>, <2/>, or <3/>"
+msgstr "Définit le niveau de journalisation : <0/>, <1/>, <2/> ou <3/>"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Sets the port. Default: <0/> for <1/>, <2/> for <3/>"
+msgstr "Définit le port. Par défaut : <0/> pour <1/>, <2/> pour <3/>"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Sets the Vite mode. Default: <0/> for <1/>, <2/> for <3/> and <4/>"
+msgstr ""
+"Définit le mode Vite. Par défaut : <0/> pour <1/>, <2/> pour <3/> et <4/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "Settings and configuration"
@@ -9591,6 +9739,10 @@ msgstr ""
 "Commencez par la configuration openapi locale d’Ardo. Les versions d’API, "
 "vues de schémas et commandes interactives de référence de Nimbus ne se "
 "transposent pas directement."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Starts the development server"
+msgstr "Démarre le serveur de développement"
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
@@ -11087,6 +11239,10 @@ msgstr ""
 "Désactivez les règles de lint pour cette page. <0/> les désactive toutes, "
 "et <1/> nomme les règles à désactiver."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Turns minification of the build output on or off"
+msgstr "Active ou désactive la minification de la sortie du build"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Twoslash-style hovers carry high maintenance and toolchain weight relative to "
@@ -11602,6 +11758,14 @@ msgstr "Informations utiles à connaître."
 #: docs/app/content/guide/components.mdx
 msgid "User accounts and profiles"
 msgstr "Comptes et profils"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Uses this Vite config file, relative to the project root, instead of <0/>. "
+"<1/> is still loaded"
+msgstr ""
+"Utilise ce fichier de configuration Vite, relatif à la racine du projet, au "
+"lieu de <0/>. <1/> reste chargé"
 
 #: docs/app/content/guide/theming.mdx
 msgid "Using tokens in your styles"

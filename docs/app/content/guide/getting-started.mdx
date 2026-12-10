@@ -222,7 +222,7 @@ pnpm preview
 
 ## Check and Lint
 
-`ardo check` validates the Node.js version, the project config, and every page's frontmatter without building. Its exit code is 1 when a finding is an error. `ardo lint` reports authoring rules for Markdown and MDX pages: `missing-description`, `multiple-h1`, `heading-skip`, `code-language`, and `shell-prompt`. Its findings are warnings, and only rules that [`validation.lint`](/en/guide/configuration#validation) raises to `error` make it exit with 1. Pages opt out with [`lint`](/en/guide/frontmatter#lint). Both commands print text by default, accept `--format json` for an array of `{ file, line, column, rule, severity, message }`, and accept `--config <file>`.
+`ardo check` validates the Node.js version, the project config, and every page's frontmatter without building. Its exit code is 1 when a finding is an error. `ardo lint` reports authoring rules for Markdown and MDX pages: `missing-description`, `multiple-h1`, `heading-skip`, `code-language`, and `shell-prompt`. Its findings are warnings, and only rules that [`validation.lint`](/en/guide/configuration#validation) raises to `error` make it exit with 1. Pages opt out with [`lint`](/en/guide/frontmatter#lint). Both commands print text by default, accept `--format json` for an array of `{ file, line, column, rule, severity, message }`, and accept `--config <file>` to load a specific Vite config file.
 
 ```bash
 pnpm exec ardo check
@@ -247,6 +247,41 @@ Before `ardo dev`, `ardo build`, and `ardo preview` start, Ardo asks a public re
 | `ardo telemetry enable --yes` | Consents to reporting                                                  |
 | `ardo telemetry disable`      | Withdraws consent and discards unsent counts                           |
 | `ardo telemetry delete`       | Disables reporting and requests deletion of data that was already sent |
+
+## CLI Reference
+
+| Command                         | What it does                                                                                                  |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `ardo dev [root] [options]`     | Starts the development server                                                                                 |
+| `ardo build [root] [options]`   | Builds the site into static HTML under `build/client`                                                         |
+| `ardo preview [root] [options]` | Serves the built site                                                                                         |
+| `ardo check [root] [options]`   | Checks the Node.js version, the config, and page frontmatter without building                                 |
+| `ardo lint [root] [options]`    | Reports authoring rules for Markdown and MDX pages                                                            |
+| `ardo add [recipe]`             | Lists the agent recipes, or prints one as Markdown                                                            |
+| `ardo telemetry <action>`       | Manages optional usage reporting; see [Update Checks and Usage Reporting](#update-checks-and-usage-reporting) |
+| `ardo update-check`             | Checks for a newer stable Ardo release                                                                        |
+| `ardo --help`, `ardo --version` | Prints the command list or the installed version                                                              |
+
+`[root]` is the project directory and defaults to the current directory. Every command accepts `--help` (`-h`) and prints its options.
+
+| Option                              | Commands                                   | Effect                                                                                                                 |
+| ----------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| `--host [host]`                     | `dev`, `preview`                           | Binds to a host. Without a value, listens on all addresses. Default: `localhost`                                       |
+| `--port <port>`, `-p`               | `dev`, `preview`                           | Sets the port. Default: `5173` for `dev`, `4173` for `preview`                                                         |
+| `--strictPort`                      | `dev`, `preview`                           | Exits when the port is already in use instead of trying the next one                                                   |
+| `--open [path]`                     | `dev`, `preview`                           | Opens the site in a browser, at `path` when given                                                                      |
+| `--force`                           | `dev`                                      | Re-bundles dependencies instead of using Vite's optimized dependency cache                                             |
+| `--cors`                            | `dev`                                      | Enables CORS                                                                                                           |
+| `--minify`, `--no-minify`           | `build`                                    | Turns minification of the build output on or off                                                                       |
+| `--emptyOutDir`, `--no-emptyOutDir` | `build`                                    | Clears or keeps existing files in the output directories. Default: clear                                               |
+| `--sourcemap`                       | `build`                                    | Emits source maps for the client build                                                                                 |
+| `--base <path>`                     | `preview`                                  | Overrides the configured base path                                                                                     |
+| `--outDir <dir>`                    | `preview`                                  | Overrides the static client build directory                                                                            |
+| `--config <file>`, `-c`             | `dev`, `build`, `preview`, `check`, `lint` | Uses this Vite config file, relative to the project root, instead of `vite.config.*`. `ardo.config.ts` is still loaded |
+| `--mode <mode>`, `-m`               | `dev`, `build`, `preview`                  | Sets the Vite mode. Default: `development` for `dev`, `production` for `build` and `preview`                           |
+| `--logLevel <level>`, `-l`          | `dev`, `build`                             | Sets the log level: `info`, `warn`, `error`, or `silent`                                                               |
+| `--clearScreen`                     | `dev`, `build`                             | Clears the screen before logging                                                                                       |
+| `--format <format>`                 | `check`, `lint`                            | Prints `text` (default) or `json`                                                                                      |
 
 ## Environment Variables
 
