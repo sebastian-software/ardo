@@ -130,6 +130,37 @@ layout: bare
 ---
 ```
 
+### fullWidth
+
+- Type: `boolean`
+- Default: the site's `ArdoRoot` `fullWidth` setting (`true`)
+
+`fullWidth: false` puts this page in a centered shell of `layout.pageMaxWidth` plus gutters.
+`true` restores the viewport-wide shell on a site that uses `<ArdoRoot fullWidth={false}>`. An MDX
+`handle` export with `fullWidth` takes precedence. See
+[Centered shell](/en/guide/layout-and-navigation#centered-shell).
+
+```yaml
+---
+fullWidth: false
+---
+```
+
+### contentWidth
+
+- Type: `"reading" | "page"`
+- Default: `"reading"`
+
+`reading` keeps the article in the `layout.contentMaxWidth` column. `page` gives a reference page
+the wider page container. See
+[Page and Content Width](/en/guide/layout-and-navigation#page-and-content-width).
+
+```yaml
+---
+contentWidth: page
+---
+```
+
 ### sidebar
 
 - Type: `boolean | "leaf"`

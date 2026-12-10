@@ -104,7 +104,10 @@ export type ApiProperty = {
 }
 
 export type ApiDeclaration = {
+  /** Display name: the export name, or the local name of a default export. */
   name: string
+  /** Export name when it differs from `name`, such as `default`. */
+  exportName?: string
   /** Import path of the entry point that exports the declaration first, when configured. */
   importPath?: string
   kind: "class" | "component" | "enum" | "function" | "interface" | "type" | "variable"
