@@ -67,14 +67,14 @@ for (const language of languages) {
       ).toBeVisible()
       await expect(staticPage.locator('link[rel="canonical"]')).toHaveAttribute(
         "href",
-        `https://ardo-docs.dev${pathname.slice(0, -1)}`
+        `https://ardo-docs.dev${pathname}`
       )
       for (const alternative of languages) {
         await expect(
           staticPage.locator(`link[rel="alternate"][hreflang="${alternative.id}"]`)
         ).toHaveAttribute(
           "href",
-          `https://ardo-docs.dev/v6/${alternative.id}/guide/internationalization`
+          `https://ardo-docs.dev/v6/${alternative.id}/guide/internationalization/`
         )
       }
     } finally {

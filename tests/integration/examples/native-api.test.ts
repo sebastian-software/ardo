@@ -41,7 +41,7 @@ describe("native-api fixture build", () => {
   it("produces build/client/index.html", () => {
     const indexHtml = path.join(__dirname, "build", "client", "index.html")
     expect(fs.existsSync(indexHtml)).toBe(true)
-    const content = fs.readFileSync(indexHtml, "utf-8")
+    const content = fs.readFileSync(indexHtml, "utf8")
     expect(content).toContain("<!DOCTYPE html>")
   })
 

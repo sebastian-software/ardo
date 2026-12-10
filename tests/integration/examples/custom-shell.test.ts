@@ -5,6 +5,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest"
 import { assertDevSSR, assertPreviewSSR } from "./dev-server"
 import { createTestProject } from "./project"
 
+const counterpart = (html: string) => /<a data-counterpart="true" href="([^"]+)"/u.exec(html)?.[1]
+/** The scripts a page loads: its preloaded chunks and its module entry. */
+const scriptFiles = (html: string) => [
+  ...new Set([...html.matchAll(/(?:src|href)="\/([^"]+\.js)"/gu)].map((match) => match[1])),
+]
+const entryFile = (html: string) => /<script[^>]+src="\/([^"]+\.js)"/u.exec(html)?.[1]
+
 // The layout guide's fully custom shell: no ArdoRoot, so no ArdoProvider and no sidebar context.
 describe("Markdown and publications in a custom shell", () => {
   const directory = fs.realpathSync(createTestProject("custom-shell"))
@@ -50,12 +57,6 @@ describe("Markdown and publications in a custom shell", () => {
     expect(read("news/tags/design/index.html")).toContain("Hello from a custom shell")
   })
 
-  const counterpart = (html: string) => /<a data-counterpart="true" href="([^"]+)"/u.exec(html)?.[1]
-  /** The scripts a page loads: its preloaded chunks and its module entry. */
-  const scriptFiles = (html: string) => [
-    ...new Set([...html.matchAll(/(?:src|href)="\/([^"]+\.js)"/gu)].map((match) => match[1])),
-  ]
-  const entryFile = (html: string) => /<script[^>]+src="\/([^"]+\.js)"/u.exec(html)?.[1]
   const scripts = (html: string) =>
     scriptFiles(html).map((file) => fs.readFileSync(path.join(output, file), "utf8"))
 

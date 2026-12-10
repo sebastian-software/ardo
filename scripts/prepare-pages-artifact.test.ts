@@ -74,7 +74,7 @@ describe("GitHub Pages artifact", () => {
     const redirect = await readFile(path.join(root, "pages/storybook/index.html"), "utf8")
     expect(redirect).toContain('content="0; url=/next/guide/components/"')
     expect(redirect).toContain('href="/next/guide/components/"')
-    expect(await readdir(path.join(root, "pages/storybook"))).toEqual(["index.html"])
+    expect(await readdir(path.join(root, "pages/storybook"))).toStrictEqual(["index.html"])
   })
 
   it("preserves archived pages and assets alongside the fresh current build", async () => {

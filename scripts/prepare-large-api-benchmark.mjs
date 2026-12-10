@@ -21,7 +21,6 @@ const manifest = {
 const manifestFile = path.join(directory, "package.json")
 const existing = await fs.readFile(manifestFile, "utf8").catch((error) => {
   if (error.code !== "ENOENT") throw error
-  return undefined
 })
 if (existing && JSON.parse(existing).name !== manifest.name)
   throw new Error("Use a separate directory for these benchmark inputs.")

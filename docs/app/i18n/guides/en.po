@@ -7710,6 +7710,14 @@ msgstr ""
 "commit. Every copy of the project gets the same dates. A relative path "
 "resolves against the project root."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"Namespace re-exports of an entry point, such as <0/>, don't get pages yet, and"
+" neither do their members. Ardo prints a warning that names each one."
+msgstr ""
+"Namespace re-exports of an entry point, such as <0/>, don't get pages yet, and"
+" neither do their members. Ardo prints a warning that names each one."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Narrow screens"
 msgstr "Narrow screens"

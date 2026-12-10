@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
-import { outdent, scanArdoCodeBlocks } from "./codeblock-scan"
+import { outdent } from "../shared/outdent"
+import { scanArdoCodeBlocks } from "./codeblock-scan"
 
 describe("codeblock-scan", () => {
   it("scans self-closing blocks with nested braces and quoted angle brackets", () => {

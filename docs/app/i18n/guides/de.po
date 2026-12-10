@@ -7759,6 +7759,15 @@ msgstr ""
 "Jede Kopie des Projekts erhält dieselben Daten. Ein relativer Pfad wird gegen"
 " das Projektverzeichnis aufgelöst."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"Namespace re-exports of an entry point, such as <0/>, don't get pages yet, and"
+" neither do their members. Ardo prints a warning that names each one."
+msgstr ""
+"Namespace-Re-Exporte eines Einstiegspunkts wie <0/> erhalten noch keine "
+"Seiten, ihre Mitglieder ebenso wenig. Ardo gibt für jeden eine Warnung mit "
+"seinem Namen aus."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Narrow screens"
 msgstr "Schmale Bildschirme"

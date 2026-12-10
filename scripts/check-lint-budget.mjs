@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process"
 import { createRequire } from "node:module"
 import path from "node:path"
 import fs from "node:fs/promises"
-import { fileURLToPath } from "node:url"
 
 /** oxlint reports `plugin(rule)`; budgets use the `plugin/rule` spelling, core rules bare. */
 export function ruleName(code) {
@@ -31,7 +30,7 @@ export function auditLintResults(diagnostics, budgets) {
 
 async function main() {
   const budgets = JSON.parse(
-    await fs.readFile(new URL("./lint-warning-budget.json", import.meta.url), "utf8")
+    await fs.readFile(new URL("lint-warning-budget.json", import.meta.url), "utf8")
   )
   const require = createRequire(import.meta.url)
   const oxlintCli = path.join(path.dirname(require.resolve("oxlint/package.json")), "bin/oxlint")
@@ -40,15 +39,17 @@ async function main() {
     if (name.startsWith(".")) continue
     const source = path.join("packages", name, "src")
     try {
-      if ((await fs.stat(source)).isDirectory()) sources.push(source)
+      const stats = await fs.stat(source)
+      if (stats.isDirectory()) sources.push(source)
     } catch (error) {
       if (error.code !== "ENOENT" && error.code !== "ENOTDIR") throw error
     }
   }
   if (sources.length === 0) throw new Error("No package source directories found")
+  // oxlint.config.ts ignores the fixture project inputs in tests/fixtures.
   const run = spawnSync(
     process.execPath,
-    [oxlintCli, "--type-aware", "--format=json", ...sources.sort()],
+    [oxlintCli, "--type-aware", "--format=json", ...sources.sort(), "scripts", "tests"],
     { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 }
   )
   if (run.error || run.status == null || run.status > 1) {
@@ -79,4 +80,4 @@ async function main() {
   process.exitCode = audit.passed ? 0 : 1
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) await main()
+if (process.argv[1] === import.meta.filename) await main()

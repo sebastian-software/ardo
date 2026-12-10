@@ -21,12 +21,12 @@ for (const { id, heading } of locales) {
     await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible()
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       "href",
-      `https://ardo-docs.dev/${id}/compare/nimbus`
+      `https://ardo-docs.dev/${id}/compare/nimbus/`
     )
     for (const alternative of locales)
       await expect(
         page.locator(`link[rel="alternate"][hreflang="${alternative.id}"]`)
-      ).toHaveAttribute("href", `https://ardo-docs.dev/${alternative.id}/compare/nimbus`)
+      ).toHaveAttribute("href", `https://ardo-docs.dev/${alternative.id}/compare/nimbus/`)
     await expect(page.getByRole("combobox", { name: "Version", exact: true })).toHaveCount(0)
     await expect(
       page.locator('a[href*="/edit/main/docs/app/content/compare/nimbus.mdx"]').first()

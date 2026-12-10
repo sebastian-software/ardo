@@ -8,10 +8,11 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
-const script = fileURLToPath(import.meta.url)
+const script = import.meta.filename
 const require = createRequire(path.join(root, "packages/ardo/package.json"))
 const hash = (value) => createHash("sha256").update(value).digest("hex")
 const relative = (file) => path.relative(root, file)
+const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
 const rounds = 7
 const windowMs = 500
 const compileOptions = {
@@ -86,8 +87,9 @@ if (process.argv[2] === "--api-worker") {
     assets: { remote: false },
   })
   const guideDir = path.join(root, "docs/app/content/guide")
+  const guideFiles = await fs.readdir(guideDir, { recursive: true })
   const guides = await Promise.all(
-    (await fs.readdir(guideDir, { recursive: true }))
+    guideFiles
       .filter((name) => name.endsWith(".mdx"))
       .sort()
       .map(async (name) => ({
@@ -153,7 +155,6 @@ if (process.argv[2] === "--api-worker") {
     assert.deepEqual(stable, apiExpected)
     if (run > 0) apiSamples.push(result)
   }
-  const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
   const files = execFileSync(
     "git",
     [

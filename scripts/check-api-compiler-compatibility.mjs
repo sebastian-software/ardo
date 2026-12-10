@@ -20,7 +20,10 @@ const compilers = [
   ...compiler,
   version: execFileSync(compiler.executable, ["--version"], { encoding: "utf8" }).trim(),
 }))
-if (!/^Version 7\./u.test(compilers[0].version) || !/^Version 6\./u.test(compilers[1].version)) {
+if (
+  !compilers[0].version.startsWith("Version 7.") ||
+  !compilers[1].version.startsWith("Version 6.")
+) {
   throw new Error(
     "Compiler comparison requires a native TypeScript 7 executable and a JavaScript TypeScript 6 executable."
   )

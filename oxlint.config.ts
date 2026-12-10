@@ -534,14 +534,19 @@ export default defineConfig({
     {
       files: ["**/*.test.{ts,tsx}", "**/__tests__/**/*.{ts,tsx}"],
       rules: {
-        "vitest/expect-expect": "error",
+        // Shared helpers such as assertDevSSR() carry the assertions of integration tests.
+        "vitest/expect-expect": [
+          "error",
+          { assertFunctionNames: ["expect", "expectTypeOf", "assert*", "assertType"] },
+        ],
         "vitest/no-identical-title": "error",
         "vitest/no-focused-tests": "error",
         "vitest/no-disabled-tests": "warn",
         "vitest/no-duplicate-hooks": "error",
         "vitest/prefer-to-be": "error",
         "vitest/prefer-to-have-length": "error",
-        "vitest/valid-expect": "error",
+        // Vitest's expect takes an optional failure message as its second argument.
+        "vitest/valid-expect": ["error", { maxArgs: 2 }],
         "vitest/valid-title": "error",
         // ESLint never checked conditionals in tests; keep the existing ones as a
         // budgeted warning (scripts/lint-warning-budget.json) so the count only drops.
@@ -566,6 +571,41 @@ export default defineConfig({
         "max-lines-per-function": "off",
         "max-statements": "off",
       },
+    },
+    {
+      // Integration and e2e harnesses: elements and entries the test just set up
+      // are asserted non-null, and the helpers that write fixture projects follow
+      // the size limits of test files.
+      files: ["tests/**/*.{ts,tsx}"],
+      rules: {
+        "max-lines": "off",
+        "max-lines-per-function": "off",
+        "max-statements": "off",
+        "typescript/no-non-null-assertion": "off",
+      },
+      plugins: ["typescript"],
+    },
+    {
+      // Playwright specs use Playwright's test and expect, not Vitest's.
+      files: ["tests/e2e/**"],
+      rules: {
+        "vitest/expect-expect": "off",
+        "vitest/no-identical-title": "off",
+        "vitest/no-focused-tests": "off",
+        "vitest/no-disabled-tests": "off",
+        "vitest/no-duplicate-hooks": "off",
+        "vitest/prefer-to-be": "off",
+        "vitest/prefer-to-have-length": "off",
+        "vitest/valid-expect": "off",
+        "vitest/valid-title": "off",
+        "vitest/no-conditional-in-test": "off",
+        "vitest/no-conditional-expect": "off",
+        "vitest/no-standalone-expect": "off",
+        "vitest/prefer-strict-equal": "off",
+        "vitest/prefer-spy-on": "off",
+        "vitest/require-to-throw-message": "off",
+      },
+      plugins: ["vitest"],
     },
     {
       files: ["**/*.stories.{ts,tsx}"],
@@ -615,6 +655,11 @@ export default defineConfig({
       files: ["**/scripts/**/*.{ts,mts,js,mjs}"],
       rules: {
         "no-console": "off",
+        // Benchmark and tooling scripts run as one linear procedure.
+        complexity: "off",
+        "max-depth": "off",
+        "max-nested-callbacks": "off",
+        "max-statements": "off",
         "max-lines": "off",
         "max-lines-per-function": "off",
         "unicorn/no-process-exit": "off",
@@ -642,5 +687,11 @@ export default defineConfig({
       plugins: ["typescript"],
     },
   ],
-  ignorePatterns: ["**/dist/**", "**/build/**", "coverage/**", "node_modules/**"],
+  ignorePatterns: [
+    "**/dist/**",
+    "**/build/**",
+    "coverage/**",
+    "node_modules/**",
+    "tests/fixtures/**",
+  ],
 })

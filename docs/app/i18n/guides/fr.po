@@ -7754,6 +7754,15 @@ msgstr ""
 "copie du projet obtient les mêmes dates. Un chemin relatif est résolu par "
 "rapport à la racine du projet."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"Namespace re-exports of an entry point, such as <0/>, don't get pages yet, and"
+" neither do their members. Ardo prints a warning that names each one."
+msgstr ""
+"Les réexportations de namespace d’un point d’entrée, comme <0/>, n’ont"
+" pas encore de pages, pas plus que leurs membres. Ardo affiche un "
+"avertissement qui nomme chacune d’elles."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Narrow screens"
 msgstr "Petits écrans"

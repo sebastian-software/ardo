@@ -36,7 +36,7 @@ describe("client recovery does not conceal static generation failures", () => {
     it(`fails the build on a static ${phase} error`, () => {
       fs.writeFileSync(route, source)
       try {
-        expect(build).toThrow()
+        expect(build).toThrow(`Static ${phase} failure`)
       } finally {
         fs.writeFileSync(route, original)
       }
