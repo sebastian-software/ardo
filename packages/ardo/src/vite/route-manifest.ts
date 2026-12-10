@@ -268,12 +268,12 @@ function toRoutePath(relativePath: string, extension: ".md" | ".mdx" | ".tsx") {
   const segments = withoutExtension.split("/")
   const lastSegment = segments.at(-1)
 
-  if (lastSegment != null && isIndexRoute(lastSegment)) {
-    const parentSegments = segments.slice(0, -1)
-    return parentSegments.length === 0 ? "/" : `/${parentSegments.join("/")}`
-  }
-
-  return `/${withoutExtension}`.replaceAll(/\$(\w+)/gu, ":$1")
+  const routePath =
+    lastSegment != null && isIndexRoute(lastSegment)
+      ? `/${segments.slice(0, -1).join("/")}`
+      : `/${withoutExtension}`
+  // Same `$name` → `:name` rewrite as routes-core, so `users/$id/index` is dynamic too.
+  return routePath.replaceAll(/\$(\w+)/gu, ":$1")
 }
 
 type RouteMetadata = ReturnType<typeof readNativeMarkdownMetadata>

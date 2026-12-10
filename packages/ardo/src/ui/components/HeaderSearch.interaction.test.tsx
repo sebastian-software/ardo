@@ -29,4 +29,30 @@ describe("ArdoHeaderSearch overlay", () => {
     expect(screen.queryByRole("dialog")).toBeNull()
     expect(document.body.style.overflow).toBe("clip")
   })
+
+  it("closes the results before the overlay on Escape", async () => {
+    const user = userEvent.setup()
+    render(
+      <ArdoPageProvider>
+        <ArdoHeaderSearch variant="icon" />
+      </ArdoPageProvider>
+    )
+
+    await user.click(screen.getByRole("button", { name: "Search" }))
+    const input = await screen.findByRole("combobox", { name: "Search" })
+    await user.type(input, "install")
+    expect(await screen.findByRole("listbox", { name: "Search results" })).toBeTruthy()
+
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("listbox", { name: "Search results" })).toBeNull()
+    expect(screen.getByRole("dialog")).toBeTruthy()
+    expect(document.activeElement).toBe(input)
+
+    await user.keyboard("{Escape}")
+    expect(screen.getByRole("dialog")).toBeTruthy()
+    expect(input.getAttribute("value")).toBe("")
+
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
 })

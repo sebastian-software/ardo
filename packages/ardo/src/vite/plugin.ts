@@ -11,7 +11,7 @@ import { validateArdoOptionNames } from "../config/plugin-options"
 import { createAgentOutputs } from "./agent-outputs"
 import { addApiPlugin, apiOutputDirectories } from "./api-plugin"
 import { normalizeViteBaseForArdo } from "./base"
-import { createBuildOutputAssets } from "./build-outputs"
+import { createBuildOutputAssets, trailingSlashWarning } from "./build-outputs"
 import { ardoCodeBlockPlugin } from "./codeblock-plugin"
 import { createCollectionContentSources } from "./collections"
 import { createContentSourcePlugin } from "./content-sources-plugin"
@@ -222,6 +222,8 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
       )
       reportLocalizedRouteDiagnostics(this, manifest, resolvedConfig)
       reportFrontmatterDiagnostics(this, manifest, resolvedConfig)
+      const trailingSlash = trailingSlashWarning(resolvedConfig)
+      if (trailingSlash != null) this.warn(trailingSlash)
       // Sitemap dates; the route table of the server build reuses the same read.
       const commits = await readGitFileTimestamps(
         sourceHistoryDirectory(state.routesDir, resolvedConfig)

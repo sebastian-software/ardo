@@ -56,6 +56,15 @@ test("an open search owns shortcut typing and focus return after a desktop resiz
     )
   ).toContainEqual({ modal: false, value: "" })
 
+  // Escape follows the combobox pattern before it reaches the dialog: the first press closes the
+  // results, the second clears the field, and only then does Escape close the overlay.
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("listbox", { name: "Search results" })).toHaveCount(0)
+  await expect(search).toBeVisible()
+  await expect(input).toBeFocused()
+  await page.keyboard.press("Escape")
+  await expect(input).toHaveValue("")
+  await expect(search).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(search).toBeHidden()
   await expect(page.getByRole("combobox", { name: "Search", exact: true })).toBeFocused()

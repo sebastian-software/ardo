@@ -2,6 +2,21 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>sebastian-software/renovate-config"],
   "prConcurrentLimit": 9,
+  "ignorePaths": ["**/node_modules/**", "**/bower_components/**", "**/vendor/**"],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Keep the native TypeScript compiler that CI installs for declaration tests, and the version the API documentation guides and recipe recommend, current.",
+      "managerFilePatterns": [
+        "/^\\.github/workflows/ci\\.yml$/",
+        "/^docs/app/content/guide/.+\\.mdx$/",
+        "/^packages/ardo/recipes/.+\\.md$/"
+      ],
+      "matchStrings": ["\\btypescript@(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.]+)?)"],
+      "depNameTemplate": "typescript",
+      "datasourceTemplate": "npm"
+    }
+  ],
   "packageRules": [
     {
       "description": "@vitejs/plugin-react accepts oxc-transform-react below 0.157 as an optional peer. A newer version makes npm nest it where the plugin cannot import it, which breaks every npm-installed site. Raise this limit together with the plugin's peer range.",

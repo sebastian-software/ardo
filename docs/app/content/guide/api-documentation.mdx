@@ -103,6 +103,11 @@ Functions, hooks, and types show their signature or definition. Type names in
 tables link to their pages. JSDoc descriptions, `@example`, `@remarks`,
 `@deprecated`, `@default`, and `{@link Name}` appear on the page.
 
+When entry points export different declarations under the same name, a type
+name links to the declaration from the same file, then to the one from the
+same entry point. A name that neither decides stays unlinked, and Ardo reports
+it as a diagnostic.
+
 ## Multiple packages
 
 Pass an array when packages need different TypeScript configurations or separate
@@ -220,7 +225,10 @@ The initial static reference includes:
 - tag-based grouping;
 - endpoint summary or description;
 - declared parameters and required markers;
+- request body description, required marker, and media types;
 - declared response status codes and descriptions.
+
+Parameters, request bodies, and responses can be `$ref` references into the same document, such as `#/components/parameters/Limit`. Ardo doesn't load external references like `common.yaml#/...`. It omits those entries, along with missing or circular references, and prints a warning naming the operation and the reference.
 
 Generated directories are marked as Ardo-managed. Edit the OpenAPI source, not the generated MDX files.
 

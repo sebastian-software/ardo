@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { scanRouteManifest } from "./route-manifest"
+import { isDynamicRoutePath, scanRouteManifest } from "./route-manifest"
 
 let tempDir: string
 
@@ -113,6 +113,23 @@ redirectFrom:
       routePath: "/guide/:slug",
       source: "markdown",
     })
+  })
+
+  it("treats an index route under a dynamic folder as dynamic", async () => {
+    const userDir = path.join(tempDir, "users", "$id")
+    const teamDir = path.join(tempDir, "teams", "$team")
+    await fs.mkdir(userDir, { recursive: true })
+    await fs.mkdir(teamDir, { recursive: true })
+    await fs.writeFile(path.join(userDir, "index.mdx"), "# User", "utf8")
+    await fs.writeFile(path.join(teamDir, "index.tsx"), "export default function Team() {}", "utf8")
+
+    const entries = await scanRouteManifest(tempDir)
+
+    expect(entries.map((entry) => entry.routePath).sort()).toStrictEqual([
+      "/teams/:team",
+      "/users/:id",
+    ])
+    expect(entries.every((entry) => isDynamicRoutePath(entry.routePath))).toBe(true)
   })
 
   it("can build versioned and localized public paths without changing route paths", async () => {

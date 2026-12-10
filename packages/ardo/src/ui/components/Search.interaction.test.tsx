@@ -183,4 +183,36 @@ describe("ArdoSearch interactions", () => {
 
     expect(screen.queryByRole("listbox", { name: "Search results" })).toBeNull()
   })
+
+  it("keeps focus on Escape and clears the field on a second Escape", async () => {
+    const user = userEvent.setup()
+    renderSearch()
+    const input = screen.getByRole("combobox", { name: "Search" })
+
+    await user.type(input, "api")
+    expect(await screen.findByRole("listbox", { name: "Search results" })).toBeTruthy()
+
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("listbox", { name: "Search results" })).toBeNull()
+    expect(document.activeElement).toBe(input)
+    expect(input.getAttribute("value")).toBe("api")
+
+    await user.keyboard("{Escape}")
+    expect(document.activeElement).toBe(input)
+    expect(input.getAttribute("value")).toBe("")
+  })
+
+  it("keeps showing results while the next query runs once the index has loaded", async () => {
+    const user = userEvent.setup()
+    renderSearch()
+    const input = screen.getByRole("combobox", { name: "Search" })
+    await user.type(input, "instal")
+    expect(await screen.findByRole("option", { name: /Getting Started/ })).toBeTruthy()
+
+    fireEvent.change(input, { target: { value: "install" } })
+
+    // No await: the loaded index answers in the same render.
+    expect(screen.getByRole("option", { name: /Getting Started/ })).toBeTruthy()
+    expect(screen.getByRole("status").textContent).not.toBe("Searching…")
+  })
 })

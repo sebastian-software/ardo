@@ -41,7 +41,8 @@ export const segmentTrigger = style({
       color: vars.color.text,
     },
     "&:focus-visible": {
-      outline: "none",
+      // Forced-colors mode drops box-shadow but paints this outline in a system color.
+      outline: "2px solid transparent",
       boxShadow: `0 0 0 3px ${vars.color.ring}`,
     },
     "&.active": {
