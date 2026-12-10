@@ -813,10 +813,13 @@ they migrate.
 
 ### routes
 
-- **Type:** `ArdoRoutesPluginOptions | false`
-- **Default:** automatic
+- **Type:** `false`
+- **Status:** Deprecated
 
-Configuration for the automatic route generation plugin. Set to `false` to disable auto-routing entirely.
+Ardo always generates routes from [`routesDir`](#routesdir). `routes: false` does not turn that off;
+it has no effect and logs a deprecation warning. `routes.routesDir` fails the build, because it
+moved only the route table, while sidebars, search, and the sitemap kept reading the top-level
+`routesDir`. Set [`routesDir`](#routesdir) instead.
 
 ### icons
 

@@ -15,6 +15,23 @@ export type ArdoRoutesPluginOptions = {
   routesDir?: string
 }
 
+/**
+ * The deprecated `routes` option never turned routing off, and its `routesDir` changed only the
+ * route table while sidebars, search, and the sitemap read the top-level `routesDir`. Reject that
+ * split and warn that anything else has no effect.
+ */
+export function checkRoutesOption(routes: unknown): void {
+  if (routes === undefined) return
+  if (typeof routes === "object" && routes !== null && "routesDir" in routes) {
+    throw new Error(
+      "[ardo] routes.routesDir is not supported: it moved only the route table, while sidebars, search, and the sitemap kept reading app/routes. Set the top-level routesDir option instead."
+    )
+  }
+  console.warn(
+    "[ardo] The routes option is deprecated and has no effect; routes: false does not disable routing. Remove it, and set the top-level routesDir to change where routes live."
+  )
+}
+
 export const VIRTUAL_ROUTES_ID = "virtual:ardo/routes"
 /** The root module and every logical route path: what the client entry needs for links. */
 export const VIRTUAL_CLIENT_ROUTES_ID = "virtual:ardo/client-routes"

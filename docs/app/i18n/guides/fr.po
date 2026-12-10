@@ -1213,9 +1213,10 @@ msgstr "<0>Défaut :</0> <1/>"
 msgid "<0>Default:</0> all options off"
 msgstr "<0>Valeur par défaut :</0> toutes les options sont désactivées"
 
-#: docs/app/content/guide/configuration.mdx
-msgid "<0>Default:</0> automatic"
-msgstr "<0>Défaut :</0> automatique"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Default:</0> automatic"
+#~ msgstr "<0>Défaut :</0> automatique"
 
 #~ #@ obsolete-since: 2026-12-01
 #~ #: docs/app/content/guide/configuration.mdx
@@ -1535,6 +1536,10 @@ msgid ""
 msgstr ""
 "<0>Statique par défaut</0> ; le rendu à la demande et MCP distant "
 "nécessitent un adaptateur serveur."
+
+#: docs/app/content/guide/configuration.mdx
+msgid "<0>Status:</0> Deprecated"
+msgstr "<0>Statut :</0> Obsolète"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Status:</0> Ignored"
@@ -2578,6 +2583,19 @@ msgstr ""
 "Ardo affiche aussi <0/> en introduction sous le titre. Si le premier "
 "paragraphe contient le même texte normalisé, cette introduction est omise "
 "pour éviter de répéter la phrase."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ardo always generates routes from <0><1/></0>. <2/> does not turn that off; it"
+" has no effect and logs a deprecation warning. <3/> fails the build, because "
+"it moved only the route table, while sidebars, search, and the sitemap kept "
+"reading the top-level <4/>. Set <5><6/></5> instead."
+msgstr ""
+"Ardo génère toujours les routes depuis <0><1/></0>. <2/> ne désactive pas "
+"ce comportement ; l’option n’a aucun effet et affiche un avertissement "
+"d’obsolescence. <3/> fait échouer le build, car il ne déplaçait que la "
+"table des routes, tandis que les barres latérales, la recherche et le sitemap"
+" continuaient de lire <4/> au premier niveau. Définissez plutôt <5><6/></5>."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid ""
@@ -4533,13 +4551,14 @@ msgstr "Configuration"
 msgid "Configuration and maintenance"
 msgstr "Configuration et maintenance"
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Configuration for the automatic route generation plugin. Set to <0/> to "
-"disable auto-routing entirely."
-msgstr ""
-"Configuration de la génération automatique des routes. <0/> la désactive "
-"entièrement."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Configuration for the automatic route generation plugin. Set to <0/> to "
+#~ "disable auto-routing entirely."
+#~ msgstr ""
+#~ "Configuration de la génération automatique des routes. <0/> la désactive "
+#~ "entièrement."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid "Configure a Local Spec"
