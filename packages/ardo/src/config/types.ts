@@ -547,3 +547,29 @@ export type ResolvedConfig = {
     | "vite"
   >
 >
+
+/**
+ * The site config that `virtual:ardo/config` serializes for the page runtime: a subset of
+ * {@link ResolvedConfig} plus the build stamp. JSON drops keys whose value is `undefined`.
+ */
+export type SerializedClientConfig = Pick<
+  ResolvedConfig,
+  | "agentDiscoveryUrl"
+  | "base"
+  | "buildHash"
+  | "deploymentBase"
+  | "description"
+  | "i18n"
+  | "lang"
+  | "navigation"
+  | "project"
+  | "sidebar"
+  | "siteUrl"
+  | "title"
+  | "trailingSlash"
+  | "versioning"
+> & {
+  /** Only the outline levels; a DOM outline reads them like the build-time outline does. */
+  markdown: Pick<ResolvedConfig["markdown"], "toc">
+  buildTime: string
+}
