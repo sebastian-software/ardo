@@ -130,7 +130,7 @@ export const html = renderToStaticMarkup(createElement(Component));
 `
     )
 
-    const plugins = ardo({ routes: false, icons: false })
+    const plugins = ardo({ icons: false })
     const main = plugins.find((plugin) => plugin.name === "ardo")
     const boundary = plugins.find((plugin) => plugin.name === "ardo:project-boundary")
     const managedRuntime = plugins.find((plugin) => plugin.name === "ardo:managed-runtime")

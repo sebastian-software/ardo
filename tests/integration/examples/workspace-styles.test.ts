@@ -23,7 +23,7 @@ function config() {
   return {
     root: project.root,
     configFile: false,
-    plugins: ardo({ routes: false, icons: false }).filter((plugin) => names.includes(plugin.name)),
+    plugins: ardo({ icons: false }).filter((plugin) => names.includes(plugin.name)),
     logLevel: "silent",
     environments: { ssr: { optimizeDeps: {} } },
     build: { outDir: "build", minify: false, cssMinify: false, modulePreload: { polyfill: false } },

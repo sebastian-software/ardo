@@ -28,7 +28,7 @@ describe("prepareProjectConfig", () => {
     const root = createProjectRoot()
     const ardoConfigPath = path.join(root, "ardo.config.ts")
     const viteConfigPath = path.join(root, "vite.config.ts")
-    writeFileSync(ardoConfigPath, "export default { routes: false }\n")
+    writeFileSync(ardoConfigPath, "export default { title: 'Docs' }\n")
     writeFileSync(viteConfigPath, "export default { base: '/docs/' }\n")
     writeFileSync(path.join(temporaryDirectory ?? "", "vite.config.ts"), "export default {}\n")
 

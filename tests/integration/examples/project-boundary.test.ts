@@ -26,9 +26,7 @@ function writePackage(relative: string, manifest: object, source = "export const
 }
 
 function config() {
-  const boundary = ardo({ routes: false, icons: false }).find(
-    (plugin) => plugin.name === "ardo:project-boundary"
-  )
+  const boundary = ardo({ icons: false }).find((plugin) => plugin.name === "ardo:project-boundary")
   if (boundary == null) throw new Error("Ardo package boundary is unavailable")
   return {
     root,
