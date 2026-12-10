@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import { useArdoLabels } from "../runtime/hooks"
 import { ArdoLink } from "../runtime/page"
-import { useArdoPath, useIsActivePath } from "../runtime/page-context"
+import { useActivePathMatch, useArdoPath } from "../runtime/page-context"
 
 import { joinClassNames } from "./classnames"
 import * as styles from "./Nav.css"
@@ -76,8 +76,16 @@ export type ArdoNavLinkProps = {
  */
 export function ArdoNavLink({ to, href, children, className, activeMatch }: ArdoNavLinkProps) {
   const pathname = useArdoPath()
-  const pathIsActive = useIsActivePath(to ?? "", false)
-  const isActive = pathIsActive || matchesActiveMatch(pathname, activeMatch)
+  // Same rules as the sidebar: only the page itself is "page"; a page inside the linked
+  // section, or one that `activeMatch` covers, is the current section ("true").
+  const pathMatch = useActivePathMatch(to ?? "", false)
+  const ariaCurrent =
+    pathMatch === "page"
+      ? "page"
+      : pathMatch === "ancestor" || matchesActiveMatch(pathname, activeMatch)
+        ? "true"
+        : undefined
+  const isActive = ariaCurrent !== undefined
   const baseClassName = className ?? styles.navLink
   const hasHref = (href ?? "") !== ""
   const hasTo = to !== undefined
@@ -97,7 +105,7 @@ export function ArdoNavLink({ to, href, children, className, activeMatch }: Ardo
       <ArdoLink
         to={to}
         className={[baseClassName, isActive && "active"].filter(Boolean).join(" ")}
-        aria-current={isActive ? "page" : undefined}
+        aria-current={ariaCurrent}
       >
         {children}
       </ArdoLink>
