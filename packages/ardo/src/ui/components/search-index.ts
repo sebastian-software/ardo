@@ -54,7 +54,7 @@ export function loadSearchIndex(locale = ""): Promise<MiniSearch<SearchDoc>> {
   const cached = searchIndexes.get(locale)
   if (cached != null) return cached
   const searchIndex = Promise.all([
-    import("./search-index-build"),
+    import("./build-search-index"),
     import("virtual:ardo/search-loaders"),
   ])
     .then(async ([{ buildSearchIndex }, { default: loaders }]) => {

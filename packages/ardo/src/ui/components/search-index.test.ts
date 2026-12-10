@@ -1,7 +1,7 @@
 import MiniSearch from "minisearch"
 import { describe, expect, it, vi } from "vitest"
 
-import { buildSearchIndex } from "./search-index-build"
+import { buildSearchIndex } from "./build-search-index"
 import { loadSearchIndex, searchIndexOptions, typedSearchOptions } from "./search-index"
 
 vi.mock("virtual:ardo/search-index", () => ({
