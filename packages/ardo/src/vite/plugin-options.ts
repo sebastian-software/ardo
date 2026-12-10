@@ -3,7 +3,6 @@ import type { ArdoConfig } from "../config/types"
 import type { CollectionsConfig } from "./collections"
 import type { ContentSourceMapping } from "./content-sources"
 import type { ArdoIconOptions } from "./icons"
-import type { ArdoRoutesPluginOptions } from "./routes-plugin"
 
 export type SiteConfigOptions = Omit<
   ArdoPluginOptions,
@@ -13,8 +12,11 @@ export type SiteConfigOptions = Omit<
 export type ArdoPluginOptions = {
   /** Generate native API documentation. Multiple projects need separate output directories. */
   api?: NativeApiDocsConfig | NativeApiDocsConfig[] | true
-  /** Options for the routes generator plugin */
-  routes?: ArdoRoutesPluginOptions | false
+  /**
+   * @deprecated Has no effect: Ardo always generates routes, and `routes: false` does not turn
+   * that off. Set the top-level `routesDir` to change where routes live.
+   */
+  routes?: false
   /**
    * Materialize Markdown/MDX files from outside the routes directory into
    * generated route files. This is a narrow bridge until schema-backed content

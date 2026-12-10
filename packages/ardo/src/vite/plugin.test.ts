@@ -71,7 +71,7 @@ function findPlugin<T>(
 
 describe("ardoPlugin", () => {
   it("installs managed runtime resolution before the remaining app plugins", () => {
-    const plugins = ardoPlugin({ routes: false, icons: false })
+    const plugins = ardoPlugin({ icons: false })
     const names = plugins.map((plugin) => plugin.name)
     const boundaryIndex = names.indexOf("ardo:project-boundary")
     const resolverIndex = names.indexOf("ardo:managed-runtime")
@@ -87,7 +87,7 @@ describe("ardoPlugin", () => {
   })
 
   it("adds page meta to Markdown routes after Ferromark compiles them", async () => {
-    const plugins = ardoPlugin({ routes: false, icons: false, title: "Docs" })
+    const plugins = ardoPlugin({ icons: false, title: "Docs" })
     const meta = findPlugin(plugins, "ardo", hasOrderedTransformHook).transform
     expect(meta.order).toBe("post")
 

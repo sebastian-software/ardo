@@ -32,7 +32,7 @@ import { normalizePath, resolveRoutesDir } from "./path-utils"
 import { createPublicationPlugin, type PublicationSite } from "./publication-plugin"
 import { readProjectMeta } from "./project-meta"
 import { defineProjectStateReader } from "./project-state"
-import { ardoRoutesPlugin } from "./routes-plugin"
+import { ardoRoutesPlugin, checkRoutesOption } from "./routes-plugin"
 import { createStaticSitePlugin } from "./static-site-plugin"
 import { resolveVersionedMainBase, resolveVersionedPreviewBase } from "./versioning"
 import { createVirtualModuleHooks, readRouteManifest, type RouteScan } from "./virtual-modules"
@@ -102,12 +102,8 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
   if (openapi != null) plugins.unshift(createOpenApiPlugin(openapi, routesDirOption))
   plugins.push(...createIconsPlugin(icons, state))
   addContentSourcePlugin(plugins, contentSources, routesDirOption)
-  plugins.push(
-    ardoRoutesPlugin(
-      { routesDir: routesDirOption, ...(routes === false || routes == null ? {} : routes) },
-      state
-    )
-  )
+  checkRoutesOption(routes)
+  plugins.push(ardoRoutesPlugin({ routesDir: routesDirOption }, state))
   addApiPlugin(plugins, { api, routesDirOption })
 
   plugins.push(

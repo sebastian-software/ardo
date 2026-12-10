@@ -1197,9 +1197,10 @@ msgstr "<0>Predeterminado:</0> <1/>"
 msgid "<0>Default:</0> all options off"
 msgstr "<0>Valor predeterminado:</0> todas las opciones desactivadas"
 
-#: docs/app/content/guide/configuration.mdx
-msgid "<0>Default:</0> automatic"
-msgstr "<0>Predeterminado:</0> automático"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Default:</0> automatic"
+#~ msgstr "<0>Predeterminado:</0> automático"
 
 #~ #@ obsolete-since: 2026-12-01
 #~ #: docs/app/content/guide/configuration.mdx
@@ -1515,6 +1516,10 @@ msgid ""
 msgstr ""
 "<0>Estático por defecto</0>; el renderizado bajo demanda y MCP remoto "
 "necesitan un adaptador de servidor."
+
+#: docs/app/content/guide/configuration.mdx
+msgid "<0>Status:</0> Deprecated"
+msgstr "<0>Estado:</0> Obsoleto"
 
 #~ #@ obsolete-since: 2026-12-10
 #~ #: docs/app/content/guide/configuration.mdx
@@ -2561,6 +2566,19 @@ msgstr ""
 "Ardo también muestra <0/> como introducción bajo el título. Si el primer "
 "párrafo tiene el mismo texto normalizado, omite la introducción para evitar "
 "repetir la frase."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ardo always generates routes from <0><1/></0>. <2/> does not turn that off; it"
+" has no effect and logs a deprecation warning. <3/> fails the build, because "
+"it moved only the route table, while sidebars, search, and the sitemap kept "
+"reading the top-level <4/>. Set <5><6/></5> instead."
+msgstr ""
+"Ardo siempre genera las rutas desde <0><1/></0>. <2/> no lo desactiva; no "
+"tiene efecto y muestra un aviso de obsolescencia. <3/> hace fallar el build, "
+"porque solo movía la tabla de rutas, mientras que las barras laterales, la "
+"búsqueda y el sitemap seguían leyendo el <4/> de nivel superior. Define "
+"<5><6/></5> en su lugar."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid ""
@@ -4499,13 +4517,14 @@ msgstr "Configuración"
 msgid "Configuration and maintenance"
 msgstr "Configuración y mantenimiento"
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Configuration for the automatic route generation plugin. Set to <0/> to "
-"disable auto-routing entirely."
-msgstr ""
-"Configuración de la generación automática de rutas. <0/> la desactiva por "
-"completo."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Configuration for the automatic route generation plugin. Set to <0/> to "
+#~ "disable auto-routing entirely."
+#~ msgstr ""
+#~ "Configuración de la generación automática de rutas. <0/> la desactiva por "
+#~ "completo."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid "Configure a Local Spec"
@@ -5085,6 +5104,18 @@ msgstr "draft"
 #: docs/app/content/guide/theming.mdx
 msgid "Drop this into any <0/> file — it works immediately:"
 msgstr "Funciona directamente en cualquier <0/>:"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Each <0/> is a site path that starts with <1/>, without a query or fragment. "
+"Each <2/> is a site path or an absolute <3/> URL. The build fails when one "
+"source leads to two different targets, or when a source is also a page, "
+"because hosts would then disagree about what to serve."
+msgstr ""
+"Cada <0/> es una ruta del sitio que empieza por <1/>, sin consulta ni "
+"fragmento. Cada <2/> es una ruta del sitio o una URL <3/> absoluta. El build "
+"falla cuando una fuente lleva a dos destinos distintos o cuando una fuente "
+"también es una página, porque los hosts no servirían lo mismo."
 
 #~ #@ obsolete-since: 2026-11-08
 #~ #: docs/app/content/guide/configuration.mdx

@@ -38,6 +38,7 @@ import { validateImagesConfig } from "./images"
 import { resolveBuildMetadata, validateBuildMetadataConfig } from "./build-time"
 import { resolveI18nConfig } from "./i18n"
 import { validateNavigationConfig } from "./navigation"
+import { validateRedirectsConfig } from "./redirects"
 import { validateOpenApiConfig } from "./openapi"
 import { validateNestedOptionKeys } from "./option-keys"
 import { findRemovedOptions } from "./plugin-options"
@@ -171,6 +172,7 @@ const configValidators: Array<(config: ArdoConfig, errors: string[]) => void> = 
   validateAgentSkillsConfig,
   validateChecksConfig,
   validateNavigationConfig,
+  validateRedirectsConfig,
 ]
 
 function validateConfig(config: ArdoConfig): void {

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   ardoRoutesPlugin,
+  checkRoutesOption,
   createClientRoutesModule,
   createPageLoadersModule,
   createRoutesModule,
@@ -255,5 +256,27 @@ describe("route changes in development", () => {
     for (const environment of Object.values(environments))
       expect(environment.moduleGraph.invalidateModule).not.toHaveBeenCalled()
     expect(ws.send).not.toHaveBeenCalled()
+  })
+})
+
+describe("deprecated routes option", () => {
+  it("rejects routes.routesDir with a pointer to the top-level option", () => {
+    expect(() => checkRoutesOption({ routesDir: "src/pages" })).toThrow(
+      "Set the top-level routesDir option instead."
+    )
+  })
+
+  it.each([false, {}])("warns that routes: %j has no effect", (routes) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(vi.fn())
+    checkRoutesOption(routes)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("does not disable routing"))
+    warn.mockRestore()
+  })
+
+  it("stays quiet without the option", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(vi.fn())
+    checkRoutesOption(undefined)
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 })
