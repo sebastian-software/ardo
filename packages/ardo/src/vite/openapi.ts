@@ -7,6 +7,7 @@ import type { OpenApiConfig } from "../config/types"
 import { type GeneratedDoc, writeGeneratedDocs } from "../generated-docs"
 import { prepareNativeMarkdown } from "../markdown/native-metadata"
 import { createRefResolver, type Reference } from "./openapi-refs"
+import { createTagSlugger, disambiguateSlugs, pageKey, slugify } from "./openapi-slugs"
 
 type OpenApiDocument = {
   components?: Record<string, unknown>
@@ -42,7 +43,15 @@ type Operation = {
   responses?: Record<string, Response | undefined>
 } & Omit<RawOperation, "parameters" | "requestBody" | "responses">
 
-type CollectedOperation = { method: string; path: string; slug: string; tag: string } & Operation
+type CollectedOperation = {
+  method: string
+  path: string
+  slug: string
+  /** The tag's folder slug. */
+  tag: string
+  /** The tag as written in the spec, for headings. */
+  tagName: string
+} & Operation
 
 const httpMethods = new Set(["delete", "get", "head", "options", "patch", "post", "put", "trace"])
 
@@ -96,6 +105,7 @@ async function readOpenApiDocument(filePath: string): Promise<OpenApiDocument> {
 function collectOperations(document: OpenApiDocument): CollectedOperation[] {
   const operations: CollectedOperation[] = []
   const resolver = createRefResolver(document)
+  const tagSlug = createTagSlugger()
   for (const [routePath, pathItem] of Object.entries(document.paths ?? {})) {
     for (const [method, operation] of Object.entries(pathItem)) {
       if (!httpMethods.has(method.toLowerCase()) || operation == null || Array.isArray(operation))
@@ -128,8 +138,10 @@ function collectOperations(document: OpenApiDocument): CollectedOperation[] {
               ),
         method: method.toUpperCase(),
         path: routePath,
-        slug: slugify(operation.operationId ?? `${method}-${routePath}`),
-        tag: slugify(tag),
+        slug:
+          slugify(operation.operationId ?? "") || slugify(`${method}-${routePath}`) || "endpoint",
+        tag: tagSlug(tag),
+        tagName: tag,
       })
     }
   }
@@ -155,30 +167,6 @@ function mergeParameters(
   ]
 }
 
-/**
- * Different operations can share a slug, such as `GET /pets/{petId}` and
- * `GET /pets/petId`. The first one in spec order keeps it, and later ones get
- * the next free numeric suffix, so every operation keeps its own page.
- */
-function disambiguateSlugs(operations: CollectedOperation[]): void {
-  const taken = new Set(operations.map((operation) => pageKey(operation)))
-  const assigned = new Set<string>()
-  for (const operation of operations) {
-    if (assigned.has(pageKey(operation))) {
-      const base = operation.slug
-      let suffix = 2
-      do operation.slug = `${base}-${suffix++}`
-      while (taken.has(pageKey(operation)))
-      taken.add(pageKey(operation))
-    }
-    assigned.add(pageKey(operation))
-  }
-}
-
-function pageKey(operation: CollectedOperation): string {
-  return `${operation.tag}/${operation.slug}`
-}
-
 function compareCodeUnits(left: string, right: string): number {
   if (left === right) return 0
   return left < right ? -1 : 1
@@ -193,7 +181,7 @@ function renderIndex(document: OpenApiDocument, operations: CollectedOperation[]
     else group.push(operation)
   }
   return escapeSpecHtml(
-    `# ${escapeHeading(title)}\n\n${document.info?.description ?? ""}\n\n${[...groups].map(([tag, items]) => `## ${tag}\n\n${items.map((item) => `- [${inlineCode(`${item.method} ${item.path}`)}](./${tag}/${item.slug})`).join("\n")}`).join("\n\n")}\n`
+    `# ${escapeHeading(title)}\n\n${document.info?.description ?? ""}\n\n${[...groups].map(([tag, items]) => `## ${escapeHeading(items[0]?.tagName ?? tag)}\n\n${items.map((item) => `- [${inlineCode(`${item.method} ${item.path}`)}](./${tag}/${item.slug})`).join("\n")}`).join("\n\n")}\n`
   )
 }
 
@@ -269,13 +257,4 @@ function inlineCode(value: string): string {
   const delimiter = "`".repeat(longestRun + 1)
   const padding = /^[ `]|[ `]$/u.test(text) ? " " : ""
   return `${delimiter}${padding}${text}${padding}${delimiter}`
-}
-
-function slugify(value: string): string {
-  return (
-    value
-      .toLowerCase()
-      .replaceAll(/[^a-z0-9]+/gu, "-")
-      .replaceAll(/^-|-$/gu, "") || "endpoint"
-  )
 }

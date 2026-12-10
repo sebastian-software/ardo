@@ -63,16 +63,39 @@ export const card = style({
   },
 })
 
+// The title link stretches over the whole card, so the card stays one click
+// target without wrapping links that authors put in the body.
+export const cardTitleLink = style({
+  color: "inherit",
+  textDecoration: "none",
+  selectors: {
+    "&:hover": {
+      color: "inherit",
+      textDecoration: "none",
+    },
+    "&:focus-visible": {
+      // The card draws the focus ring around its whole surface.
+      outline: "none",
+    },
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      inset: 0,
+      borderRadius: vars.radius.lg,
+    },
+  },
+})
+
 export const cardLink = style([
   card,
   {
+    position: "relative",
     selectors: {
       "&:hover": {
         borderColor: brandBorder,
         boxShadow: `${vars.color.shadowMd}, ${vars.color.surfaceInset}, 0 0 0 1px ${brandRing}`,
-        textDecoration: "none",
       },
-      "&:focus-visible": {
+      [`&:has(${cardTitleLink}:focus-visible)`]: {
         // Forced-colors mode drops box-shadow but paints this outline in a system color.
         outline: "2px solid transparent",
         boxShadow: `0 0 0 3px ${vars.color.ring}`,
@@ -140,3 +163,12 @@ export const cardBody = style({
 // space below the text than above it.
 globalStyle(`${cardBody} > :first-child`, { marginTop: 0 })
 globalStyle(`${cardBody} > :last-child`, { marginBottom: 0 })
+
+// Links and controls in a linked card's body sit above the stretched title link.
+globalStyle(
+  `${cardLink} ${cardBody} :is(a, button, input, select, textarea, summary, [tabindex])`,
+  {
+    position: "relative",
+    zIndex: 1,
+  }
+)
