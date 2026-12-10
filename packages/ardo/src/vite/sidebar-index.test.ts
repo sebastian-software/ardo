@@ -339,24 +339,23 @@ sidebar: leaf
     await expect(generateContextSidebars(missingDir)).resolves.toStrictEqual({})
   })
 
-  it.skipIf(process.getuid?.() === 0)(
-    "reports directory scan errors instead of returning an empty sidebar",
-    async () => {
-      const warn = vi.spyOn(console, "warn").mockImplementation(() => {
-        /* Silence expected test output. */
-      })
-      await writeRoute("guide/locked/page.md", "---\ntitle: Page\n---\n")
-      const lockedDir = path.join(routesDir, "guide", "locked")
-      await fs.chmod(lockedDir, 0o000)
-      try {
-        await expect(generateSidebar(routesDir)).rejects.toMatchObject({ code: "EACCES" })
-        await expect(generateContextSidebars(routesDir)).rejects.toMatchObject({ code: "EACCES" })
-      } finally {
-        await fs.chmod(lockedDir, 0o755)
-        warn.mockRestore()
-      }
+  it("reports directory scan errors instead of returning an empty sidebar", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {
+      /* Silence expected test output. */
+    })
+    await writeRoute("guide/locked/page.md", "---\ntitle: Page\n---\n")
+    const lockedDir = path.join(routesDir, "guide", "locked")
+    // Inject the failure instead of using chmod, which root (the CI container user) ignores.
+    const readdirSpy = failReaddirFor(lockedDir)
+    try {
+      await expect(generateSidebar(routesDir)).rejects.toMatchObject({ code: "EACCES" })
+      await expect(generateContextSidebars(routesDir)).rejects.toMatchObject({ code: "EACCES" })
+      expect(readdirSpy).toHaveBeenCalledWith(lockedDir, expect.anything())
+    } finally {
+      readdirSpy.mockRestore()
+      warn.mockRestore()
     }
-  )
+  })
 
   it("lists only files the route scanner treats as pages", async () => {
     await writeRoute("guide/_draft.md", "---\ntitle: Draft\n---\n")
@@ -476,4 +475,16 @@ function isRouteMetadataKey(key: string): boolean {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value != null && typeof value === "object"
+}
+
+/** Makes `fs.readdir` reject with EACCES for one directory and behave normally elsewhere. */
+function failReaddirFor(directory: string) {
+  const readdir = fs.readdir.bind(fs)
+  const failing = async (...args: Parameters<typeof fs.readdir>) => {
+    if (path.resolve(String(args[0])) !== directory) return Reflect.apply(readdir, fs, args)
+    throw Object.assign(new Error(`EACCES: permission denied, scandir '${directory}'`), {
+      code: "EACCES",
+    })
+  }
+  return vi.spyOn(fs, "readdir").mockImplementation(failing as unknown as typeof fs.readdir)
 }
