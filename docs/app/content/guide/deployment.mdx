@@ -89,7 +89,7 @@ export default defineArdoConfig({
 
 Create `.github/workflows/deploy.yml` in your repository:
 
-The example pins pnpm explicitly. Match the version used to create your lockfile. If your `package.json` already pins pnpm with `packageManager`, omit the action's `version` input so the action uses that pin.
+`pnpm/action-setup` reads the pnpm version from the `packageManager` field in `package.json`, which `pnpm init` writes. Only a project without that field needs a `version` input on this step, set to the pnpm version that created the lockfile.
 
 ```yaml
 name: Deploy to GitHub Pages
@@ -117,8 +117,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
-        with:
-          version: "12.14.0"
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -221,7 +219,7 @@ Netlify requires no workflow file. Connect your Git repository in the Netlify da
 - **Build command:** `pnpm build`
 - **Publish directory:** `build/client`
 
-Netlify automatically detects the Node.js version from your `package.json` engines field or an `.nvmrc` file.
+Netlify reads the Node.js version from a `NODE_VERSION` environment variable, or from an `.nvmrc` or `.node-version` file in the base directory. It does not use the `engines` field in `package.json`.
 
 A root deployment needs no base-path setting. Set `base` in `ardo.config.ts` only
 when your site is served from a subpath.
