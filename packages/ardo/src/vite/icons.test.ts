@@ -40,7 +40,8 @@ function getAssetBytes(assets: Awaited<ReturnType<typeof createIconAssets>>, fil
 }
 
 describe("icons with text", () => {
-  it("renders glyphs with the system fonts", async () => {
+  // Scanning the system fonts takes several seconds on hosted macOS and Windows runners.
+  it("renders glyphs with the system fonts", { timeout: 30_000 }, async () => {
     const assets = await createIconAssets(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text x="10" y="70" font-size="60">A</text></svg>'
     )
