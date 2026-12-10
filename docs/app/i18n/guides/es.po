@@ -4821,6 +4821,10 @@ msgstr "¿Funciona sin servidor?"
 msgid "Downloads and exported artifacts"
 msgstr "Descargas y exportaciones"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "draft"
+msgstr "draft"
+
 #: docs/app/content/guide/theming.mdx
 msgid "Drop this into any <0/> file — it works immediately:"
 msgstr "Funciona directamente en cualquier <0/>:"
@@ -7599,6 +7603,17 @@ msgstr ""
 "Solo se muestran las URL <0/>. Las demás no se muestran y registran una "
 "advertencia en desarrollo. Este ejemplo solo muestra código, porque un marco "
 "en vivo cargaría contenido de terceros en la galería."
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"Only <0>publication posts</0> support <1/>. A regular page is always "
+"published, so Ardo reports <2/> on it as a frontmatter warning. Keep "
+"unfinished pages out of the routes directory until they are ready."
+msgstr ""
+"Solo las <0>entradas de una publicación</0> admiten <1/>. Una página normal "
+"siempre se publica, así que Ardo informa de <2/> en ella con una advertencia "
+"de frontmatter. Mantén las páginas sin terminar fuera del directorio de "
+"rutas hasta que estén listas."
 
 #~ #@ obsolete-since: 2026-11-13
 #~ #: docs/app/content/guide/configuration.mdx

@@ -4840,6 +4840,10 @@ msgstr "Does it work without a server?"
 msgid "Downloads and exported artifacts"
 msgstr "Downloads and exported artifacts"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "draft"
+msgstr "draft"
+
 #: docs/app/content/guide/theming.mdx
 msgid "Drop this into any <0/> file — it works immediately:"
 msgstr "Drop this into any <0/> file — it works immediately:"
@@ -7660,6 +7664,16 @@ msgstr ""
 "Only <0/> URLs render. Other URLs render nothing and log a warning in "
 "development. This example is code only, because a live frame would load "
 "third-party content into the gallery."
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"Only <0>publication posts</0> support <1/>. A regular page is always "
+"published, so Ardo reports <2/> on it as a frontmatter warning. Keep "
+"unfinished pages out of the routes directory until they are ready."
+msgstr ""
+"Only <0>publication posts</0> support <1/>. A regular page is always "
+"published, so Ardo reports <2/> on it as a frontmatter warning. Keep "
+"unfinished pages out of the routes directory until they are ready."
 
 #~ #@ obsolete-since: 2026-11-13
 #~ #: docs/app/content/guide/configuration.mdx
