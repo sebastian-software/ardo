@@ -20,7 +20,7 @@ Hand this sentence to your coding agent, in a fresh repository or one you alread
 Set up Ardo in this repository following https://ardo-docs.dev/llms.txt.
 ```
 
-The link points it to the versioned [Agent Instructions](https://ardo-docs.dev/v6/guide/agent-instructions). It adapts the tested Basic example and reports how typecheck, tests, and build went. The same instructions cover new sites, adoption, and upgrades.
+The link points it to the versioned [Agent Instructions](https://ardo-docs.dev/v6/en/guide/agent-instructions/). It adapts the tested Basic example and reports how typecheck, tests, and build went. The same instructions cover new sites, adoption, and upgrades.
 
 ## Manual installation
 
@@ -37,7 +37,7 @@ Keep the docs project in its own package or directory. Declare its component lib
 Use `ardo dev`, `ardo build`, and `ardo preview` in your package scripts. Run `ardo add`
 to list recipes for common changes, such as a new docs version or language. Ardo
 manages the React, React DOM, and Vite dependencies. Follow the
-[Basic example](https://ardo-docs.dev/v6/guide/agent-instructions#the-basic-example) for app files, TypeScript configuration,
+[Basic example](https://ardo-docs.dev/v6/en/guide/agent-instructions/#the-basic-example) for app files, TypeScript configuration,
 and the minimal pnpm esbuild build-script policy.
 
 ## Ardo configuration
@@ -139,19 +139,19 @@ function PageTitle() {
 | `ardo/tsconfig`      | TypeScript preset: `"extends": "ardo/tsconfig"`                  |
 | `ardo/ui/styles.css` | The default stylesheet; Ardo loads it, import it to order layers |
 
-The [configuration guide](https://ardo-docs.dev/v6/guide/configuration#package-exports) lists every export.
+The [configuration guide](https://ardo-docs.dev/v6/en/guide/configuration/#package-exports) lists every export.
 
 ## Documentation
 
-Full documentation: [Ardo 6](https://ardo-docs.dev/v6/)
+Full documentation: [Ardo 6](https://ardo-docs.dev/v6/en/)
 
-Agent instructions: [Agent Instructions](https://ardo-docs.dev/v6/guide/agent-instructions)
+Agent instructions: [Agent Instructions](https://ardo-docs.dev/v6/en/guide/agent-instructions/) ([Markdown](https://ardo-docs.dev/v6/en/guide/agent-instructions.md))
 
 LLM-optimized documentation: [llms-full.txt](https://ardo-docs.dev/v6/llms-full.txt)
 
 Changelog: [CHANGELOG.md](./CHANGELOG.md)
 
-Example: [Basic](https://ardo-docs.dev/v6/guide/agent-instructions#the-basic-example). Optional [API](https://ardo-docs.dev/v6/guide/api-documentation), [content](https://ardo-docs.dev/v6/guide/content-sources), and [deployment](https://ardo-docs.dev/v6/guide/deployment) recipes extend the same setup.
+Example: [Basic](https://ardo-docs.dev/v6/en/guide/agent-instructions/#the-basic-example). Optional [API](https://ardo-docs.dev/v6/en/guide/api-documentation/), [content](https://ardo-docs.dev/v6/en/guide/content-sources/), and [deployment](https://ardo-docs.dev/v6/en/guide/deployment/) recipes extend the same setup.
 
 ## License
 

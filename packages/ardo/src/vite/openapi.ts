@@ -6,26 +6,41 @@ import type { OpenApiConfig } from "../config/types"
 
 import { type GeneratedDoc, writeGeneratedDocs } from "../generated-docs"
 import { prepareNativeMarkdown } from "../markdown/native-metadata"
+import { createRefResolver, type Reference } from "./openapi-refs"
 
 type OpenApiDocument = {
+  components?: Record<string, unknown>
   info?: { description?: string; title?: string; version?: string }
   openapi?: string
   paths?: Record<
     string,
-    Record<string, Operation | Parameter[] | undefined> & { parameters?: Parameter[] }
+    Record<string, RawOperation | Array<Parameter | Reference> | undefined> & {
+      parameters?: Array<Parameter | Reference>
+    }
   >
 }
 
 type Parameter = { description?: string; in?: string; name?: string; required?: boolean }
 
-type Operation = {
+type RequestBody = { content?: Record<string, unknown>; description?: string; required?: boolean }
+
+type Response = { description?: string }
+
+type RawOperation = {
   description?: string
   operationId?: string
-  parameters?: Parameter[]
-  responses?: Record<string, { description?: string }>
+  parameters?: Array<Parameter | Reference>
+  requestBody?: Reference | RequestBody
+  responses?: Record<string, Reference | Response>
   summary?: string
   tags?: string[]
 }
+
+type Operation = {
+  parameters: Parameter[]
+  requestBody?: RequestBody
+  responses?: Record<string, Response | undefined>
+} & Omit<RawOperation, "parameters" | "requestBody" | "responses">
 
 type CollectedOperation = { method: string; path: string; slug: string; tag: string } & Operation
 
@@ -80,14 +95,37 @@ async function readOpenApiDocument(filePath: string): Promise<OpenApiDocument> {
 
 function collectOperations(document: OpenApiDocument): CollectedOperation[] {
   const operations: CollectedOperation[] = []
+  const resolver = createRefResolver(document)
   for (const [routePath, pathItem] of Object.entries(document.paths ?? {})) {
     for (const [method, operation] of Object.entries(pathItem)) {
       if (!httpMethods.has(method.toLowerCase()) || operation == null || Array.isArray(operation))
         continue
       const tag = operation.tags?.[0] ?? "endpoints"
+      const where = `${method.toUpperCase()} ${routePath}`
+      const resolveParameters = (parameters: Array<Parameter | Reference> | undefined) =>
+        (parameters ?? []).flatMap((parameter) => {
+          const resolved = resolver.resolve<Parameter>(parameter, `${where} parameter`)
+          return resolved == null ? [] : [resolved]
+        })
       operations.push({
         ...operation,
-        parameters: mergeParameters(pathItem.parameters ?? [], operation.parameters ?? []),
+        parameters: mergeParameters(
+          resolveParameters(pathItem.parameters),
+          resolveParameters(operation.parameters)
+        ),
+        requestBody:
+          operation.requestBody == null
+            ? undefined
+            : resolver.resolve<RequestBody>(operation.requestBody, `${where} request body`),
+        responses:
+          operation.responses == null
+            ? undefined
+            : Object.fromEntries(
+                Object.entries(operation.responses).map(([status, response]) => [
+                  status,
+                  resolver.resolve<Response>(response, `${where} response ${status}`),
+                ])
+              ),
         method: method.toUpperCase(),
         path: routePath,
         slug: slugify(operation.operationId ?? `${method}-${routePath}`),
@@ -160,20 +198,38 @@ function renderIndex(document: OpenApiDocument, operations: CollectedOperation[]
 }
 
 function renderOperation(operation: CollectedOperation): string {
-  const parametersList = operation.parameters ?? []
+  // A parameter without a name is invalid and would render as an empty code span.
+  const parametersList = operation.parameters.filter(
+    (parameter): parameter is Parameter & { name: string } =>
+      typeof parameter.name === "string" && parameter.name !== ""
+  )
   const parameters =
     parametersList.length > 0
-      ? `## Parameters\n\n${parametersList.map((parameter) => `- ${inlineCode(parameter.name ?? "")} (${oneLine(parameter.in ?? "")}${parameter.required ? ", required" : ""}): ${parameter.description ?? ""}`).join("\n")}\n`
+      ? `## Parameters\n\n${parametersList.map((parameter) => `- ${inlineCode(parameter.name)} (${oneLine(parameter.in ?? "")}${parameter.required ? ", required" : ""}): ${parameter.description ?? ""}`).join("\n")}\n`
       : ""
+  const requestBody = renderRequestBody(operation.requestBody)
   const responses =
     operation.responses == null
       ? ""
       : `## Responses\n\n${Object.entries(operation.responses)
-          .map(([status, response]) => `- ${inlineCode(status)}: ${response.description ?? ""}`)
+          .map(([status, response]) => `- ${inlineCode(status)}: ${response?.description ?? ""}`)
           .join("\n")}\n`
   return escapeSpecHtml(
-    `# ${escapeHeading(`${operation.method} ${operation.path}`)}\n\n${operation.summary ?? operation.description ?? ""}\n\n${parameters}\n${responses}`
+    `# ${escapeHeading(`${operation.method} ${operation.path}`)}\n\n${operation.summary ?? operation.description ?? ""}\n\n${parameters}\n${requestBody}${responses}`
   )
+}
+
+function renderRequestBody(requestBody: RequestBody | undefined): string {
+  if (requestBody == null) return ""
+  const lead = [requestBody.required ? "Required." : "", requestBody.description ?? ""]
+    .filter((part) => part !== "")
+    .join(" ")
+  const mediaTypes = Object.keys(requestBody.content ?? {})
+    .map((mediaType) => `- ${inlineCode(mediaType)}`)
+    .join("\n")
+  const blocks = [lead, mediaTypes].filter((block) => block !== "")
+  if (blocks.length === 0) return ""
+  return `## Request Body\n\n${blocks.map((block) => `${block}\n\n`).join("")}`
 }
 
 /** Render spec prose as Markdown, with raw HTML displayed as text. */

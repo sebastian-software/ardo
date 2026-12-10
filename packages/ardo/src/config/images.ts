@@ -1,25 +1,28 @@
 import type { ImagesConfig } from "../images/types"
 
-export function validateImagesConfig(images: ImagesConfig | undefined): void {
+/** Adds each problem to `errors`, so they join the other config errors in one report. */
+export function validateImagesConfig(images: ImagesConfig | undefined, errors: string[]): void {
   if (images === undefined) return
-  if (images == null || typeof images !== "object" || Array.isArray(images))
-    throw new Error("[ardo] images must be an object.")
+  if (images == null || typeof images !== "object" || Array.isArray(images)) {
+    errors.push("images must be an object.")
+    return
+  }
   if (
     images.widths != null &&
     (!Array.isArray(images.widths) ||
       images.widths.length === 0 ||
       images.widths.some((width) => !Number.isInteger(width) || width <= 0 || width > 8192))
   )
-    throw new Error("[ardo] Image widths must be positive integers no greater than 8192.")
+    errors.push("images.widths must be positive integers no greater than 8192.")
   if (images.placeholder !== undefined && typeof images.placeholder !== "boolean")
-    throw new Error("[ardo] images.placeholder must be true or false.")
+    errors.push("images.placeholder must be true or false.")
   if (
     images.provider != null &&
     (typeof images.provider !== "object" ||
       typeof images.provider.source !== "function" ||
       typeof images.provider.url !== "function")
   )
-    throw new Error("[ardo] images.provider needs synchronous source and url functions.")
+    errors.push("images.provider needs synchronous source and url functions.")
 }
 
 /** The top-level values override the compatible publication defaults, field by field. */

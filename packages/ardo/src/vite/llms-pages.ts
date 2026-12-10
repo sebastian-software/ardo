@@ -5,32 +5,55 @@ import type { RouteManifestEntry } from "./route-manifest"
 import { resolveLlmsContentLinks } from "./llms-links"
 import { stripMdxSyntaxOutsideCodeFences } from "./llms-mdx-strip"
 
+type RenderedPage = { title: string; markdown: string }
+
+/** Pages' Markdown before link resolution, which renderers for other deployment bases reuse. */
+export type LlmsStrippedPages = Map<RouteManifestEntry, RenderedPage>
+
+/** Renders a page's cleaned Markdown body, once per page and title. */
+export type LlmsBodyRenderer = (entry: RouteManifestEntry, title: string) => string
+
 /**
  * Renders each page's cleaned Markdown body. `llms-full.txt` and the per-page files share it,
  * so both carry the same content. Headings keep their authored levels; each caller shifts its own.
+ * Renderers for the same entries and Markdown options can share `stripped`, the pages' Markdown
+ * before their links are resolved for a deployment base.
  */
 export function createLlmsBodyRenderer(
   entries: RouteManifestEntry[],
-  config: ResolvedConfig
-): (entry: RouteManifestEntry, title: string) => string {
+  config: ResolvedConfig,
+  stripped: LlmsStrippedPages = new Map()
+): LlmsBodyRenderer {
   const routePaths = collectRoutePaths(entries)
-  return (entry, title) => {
+  const routeHrefs = createLlmsRouteHrefs(entries, config)
+  const rendered = new Map<RouteManifestEntry, RenderedPage>()
+  const strip = (entry: RouteManifestEntry, title: string) => {
+    const cached = stripped.get(entry)
+    if (cached?.title === title) return cached.markdown
     // A Markdown page is not MDX: a line starting with "export" is prose there.
     const format = entry.filePath.endsWith(".mdx") ? "mdx" : "md"
+    const markdown = stripMdxSyntaxOutsideCodeFences(entry.content, title, {
+      format,
+      markdown: config.markdown,
+    })
+    stripped.set(entry, { title, markdown })
+    return markdown
+  }
+  const render: LlmsBodyRenderer = (entry, title) => {
+    const cached = rendered.get(entry)
+    if (cached?.title === title) return cached.markdown
     // Rewrite projected Markdown as Markdown: angle-wrapped local URLs are not MDX JSX.
     const body = resolveLlmsContentLinks(
-      stripMdxSyntaxOutsideCodeFences(entry.content, title, { format, markdown: config.markdown }),
-      {
-        ...entry,
-        routePaths,
-        routeHrefs: llmsRouteHrefs(entries, entry, config),
-        format: "md",
-      },
+      strip(entry, title),
+      { ...entry, routePaths, routeHrefs: routeHrefs(entry), format: "md" },
       config
     )
     // Removing the title heading and MDX syntax leaves runs of blank lines behind.
-    return collapseBlankLines(body).replace(/^(?:[ \t]*\r?\n)+/u, "")
+    const markdown = collapseBlankLines(body).replace(/^(?:[ \t]*\r?\n)+/u, "")
+    rendered.set(entry, { title, markdown })
+    return markdown
   }
+  return render
 }
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/u
@@ -82,12 +105,29 @@ function collectRoutePaths(entries: RouteManifestEntry[]): ReadonlySet<string> {
   )
 }
 
+/** Each page's public URLs by route path; pages of one locale share one map. */
+function createLlmsRouteHrefs(
+  entries: RouteManifestEntry[],
+  config: ResolvedConfig
+): (entry: RouteManifestEntry) => ReadonlyMap<string, string> | undefined {
+  const scoped = config.versioning !== false && config.versioning.directories != null
+  const byLocale = new Map<string | undefined, ReadonlyMap<string, string>>()
+  return (entry) => {
+    if (!scoped) return
+    const localeId = entry.identity.localeId
+    let hrefs = byLocale.get(localeId)
+    if (hrefs == null) {
+      hrefs = llmsRouteHrefs(entries, localeId)
+      byLocale.set(localeId, hrefs)
+    }
+    return hrefs
+  }
+}
+
 function llmsRouteHrefs(
   entries: RouteManifestEntry[],
-  entry: RouteManifestEntry,
-  config: ResolvedConfig
-): ReadonlyMap<string, string> | undefined {
-  if (config.versioning === false || config.versioning.directories == null) return
+  localeId: string | undefined
+): ReadonlyMap<string, string> {
   const hrefs = new Map<string, string>()
   for (const target of entries) {
     if (target.sourceLocaleId != null)
@@ -95,8 +135,7 @@ function llmsRouteHrefs(
         `/${target.sourceLocaleId}${target.routePath === "/" ? "" : target.routePath}`,
         target.publicPath
       )
-    if (target.identity.localeId === entry.identity.localeId)
-      hrefs.set(target.routePath, target.publicPath)
+    if (target.identity.localeId === localeId) hrefs.set(target.routePath, target.publicPath)
   }
   return hrefs
 }

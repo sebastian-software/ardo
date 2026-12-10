@@ -154,7 +154,8 @@ Feeds reuse that JPEG, and so does social metadata unless the post sets [`ogImag
 
 Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or development preparation.
 No additional codec package or WebAssembly runtime is needed. SVG, animated images, and
-external images keep their existing pass-through behavior.
+external images keep their existing pass-through behavior. A passed-through original keeps its
+EXIF and XMP metadata, so the build warns when one contains GPS data.
 
 ## Share images
 

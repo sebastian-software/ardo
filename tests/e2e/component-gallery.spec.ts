@@ -378,3 +378,36 @@ test("tabs, code groups, and cards keep compact, balanced spacing", async ({ pag
   })
   expect(textMargins).toStrictEqual(["0px", "0px"])
 })
+
+test("keyboard focus stays visible in forced-colors mode", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" })
+  await page.setViewportSize({ width: 1440, height: 900 })
+
+  // Forced colors drop box-shadow rings, so each control needs a real outline.
+  const expectVisibleFocus = async (locator: Locator, measure: "self" | "parent" = "self") => {
+    await locator.focus()
+    await expect(locator).toBeFocused()
+    const outline = await locator.evaluate((element, target) => {
+      const node = target === "parent" ? element.parentElement : element
+      if (!node) throw new Error("Expected a styled focus container")
+      const style = getComputedStyle(node)
+      return { style: style.outlineStyle, width: Number.parseFloat(style.outlineWidth) }
+    }, measure)
+    expect(outline.style).not.toBe("none")
+    expect(outline.width).toBeGreaterThanOrEqual(2)
+  }
+
+  // A keyboard interaction first, so programmatic focus matches :focus-visible.
+  await page.keyboard.press("Tab")
+  await expectVisibleFocus(
+    page.getByRole("combobox", { name: "Search", exact: true }).first(),
+    "parent"
+  )
+  await expectVisibleFocus(page.locator("#gallery-tabs").getByRole("tab").first())
+  await expectVisibleFocus(page.locator("#gallery-tabs").getByRole("tabpanel").first())
+  await expectVisibleFocus(page.locator("#gallery-package-managers button").first())
+  await expectVisibleFocus(
+    page.locator("a").filter({ has: page.locator("h3", { hasText: "Configuration" }) })
+  )
+  await expectVisibleFocus(page.locator("#gallery-hero a").first())
+})

@@ -1,0 +1,21 @@
+{
+  "extends": "./packages/ardo/tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": null,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "scripts/**/*.ts",
+    "scripts/**/*.d.mts",
+    "*.config.ts",
+    "vitest.setup.ts",
+    "packages/ardo/src/vite-env.d.ts"
+  ],
+  "exclude": ["**/node_modules", "**/dist", "tests/fixtures"]
+}

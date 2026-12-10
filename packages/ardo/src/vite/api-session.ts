@@ -12,7 +12,9 @@ import { validateApiOutputs } from "./api-outputs"
 import {
   forgetSharedExtraction,
   getSharedExtraction,
+  recordSharedInputs,
   registerSharedExtraction,
+  reuseSharedExtraction,
   type SharedExtraction,
 } from "./api-shared-extraction"
 import { isPathInsideDirectory, resolveRoutesDir } from "./path-utils"
@@ -87,13 +89,16 @@ export class ApiPluginState {
   }
 
   private async extractShared(closeAfterwards: boolean): Promise<NativeApiExtraction> {
-    const shared = getSharedExtraction(this.config)
+    const shared = await reuseSharedExtraction(this.config)
     if (shared != null) return shared.result
     const entry = this.startSharedExtraction()
     try {
       const result = await entry.result
       // A build never watches, so the compiler stops as soon as the result exists.
-      if (closeAfterwards) await this.closeShared(entry)
+      if (closeAfterwards) {
+        await recordSharedInputs(entry, result.watchFiles)
+        await this.closeShared(entry)
+      }
       return result
     } catch (error) {
       forgetSharedExtraction(this.config)

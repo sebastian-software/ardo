@@ -1,7 +1,10 @@
+import type { ChildProcess } from "node:child_process"
+
+import { once } from "node:events"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   extractDeclarations,
@@ -16,6 +19,7 @@ beforeEach(async () => {
   temporary = await fs.mkdtemp(path.join(os.tmpdir(), "ardo-native-api-"))
 })
 afterEach(async () => {
+  vi.restoreAllMocks()
   await Promise.all(sessions.splice(0).map(async (session) => session.close()))
   await fs.rm(temporary, { recursive: true, force: true })
 })
@@ -324,6 +328,71 @@ export var legacy = 1;
     expect(result.diagnostics).toHaveLength(2)
   })
 
+  it("reads block tags like TypeScript and ignores file headers", async () => {
+    const session = await project(
+      [
+        'export * from "./licensed.js";',
+        'export * from "./module.js";',
+        "/** Strips declarations tagged @internal from the output. */",
+        "export function strip() { return 1; }",
+        "/** Replacement for the @deprecated `legacyLoad` helper. */",
+        "export function load() { return 1; }",
+        "/**",
+        " * See the @example below for usage.",
+        " * Prose that mentions @internal is not a tag either.",
+        " */",
+        "export function sample() { return 1; }",
+        "/** Old loader. @deprecated Use load. */",
+        "export function legacyLoad() { return 1; }",
+        "/** Hidden helper @internal */",
+        "export function hidden() { return 1; }",
+      ].join("\n")
+    )
+    await write("src/value.ts", "export const value = 1;")
+    await write(
+      "src/licensed.ts",
+      [
+        "/** Copyright 2026 Example. Licensed under MIT. */",
+        "",
+        'import { value } from "./value.js";',
+        "",
+        "export function helper() { return value; }",
+      ].join("\n")
+    )
+    await write(
+      "src/module.ts",
+      [
+        "/**",
+        " * Shared tools.",
+        " * @packageDocumentation",
+        " */",
+        "",
+        "export const tool = 1;",
+      ].join("\n")
+    )
+    const result = await session.extract()
+    const comment = (name: string) => result.items.find((item) => item.name === name)?.comment
+    expect(new Set(result.items.map((item) => item.name))).toStrictEqual(
+      new Set(["helper", "legacyLoad", "load", "sample", "strip", "tool"])
+    )
+    expect(comment("strip")).toStrictEqual({
+      description: "Strips declarations tagged @internal from the output.",
+      tags: [],
+    })
+    expect(comment("load")).toStrictEqual({
+      description: "Replacement for the @deprecated `legacyLoad` helper.",
+      tags: [],
+    })
+    expect(comment("sample")?.tags).toStrictEqual([])
+    expect(comment("sample")?.description).toContain("See the @example below for usage.")
+    expect(comment("legacyLoad")).toStrictEqual({
+      description: "Old loader.",
+      tags: [{ name: "deprecated", text: "Use load." }],
+    })
+    expect(comment("helper")).toStrictEqual({ description: "", tags: [] })
+    expect(comment("tool")).toStrictEqual({ description: "", tags: [] })
+  })
+
   it("fails a one-shot build on missing input and keeps handwritten output protected", async () => {
     await expect(
       generateNativeDocs(
@@ -342,5 +411,66 @@ export var legacy = 1;
     expect(await fs.readFile(path.join(temporary, "routes/api-reference/notes.md"), "utf8")).toBe(
       "Handwritten"
     )
+  })
+})
+
+/** Record the compiler children the TypeScript client spawns through Node's builtin module. */
+function spawnedCompilers(options: { killFirst?: boolean } = {}): () => ChildProcess[] {
+  const childProcess = process.getBuiltinModule("node:child_process")
+  const original = childProcess.spawn
+  let spawned = 0
+  const spawn = vi.spyOn(childProcess, "spawn").mockImplementation((...args: unknown[]) => {
+    // The spy forwards the client's own spawn arguments unchanged.
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+    const child = Reflect.apply(original, childProcess, args) as ChildProcess
+    if (options.killFirst === true && spawned++ === 0) killAfterFirstRequest(child)
+    return child
+  })
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return () => spawn.mock.results.map((result) => result.value as ChildProcess)
+}
+
+/** Kill the child right after the client sends its first request, which then never gets an answer. */
+function killAfterFirstRequest(child: ChildProcess): void {
+  const stdin = child.stdin
+  if (stdin == null) throw new Error("The compiler has no stdin.")
+  const send = stdin.write.bind(stdin)
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  stdin.write = ((...args: Parameters<typeof send>) => {
+    stdin.write = send
+    const written = send(...args)
+    child.kill("SIGKILL")
+    return written
+  }) as typeof stdin.write
+}
+
+describe("native compiler process failures", () => {
+  it("rejects pending work when the compiler dies and starts a fresh compiler afterwards", async () => {
+    const compilers = spawnedCompilers({ killFirst: true })
+    const session = await project("/** Read a value. */ export function read() { return 1; }")
+    await expect(session.extract()).rejects.toThrow(
+      "[ardo:api] The native TypeScript compiler exited"
+    )
+    const result = await session.extract()
+    expect(result.items.map((item) => item.name)).toStrictEqual(["read"])
+    expect(compilers()).toHaveLength(2)
+    await session.close()
+  })
+
+  it("rejects the next update when the compiler died between extractions", async () => {
+    const compilers = spawnedCompilers()
+    const session = await project("export const value = 1;")
+    await session.extract()
+    const [child] = compilers()
+    const exited = once(child, "exit")
+    child.kill("SIGKILL")
+    await exited
+    await expect(session.extract()).rejects.toThrow(
+      "[ardo:api] The native TypeScript compiler exited"
+    )
+    const result = await session.extract()
+    expect(result.items.map((item) => item.name)).toStrictEqual(["value"])
+    expect(compilers()).toHaveLength(2)
+    await session.close()
   })
 })

@@ -39,6 +39,7 @@ import { resolveBuildMetadata, validateBuildMetadataConfig } from "./build-time"
 import { resolveI18nConfig } from "./i18n"
 import { validateNavigationConfig } from "./navigation"
 import { validateOpenApiConfig } from "./openapi"
+import { validateNestedOptionKeys } from "./option-keys"
 import { findRemovedOptions } from "./plugin-options"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
 import { resolveSourceRoot, validateSourceRootConfig } from "./source-root"
@@ -48,6 +49,11 @@ import { normalizeBasePath, resolveVersionedBase, resolveVersioningConfig } from
 export type * from "../images/public-types"
 
 export { type ArdoProjectConfigExport, defineArdoConfig } from "./project"
+// The parameter type of defineArdoConfig and the option types it adds to ArdoConfig.
+export type { NativeApiDocsConfig } from "../api/types"
+export type { ArdoPluginOptions } from "../vite/plugin-options"
+export type { CollectionsConfig } from "../vite/collections"
+export type { ContentSourceMapping } from "../vite/content-sources"
 export type * from "../publication/public-types"
 
 export type {
@@ -154,31 +160,43 @@ function trailingSlashSetting(config: ArdoConfig): Pick<ResolvedConfig, "trailin
   return config.trailingSlash === undefined ? {} : { trailingSlash: config.trailingSlash }
 }
 
+/** Each validator adds its problems to one list, so a config reports all of them at once. */
+const configValidators: Array<(config: ArdoConfig, errors: string[]) => void> = [
+  validateRemovedOptions,
+  validateNestedOptionKeys,
+  (config, errors) => validateImagesConfig(config.images, errors),
+  validateBaseAndSiteUrl,
+  validateTrailingSlash,
+  validateBuildMetadataConfig,
+  validateSourceRootConfig,
+  validateVersioningConfig,
+  validateI18nConfig,
+  validateOpenApiConfig,
+  validateSitemapConfig,
+  validateAgentSkillsConfig,
+  validateChecksConfig,
+  validateNavigationConfig,
+]
+
 function validateConfig(config: ArdoConfig): void {
   const errors: string[] = []
-  errors.push(...findRemovedOptions(config))
-
-  validateBaseAndSiteUrl(config, errors)
-  if (config.trailingSlash !== undefined && typeof config.trailingSlash !== "boolean")
-    errors.push("trailingSlash must be a boolean.")
-  validateBuildMetadataConfig(config, errors)
-  validateSourceRootConfig(config, errors)
-  validateVersioningConfig(config, errors)
-  validateI18nConfig(config, errors)
-  validateOpenApiConfig(config, errors)
-
-  validateSitemapConfig(config, errors)
-  validateAgentSkillsConfig(config, errors)
-  validateChecksConfig(config, errors)
-  validateNavigationConfig(config, errors)
+  for (const validate of configValidators) validate(config, errors)
 
   if (errors.length > 0) {
     throw new Error(`[ardo] Invalid config:\n${errors.map((error) => `- ${error}`).join("\n")}`)
   }
 }
 
+function validateRemovedOptions(config: ArdoConfig, errors: string[]): void {
+  errors.push(...findRemovedOptions(config))
+}
+
+function validateTrailingSlash(config: ArdoConfig, errors: string[]): void {
+  if (config.trailingSlash !== undefined && typeof config.trailingSlash !== "boolean")
+    errors.push("trailingSlash must be a boolean.")
+}
+
 function validateBaseAndSiteUrl(config: ArdoConfig, errors: string[]): void {
-  validateImagesConfig(config.images)
   if (config.base !== undefined && !isValidBasePath(config.base))
     errors.push('base must start and end with "/" (for example "/docs/").')
   if (config.siteUrl !== undefined && config.siteUrl !== "" && !isValidUrl(config.siteUrl))

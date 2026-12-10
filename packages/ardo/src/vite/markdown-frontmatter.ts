@@ -1,54 +1,41 @@
-type FrontmatterReadResult =
-  | {
-      found: false
-      nextIndex: number
-    }
-  | {
-      found: true
-      value: string | undefined
-    }
-
-// Compiled route modules keep their frontmatter in `_ardoFrontmatter`; an
-// authored MDX export stays `frontmatter`.
-const FRONTMATTER_MARKERS = ["export const frontmatter", "const _ardoFrontmatter"]
-
-export function extractFrontmatterValue(code: string, key: string): string | undefined {
-  const frontmatterStart = findFrontmatterStart(code)
-  if (frontmatterStart == null) {
-    return undefined
-  }
-
-  const frontmatterCode = code.slice(frontmatterStart)
-  return findFrontmatterStringValue(frontmatterCode, key)
-}
-
 // Ardo's own declaration, which mdx-compile appends after the compiled body.
 const ARDO_FRONTMATTER_DECLARATION = "const _ardoFrontmatter = "
 
+// A page's own `frontmatter` export starts a line of the compiled module. Code samples and inline
+// code that show such an export end up inside string literals, so they do not match.
+const AUTHORED_FRONTMATTER_EXPORT = /^export\s+const\s+frontmatter\s*=\s*/mu
+
 /**
- * A string value of a top-level key of a compiled route's `_ardoFrontmatter`
- * object. Unlike {@link extractFrontmatterValue}, nested values such as a
- * publication post's `_ardoPost` and its author profiles are never read, and
- * text in the post body, such as `export const frontmatter` in a code block,
- * is never taken for the frontmatter.
+ * A string value of a top-level key of a compiled route's frontmatter object: Ardo's
+ * `_ardoFrontmatter` declaration, or the page's own `export const frontmatter` when the page
+ * declares it. Nested values, such as `title` inside a feature list or a publication post's
+ * `_ardoPost` author profiles, are never read, and text in the page body, such as JSX props or
+ * `export const frontmatter` in a code block, is never taken for the frontmatter.
  */
-export function extractTopLevelFrontmatterValue(code: string, key: string): string | undefined {
-  const frontmatterStart = findArdoFrontmatterStart(code)
-  if (frontmatterStart == null) {
-    return undefined
-  }
-
-  const assignment = code.indexOf("=", frontmatterStart)
-  const objectStart = assignment === -1 ? -1 : skipWhitespace(code, assignment + 1)
-  if (objectStart === -1 || code[objectStart] !== "{") {
-    return undefined
-  }
-
-  return findTopLevelStringValue(code, objectStart, key)
+export function extractFrontmatterValue(code: string, key: string): string | undefined {
+  const objectStart = findFrontmatterObjectStart(code)
+  return objectStart == null ? undefined : findTopLevelStringValue(code, objectStart, key)
 }
 
-function findFrontmatterStart(code: string): number | undefined {
-  return FRONTMATTER_MARKERS.map((marker) => code.indexOf(marker)).find((index) => index !== -1)
+function findFrontmatterObjectStart(code: string): number | undefined {
+  const declarationStart = findArdoFrontmatterStart(code)
+  if (declarationStart != null) {
+    const valueStart = skipWhitespace(code, declarationStart + ARDO_FRONTMATTER_DECLARATION.length)
+    if (code[valueStart] === "{") {
+      return valueStart
+    }
+    // `const _ardoFrontmatter = frontmatter;` points at the page's own export.
+    if (!/^frontmatter\b/u.test(code.slice(valueStart))) {
+      return undefined
+    }
+  }
+
+  const authoredExport = AUTHORED_FRONTMATTER_EXPORT.exec(code)
+  if (authoredExport == null) {
+    return undefined
+  }
+  const exportValueStart = authoredExport.index + authoredExport[0].length
+  return code[exportValueStart] === "{" ? exportValueStart : undefined
 }
 
 /**
@@ -81,8 +68,7 @@ function findTopLevelStringValue(
   while (index < code.length) {
     const keyPrefix = depth === 1 ? findKeyPrefixAt(code, index, keyPrefixes) : undefined
     if (keyPrefix != null) {
-      const result = readFrontmatterStringAtKey(code, index, keyPrefix)
-      return result.found ? result.value : undefined
+      return readFrontmatterStringAtKey(code, index, keyPrefix)
     }
 
     depth += depthChange(code[index])
@@ -128,46 +114,14 @@ function findStringEnd(code: string, quoteIndex: number): number {
   return code.length
 }
 
-function findFrontmatterStringValue(code: string, key: string): string | undefined {
-  // Compiled modules serialize frontmatter as JSON, with quoted keys.
-  return findStringValue(code, `${key}:`) ?? findStringValue(code, `"${key}":`)
-}
-
-function findStringValue(code: string, keyPrefix: string): string | undefined {
-  let searchIndex = 0
-
-  while (searchIndex < code.length) {
-    const keyIndex = code.indexOf(keyPrefix, searchIndex)
-    if (keyIndex === -1) {
-      return undefined
-    }
-
-    const result = readFrontmatterStringAtKey(code, keyIndex, keyPrefix)
-    if (result.found) {
-      return result.value
-    }
-
-    searchIndex = result.nextIndex
-  }
-
-  return undefined
-}
-
+/** The value of the key at `keyIndex`, when it is a double-quoted (JSON) string. */
 function readFrontmatterStringAtKey(
   code: string,
   keyIndex: number,
   keyPrefix: string
-): FrontmatterReadResult {
-  if (!hasFrontmatterKeyBoundary(code, keyIndex)) {
-    return { found: false, nextIndex: keyIndex + keyPrefix.length }
-  }
-
+): string | undefined {
   const valueIndex = skipWhitespace(code, keyIndex + keyPrefix.length)
-  if (code[valueIndex] !== '"') {
-    return { found: false, nextIndex: valueIndex + 1 }
-  }
-
-  return { found: true, value: parseQuotedFrontmatterString(code, valueIndex) }
+  return code[valueIndex] === '"' ? parseQuotedFrontmatterString(code, valueIndex) : undefined
 }
 
 function hasFrontmatterKeyBoundary(code: string, keyIndex: number): boolean {

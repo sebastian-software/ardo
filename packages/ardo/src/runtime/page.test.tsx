@@ -91,7 +91,7 @@ describe("page context and links", () => {
     expect(render(<ArdoLink to="/api">API</ArdoLink>)).toBe('<a href="/docs/api/">API</a>')
   })
 
-  it("marks the current page and its ancestors as active", () => {
+  it("marks the current page as the page and its ancestors as active locations", () => {
     expect(render(<ArdoActiveLink to="/guide/setup">x</ArdoActiveLink>)).toBe(
       '<a class="active" aria-current="page" href="/docs/guide/setup/">x</a>'
     )
@@ -101,7 +101,7 @@ describe("page context and links", () => {
           x
         </ArdoActiveLink>
       )
-    ).toBe('<a class="link active" aria-current="page" href="/docs/guide/">x</a>')
+    ).toBe('<a class="link active" aria-current="true" href="/docs/guide/">x</a>')
     expect(
       render(
         <ArdoActiveLink to="/guide" end>

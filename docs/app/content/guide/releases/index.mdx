@@ -23,20 +23,20 @@ Coding agents follow the same guides through the [Agent Instructions](/en/guide/
 
 These capabilities are available in the current package line.
 
-| Area                    | Notes                                                                                                                                                                                                     |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Static site build       | Vite build with static HTML for every page, file-based routes, and no client-side router.                                                                                                                 |
-| Markdown and MDX routes | Markdown, MDX, GFM, frontmatter, TOC extraction, and built-in MDX component mapping.                                                                                                                      |
-| Syntax highlighting     | Build-time Ferriki highlighting for Markdown code fences and static `CodeBlock` usage.                                                                                                                    |
-| Search                  | Generated search data with a built-in search UI.                                                                                                                                                          |
-| Native API reference    | Configured with `api` in `ardo.config.ts` for TypeScript library APIs.                                                                                                                                    |
-| Content collections     | Schema-validated local Markdown and MDX materialized as routes and typed static records for custom React views.                                                                                           |
-| News and publications   | Repository-authored Markdown and MDX posts with shared authors, responsive AVIF images with a single JPEG fallback, and full-content Atom/RSS feeds; see [News and publications](/en/guide/publications). |
-| Shared image delivery   | Optional providers and shared local image preparation for publications and opted-in Markdown/MDX; see [Images](/en/guide/images).                                                                         |
-| Social metadata         | Generated canonical, Open Graph, and Twitter metadata for Markdown routes.                                                                                                                                |
-| SEO build outputs       | Sitemap, robots output, LLM text artifacts, link checking, and static redirects.                                                                                                                          |
-| Theme hue overrides     | Brand, accent, and neutral hues retint the default color ramp from the `ArdoRoot` theme prop or CSS.                                                                                                      |
-| Components              | Callouts, badges, cards, tabs, accordions, steps, code blocks, icons, hero, and features, shown live on [Components](/en/guide/components).                                                               |
+| Area                    | Notes                                                                                                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static site build       | Vite build with static HTML for every page, file-based routes, and no client-side router.                                                                                                                       |
+| Markdown and MDX routes | Markdown, MDX, GFM, frontmatter, TOC extraction, built-in MDX component mapping, and opt-in Ferromark syntax such as `markdown.math`.                                                                           |
+| Syntax highlighting     | Build-time Ferriki highlighting for Markdown code fences and static `CodeBlock` usage.                                                                                                                          |
+| Search                  | Generated search data with a built-in search UI.                                                                                                                                                                |
+| Native API reference    | Configured with `api` in `ardo.config.ts` for TypeScript library APIs.                                                                                                                                          |
+| Content collections     | Schema-validated local Markdown and MDX materialized as routes and typed static records for custom React views.                                                                                                 |
+| News and publications   | Repository-authored Markdown and MDX posts with shared authors, responsive AVIF images with a single JPEG fallback, and full-content Atom/RSS feeds; see [News and publications](/en/guide/publications).       |
+| Shared image delivery   | Optional providers and shared local image preparation for publications and opted-in Markdown/MDX; see [Images](/en/guide/images).                                                                               |
+| Social metadata         | Generated canonical, Open Graph, and Twitter metadata for Markdown routes.                                                                                                                                      |
+| SEO build outputs       | Sitemap, robots output, LLM text artifacts, link checking, and static redirects.                                                                                                                                |
+| Theme hues and fonts    | Brand, accent, and neutral hues retint the default color ramp from the `ArdoRoot` theme prop or CSS; `fonts` sets the body, heading, and code fonts.                                                            |
+| Components              | Callouts, banners, badges, cards, tabs, accordions, steps, code blocks, package manager tabs, file trees, compare sliders, embeds, icons, hero, and features, shown live on [Components](/en/guide/components). |
 
 ## Experimental
 
@@ -52,34 +52,25 @@ These areas work, but the API or maintenance story may still evolve.
 | Mermaid diagrams      | Opt-in `markdown.mermaid` renders `mermaid` fences to static SVG at build time with the optional `@ferrigura/core` package; see [Mermaid Diagrams](/en/guide/markdown#mermaid-diagrams).                                                                   |
 | Client recovery       | Independent localized reload/home controls for loading, fatal hydration, and uncaught client rendering failures; see [Client Recovery](/en/guide/layout-and-navigation#client-recovery) and [#498](https://github.com/sebastian-software/ardo/issues/498). |
 
-## Planned
-
-| Area             | Tracking issue                                                | Notes                                                                        |
-| ---------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Migration guides | [#134](https://github.com/sebastian-software/ardo/issues/134) | Guides from Docusaurus, Starlight, VitePress, and Mintlify are still needed. |
-
 ## Nice to Have
 
 These are useful for some teams but are not central to the documentation framework.
 
-| Area                      | Tracking issue                                              | Notes                                                                                              |
-| ------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Tooltip component         | [#81](https://github.com/sebastian-software/ardo/issues/81) | Needs careful accessibility and mobile interaction design.                                         |
-| Page feedback widget      | [#74](https://github.com/sebastian-software/ardo/issues/74) | The UI is small; the harder part is deciding where feedback data goes.                             |
-| Math notation             | [#68](https://github.com/sebastian-software/ardo/issues/68) | Browser-native MathML may keep this lightweight if the markdown pipeline integration stays simple. |
-| Custom font configuration | [#77](https://github.com/sebastian-software/ardo/issues/77) | Most teams can already handle this through CSS and app-level head customization.                   |
-| File tree block           |                                                             | Project-structure docs use code fences today.                                                      |
-| Package manager tabs      |                                                             | `Tabs` with one code block per package manager covers this today.                                  |
-| Example frame             |                                                             | Interactive React examples need a sandboxing and hydration story first.                            |
+| Area          | Notes                                                                   |
+| ------------- | ----------------------------------------------------------------------- |
+| Example frame | Interactive React examples need a sandboxing and hydration story first. |
 
 ## Not Planned
 
 Ardo is intentionally not trying to become every kind of documentation product.
 
-| Area                         | Reason                                                                                                             |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Hosted editing workflow      | Ardo is repository-native and self-hosted. Teams that want hosted collaboration should use a hosted docs platform. |
-| Built-in analytics product   | Static deployments can integrate analytics providers directly; Ardo does not need to own event storage.            |
-| Lowest-JavaScript prose site | Ardo prioritizes React-native reuse. Astro, VitePress, or Starlight can be better for prose-only sites.            |
-| TypeScript hover examples    | Twoslash-style hovers carry high maintenance and toolchain weight relative to their reach.                         |
-| Embedded live playgrounds    | Sandpack-style editors conflict with Ardo's static-first, small-bundle output.                                     |
+| Area                         | Reason                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hosted editing workflow      | Ardo is repository-native and self-hosted. Teams that want hosted collaboration should use a hosted docs platform.                                           |
+| Built-in analytics product   | Static deployments can integrate analytics providers directly; Ardo does not need to own event storage.                                                      |
+| Lowest-JavaScript prose site | Ardo prioritizes React-native reuse. Astro, VitePress, or Starlight can be better for prose-only sites.                                                      |
+| TypeScript hover examples    | Twoslash-style hovers carry high maintenance and toolchain weight relative to their reach.                                                                   |
+| Embedded live playgrounds    | Sandpack-style editors conflict with Ardo's static-first, small-bundle output.                                                                               |
+| Framework migration guides   | Concrete migration problems get documented as they come up, rather than four general guides ([#134](https://github.com/sebastian-software/ardo/issues/134)). |
+| Tooltip component            | No documentation use case needs one yet; it would need keyboard and mobile behavior in scope ([#81](https://github.com/sebastian-software/ardo/issues/81)).  |
+| Page feedback widget         | A site's own React component with a callback or endpoint covers this today ([#74](https://github.com/sebastian-software/ardo/issues/74)).                    |

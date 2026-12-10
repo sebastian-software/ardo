@@ -13,6 +13,7 @@ import {
   generateRobots,
   generateSitemap,
   generateVercelRedirects,
+  trailingSlashWarning,
 } from "./build-outputs"
 import { generateVersionsJson } from "./build-versioning"
 import { createPageMetadata } from "./page-metadata"
@@ -550,4 +551,20 @@ it("redirects an unversioned localized site root to its default language", () =>
     "/site"
   )
   expect(collectRedirects([], config)).toContainEqual({ from: "/project/", to: "/project/de/" })
+})
+
+describe("trailingSlashWarning", () => {
+  it("warns when siteUrl is set and trailingSlash is not", () => {
+    expect(trailingSlashWarning({ siteUrl: "https://example.com" })).toContain(
+      "siteUrl is set but trailingSlash is not"
+    )
+  })
+
+  it.each([
+    { siteUrl: "", trailingSlash: undefined },
+    { siteUrl: "https://example.com", trailingSlash: true },
+    { siteUrl: "https://example.com", trailingSlash: false },
+  ])("stays quiet for %j", (config) => {
+    expect(trailingSlashWarning(config)).toBeUndefined()
+  })
 })

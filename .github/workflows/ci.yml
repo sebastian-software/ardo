@@ -9,10 +9,17 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded PR runs. Each main commit gets its own group, so its run is
+# never cancelled or replaced: Pages deploys and npm publishing wait for it.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Test (Node.js ${{ matrix.node-version }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # Keep browser/system dependencies available when Ubuntu package mirrors fail.
     # Match the Playwright version in pnpm-lock.yaml.
     container:
@@ -102,3 +109,14 @@ jobs:
           pnpm test:e2e:examples
           ARDO_EXAMPLE_BROWSER_SERVER=preview pnpm test:e2e:examples
           pnpm test:e2e:recovery
+
+      - name: Upload Playwright traces
+        if: failure() && matrix.node-version == '26'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results
+          path: |
+            test-results/
+            tests/e2e/*/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

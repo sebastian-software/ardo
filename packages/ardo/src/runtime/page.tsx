@@ -5,8 +5,8 @@ import {
   ArdoPageContext,
   normalizeBase,
   normalizePath,
+  useActivePathMatch,
   useArdoHref,
-  useIsActivePath,
 } from "./page-context"
 
 export type ArdoPageProviderProps = Partial<ArdoPage> & { children: ReactNode }
@@ -69,9 +69,12 @@ export type ArdoActiveLinkProps = Omit<ArdoLinkProps, "className"> & {
   className?: ((state: { isActive: boolean }) => string | undefined) | string
 }
 
+const ariaCurrentByMatch = { ancestor: "true", page: "page" } as const
+
 /**
- * Link that knows whether it points at the current page. It sets
- * `aria-current="page"` and, for a string class name, adds `active`.
+ * Link that knows whether it points at the current page. On the page itself it sets
+ * `aria-current="page"`; on a page inside the linked folder (without `end`) it sets
+ * `aria-current="true"`. Both states count as active: a string class name gets `active`.
  */
 export function ArdoActiveLink({
   to,
@@ -80,7 +83,8 @@ export function ArdoActiveLink({
   children,
   ...props
 }: ArdoActiveLinkProps) {
-  const isActive = useIsActivePath(to, end)
+  const match = useActivePathMatch(to, end)
+  const isActive = match !== undefined
   const resolvedClassName =
     typeof className === "function"
       ? className({ isActive })
@@ -90,7 +94,7 @@ export function ArdoActiveLink({
       {...props}
       to={to}
       className={resolvedClassName}
-      aria-current={isActive ? "page" : undefined}
+      aria-current={match === undefined ? undefined : ariaCurrentByMatch[match]}
     >
       {children}
     </ArdoLink>
