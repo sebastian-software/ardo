@@ -93,9 +93,14 @@ own [API reference](/en/api-reference) uses this for `ardo/ui`, `ardo/runtime`, 
 
 ## What the pages show
 
-A function name that starts with an uppercase letter is a React component. Its
-page shows the import, a JSX usage line with the required props, and a table of
-all props. A props type named after its component, such as `ButtonProps` for
+A function is documented as a React component when its name starts with an
+uppercase letter, it takes at most one parameter, and it returns something React
+renders: `JSX.Element`, `ReactNode`, `ReactElement`, `null`, or a union or
+promise of these. Its page shows the import, a JSX usage line with the required
+props, and a table of all props. Other functions, such as PascalCase decorators
+and schema factories, get a function page with every parameter and the return
+type. A default export uses the name of its declaration, or the import path when
+the declaration is anonymous, and its page shows a default import. A props type named after its component, such as `ButtonProps` for
 `Button`, gets no page of its own when that table lists every prop; links to it
 lead to the component's props.
 
@@ -215,6 +220,8 @@ export default defineArdoConfig({
 ```
 
 `spec` accepts `.json`, `.yaml`, and `.yml` files. `out` defaults to `api`, so the reference index is available at `/api` and operations are grouped below tag paths such as `/api/pets/get-pets`.
+
+A site with [`i18n`](/en/guide/configuration#i18n) cannot use `openapi` yet. The generated pages form one route tree, while i18n requires every page under every locale, so Ardo rejects the combination in the configuration.
 
 ### Generated Content
 

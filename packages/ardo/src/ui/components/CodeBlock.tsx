@@ -8,6 +8,7 @@ import {
   useState,
 } from "react"
 
+import { useArdoLabels } from "../../runtime/hooks"
 import { getNodeText } from "../text-content"
 import { shikiContainerClassName } from "./code-block-classes"
 import * as styles from "./CodeBlock.css"
@@ -205,6 +206,7 @@ export type ArdoCodeGroupProps = {
  */
 export function ArdoCodeGroup({ children, labels: labelsStr }: ArdoCodeGroupProps) {
   const groupId = useId()
+  const codeGroupLabels = useArdoLabels().codeGroup
   const [selectedTab, setSelectedTab] = useState(0)
   const hasLabels = (labelsStr ?? "") !== ""
 
@@ -222,7 +224,7 @@ export function ArdoCodeGroup({ children, labels: labelsStr }: ArdoCodeGroupProp
       readStringProp(child.props, "data-label") ??
       readStringProp(child.props, "title") ??
       readStringProp(child.props, "language") ??
-      `Tab ${index + 1}`
+      codeGroupLabels.tab(index + 1)
     )
   })
   const activeTab = selectedTab < childArray.length ? selectedTab : 0

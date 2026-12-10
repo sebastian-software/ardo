@@ -172,7 +172,9 @@ function ContentBanner() {
   const pageData = useArdoPageData()
   const pathname = useArdoPath()
   const banner = pageData?.frontmatter.banner
-  return banner == null ? null : <ArdoPageBanner key={pathname} banner={banner} />
+  if (banner == null) return null
+  const config = typeof banner === "string" ? { content: banner } : banner
+  return <ArdoPageBanner key={pathname} banner={config} />
 }
 
 /**

@@ -5,28 +5,6 @@ import path from "node:path"
 import type { ResolvedConfig } from "../config/types"
 
 /**
- * Finds the package root by looking for package.json in parent directories.
- * Returns the path relative to cwd, or undefined if not found.
- */
-export function findPackageRoot(cwd: string): string | undefined {
-  let currentDir = path.resolve(cwd)
-  const filesystemRoot = path.parse(currentDir).root
-
-  while (currentDir !== filesystemRoot) {
-    const parentDir = path.dirname(currentDir)
-    const packageJsonPath = path.join(parentDir, "package.json")
-    if (fs.existsSync(packageJsonPath)) {
-      const relativePath = path.relative(cwd, parentDir)
-      return relativePath === "" ? "." : relativePath
-    }
-
-    currentDir = parentDir
-  }
-
-  return undefined
-}
-
-/**
  * Detects the current short git commit hash.
  */
 export function detectGitHash(cwd: string): string | undefined {
@@ -237,25 +215,6 @@ function formatGitError(error: unknown): string {
   const stderr =
     typeof error === "object" && error != null && "stderr" in error ? String(error.stderr) : ""
   return stderr.trim() || (error instanceof Error ? error.message : String(error))
-}
-
-/**
- * Recursively copies files from src to dest, overwriting existing files.
- */
-export function copyRecursive(src: string, dest: string): void {
-  const stat = fs.statSync(src)
-  if (!stat.isDirectory()) {
-    fs.copyFileSync(src, dest)
-    return
-  }
-
-  if (!fs.existsSync(dest)) {
-    fs.mkdirSync(dest, { recursive: true })
-  }
-
-  for (const item of fs.readdirSync(src)) {
-    copyRecursive(path.join(src, item), path.join(dest, item))
-  }
 }
 
 function runGitCommand(cwd: string, command: string): string | undefined {

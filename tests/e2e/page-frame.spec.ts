@@ -174,7 +174,7 @@ test("a wider theme and the full-width exception make room for the outline rail"
   await expect(page.locator(".ardo-page-outline")).toBeHidden()
   expect((await page.locator("[data-ardo-frame]").boundingBox())!.width).toBe(1488)
   expect((await page.locator(".ardo-header").boundingBox())!.width).toBe(1488)
-  await theme.evaluate((element) => element.remove())
+  await theme.evaluate((element) => element.parentNode?.removeChild(element))
   // The prop and route-handle tests cover selecting this state; check its CSS geometry here.
   await page.locator("[data-ardo-frame]").evaluate((element) => {
     element.setAttribute("data-ardo-frame", "viewport")

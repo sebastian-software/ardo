@@ -5,8 +5,6 @@ export const ARDO_THEME_STORAGE_KEY = "ardo-theme"
 
 const ARDO_THEME_DATA_ATTRIBUTE = "ardoTheme"
 
-export const ARDO_THEME_BOOTSTRAP_SCRIPT = getArdoThemeBootstrapScript()
-
 export function resolveThemeBootstrapState(params: {
   preference?: ArdoThemePreference
   prefersDark: boolean

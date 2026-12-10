@@ -85,6 +85,87 @@ describe("declaration API documentation", () => {
     expect(page("index.md")).toContain("## `my-lib/runtime`\n\n### Functions")
   })
 
+  it("documents PascalCase decorators and factories as functions, not components", async () => {
+    const entry = await declaration(
+      "api.d.ts",
+      [
+        "export interface InjectableOptions { scope: 'singleton' | 'request'; }",
+        "/** Maps a column.",
+        " * @param name - Column name.",
+        " * @param nullable - Whether the column accepts null.",
+        " * @returns The property decorator.",
+        " */",
+        "export declare function Column(name: string, nullable: boolean): PropertyDecorator;",
+        "export declare function Injectable(options?: InjectableOptions): ClassDecorator;",
+        "export declare function Schema(): { parse(value: unknown): unknown };",
+        "export declare function Badge(props: { label: string }): React.JSX.Element | null;",
+        'export declare function Portal(props: { open: boolean }): import("react").ReactPortal;',
+        'export declare function Page(): Promise<import("react").ReactNode>;',
+        "export declare function List<T>(props: { items: T[] }): React.ReactElement<any, string> | null;",
+      ].join("\n")
+    )
+    const result = await generateDeclarationDocs({ entryPoints: [entry] }, temporary)
+    const kinds = Object.fromEntries(result.items.map((item) => [item.name, item.kind]))
+    expect(kinds).toMatchObject({
+      Column: "function",
+      Injectable: "function",
+      Schema: "function",
+      Badge: "component",
+      Portal: "component",
+      Page: "component",
+      List: "component",
+    })
+    const column = result.pages.find((page) => page.path === "functions/column.md")?.content
+    expect(column).toContain("Column(name: string, nullable: boolean): PropertyDecorator")
+    expect(column).toContain("Whether the column accepts null.")
+    expect(column).toContain("The property decorator.")
+    expect(column).not.toContain("<Column")
+    const injectable = result.pages.find((page) => page.path === "functions/injectable.md")
+    expect(injectable?.content).toContain("## Parameters")
+    expect(injectable?.content).not.toContain("## Props")
+  })
+
+  it("names default exports after their declarations and imports them as defaults", async () => {
+    const widget = await declaration(
+      "widget.d.ts",
+      ["/** A widget. */", "export default function Widget(props: { label: string }): null;"].join(
+        "\n"
+      )
+    )
+    const settings = await declaration(
+      "settings.d.ts",
+      "declare const _default: { theme: string }; export default _default;"
+    )
+    const picker = await declaration(
+      "picker/index.d.ts",
+      "export default function (props: { value: Date }): null;"
+    )
+    const result = await generateDeclarationDocs(
+      {
+        entryPoints: [widget, settings, picker],
+        importPaths: ["my-lib", "my-lib/settings", undefined],
+      },
+      temporary
+    )
+    expect(
+      result.items.map(({ name, exportName, kind }) => ({ name, exportName, kind }))
+    ).toStrictEqual([
+      { name: "Widget", exportName: "default", kind: "component" },
+      { name: "settings", exportName: "default", kind: "variable" },
+      { name: "Picker", exportName: "default", kind: "component" },
+    ])
+    const page = (file: string) => result.pages.find((item) => item.path === file)
+    expect(page("components/widget.md")?.frontmatter.title).toBe("Widget")
+    expect(page("components/widget.md")?.content).toContain(
+      '```tsx\nimport Widget from "my-lib"\n\n<Widget label={…} />\n```'
+    )
+    expect(page("variables/settings.md")?.content).toContain(
+      'import settings from "my-lib/settings"\n\nconst settings: { theme: string }'
+    )
+    expect(page("components/picker.md")?.content).toContain("<Picker value={…} />")
+    expect(result.pages.some((item) => /default/u.test(item.path))).toBe(false)
+  })
+
   it("links type names to the declaration of the same module or entry point", async () => {
     const ui = await declaration(
       "ui.d.ts",
@@ -284,7 +365,7 @@ describe("declaration API documentation", () => {
       [
         "import type { Base, Props } from './types.js';",
         "export type Options = Readonly<Partial<Base<string>>> & { active: boolean };",
-        "export declare function Button(props: Props): unknown;",
+        "export declare function Button(props: Props): null;",
         "export declare class Parent<T> { /** Stored value. */ value: T; private hidden; protected secret: string; }",
         "export declare class Child extends Parent<string> { read(): string; }",
       ].join("\n")
@@ -320,7 +401,7 @@ describe("declaration API documentation", () => {
   it("preserves unions and reports unsupported expansion rather than merging alternative shapes", async () => {
     const entry = await declaration(
       "api.d.ts",
-      "export type Props = { kind: 'a'; value: string } | { kind: 'b'; value: number }; export declare function Button(props: Props): unknown;"
+      "export type Props = { kind: 'a'; value: string } | { kind: 'b'; value: number }; export declare function Button(props: Props): null;"
     )
     const result = await generateDeclarationDocs({ entryPoints: [entry] }, temporary)
     expect(result.items.find((item) => item.name === "Button")).toMatchObject({

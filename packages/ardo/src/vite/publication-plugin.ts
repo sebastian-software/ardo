@@ -102,6 +102,11 @@ function validateSource(config: ViteConfig, builder: PublicationBuilder): void {
     throw new Error(
       "[ardo] publication.from must be outside Vite's publicDir; otherwise drafts and scheduled source files would be copied into public output."
     )
+  const routesDir = path.resolve(config.root, builder.site.routesDir)
+  if (isInside(source, routesDir) || isInside(routesDir, source))
+    throw new Error(
+      "[ardo] publication.from must be outside the routes directory; otherwise drafts and scheduled source files would be published as ordinary pages."
+    )
   if (isInside(source, path.resolve(config.root, builder.site.resolvedConfig?.outDir ?? "build")))
     throw new Error("[ardo] publication.from must be outside the build output directory.")
 }

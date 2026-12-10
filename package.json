@@ -22,7 +22,7 @@
     "lint:raw": "oxlint --type-aware packages/*/src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p tsconfig.tooling.json",
     "docs:dev": "pnpm -r --filter ./docs dev",
     "docs:build": "pnpm -r --filter './docs' build",
     "docs:prepare-pages": "node scripts/prepare-pages-artifact.mjs",

@@ -48,7 +48,7 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> and <1/>"
-msgstr "<0/> and<1/>"
+msgstr "<0/> und <1/>"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -246,7 +246,7 @@ msgstr "<0/> für <1/>-Daten"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> from <1/>"
-msgstr "<0/> from<1/>"
+msgstr "<0/> aus <1/>"
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -328,20 +328,43 @@ msgstr ""
 "Ardo exportiert <0/> weiter. Eine direkte Vite-Abhängigkeit ist deshalb "
 "unnötig."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/publications.mdx
+#~ msgid ""
+#~ "<0/> is required because feeds need absolute article and image URLs. The "
+#~ "generated <1/> directory belongs to Ardo. Choose an unused <2/> directory; "
+#~ "Ardo refuses to replace handwritten routes. Files and directories starting "
+#~ "with <3/> or <4/> in the source directory are excluded from the post "
+#~ "inventory, so helpers can live beside posts."
+#~ msgstr ""
+#~ "<0/> ist erforderlich, da Feeds absolute Artikel- und Bild-URLs benötigen. "
+#~ "Das generierte Verzeichnis <1/> wird von Ardo verwaltet. Wähle ein "
+#~ "ungenutztes <2/>-Verzeichnis; Ardo ersetzt keine handgeschriebenen Routen. "
+#~ "Dateien und Verzeichnisse im Quellverzeichnis, die mit <3/> oder <4/> "
+#~ "beginnen, werden nicht als Beiträge erfasst. Hilfsdateien können daher neben"
+#~ " Beiträgen liegen."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "<0/> is required because feeds need absolute article and image URLs. The "
 "generated <1/> directory belongs to Ardo. Choose an unused <2/> directory; "
-"Ardo refuses to replace handwritten routes. Files and directories starting "
-"with <3/> or <4/> in the source directory are excluded from the post "
-"inventory, so helpers can live beside posts."
+"Ardo refuses to replace handwritten routes. Keep the source directory outside "
+"the routes directory, the public directory, and the build output; Ardo rejects"
+" a <3/> path inside any of them, because those files would be published "
+"without the draft and schedule checks. Files and directories starting with "
+"<4/> or <5/> in the source directory are excluded from the post inventory, so "
+"helpers can live beside posts."
 msgstr ""
 "<0/> ist erforderlich, da Feeds absolute Artikel- und Bild-URLs benötigen. "
 "Das generierte Verzeichnis <1/> wird von Ardo verwaltet. Wähle ein "
 "ungenutztes <2/>-Verzeichnis; Ardo ersetzt keine handgeschriebenen Routen. "
-"Dateien und Verzeichnisse im Quellverzeichnis, die mit <3/> oder <4/> "
-"beginnen, werden nicht als Beiträge erfasst. Hilfsdateien können daher neben"
-" Beiträgen liegen."
+"Halte das Quellverzeichnis außerhalb des Routenverzeichnisses, des "
+"Public-Verzeichnisses und der Build-Ausgabe; Ardo lehnt einen <3/>-Pfad in "
+"einem dieser Verzeichnisse ab, weil diese Dateien sonst ohne die Prüfung von "
+"Entwürfen und geplanten Beiträgen veröffentlicht würden. Dateien und "
+"Verzeichnisse im Quellverzeichnis, die mit <4/> oder <5/> beginnen, werden "
+"nicht als Beiträge erfasst. Hilfsdateien können daher neben Beiträgen "
+"liegen."
 
 #: docs/app/content/guide/deployment.mdx
 msgid ""
@@ -371,6 +394,14 @@ msgid ""
 msgstr ""
 "<0/> ist das Projektverzeichnis, standardmäßig das aktuelle Verzeichnis. "
 "Jeder Befehl akzeptiert <1/> (<2/>) und gibt dann seine Optionen aus."
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"<0/> keeps the article in the <1/> column. <2/> gives a reference page the "
+"wider page container. See <3>Page and Content Width</3>."
+msgstr ""
+"<0/> hält den Artikel in der Spalte <1/>. <2/> gibt einer Referenzseite den "
+"breiteren Seitencontainer. Siehe <3>Seiten- und Inhaltsbreite</3>."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "<0/> knows the <1/>, <2/>, <3/>, <4/>, <5/>, and <6/> icons."
@@ -419,11 +450,11 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> option, <1/>"
-msgstr "<0/> option,<1/>"
+msgstr "<0/> option, <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> or <1/>"
-msgstr "<0/> or<1/>"
+msgstr "<0/> oder <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> or <1/> in Ardo config"
@@ -469,6 +500,17 @@ msgstr ""
 "erst in der Nähe des Viewports und sendet nur den Ursprung als Referrer. Er "
 "hat kein <1/>-Attribut, binde daher nur Inhalte ein, denen du vertraust."
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"<0/> puts this page in a centered shell of <1/> plus gutters. <2/> restores "
+"the viewport-wide shell on a site that uses <3/>. An MDX <4/> export with <5/>"
+" takes precedence. See <6>Centered shell</6>."
+msgstr ""
+"<0/> setzt diese Seite in eine zentrierte Hülle aus <1/> plus Randabständen."
+" <2/> stellt auf einer Website mit <3/> die fensterbreite Hülle wieder her. "
+"Ein MDX-Export <4/> mit <5/> hat Vorrang. Siehe <6>Zentrierte "
+"Seitenhülle</6>."
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "<0/> reads the pnpm version from the <1/> field in <2/>, which <3/> writes. "
@@ -481,7 +523,7 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0/> redirect entries"
-msgstr "Weiterleitungseinträge in<0/>"
+msgstr "Weiterleitungseinträge in <0/>"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -722,6 +764,15 @@ msgstr ""
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
+"<0/> takes its text from the <1/> labels passed to <2/>, and its home link "
+"opens the current locale's home page."
+msgstr ""
+"<0/> übernimmt seine Texte aus den <1/>-Labels, die an <2/> übergeben "
+"werden, und sein Link zur Startseite öffnet die Startseite der aktuellen "
+"Sprache."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
 "<0/> takes site-wide content settings as props and the chrome as children."
 msgstr ""
 "<0/> erhält Website-Einstellungen als Props und Layoutelemente als Kinder."
@@ -776,7 +827,7 @@ msgstr "<0/> mit <1/> und Ankerattributen"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> with <1/> and optional <2/>"
-msgstr "<0/> mit <1/> und optionalem<2/>"
+msgstr "<0/> mit <1/> und optionalem <2/>"
 
 #~ #@ obsolete-since: 2026-12-10
 #~ #: docs/app/content/guide/releases/index.mdx
@@ -787,11 +838,11 @@ msgstr "<0/> mit <1/> und optionalem<2/>"
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/>"
-msgstr "<0/>,<1/>"
+msgstr "<0/>, <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/> from <2/>"
-msgstr "<0/>, <1/> from<2/>"
+msgstr "<0/>, <1/> aus <2/>"
 
 #: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
@@ -799,25 +850,25 @@ msgstr "<0/>, <1/> from<2/>"
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>"
-msgstr "<0/>, <1/>,<2/>"
+msgstr "<0/>, <1/>, <2/>"
 
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>, <3/>"
-msgstr "<0/>, <1/>, <2/>,<3/>"
+msgstr "<0/>, <1/>, <2/>, <3/>"
 
 #: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>"
-msgstr "<0/>, <1/>, <2/>, <3/>,<4/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>"
 
 #: docs/app/content/guide/markdown.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>"
-msgstr "<0/>, <1/>, <2/>, <3/>, <4/>,<5/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>"
 
 #: docs/app/content/guide/markdown.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>"
-msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>,<6/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, and <5/> are gone; no component read them."
@@ -1135,7 +1186,7 @@ msgstr "<0>Ardo</0>"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Build command:</0> <1/>"
-msgstr "<0>Build command:</0><1/>"
+msgstr "<0>Build command:</0> <1/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "<0>Build the site and resolve broken internal links.</0>"
@@ -1158,7 +1209,7 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> <1/>"
-msgstr "<0>Standard:</0><1/>"
+msgstr "<0>Standard:</0> <1/>"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> all options off"
@@ -1435,7 +1486,7 @@ msgstr "<0>OpenAPI-Spezifikationen</0>"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Output directory:</0> <1/>"
-msgstr "<0>Output directory:</0><1/>"
+msgstr "<0>Output directory:</0> <1/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "<0>pnpm</0>"
@@ -1447,7 +1498,7 @@ msgstr "<0>pnpm</0> (empfohlen) oder npm/yarn"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Publish directory:</0> <1/>"
-msgstr "<0>Publish directory:</0><1/>"
+msgstr "<0>Publish directory:</0> <1/>"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "<0>Releases</0> lists what is shipped, experimental, and planned."
@@ -1529,11 +1580,11 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Type:</0> <1/>"
-msgstr "<0>Typ:</0><1/>"
+msgstr "<0>Typ:</0> <1/>"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Type:</0> <1/> from <2/>"
-msgstr "<0>Typ:</0> <1/> aus<2/>"
+msgstr "<0>Typ:</0> <1/> aus <2/>"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid "<0>Upgrade to Ardo 4.0</0> from Ardo 3: stable major-version URLs."
@@ -1719,17 +1770,43 @@ msgstr ""
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
-"A function name that starts with an uppercase letter is a React component. Its"
-" page shows the import, a JSX usage line with the required props, and a table "
-"of all props. A props type named after its component, such as <0/> for <1/>, "
-"gets no page of its own when that table lists every prop; links to it lead to "
-"the component's props."
+"A function is documented as a React component when its name starts with an "
+"uppercase letter, it takes at most one parameter, and it returns something "
+"React renders: <0/>, <1/>, <2/>, <3/>, or a union or promise of these. Its "
+"page shows the import, a JSX usage line with the required props, and a table "
+"of all props. Other functions, such as PascalCase decorators and schema "
+"factories, get a function page with every parameter and the return type. A "
+"default export uses the name of its declaration, or the import path when the "
+"declaration is anonymous, and its page shows a default import. A props type "
+"named after its component, such as <4/> for <5/>, gets no page of its own when"
+" that table lists every prop; links to it lead to the component's props."
 msgstr ""
-"Eine Funktion mit großem Anfangsbuchstaben gilt als React-Komponente. Ihre "
-"Seite zeigt Import, JSX-Beispiel mit Pflicht-Props und eine Tabelle aller "
-"Props. Ein zur Komponente benannter Props-Typ, etwa <0/> für <1/>, erhält "
-"keine eigene Seite, wenn die Tabelle alle Props enthält. Links darauf führen"
-" zur Props-Tabelle der Komponente."
+"Eine Funktion gilt als React-Komponente, wenn ihr Name mit einem "
+"Großbuchstaben beginnt, sie höchstens einen Parameter hat und etwas "
+"zurückgibt, das React rendert: <0/>, <1/>, <2/>, <3/> oder eine Union oder "
+"ein Promise davon. Ihre Seite zeigt Import, JSX-Beispiel mit Pflicht-Props und"
+" eine Tabelle aller Props. Andere Funktionen, etwa Decorators und "
+"Schema-Factories in PascalCase, erhalten eine Funktionsseite mit allen "
+"Parametern und dem Rückgabetyp. Ein Default-Export trägt den Namen seiner "
+"Deklaration, bei anonymen Deklarationen den des Importpfads, und seine Seite "
+"zeigt einen Default-Import. Ein zur Komponente benannter Props-Typ, etwa <4/> "
+"für <5/>, erhält keine eigene Seite, wenn die Tabelle alle Props enthält. "
+"Links darauf führen zur Props-Tabelle der Komponente."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "A function name that starts with an uppercase letter is a React component. Its"
+#~ " page shows the import, a JSX usage line with the required props, and a table "
+#~ "of all props. A props type named after its component, such as <0/> for <1/>, "
+#~ "gets no page of its own when that table lists every prop; links to it lead to "
+#~ "the component's props."
+#~ msgstr ""
+#~ "Eine Funktion mit großem Anfangsbuchstaben gilt als React-Komponente. Ihre "
+#~ "Seite zeigt Import, JSX-Beispiel mit Pflicht-Props und eine Tabelle aller "
+#~ "Props. Ein zur Komponente benannter Props-Typ, etwa <0/> für <1/>, erhält "
+#~ "keine eigene Seite, wenn die Tabelle alle Props enthält. Links darauf führen"
+#~ " zur Props-Tabelle der Komponente."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -1785,14 +1862,34 @@ msgstr "Ein durchdachtes Standardtheme"
 msgid ""
 "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
 "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
-"it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
-"<8/> unless the project needs a custom HTML shell."
+"it when <3/> is missing. <4/> may also export <5/>, <6/>, <7/>, and <8/>; "
+"leave out <9/> unless the project needs a custom HTML shell. An optional "
+"server-only <10/> may export <11/> to wrap each page render, for example with "
+"a per-locale i18n scope. See <12>Client Recovery</12> and <13>Server Render "
+"Context</13>."
 msgstr ""
 "Ein Projekt besteht aus <0/> mit Markdown-, MDX- und TSX-Routen, einem "
 "optionalen <1/> und optionaler Konfiguration. <2/> rendert eine vollständige "
-"Website, und Ardo verwendet es, wenn <3/> fehlt. <4/> kann auch <5/>, <6/> und"
-" <7/> exportieren; lasse <8/> weg, solange keine eigene HTML-Hülle nötig "
-"ist."
+"Website, und Ardo verwendet es, wenn <3/> fehlt. <4/> kann auch <5/>, <6/>, "
+"<7/> und <8/> exportieren; lasse <9/> weg, solange keine eigene HTML-Hülle "
+"nötig ist. Ein optionales, nur serverseitiges <10/> kann <11/> exportieren, "
+"um jedes Seitenrendering zu umschließen, etwa mit einem i18n-Scope pro "
+"Sprache. Siehe <12>Client-Wiederherstellung</12> und <13>Kontext für "
+"serverseitiges Rendern</13>."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
+#~ "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
+#~ "it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
+#~ "<8/> unless the project needs a custom HTML shell."
+#~ msgstr ""
+#~ "Ein Projekt besteht aus <0/> mit Markdown-, MDX- und TSX-Routen, einem "
+#~ "optionalen <1/> und optionaler Konfiguration. <2/> rendert eine vollständige "
+#~ "Website, und Ardo verwendet es, wenn <3/> fehlt. <4/> kann auch <5/>, <6/> und"
+#~ " <7/> exportieren; lasse <8/> weg, solange keine eigene HTML-Hülle nötig "
+#~ "ist."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -1847,6 +1944,16 @@ msgstr ""
 "vollständige Rendern einer Seite bereitzustellen. Dieses Modul landet nur im "
 "Server-Bundle. Metadatenauflösung und wartende React-Komponenten laufen im "
 "selben Kontext:"
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"A site with <0><1/></0> cannot use <2/> yet. The generated pages form one "
+"route tree, while i18n requires every page under every locale, so Ardo rejects"
+" the combination in the configuration."
+msgstr ""
+"Eine Website mit <0><1/></0> kann <2/> noch nicht verwenden. Die erzeugten "
+"Seiten bilden einen einzigen Routenbaum, i18n verlangt aber jede Seite unter "
+"jeder Locale. Ardo lehnt die Kombination deshalb in der Konfiguration ab."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -4298,7 +4405,7 @@ msgstr "Codeblöcke"
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "CodeBlock Not Highlighted in <0/> Routes"
-msgstr "CodeBlock ohne Hervorhebung in<0/>"
+msgstr "CodeBlock ohne Hervorhebung in <0/>-Routen"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
@@ -4613,6 +4720,10 @@ msgstr ""
 msgid "Content-heavy Astro docs"
 msgstr "Inhaltsreiche Astro-Dokumentation"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "contentWidth"
+msgstr "contentWidth"
+
 #: docs/app/content/guide/components.mdx
 msgid "Context and explanatory notes"
 msgstr "Kontext und Erklärungen"
@@ -4828,7 +4939,7 @@ msgstr ""
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: <0/>"
-msgstr "Standard:<0/>"
+msgstr "Standard: <0/>"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: every <0><1/></0> rule is on"
@@ -4837,6 +4948,10 @@ msgstr "Standard: Jede Regel von <0><1/></0> ist aktiv"
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: the neighbouring pages in the sidebar"
 msgstr "Standard: die benachbarten Seiten in der Seitenleiste"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "Default: the site's <0/> <1/> setting (<2/>)"
+msgstr "Standard: die Einstellung <1/> von <0/> der Website (<2/>)"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Delete the removed files"
@@ -5906,6 +6021,10 @@ msgstr "Vollständige Feeds und MDX"
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Full-text search across all your pages"
 msgstr "Volltextsuche über die Seiten;"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "fullWidth"
+msgstr "fullWidth"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Fully Customizable"
@@ -11470,7 +11589,7 @@ msgstr "Typsicheres Styling mit Vanilla Extract"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Type: <0/>"
-msgstr "Typ:<0/>"
+msgstr "Typ: <0/>"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Type: <0/> or <1/>"
@@ -11610,8 +11729,8 @@ msgid ""
 "Upload the generated client directory to your static host. See "
 "<0>Deployment</0> for the supported workflows."
 msgstr ""
-"Lade den generierten Clientordner zum statischen Host hoch. "
-"<0>Deployment</0>beschreibt die Abläufe."
+"Lade den generierten Clientordner zum statischen Host hoch. <0>Deployment</0> "
+"beschreibt die unterstützten Abläufe."
 
 #: docs/app/content/guide/components.mdx
 msgid "Uploads and imported content"
@@ -11623,7 +11742,7 @@ msgstr "Dringende Informationen, die sofortige Aufmerksamkeit erfordern."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "URLs are automatically converted to links: <0/>"
-msgstr "URLs werden automatisch zu Links:<0/>"
+msgstr "URLs werden automatisch zu Links: <0/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "Use <0/> for related snippets with their own file names:"
@@ -11829,8 +11948,8 @@ msgid ""
 "Use a relative import that matches your route depth. For example, a page in "
 "<0/> usually imports <1/>."
 msgstr ""
-"Wähle den relativen Import passend zur Routentiefe. Eine Seite unter "
-"<0/>importiert beispielsweise meist <1/>."
+"Wähle den relativen Import passend zur Routentiefe. Eine Seite unter <0/> "
+"importiert beispielsweise meist <1/>."
 
 #~ #@ obsolete-since: 2026-11-13
 #~ #: docs/app/content/compare/nimbus.mdx
