@@ -3,6 +3,8 @@ import fs from "node:fs"
 import path from "node:path"
 import { parse as parseYaml } from "yaml"
 
+import { findMarkdownFrontmatter } from "../markdown/frontmatter"
+
 /**
  * Agent Skills publication (Agent Skills Discovery RFC v0.2.0): every single-file skill folder
  * `skills/<name>/SKILL.md` is served at `/.well-known/agent-skills/<name>/SKILL.md`, and an index
@@ -129,12 +131,12 @@ function publishSkillFolder(dir: string, folder: string): SkillPublication | str
 
 /** The parsed frontmatter mapping, or the reason there is none. */
 function parseFrontmatter(source: string): Record<string, unknown> | string {
-  const match = /^﻿?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/u.exec(source)
-  if (match === null) return "SKILL.md has no YAML frontmatter"
+  const block = findMarkdownFrontmatter(source)
+  if (block?.kind !== "yaml") return "SKILL.md has no YAML frontmatter"
 
   let data: unknown
   try {
-    data = parseYaml(match[1] ?? "")
+    data = parseYaml(block.source)
   } catch (error) {
     const reason = (error instanceof Error ? error.message : String(error)).split("\n")[0]
     return `SKILL.md frontmatter is not valid YAML: ${(reason ?? "").replace(/:$/u, "")}`

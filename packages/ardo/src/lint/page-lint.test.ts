@@ -179,6 +179,25 @@ describe("unreadable frontmatter", () => {
   })
 })
 
+describe("frontmatter reading", () => {
+  it("reads the description of a page that starts with a byte order mark, like the build", () => {
+    expect(summarize(`\uFEFF${described}## Setup\n\n#### Deep\n`)).toStrictEqual([
+      ["heading-skip", 6],
+    ])
+  })
+
+  it("counts body lines after a closing fence with trailing spaces or at the end of the file", () => {
+    expect(summarize("---  \ndescription: x\n---\t\n## A\n\n#### B\n")).toStrictEqual([
+      ["heading-skip", 6],
+    ])
+    expect(summarize("---\ndescription: x\n---")).toStrictEqual([])
+  })
+
+  it("leaves TOML frontmatter, which the build rejects, to ardo check", () => {
+    expect(lintPage("+++\ntitle = 'x'\n+++\n# One\n\n# Two\n")).toStrictEqual([])
+  })
+})
+
 describe("line numbers", () => {
   it("counts lines in a file with CRLF line endings", () => {
     expect(summarize(`${described.replaceAll("\n", "\r\n")}## A\r\n\r\n#### B\r\n`)).toStrictEqual([
