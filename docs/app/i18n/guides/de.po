@@ -12491,16 +12491,32 @@ msgstr ""
 "über <2/> und <3/> eine aus. Ardo erhält die Quelldateien und skaliert nicht"
 " hoch."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Without the setting, Ardo keeps the output of earlier versions: sitemap "
+#~ "entries and default canonical links end without the slash, internal links and "
+#~ "publication URLs with it, and dev and preview serve both spellings."
+#~ msgstr ""
+#~ "Ohne die Einstellung behält Ardo die Ausgabe früherer Versionen bei: "
+#~ "Sitemap-Einträge und Standard-Canonical-Links enden ohne Schrägstrich, "
+#~ "interne Links und Publikations-URLs mit ihm, und Dev-Server und Vorschau "
+#~ "liefern beide Schreibweisen aus."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Without the setting, Ardo keeps the output of earlier versions: sitemap "
 "entries and default canonical links end without the slash, internal links and "
-"publication URLs with it, and dev and preview serve both spellings."
+"publication URLs with it, and dev and preview serve both spellings. When <0/> "
+"is set, <1/> warns about this mix, because the canonical links then name URLs "
+"that hosts such as GitHub Pages redirect. Set <2/> to pick one spelling."
 msgstr ""
 "Ohne die Einstellung behält Ardo die Ausgabe früherer Versionen bei: "
 "Sitemap-Einträge und Standard-Canonical-Links enden ohne Schrägstrich, "
 "interne Links und Publikations-URLs mit ihm, und Dev-Server und Vorschau "
-"liefern beide Schreibweisen aus."
+"liefern beide Schreibweisen aus. Ist <0/> gesetzt, warnt <1/> vor dieser "
+"Mischung, weil die Canonical-Links dann URLs nennen, die Hosts wie GitHub "
+"Pages umleiten. Setze <2/>, um eine Schreibweise festzulegen."
 
 #: docs/app/content/guide/components.mdx
 msgid ""

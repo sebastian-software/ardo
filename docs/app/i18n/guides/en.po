@@ -12405,15 +12405,30 @@ msgstr ""
 "resolutions; the browser chooses one through <2/> and <3/>. Ardo preserves "
 "source files and avoids upscaling."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Without the setting, Ardo keeps the output of earlier versions: sitemap "
+#~ "entries and default canonical links end without the slash, internal links and "
+#~ "publication URLs with it, and dev and preview serve both spellings."
+#~ msgstr ""
+#~ "Without the setting, Ardo keeps the output of earlier versions: sitemap "
+#~ "entries and default canonical links end without the slash, internal links and "
+#~ "publication URLs with it, and dev and preview serve both spellings."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Without the setting, Ardo keeps the output of earlier versions: sitemap "
 "entries and default canonical links end without the slash, internal links and "
-"publication URLs with it, and dev and preview serve both spellings."
+"publication URLs with it, and dev and preview serve both spellings. When <0/> "
+"is set, <1/> warns about this mix, because the canonical links then name URLs "
+"that hosts such as GitHub Pages redirect. Set <2/> to pick one spelling."
 msgstr ""
 "Without the setting, Ardo keeps the output of earlier versions: sitemap "
 "entries and default canonical links end without the slash, internal links and "
-"publication URLs with it, and dev and preview serve both spellings."
+"publication URLs with it, and dev and preview serve both spellings. When <0/> "
+"is set, <1/> warns about this mix, because the canonical links then name URLs "
+"that hosts such as GitHub Pages redirect. Set <2/> to pick one spelling."
 
 #: docs/app/content/guide/components.mdx
 msgid ""

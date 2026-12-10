@@ -12482,16 +12482,33 @@ msgstr ""
 "plusieurs résolutions ; le navigateur choisit via <2/> et <3/>. Ardo "
 "préserve les fichiers sources et évite l'agrandissement."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Without the setting, Ardo keeps the output of earlier versions: sitemap "
+#~ "entries and default canonical links end without the slash, internal links and "
+#~ "publication URLs with it, and dev and preview serve both spellings."
+#~ msgstr ""
+#~ "Sans ce réglage, Ardo conserve la sortie des versions précédentes : les "
+#~ "entrées du sitemap et les liens canoniques par défaut se terminent sans "
+#~ "barre oblique, les liens internes et les URL de publication avec, et le "
+#~ "serveur de développement et la prévisualisation servent les deux graphies."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Without the setting, Ardo keeps the output of earlier versions: sitemap "
 "entries and default canonical links end without the slash, internal links and "
-"publication URLs with it, and dev and preview serve both spellings."
+"publication URLs with it, and dev and preview serve both spellings. When <0/> "
+"is set, <1/> warns about this mix, because the canonical links then name URLs "
+"that hosts such as GitHub Pages redirect. Set <2/> to pick one spelling."
 msgstr ""
 "Sans ce réglage, Ardo conserve la sortie des versions précédentes : les "
 "entrées du sitemap et les liens canoniques par défaut se terminent sans "
 "barre oblique, les liens internes et les URL de publication avec, et le "
-"serveur de développement et la prévisualisation servent les deux graphies."
+"serveur de développement et la prévisualisation servent les deux graphies. "
+"Lorsque <0/> est défini, <1/> signale ce mélange, car les liens canoniques "
+"désignent alors des URL que des hébergeurs comme GitHub Pages redirigent. "
+"Définissez <2/> pour choisir une seule graphie."
 
 #: docs/app/content/guide/components.mdx
 msgid ""

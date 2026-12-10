@@ -12342,16 +12342,32 @@ msgstr ""
 "resoluciones; el navegador elige mediante <2/> y <3/>. Ardo conserva los "
 "archivos fuente y evita ampliarlos."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Without the setting, Ardo keeps the output of earlier versions: sitemap "
+#~ "entries and default canonical links end without the slash, internal links and "
+#~ "publication URLs with it, and dev and preview serve both spellings."
+#~ msgstr ""
+#~ "Sin el ajuste, Ardo mantiene la salida de versiones anteriores: las entradas "
+#~ "del sitemap y los enlaces canónicos predeterminados terminan sin barra, los "
+#~ "enlaces internos y las URL de publicación con ella, y el servidor de "
+#~ "desarrollo y la vista previa sirven ambas formas."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Without the setting, Ardo keeps the output of earlier versions: sitemap "
 "entries and default canonical links end without the slash, internal links and "
-"publication URLs with it, and dev and preview serve both spellings."
+"publication URLs with it, and dev and preview serve both spellings. When <0/> "
+"is set, <1/> warns about this mix, because the canonical links then name URLs "
+"that hosts such as GitHub Pages redirect. Set <2/> to pick one spelling."
 msgstr ""
 "Sin el ajuste, Ardo mantiene la salida de versiones anteriores: las entradas "
 "del sitemap y los enlaces canónicos predeterminados terminan sin barra, los "
 "enlaces internos y las URL de publicación con ella, y el servidor de "
-"desarrollo y la vista previa sirven ambas formas."
+"desarrollo y la vista previa sirven ambas formas. Si <0/> está definido, <1/>"
+" avisa de esta mezcla, porque los enlaces canónicos nombran entonces URL que "
+"hosts como GitHub Pages redirigen. Define <2/> para elegir una sola forma."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
