@@ -3296,6 +3296,10 @@ msgstr "Article et introduction"
 msgid "Article Slots"
 msgstr "Emplacements d’article"
 
+#: docs/app/content/guide/troubleshooting.mdx
+msgid "Ask questions with the <0>Question issue form</0>"
+msgstr "Posez vos questions avec le <0>formulaire d’issue Question</0>"
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "Ask your agent to adapt this workflow for GitHub Pages when following <0>Agent"
@@ -7726,9 +7730,10 @@ msgstr ""
 "de chaque page, et un lien canonique lorsque les métadonnées renvoyées n'en"
 " contiennent pas."
 
-#: docs/app/content/guide/troubleshooting.mdx
-msgid "Open a <0>GitHub Discussion</0> for questions"
-msgstr "Posez vos questions dans <0>GitHub Discussions</0>."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/troubleshooting.mdx
+#~ msgid "Open a <0>GitHub Discussion</0> for questions"
+#~ msgstr "Posez vos questions dans <0>GitHub Discussions</0>."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
