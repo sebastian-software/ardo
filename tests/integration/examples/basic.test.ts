@@ -27,7 +27,7 @@ describe("the public Basic example", () => {
   it("prerenders the home page and a simple React component", () => {
     const html = fs.readFileSync(path.join(client, "index.html"), "utf8")
     expect(html).toContain("<!DOCTYPE html>")
-    expect(html.replace(/<!--.*?-->/gs, "")).toContain("Count: 0")
+    expect(html.replaceAll(/<!--.*?-->/gs, "")).toContain("Count: 0")
   })
 
   it.each(["getting-started", "markdown-features"])("prerenders the authored %s guide", (route) => {

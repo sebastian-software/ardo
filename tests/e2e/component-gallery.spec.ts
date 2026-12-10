@@ -246,7 +246,7 @@ async function buttonContrast(button: Locator) {
 for (const theme of ["light", "dark"] as const) {
   test(`MDX preserves hero typography and readable actions in ${theme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" })
-    await page.evaluate((theme) => localStorage.setItem("ardo-theme", theme), theme)
+    await page.evaluate((value) => localStorage.setItem("ardo-theme", value), theme)
     await page.reload()
     const hero = page.locator("#gallery-hero")
     const button = hero.getByRole("link", { name: "Read the guide", exact: true })
@@ -263,7 +263,7 @@ for (const theme of ["light", "dark"] as const) {
 
     const title = hero.getByText("Your project, clearly explained.", { exact: true })
     expect(
-      await title.evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
+      await title.evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
     ).toBeGreaterThanOrEqual(26)
     await expect(title).toHaveCSS("font-weight", "650")
     await expect(
@@ -355,7 +355,7 @@ test("cards wrap long titles and descriptions within narrow columns", async ({ p
     const paragraph = element.querySelector("p")
     if (!title || !paragraph) throw new Error("Expected the gallery's linked card")
     title.textContent = "@example/documentation-runtime-with-an-unbroken-package-identifier"
-    paragraph.textContent = "https://example.test/documentation/" + "long-path-segment".repeat(12)
+    paragraph.textContent = `https://example.test/documentation/${"long-path-segment".repeat(12)}`
   })
   for (const width of [320, 390, 720, 1440]) {
     await page.setViewportSize({ width, height: 844 })
@@ -394,25 +394,25 @@ test("tabs, code groups, and cards keep compact, balanced spacing", async ({ pag
   expect(textMargins).toStrictEqual(["0px", "0px"])
 })
 
+// Forced colors drop box-shadow rings, so each control needs a real outline.
+// `levels` names the ancestor that draws the ring: 0 for the focused element itself.
+async function expectVisibleFocus(locator: Locator, levels = 0) {
+  await locator.focus()
+  await expect(locator).toBeFocused()
+  const outline = await locator.evaluate((element, depth) => {
+    let node: Element | null = element
+    for (let level = 0; level < depth; level += 1) node = node?.parentElement ?? null
+    if (!node) throw new Error("Expected a styled focus container")
+    const style = getComputedStyle(node)
+    return { style: style.outlineStyle, width: Number.parseFloat(style.outlineWidth) }
+  }, levels)
+  expect(outline.style).not.toBe("none")
+  expect(outline.width).toBeGreaterThanOrEqual(2)
+}
+
 test("keyboard focus stays visible in forced-colors mode", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" })
   await page.setViewportSize({ width: 1440, height: 900 })
-
-  // Forced colors drop box-shadow rings, so each control needs a real outline.
-  // `levels` names the ancestor that draws the ring: 0 for the focused element itself.
-  const expectVisibleFocus = async (locator: Locator, levels = 0) => {
-    await locator.focus()
-    await expect(locator).toBeFocused()
-    const outline = await locator.evaluate((element, depth) => {
-      let node: Element | null = element
-      for (let level = 0; level < depth; level += 1) node = node?.parentElement ?? null
-      if (!node) throw new Error("Expected a styled focus container")
-      const style = getComputedStyle(node)
-      return { style: style.outlineStyle, width: Number.parseFloat(style.outlineWidth) }
-    }, levels)
-    expect(outline.style).not.toBe("none")
-    expect(outline.width).toBeGreaterThanOrEqual(2)
-  }
 
   // A keyboard interaction first, so programmatic focus matches :focus-visible.
   await page.keyboard.press("Tab")

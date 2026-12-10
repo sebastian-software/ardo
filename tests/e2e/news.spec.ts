@@ -38,7 +38,7 @@ for (const locale of ["en", "de", "fr", "es"]) {
         await expect(page.locator('a[rel="author"]')).toHaveText("Sebastian Werner")
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
           "href",
-          `https://ardo-docs.dev/${locale}/news/${slug}`
+          `https://ardo-docs.dev/${locale}/news/${slug}/`
         )
         await expect(
           page

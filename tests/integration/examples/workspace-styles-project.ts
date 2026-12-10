@@ -55,6 +55,8 @@ export function createWorkspaceStylesProject() {
   )
   writeFileSync(
     path.join(tokens, "helpers.ts"),
+    // The written module uses a template literal of its own.
+    // oxlint-disable-next-line no-template-curly-in-string
     "export const rgb = (red: number, green: number, blue: number) => `rgb(${red}, ${green}, ${blue})`;"
   )
   writeFileSync(path.join(components, "index.css.ts"), 'export { vars } from "tokens/theme.css";')

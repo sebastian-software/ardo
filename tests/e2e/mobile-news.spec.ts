@@ -9,9 +9,11 @@ async function expectLocaleFits(menu: Locator) {
     context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
     return {
       available:
-        element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+        element.clientWidth -
+        Number.parseFloat(style.paddingLeft) -
+        Number.parseFloat(style.paddingRight),
       text: context.measureText(element.selectedOptions[0].text).width,
-      fontSize: parseFloat(style.fontSize),
+      fontSize: Number.parseFloat(style.fontSize),
     }
   })
   expect(metrics.available).toBeGreaterThanOrEqual(metrics.text)

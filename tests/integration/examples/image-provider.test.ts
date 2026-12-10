@@ -72,8 +72,8 @@ it("uses one emitted full-hash original for a cover, body, avatar and ordinary M
   const output = path.join(directory, "build/client")
   const original = fs.readFileSync(path.join(directory, "posts/scene.png"))
   const hash = createHash("sha256").update(original).digest("hex")
-  expect(fs.readdirSync(path.join(output, "images"))).toEqual([`${hash}.png`])
-  expect(fs.readFileSync(path.join(output, `images/${hash}.png`))).toEqual(original)
+  expect(fs.readdirSync(path.join(output, "images"))).toStrictEqual([`${hash}.png`])
+  expect(fs.readFileSync(path.join(output, `images/${hash}.png`))).toStrictEqual(original)
   expect(fs.existsSync(path.join(output, "assets/posts"))).toBe(false)
   for (const route of ["news/reading", "notes", "mdx-images"]) {
     const html = fs.readFileSync(path.join(output, route, "index.html"), "utf8")
@@ -110,7 +110,7 @@ it("warns once per build about the original that contains GPS data", () => {
   )
   expect(status).toBe(0)
   const warnings = `${stdout}${stderr}`.match(/Image \S+ contains GPS metadata/gu)
-  expect(warnings).toEqual(["Image posts/located.jpg contains GPS metadata"])
+  expect(warnings).toStrictEqual(["Image posts/located.jpg contains GPS metadata"])
 })
 it("keeps opted-in Markdown and publication images local in development", async () => {
   const directory = project(true)
@@ -123,8 +123,9 @@ it("keeps opted-in Markdown and publication images local in development", async 
         contains: ["/project/assets/posts/", 'type="image/avif"'],
       },
     ],
-    afterFirstResponse: async ({ origin }) => {
-      const html = await (await fetch(origin + "/project/notes")).text()
+    async afterFirstResponse({ origin }) {
+      const notes = await fetch(`${origin}/project/notes`)
+      const html = await notes.text()
       expect(html).toContain("/project/assets/posts/")
       expect(html).not.toContain("cdn.example.test")
       const source = /src="(\/project\/assets\/posts\/[^"]+\.jpg)"/u.exec(html)?.[1]
@@ -187,7 +188,7 @@ it("keeps publication.images compatible without opting ordinary documents in", (
     'linkCheck: { level: "error" }',
     'linkCheck: { level: "warn" }'
   )
-  fs.writeFileSync(config, source.replace("  publication: {", "  publication: {\n" + images))
+  fs.writeFileSync(config, source.replace("  publication: {", `  publication: {\n${images}`))
   execFileSync("pnpm", ["--config.verifyDepsBeforeRun=false", "exec", "ardo", "build"], {
     cwd: directory,
     stdio: "pipe",
@@ -220,10 +221,11 @@ export default defineArdoConfig({ title: "Versioned images", base: "/project/", 
   await assertDevSSR(directory, {
     pathname: "/project/v6/photos",
     title: "Photos",
-    afterFirstResponse: async ({ origin, html }) => {
+    async afterFirstResponse({ origin, html }) {
       const source = /src="(\/project\/assets\/posts\/[^"]+\.jpg)"/u.exec(html)?.[1]
       expect(source).toBeDefined()
-      expect((await fetch(origin + source)).status).toBe(200)
+      const image = await fetch(`${origin}${source}`)
+      expect(image.status).toBe(200)
     },
   })
 })
@@ -307,7 +309,9 @@ export default defineConfig({ build: { copyPublicDir: false } })`
     stdio: "pipe",
     timeout: 120_000,
   })
-  expect(fs.readFileSync(path.join(directory, `build/client/images/${hash}.png`))).toEqual(original)
+  expect(fs.readFileSync(path.join(directory, `build/client/images/${hash}.png`))).toStrictEqual(
+    original
+  )
 })
 
 it("deduplicates an original emitted by a later generateBundle hook", () => {
