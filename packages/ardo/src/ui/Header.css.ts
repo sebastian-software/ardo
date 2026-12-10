@@ -51,7 +51,7 @@ export const headerContainer = style({
   }),
 })
 
-/** No center column: logo on the left, actions (and a search icon) on the right. */
+/** No center column: logo at the start, actions (and a search icon) at the end. */
 export const headerContainerSplit = style({
   gridTemplateColumns: "minmax(0, 1fr) auto",
   ...frameResponsive({
@@ -188,7 +188,8 @@ export const desktopActions = style({
 
 const select = style({
   height: "2rem",
-  padding: "0 1.5rem 0 0.5rem",
+  paddingBlock: 0,
+  paddingInline: "0.5rem 1.5rem",
   appearance: "none",
   border: `1px solid ${vars.color.border}`,
   borderRadius: vars.radius.sm,
@@ -225,19 +226,19 @@ export const selectControl = style({
 
 export const localeSwitcher = style([
   select,
-  { paddingLeft: "1.75rem", paddingRight: "1.75rem", minWidth: "8.75rem", maxWidth: "100%" },
+  { paddingInline: "1.75rem", minWidth: "8.75rem", maxWidth: "100%" },
 ])
 
 export const selectLeading = style({
   position: "absolute",
-  left: "0.4rem",
+  insetInlineStart: "0.4rem",
   color: vars.color.textLight,
   pointerEvents: "none",
 })
 
 export const selectChevron = style({
   position: "absolute",
-  right: "0.3rem",
+  insetInlineEnd: "0.3rem",
   color: vars.color.textLight,
   pointerEvents: "none",
 })
@@ -262,21 +263,24 @@ export const mobileBackdrop = style({
 
 export const mobilePanel = style({
   position: "fixed",
-  top: 0,
-  left: 0,
-  bottom: 0,
+  insetBlock: 0,
+  insetInlineStart: 0,
   width: "min(22rem, 88vw)",
   zIndex: 151,
   background: vars.color.bg,
   overflowY: "auto",
   padding: `${vars.space.lg} ${vars.space.lg} ${vars.space.xl}`,
-  borderRight: `1px solid ${vars.color.border}`,
+  borderInlineEnd: `1px solid ${vars.color.border}`,
   boxShadow: vars.color.shadowLg,
   transform: "translateX(0)",
   transition: `transform ${vars.transition.slow}`,
   selectors: {
+    // Closed, the drawer waits beyond the inline-start edge it slides in from.
     '&[data-open="false"]': {
       transform: "translateX(-100%)",
+    },
+    '[dir="rtl"] &[data-open="false"]': {
+      transform: "translateX(100%)",
     },
   },
 })
@@ -334,5 +338,5 @@ globalStyle(`${mobilePanelSidebar} > aside`, {
   display: "block",
   width: "100%",
   padding: 0,
-  borderRight: "none",
+  borderInlineEnd: "none",
 })

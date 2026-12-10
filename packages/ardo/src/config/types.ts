@@ -120,6 +120,11 @@ export type DocumentationLocale = {
   id: string
   /** Human-readable label for future locale switchers. Defaults to id. */
   label?: string
+  /**
+   * Text direction for `<html dir>`. Defaults to the direction `Intl.Locale` reports for
+   * the id, so `ar` and `he` render right-to-left without it.
+   */
+  dir?: "ltr" | "rtl"
 }
 
 export type I18nConfig = {

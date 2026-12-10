@@ -18,6 +18,8 @@ consumer suite installs Basic and the native API overlay outside the workspace.
 - `image-metadata/`: a small JPEG with GPS EXIF data for the provider metadata warning.
 - `client-recovery/`: English/German client module, metadata, hydration, and rendering failures,
   with default and custom roots. The fixture replaces Basic's route tree.
+- `rtl/`: English and Arabic route trees on Basic's default root, for `<html dir>` and the
+  mirrored chrome. The fixture replaces Basic's route tree.
 - `runtime/`: a standalone internal app for shared-runtime hydration, bundled SSR,
   stylesheet ownership, and bare layouts with custom chrome.
 

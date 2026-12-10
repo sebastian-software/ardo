@@ -7,7 +7,7 @@ export const copyText = style({})
 export const copyButton = style({
   position: "absolute",
   top: vars.space.sm,
-  right: vars.space.sm,
+  insetInlineEnd: vars.space.sm,
   display: "flex",
   alignItems: "center",
   gap: "6px",

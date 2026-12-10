@@ -8,7 +8,7 @@ import { compactFrame, frameResponsive } from "./page-frame"
 export const footer = style({
   width: "100%",
   padding: `${vars.space["2xl"]} ${vars.space.xl}`,
-  textAlign: "left",
+  textAlign: "start",
   background: `color-mix(in oklch, ${vars.color.brand} 5%, ${vars.color.bgSoft})`,
   borderTop: `1px solid ${vars.color.border}`,
   margin: 0,
@@ -21,14 +21,12 @@ export const footer = style({
 
 globalStyle(`main > .${footer}`, {
   width: `calc(100% + (${vars.space.xl} * 2))`,
-  marginRight: `calc(${vars.space.xl} * -1)`,
+  marginInline: `calc(${vars.space.xl} * -1)`,
   marginBottom: `calc(${vars.space.xl} * -1)`,
-  marginLeft: `calc(${vars.space.xl} * -1)`,
   ...frameResponsive({
     [compactFrame]: {
       width: `calc(100% + (${vars.space.md} * 2))`,
-      marginRight: `calc(${vars.space.md} * -1)`,
-      marginLeft: `calc(${vars.space.md} * -1)`,
+      marginInline: `calc(${vars.space.md} * -1)`,
     },
   }),
 })
@@ -37,15 +35,12 @@ globalStyle(`main > .${footer}`, {
 // The footer uses the page gutter there, so its content lines up with the header.
 globalStyle(`.${layoutStyles.home} main > .${footer}`, {
   width: "100%",
-  marginRight: 0,
+  marginInline: 0,
   marginBottom: 0,
-  marginLeft: 0,
-  paddingRight: vars.space.lg,
-  paddingLeft: vars.space.lg,
+  paddingInline: vars.space.lg,
   ...frameResponsive({
     "(max-width: 768px)": {
-      paddingRight: vars.space.md,
-      paddingLeft: vars.space.md,
+      paddingInline: vars.space.md,
     },
   }),
 })
@@ -208,7 +203,7 @@ const prevNextLinkBase = style({
 
 export const prevLink = style([prevNextLinkBase])
 
-export const nextLink = style([prevNextLinkBase, { textAlign: "right" }])
+export const nextLink = style([prevNextLinkBase, { textAlign: "end" }])
 
 export const prevNextLabel = style({
   display: "inline-flex",
@@ -226,8 +221,15 @@ export const nextLabel = style({
   justifyContent: "flex-end",
 })
 
+// The arrow icon points right: toward the next page in left-to-right text, the
+// previous one in right-to-left text.
 export const previousArrow = style({
   transform: "scaleX(-1)",
+  selectors: { '[dir="rtl"] &': { transform: "none" } },
+})
+
+export const nextArrow = style({
+  selectors: { '[dir="rtl"] &': { transform: "scaleX(-1)" } },
 })
 
 export const prevNextTitle = style({

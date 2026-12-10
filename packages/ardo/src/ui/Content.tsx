@@ -330,7 +330,7 @@ function ContentPrevNext({
         <ArdoLink to={nextLink} className={footerStyles.nextLink}>
           <span className={`${footerStyles.prevNextLabel} ${footerStyles.nextLabel}`}>
             {labels.page.next}
-            <ChromeIcon name="previous-next" />
+            <ChromeIcon name="previous-next" className={footerStyles.nextArrow} />
           </span>
           <span className={footerStyles.prevNextTitle}>{next?.text}</span>
         </ArdoLink>

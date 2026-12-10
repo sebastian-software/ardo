@@ -95,7 +95,7 @@ globalStyle(`${c} a:hover`, {
 globalStyle(`${c} ul`, {
   listStyle: "disc",
   marginBottom: vars.space.lg,
-  paddingLeft: vars.space.lg,
+  paddingInlineStart: vars.space.lg,
   maxWidth: vars.layout.contentMaxWidth,
   textWrap: "pretty",
 })
@@ -103,7 +103,7 @@ globalStyle(`${c} ul`, {
 globalStyle(`${c} ol`, {
   listStyle: "decimal",
   marginBottom: vars.space.lg,
-  paddingLeft: vars.space.lg,
+  paddingInlineStart: vars.space.lg,
   maxWidth: vars.layout.contentMaxWidth,
   textWrap: "pretty",
 })
@@ -111,7 +111,7 @@ globalStyle(`${c} ol`, {
 // Task list items carry their own checkbox, so they need no bullet as well.
 globalStyle(`${c} li:has(> input[type="checkbox"])`, {
   listStyle: "none",
-  marginLeft: `calc(-1 * ${vars.space.lg})`,
+  marginInlineStart: `calc(-1 * ${vars.space.lg})`,
 })
 
 globalStyle(`${c} ul ul, ${c} ol ul`, {
@@ -195,7 +195,7 @@ globalStyle(`${c} tr:last-child > td`, {
 globalStyle(`${c} th, ${c} td`, {
   padding: `${vars.space.sm} ${vars.space.md}`,
   borderBottom: `1px solid ${vars.color.borderLight}`,
-  textAlign: "left",
+  textAlign: "start",
 })
 
 globalStyle(`${c} th`, {

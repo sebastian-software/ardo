@@ -8,7 +8,7 @@ export const steps = style({
 
 globalStyle(`${steps} ol`, {
   listStyle: "none",
-  paddingLeft: 0,
+  paddingInlineStart: 0,
   counterReset: "ardo-step",
 })
 
@@ -16,7 +16,7 @@ globalStyle(`${steps} ol > li`, {
   // Content styles give every ol decimal markers; the step circle replaces them.
   listStyle: "none",
   position: "relative",
-  paddingLeft: "48px",
+  paddingInlineStart: "48px",
   paddingBottom: "24px",
   counterIncrement: "ardo-step",
   marginBottom: 0,
@@ -29,7 +29,7 @@ globalStyle(`${steps} ol > li:last-child`, {
 globalStyle(`${steps} ol > li::before`, {
   content: "counter(ardo-step)",
   position: "absolute",
-  left: 0,
+  insetInlineStart: 0,
   top: "2px",
   display: "flex",
   alignItems: "center",
@@ -48,7 +48,7 @@ globalStyle(`${steps} ol > li::before`, {
 globalStyle(`${steps} ol > li::after`, {
   content: '""',
   position: "absolute",
-  left: "15px",
+  insetInlineStart: "15px",
   top: "38px",
   bottom: 0,
   width: "2px",
@@ -60,12 +60,12 @@ globalStyle(`${steps} ol > li:last-child::after`, {
 })
 
 globalStyle(`.ardo-content ${steps} ol`, {
-  paddingLeft: 0,
+  paddingInlineStart: 0,
   maxWidth: "none",
 })
 
 globalStyle(`.ardo-content ${steps} ol > li`, {
-  paddingLeft: "48px",
+  paddingInlineStart: "48px",
   marginBottom: 0,
 })
 

@@ -1942,6 +1942,14 @@ msgstr ""
 "Un sitio con diseño propio puede renderizar las páginas generadas con sus "
 "propios módulos de ruta. Las rutas son relativas a la raíz del proyecto:"
 
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"A site without i18n takes its direction from <0/>. A custom <1/> can pass <2/>"
+" to <3/>."
+msgstr ""
+"Un sitio sin i18n toma la dirección de <0/>. Un <1/> propio puede pasar <2/> "
+"a <3/>."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "A site's own React component with a callback or endpoint covers this today "
@@ -3081,6 +3089,20 @@ msgstr ""
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Ardo requires Node.js 22.22.0 or higher. Check your version:"
 msgstr "Ardo necesita Node.js 22.22.0 o posterior. Comprueba tu versión:"
+
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"Ardo sets <0/> on <1/> next to <2/>. It reads the direction from <3/>, so "
+"Arabic, Hebrew, Persian, and Urdu render right to left without extra "
+"configuration. The header, sidebar, table of contents, mobile menu, and page "
+"navigation mirror with the text. Code blocks always read left to right."
+msgstr ""
+"Ardo establece <0/> en <1/> junto a <2/>. La dirección procede de <3/>, así "
+"que el árabe, el hebreo, el persa y el urdu se muestran de derecha a "
+"izquierda sin configuración adicional. La cabecera, la barra lateral, la "
+"tabla de contenidos, el menú móvil y la navegación entre páginas se "
+"reflejan con el texto. Los bloques de código siempre se leen de izquierda a "
+"derecha."
 
 #~ #@ obsolete-since: 2026-11-03
 #~ #: docs/app/content/guide/components.mdx
@@ -5140,6 +5162,15 @@ msgstr ""
 " entrada, si no el último commit de Git del archivo de la página, si no su "
 "fecha de archivo. Con <3><4/></3>, ninguna entrada es posterior a ese momento."
 " Con <5><6/></5>, el commit es el del archivo original."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Each locale's <0/> sets the <1/> attribute on <2/>. Omit it to use the "
+"direction <3/> reports for the ID. See <4>right-to-left languages</4>."
+msgstr ""
+"El <0/> de cada locale establece el atributo <1/> de <2/>. Si se omite, se usa"
+" la dirección que <3/> indica para el ID. Consulta <4>idiomas de derecha a "
+"izquierda</4>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -9151,6 +9182,10 @@ msgstr "Examina la implementación y contribuye en GitHub."
 msgid "Rewriting components you already have"
 msgstr "reescribir componentes existentes;"
 
+#: docs/app/content/guide/internationalization.mdx
+msgid "Right-to-Left Languages"
+msgstr "Idiomas de derecha a izquierda"
+
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
 msgid ""
 "Root <0/>, <1/>, <2/>, <3/>, <4/>, search assets, and redirect files are "
@@ -9519,6 +9554,14 @@ msgstr ""
 "Define <0/> en el frontmatter. La página se sigue construyendo y continúa "
 "accesible por enlace."
 
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"Set <0/> on a locale whose ID is not a language code, such as a URL segment of"
+" your own choosing:"
+msgstr ""
+"Define <0/> en un locale cuyo ID no sea un código de idioma, como un segmento"
+" de URL elegido por ti:"
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Set <0/> to exclude a post from generated pages, JavaScript, feeds, search, "
@@ -9839,8 +9882,17 @@ msgid "Site description for the default meta tags."
 msgstr "Descripción del sitio para los metadatos predeterminados."
 
 #: docs/app/content/guide/configuration.mdx
-msgid "Site language. Sets the <0/> attribute on the <1/> element."
-msgstr "Idioma del sitio para el atributo <0/> de <1/>."
+msgid ""
+"Site language. Sets the <0/> attribute on the <1/> element, and <2/> to the "
+"direction of that language."
+msgstr ""
+"Idioma del sitio para el atributo <0/> de <1/>; <2/> sigue la dirección de "
+"ese idioma."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Site language. Sets the <0/> attribute on the <1/> element."
+#~ msgstr "Idioma del sitio para el atributo <0/> de <1/>."
 
 #~ #@ obsolete-since: 2026-12-10
 #~ #: docs/app/content/guide/configuration.mdx

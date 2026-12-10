@@ -161,6 +161,21 @@ describe("ArdoTabs interactions", () => {
     expect(screen.getByRole("tabpanel").textContent).toBe("Guide panel")
   })
 
+  it("mirrors the arrow keys in right-to-left text", async () => {
+    const user = userEvent.setup()
+    document.documentElement.dir = "rtl"
+    try {
+      renderTabs()
+      screen.getByRole("tab", { name: "API" }).focus()
+      await user.keyboard("{ArrowLeft}")
+      expect(document.activeElement?.textContent).toBe("Examples")
+      await user.keyboard("{ArrowRight}{ArrowRight}")
+      expect(document.activeElement?.textContent).toBe("Guide")
+    } finally {
+      document.documentElement.removeAttribute("dir")
+    }
+  })
+
   it("keeps inactive panels searchable and wires every tab to an existing panel", () => {
     renderTabs()
 

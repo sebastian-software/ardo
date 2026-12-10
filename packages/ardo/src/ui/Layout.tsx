@@ -1,7 +1,9 @@
 import { type ReactNode, use, useEffect, useRef } from "react"
+import type { ArdoConfig } from "../config/types"
 import { ArdoHead, ArdoScripts } from "../runtime/document"
-import { ArdoDocumentContext } from "../runtime/document-context"
+import { type ArdoDocument, ArdoDocumentContext } from "../runtime/document-context"
 import { ArdoContext, useArdoLabels } from "../runtime/hooks"
+import { type ArdoTextDirection, resolveTextDirection } from "../shared/text-direction"
 import { ARDO_FAVICON_DATA_URL } from "./favicon"
 import { ArdoLayoutVariantContext } from "./layout-context"
 import * as styles from "./Layout.css"
@@ -30,6 +32,11 @@ export type ArdoRootLayoutProps = {
   iconBasePath?: false | string
   /** Language attribute for `<html>` (default: from config or "en") */
   lang?: string
+  /**
+   * Direction attribute for `<html>`. Defaults to the locale's configured `dir`, then to the
+   * direction `Intl.Locale` reports for the language, so `ar` and `he` render right-to-left.
+   */
+  dir?: ArdoTextDirection
   /**
    * Theme policy applied before first paint.
    *
@@ -67,12 +74,14 @@ export function ArdoRootLayout({
   appleTouchIcon: appleTouchIconProp,
   iconBasePath,
   lang,
+  dir,
   colorScheme = "auto",
 }: ArdoRootLayoutProps) {
   // Use optional context (RootLayout renders before ArdoProvider is available)
   const context = use(ArdoContext)
   const document = use(ArdoDocumentContext)
   const resolvedLang = lang ?? document?.lang ?? context?.config.lang ?? "en"
+  const resolvedDir = resolveRootDirection({ dir, lang, resolvedLang, document, context })
   const resolvedIconBase = iconBasePath ?? document?.iconBasePath ?? "/"
   const iconBaseUrl =
     resolvedIconBase === false ? undefined : normalizeIconBasePath(resolvedIconBase)
@@ -83,7 +92,7 @@ export function ArdoRootLayout({
     (iconBaseUrl == null ? undefined : `${iconBaseUrl}apple-touch-icon.png`)
 
   return (
-    <html lang={resolvedLang} className={className} suppressHydrationWarning>
+    <html lang={resolvedLang} dir={resolvedDir} className={className} suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -110,6 +119,23 @@ export function ArdoRootLayout({
       </body>
     </html>
   )
+}
+
+/** The renderer's direction belongs to its language; an explicit `lang` brings its own. */
+function resolveRootDirection({
+  dir,
+  lang,
+  resolvedLang,
+  document,
+  context,
+}: Pick<ArdoRootLayoutProps, "dir" | "lang"> & {
+  resolvedLang: string
+  document: ArdoDocument | null
+  context: { config: Pick<ArdoConfig, "i18n"> } | null
+}): ArdoTextDirection {
+  if (dir != null) return dir
+  if (lang == null && document?.dir != null) return document.dir
+  return resolveTextDirection(resolvedLang, context?.config.i18n)
 }
 
 /** Ardo's own inline code, which React would escape as text children. */
