@@ -433,7 +433,7 @@ export type PageFrontmatter = {
    */
   llms?: boolean
   /** Notice above the page content. A string sets the text; an object sets the variant and dismissal. */
-  banner?: PageBannerConfig
+  banner?: string | PageBannerConfig
   redirectFrom?: string | string[]
   /**
    * The previous link at the end of the page. False hides it, a string renames the sidebar

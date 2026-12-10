@@ -373,6 +373,14 @@ msgstr ""
 "<0/> is the project directory and defaults to the current directory. Every "
 "command accepts <1/> (<2/>) and prints its options."
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"<0/> keeps the article in the <1/> column. <2/> gives a reference page the "
+"wider page container. See <3>Page and Content Width</3>."
+msgstr ""
+"<0/> keeps the article in the <1/> column. <2/> gives a reference page the "
+"wider page container. See <3>Page and Content Width</3>."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "<0/> knows the <1/>, <2/>, <3/>, <4/>, <5/>, and <6/> icons."
 msgstr "<0/> knows the <1/>, <2/>, <3/>, <4/>, <5/>, and <6/> icons."
@@ -468,6 +476,16 @@ msgstr ""
 "keeps the aspect ratio, loads when it is near the viewport, and sends only the"
 " origin as the referrer. It has no <1/> attribute, so embed only content you "
 "trust."
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"<0/> puts this page in a centered shell of <1/> plus gutters. <2/> restores "
+"the viewport-wide shell on a site that uses <3/>. An MDX <4/> export with <5/>"
+" takes precedence. See <6>Centered shell</6>."
+msgstr ""
+"<0/> puts this page in a centered shell of <1/> plus gutters. <2/> restores "
+"the viewport-wide shell on a site that uses <3/>. An MDX <4/> export with <5/>"
+" takes precedence. See <6>Centered shell</6>."
 
 #: docs/app/content/guide/deployment.mdx
 msgid ""
@@ -1804,13 +1822,32 @@ msgstr "A Polished Default Theme"
 msgid ""
 "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
 "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
-"it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
-"<8/> unless the project needs a custom HTML shell."
+"it when <3/> is missing. <4/> may also export <5/>, <6/>, <7/>, and <8/>; "
+"leave out <9/> unless the project needs a custom HTML shell. An optional "
+"server-only <10/> may export <11/> to wrap each page render, for example with "
+"a per-locale i18n scope. See <12>Client Recovery</12> and <13>Server Render "
+"Context</13>."
 msgstr ""
 "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
 "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
-"it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
-"<8/> unless the project needs a custom HTML shell."
+"it when <3/> is missing. <4/> may also export <5/>, <6/>, <7/>, and <8/>; "
+"leave out <9/> unless the project needs a custom HTML shell. An optional "
+"server-only <10/> may export <11/> to wrap each page render, for example with "
+"a per-locale i18n scope. See <12>Client Recovery</12> and <13>Server Render "
+"Context</13>."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
+#~ "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
+#~ "it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
+#~ "<8/> unless the project needs a custom HTML shell."
+#~ msgstr ""
+#~ "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
+#~ "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
+#~ "it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
+#~ "<8/> unless the project needs a custom HTML shell."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -4601,6 +4638,10 @@ msgstr ""
 msgid "Content-heavy Astro docs"
 msgstr "Content-heavy Astro docs"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "contentWidth"
+msgstr "contentWidth"
+
 #: docs/app/content/guide/components.mdx
 msgid "Context and explanatory notes"
 msgstr "Context and explanatory notes"
@@ -4827,6 +4868,10 @@ msgstr "Default: every <0><1/></0> rule is on"
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: the neighbouring pages in the sidebar"
 msgstr "Default: the neighbouring pages in the sidebar"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "Default: the site's <0/> <1/> setting (<2/>)"
+msgstr "Default: the site's <0/> <1/> setting (<2/>)"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Delete the removed files"
@@ -5898,6 +5943,10 @@ msgstr "Full-content feeds and MDX"
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Full-text search across all your pages"
 msgstr "Full-text search across all your pages"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "fullWidth"
+msgstr "fullWidth"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Fully Customizable"

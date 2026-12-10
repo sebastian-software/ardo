@@ -369,6 +369,15 @@ msgstr ""
 "<0/> est le répertoire du projet, par défaut le répertoire courant. Chaque "
 "commande accepte <1/> (<2/>) et affiche alors ses options."
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"<0/> keeps the article in the <1/> column. <2/> gives a reference page the "
+"wider page container. See <3>Page and Content Width</3>."
+msgstr ""
+"<0/> garde l’article dans la colonne <1/>. <2/> donne à une page de "
+"référence le conteneur de page plus large. Voir <3>Largeur de page et de "
+"contenu</3>."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "<0/> knows the <1/>, <2/>, <3/>, <4/>, <5/>, and <6/> icons."
 msgstr "<0/> connaît les icônes <1/>, <2/>, <3/>, <4/>, <5/> et <6/>."
@@ -467,6 +476,17 @@ msgstr ""
 "cadre conserve le ratio d'affichage, se charge à proximité de la zone "
 "visible et n'envoie que l'origine comme référent. Il n'a pas d'attribut <1/>"
 " : n'intégrez donc que du contenu de confiance."
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"<0/> puts this page in a centered shell of <1/> plus gutters. <2/> restores "
+"the viewport-wide shell on a site that uses <3/>. An MDX <4/> export with <5/>"
+" takes precedence. See <6>Centered shell</6>."
+msgstr ""
+"<0/> place cette page dans une structure centrée de <1/> plus les marges. "
+"<2/> rétablit la structure pleine largeur sur un site qui utilise <3/>. Un "
+"export MDX <4/> avec <5/> est prioritaire. Voir <6>Structure de page "
+"centrée</6>."
 
 #: docs/app/content/guide/deployment.mdx
 msgid ""
@@ -1812,13 +1832,32 @@ msgstr "Un thème par défaut soigné"
 msgid ""
 "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
 "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
-"it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
-"<8/> unless the project needs a custom HTML shell."
+"it when <3/> is missing. <4/> may also export <5/>, <6/>, <7/>, and <8/>; "
+"leave out <9/> unless the project needs a custom HTML shell. An optional "
+"server-only <10/> may export <11/> to wrap each page render, for example with "
+"a per-locale i18n scope. See <12>Client Recovery</12> and <13>Server Render "
+"Context</13>."
 msgstr ""
 "Un projet comprend <0/> avec les routes Markdown, MDX et TSX, un <1/> "
 "facultatif et une configuration facultative. <2/> rend un site complet, et "
-"Ardo l’utilise quand <3/> est absent. <4/> peut aussi exporter <5/>, <6/> et"
-" <7/> ; omettez <8/> sauf besoin d’un shell HTML personnalisé."
+"Ardo l’utilise quand <3/> est absent. <4/> peut aussi exporter <5/>, <6/>, "
+"<7/> et <8/> ; omettez <9/> sauf besoin d’un shell HTML personnalisé. Un "
+"<10/> facultatif, réservé au serveur, peut exporter <11/> pour envelopper "
+"chaque rendu de page, par exemple avec une portée i18n par langue. Voir "
+"<12>Récupération côté client</12> et <13>Contexte du rendu serveur</13>."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
+#~ "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
+#~ "it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
+#~ "<8/> unless the project needs a custom HTML shell."
+#~ msgstr ""
+#~ "Un projet comprend <0/> avec les routes Markdown, MDX et TSX, un <1/> "
+#~ "facultatif et une configuration facultative. <2/> rend un site complet, et "
+#~ "Ardo l’utilise quand <3/> est absent. <4/> peut aussi exporter <5/>, <6/> et"
+#~ " <7/> ; omettez <8/> sauf besoin d’un shell HTML personnalisé."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -4639,6 +4678,10 @@ msgstr ""
 msgid "Content-heavy Astro docs"
 msgstr "Documentation Astro riche"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "contentWidth"
+msgstr "contentWidth"
+
 #: docs/app/content/guide/components.mdx
 msgid "Context and explanatory notes"
 msgstr "Contexte et explications"
@@ -4866,6 +4909,10 @@ msgstr "Par défaut : chaque règle de <0><1/></0> est active"
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: the neighbouring pages in the sidebar"
 msgstr "Valeur par défaut : les pages voisines dans la barre latérale"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "Default: the site's <0/> <1/> setting (<2/>)"
+msgstr "Valeur par défaut : le réglage <1/> de <0/> du site (<2/>)"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Delete the removed files"
@@ -5937,6 +5984,10 @@ msgstr "Flux complets et MDX"
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Full-text search across all your pages"
 msgstr "recherche plein texte ;"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "fullWidth"
+msgstr "fullWidth"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Fully Customizable"
