@@ -1,4 +1,4 @@
-import { NOT_SPECULATED_LINKS } from "./navigation"
+import { isFileLinkPath, NOT_SPECULATED_LINKS } from "./navigation"
 
 const NAVIGATION_LINKS = [
   ".ardo-header .ardo-nav a[href]",
@@ -95,7 +95,7 @@ function navigationTarget(link: HTMLAnchorElement, deploymentBase: string): stri
     link.origin !== location.origin ||
     link.pathname === location.pathname ||
     !link.pathname.startsWith(deploymentBase) ||
-    link.pathname.includes(".") ||
+    isFileLinkPath(link.pathname, deploymentBase) ||
     link.search !== ""
   )
     return
