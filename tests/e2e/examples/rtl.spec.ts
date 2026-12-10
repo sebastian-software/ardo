@@ -39,6 +39,6 @@ for (const [locale, dir] of [
       const panel = await box(page, ".ardo-mobile-panel")
       if (dir === "rtl") expect(Math.round(panel.x + panel.width)).toBe(390)
       else expect(Math.round(panel.x)).toBe(0)
-    }).toPass({ timeout: 5_000 })
+    }).toPass({ timeout: 5000 })
   })
 }
