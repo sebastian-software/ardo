@@ -109,7 +109,7 @@ describe("compiler declaration emit to documentation", () => {
         "  size?: number;",
         "}",
         "/** Displays the widget. */",
-        "export function Widget(props: Options) { return props.label; }",
+        "export function Widget(props: Options) { void props; return null; }",
         "export function choose(value: string): string;",
         "export function choose(value: number): number;",
         "export function choose(value: string | number) { return value; }",
@@ -140,6 +140,7 @@ describe("compiler declaration emit to documentation", () => {
       result.items.find((item) => item.name === "loadUser")?.signatures[0].returnType
     ).toContain("Promise<")
     expect(result.items.find((item) => item.name === "Widget")).toMatchObject({
+      kind: "component",
       propertiesComplete: true,
       properties: [
         { name: "label", type: "string", comment: { description: "Display label." } },

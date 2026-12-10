@@ -174,10 +174,11 @@ export interface RenderResult {
 /**
  * Displays the selected documentation sections.
  * @param props - The shared rendering options
- * @returns The section names
+ * @returns Nothing; the host renders the sections
  */
-export function DocumentationPanel(props: DocumentationOptions): string {
-  return props.sections.join(", ")
+export function DocumentationPanel(props: DocumentationOptions): null {
+  void props
+  return null
 }
 
 const CONFIG_LEVELS = ["essential", "recommended", "strict"] as const
