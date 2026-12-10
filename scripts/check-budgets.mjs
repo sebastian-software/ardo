@@ -70,8 +70,11 @@ const budgets = {
     // generated API references and four-locale guides/comparison content. Aggregate
     // output grows by 147,130 B; the per-visitor page budget stays unchanged.
     // Full section search adds lazy text for all four locales; page eager JS is unchanged.
-    budget: 3_060_000,
-    baseline: "3,026,171 B (2026-11, full section search; previously 2,974,316 B)",
+    // 2026-12: ardo/config exports the defineArdoConfig option types, which adds four
+    // generated API reference pages per locale; page eager JS is unchanged.
+    budget: 3_150_000,
+    baseline:
+      "≈3,078,000 B (2026-12, ardo/config option types, local build; previously 3,026,171 B)",
   },
   searchIndexGzip: {
     // Loaded when a reader first focuses search, not with the page.
