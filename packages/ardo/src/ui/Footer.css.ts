@@ -152,10 +152,6 @@ export const footerBuildTime = style({
   letterSpacing: "0.02em",
 })
 
-export const contentFooter = style({
-  marginTop: vars.space["2xl"],
-})
-
 export const contentMeta = style({
   display: "flex",
   justifyContent: "space-between",

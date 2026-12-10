@@ -12,9 +12,7 @@ import { type ReadingOrderEntry, sortByReadingOrder } from "./reading-order"
 import { buildPublicPath } from "./route-identity"
 import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
 
-type LlmsRouteEntry = {
-  source: "markdown"
-} & RouteManifestEntry
+type LlmsRouteEntry = { source: "markdown" } & RouteManifestEntry
 
 /** One line of `llms.txt`; a generated reference index counts the pages it stands for. */
 type LlmsLink = ReadingOrderEntry<LlmsRouteEntry> & { referencePages?: number }
@@ -30,10 +28,7 @@ export type LlmsTextOptions = {
 type ResolvedLlmsConfig = Pick<LlmsConfig, "description" | "title"> &
   Required<Pick<LlmsConfig, "fullFileName" | "includeFull" | "indexFileName" | "pages">>
 
-type LlmsTextAsset = {
-  fileName: string
-  source: string
-}
+type LlmsTextAsset = { fileName: string; source: string }
 
 export function generateLlmsTxt(
   entries: RouteManifestEntry[],

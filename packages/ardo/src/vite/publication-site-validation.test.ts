@@ -372,3 +372,30 @@ describe("invalid author URLs", () => {
     expect(warn).not.toHaveBeenCalled()
   })
 })
+
+async function resolveSource(from: string, routesDir = "app/routes") {
+  const p = await project()
+  const plugin = createPublicationPlugin(
+    { ...p.options, from },
+    { resolvedConfig: p.config, routesDir: path.join(p.root, routesDir), command: "build" }
+  )
+  return hook(plugin.configResolved).call(undefined, { root: p.root, publicDir: "" })
+}
+
+describe("publication source location", () => {
+  const message =
+    "[ardo] publication.from must be outside the routes directory; otherwise drafts and scheduled source files would be published as ordinary pages."
+
+  it("rejects a source inside the routes directory, where pages would publish drafts", async () => {
+    await expect(resolveSource("app/routes/posts-src")).rejects.toThrow(message)
+    await expect(resolveSource("app/routes")).rejects.toThrow(message)
+  })
+
+  it("rejects a source that contains the routes directory", async () => {
+    await expect(resolveSource(".", "posts/routes")).rejects.toThrow(message)
+  })
+
+  it("accepts a source beside the routes directory", async () => {
+    await expect(resolveSource("posts")).resolves.toBeUndefined()
+  })
+})
