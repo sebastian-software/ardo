@@ -166,6 +166,12 @@ export const tableScroll = style({
   borderRadius: vars.radius.base,
   border: `1px solid ${vars.color.border}`,
   background: vars.color.bg,
+  selectors: {
+    "&:focus-visible": {
+      outline: `2px solid ${vars.color.ring}`,
+      outlineOffset: "2px",
+    },
+  },
 })
 
 globalStyle(`${c} table`, {
