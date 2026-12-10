@@ -13,7 +13,8 @@ let temporary: string | undefined
 
 afterEach(async () => {
   await server?.close()
-  if (temporary != null) await fs.rm(temporary, { force: true, recursive: true })
+  if (temporary != null)
+    await fs.rm(temporary, { force: true, recursive: true, maxRetries: 5, retryDelay: 50 })
 })
 
 describe("native API with the real Vite filesystem watcher", () => {

@@ -51,7 +51,8 @@ beforeEach(() => {
 
 afterEach(async () => {
   await Promise.all(servers.splice(0).map(async (server) => server.close()))
-  rmSync(parent, { recursive: true, force: true })
+  // Vite's dependency optimizer can still be writing its cache after close().
+  rmSync(parent, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
 })
 
 describe("Ardo managed runtime resolution", () => {
