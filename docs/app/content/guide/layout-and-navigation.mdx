@@ -821,6 +821,9 @@ import { ArdoErrorBoundary } from "ardo/ui"
 export const ErrorBoundary = ArdoErrorBoundary
 ```
 
+`ArdoErrorBoundary` takes its text from the `errorPage` labels passed to `ArdoRoot`, and its home
+link opens the current locale's home page.
+
 ## Client Recovery
 
 Ardo catches failures while reading page data, loading a route module, or evaluating its metadata

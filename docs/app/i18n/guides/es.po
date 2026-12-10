@@ -710,6 +710,14 @@ msgstr ""
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
+"<0/> takes its text from the <1/> labels passed to <2/>, and its home link "
+"opens the current locale's home page."
+msgstr ""
+"<0/> toma sus textos de las etiquetas <1/> que se pasan a <2/>, y su enlace de"
+" inicio abre la página de inicio del idioma actual."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
 "<0/> takes site-wide content settings as props and the chrome as children."
 msgstr "<0/> recibe los ajustes del sitio como props y la interfaz como hijos."
 

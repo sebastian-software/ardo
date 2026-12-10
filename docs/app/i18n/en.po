@@ -95,6 +95,14 @@ msgid "All articles"
 msgstr "All articles"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid ""
+"An unexpected error happened while loading this page. Try again, or head back "
+"to safer ground."
+msgstr ""
+"An unexpected error happened while loading this page. Try again, or head back "
+"to safer ground."
+
+#: docs/app/i18n/labels.ts#translatedLabels
 #: docs/app/root.tsx
 msgid "API reference"
 msgstr "API reference"
@@ -195,6 +203,10 @@ msgstr "Ardo’s default"
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "Authors"
 msgstr "Authors"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Back to home"
+msgstr "Back to home"
 
 #: docs/app/i18n/messages.ts
 msgid "Bake it"
@@ -363,6 +375,14 @@ msgstr "Edit this page"
 msgid "Edit this page on GitHub"
 msgstr "Edit this page on GitHub"
 
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Error"
+msgstr "Error"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Error {status}"
+msgstr "Error {status}"
+
 #: docs/app/i18n/messages.ts
 msgid ""
 "Every page is complete HTML. Search engines see everything, readers get the "
@@ -491,6 +511,14 @@ msgstr "Latest articles"
 #: docs/app/i18n/messages.ts
 msgid "Latest release"
 msgstr "Latest release"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Learn more"
+msgstr "Learn more"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Learn more about {title}"
+msgstr "Learn more about {title}"
 
 #: docs/app/i18n/messages.ts
 msgid "Let your agent do the setup."
@@ -717,6 +745,10 @@ msgid "Releases"
 msgstr "Releases"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Reload"
+msgstr "Reload"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Reload search"
 msgstr "Reload search"
 
@@ -798,6 +830,10 @@ msgid "Skip to content"
 msgstr "Skip to content"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Something went wrong"
+msgstr "Something went wrong"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Sponsored by"
 msgstr "Sponsored by"
 
@@ -828,12 +864,20 @@ msgid "Switch to system theme"
 msgstr "Switch to system theme"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Tab {index}"
+msgstr "Tab {index}"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Table of contents"
 msgstr "Table of contents"
 
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "Tags"
 msgstr "Tags"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Technical details"
+msgstr "Technical details"
 
 #: docs/app/i18n/messages.ts
 msgid "The dev server you already love. Save a file, watch the page update."
@@ -846,6 +890,14 @@ msgstr "the easy way in"
 #: docs/app/i18n/messages.ts
 msgid "the owl says hi"
 msgstr "the owl says hi"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid ""
+"The page you were looking for has moved, been renamed, or never existed. The "
+"owl is on the case."
+msgstr ""
+"The page you were looking for has moved, been renamed, or never existed. The "
+"owl is on the case."
 
 #: docs/app/i18n/messages.ts
 msgid "The same idea for Nuxt and Vue. Ardo is the React counterpart."
@@ -882,6 +934,10 @@ msgid ""
 msgstr ""
 "This API reference is generated from the English TypeScript source comments. "
 "Names, signatures, and examples match the published package."
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "This page wandered off"
+msgstr "This page wandered off"
 
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "TIP"
