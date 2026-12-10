@@ -36,26 +36,36 @@ pnpm docs:dev
 ```
 ardo/
 ├── packages/
-│   └── ardo/          # Main framework package (published to npm)
-│   │   ├── src/
-│   │   │   ├── config/      # Configuration utilities
-│   │   │   ├── icons/       # Built-in icon assets and helpers
-│   │   │   ├── markdown/    # Markdown processing pipeline
-│   │   │   ├── mdx/         # MDX provider and auto-registered components
-│   │   │   ├── runtime/     # React hooks and providers
-│   │   │   ├── ui/          # React UI components and styles
-│   │   │   │   └── theme/   # Theme token helpers
-│   │   │   ├── api/     # native API documentation integration
-│   │   │   └── vite/        # Vite plugin
-│   │   └── package.json
-├── docs/              # Documentation site (dogfooding)
-│   ├── app/           # Ardo app, Markdown/MDX content, and routes
-│   │   ├── content/   # Authored guides and pages (Markdown/MDX)
-│   │   └── routes/    # Route modules; generated guide routes are git-ignored
-│   └── public/        # Static assets and generated text outputs
-├── examples/          # The public Basic setup example
-├── tests/             # Integration/browser tests and focused fixture overlays
-└── package.json       # Monorepo root
+│   └── ardo/                # Main framework package (published to npm)
+│       ├── src/
+│       │   ├── api/         # Native API documentation integration
+│       │   ├── cli/         # The `ardo` command: dev, build, preview, check, lint, add
+│       │   ├── config/      # Configuration types and `defineArdoConfig`
+│       │   ├── entries/     # Client and server entry modules
+│       │   ├── icons/       # Built-in icon assets and helpers
+│       │   ├── images/      # Image presets and provider types
+│       │   ├── lint/        # Page lint rules
+│       │   ├── markdown/    # Markdown processing pipeline
+│       │   ├── mdx/         # MDX provider and auto-registered components
+│       │   ├── publication/ # News and publication types and tags
+│       │   ├── react/       # The `ardo/react` re-export of React
+│       │   ├── react-dom/   # The `ardo/react-dom` re-exports of React DOM
+│       │   ├── runtime/     # React hooks and providers
+│       │   ├── shared/      # Route helpers shared by build and runtime code
+│       │   ├── ui/          # React UI components and styles
+│       │   │   └── theme/   # Theme token helpers
+│       │   └── vite/        # Vite plugin
+│       └── package.json
+├── docs/                    # Documentation site (dogfooding)
+│   ├── app/                 # Ardo app, Markdown/MDX content, and routes
+│   │   ├── content/         # Authored guides and pages (Markdown/MDX)
+│   │   ├── i18n/            # PO catalogs for the interface and the guides
+│   │   └── routes/          # Route modules; generated guide routes are git-ignored
+│   └── scripts/             # Guide localization and catalog checks
+├── examples/                # The public Basic setup example
+├── skills/                  # The Ardo agent skill
+├── tests/                   # Integration/browser tests and focused fixture overlays
+└── package.json             # Monorepo root
 ```
 
 ### Architecture
@@ -105,11 +115,11 @@ pins such as the TypeScript nightly in their existing forms.
 
 ### Palamedes documentation integration
 
-The docs use the published Palamedes 2.2 packages and matching native sidecars
+The docs use the published Palamedes 2.4 packages and matching native sidecars
 from npm. `pnpm install --frozen-lockfile` installs the complete toolchain; no
 Rust compiler or source build is required. Palamedes requires Node.js 24.3 or
 newer, while the published Ardo package continues to support Node.js 22.22 or
-newer. CI runs the documentation and browser checks on Node.js 24.
+newer. CI runs the documentation and browser checks on Node.js 26.
 
 Keep the direct Palamedes dependencies in `docs/package.json` on the same
 compatible version range and regenerate the root lockfile with pnpm. After an update, run
@@ -225,8 +235,10 @@ pnpm test:watch
 ```
 
 `pnpm test:integration` typechecks and builds the Basic example and applies the
-focused fixtures under `tests/fixtures/`: API, multiple projects, collections,
-GitHub Pages, runtime, and bare layout. Basic and its optional API configuration
+focused fixtures under `tests/fixtures/`: native API, multiple API projects,
+content sources, GitHub Pages, sitemap, custom shell, image metadata, client
+recovery, publication, and runtime (including bare layouts). The
+[fixture README](tests/fixtures/README.md) describes each one. Basic and its optional API configuration
 also install, typecheck, and build as isolated consumers of the packed Ardo
 package. CI runs these checks on Node.js 22, 24, and 26. The fixtures are
 regression inputs, not setup references; `examples/basic` stays the one public
@@ -361,8 +373,8 @@ When requesting features, please include:
 
 ## Questions?
 
-- Open a [GitHub Discussion](https://github.com/sebastian-software/ardo/discussions) for questions
 - Check existing [Issues](https://github.com/sebastian-software/ardo/issues) for known problems
+- Ask questions with the [Question issue form](https://github.com/sebastian-software/ardo/issues/new?template=question.yml)
 
 ## License
 

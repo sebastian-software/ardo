@@ -3292,6 +3292,10 @@ msgstr "Article and introduction"
 msgid "Article Slots"
 msgstr "Article Slots"
 
+#: docs/app/content/guide/troubleshooting.mdx
+msgid "Ask questions with the <0>Question issue form</0>"
+msgstr "Ask questions with the <0>Question issue form</0>"
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "Ask your agent to adapt this workflow for GitHub Pages when following <0>Agent"
@@ -7779,9 +7783,10 @@ msgstr ""
 "still adds the locale alternate links of every page, and a canonical link when"
 " the returned metadata has none."
 
-#: docs/app/content/guide/troubleshooting.mdx
-msgid "Open a <0>GitHub Discussion</0> for questions"
-msgstr "Open a <0>GitHub Discussion</0> for questions"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/troubleshooting.mdx
+#~ msgid "Open a <0>GitHub Discussion</0> for questions"
+#~ msgstr "Open a <0>GitHub Discussion</0> for questions"
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
