@@ -1801,6 +1801,16 @@ msgstr ""
 "Server-Bundle. Metadatenauflösung und wartende React-Komponenten laufen im "
 "selben Kontext:"
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"A site with <0><1/></0> cannot use <2/> yet. The generated pages form one "
+"route tree, while i18n requires every page under every locale, so Ardo rejects"
+" the combination in the configuration."
+msgstr ""
+"Eine Website mit <0><1/></0> kann <2/> noch nicht verwenden. Die erzeugten "
+"Seiten bilden einen einzigen Routenbaum, i18n verlangt aber jede Seite unter "
+"jeder Locale. Ardo lehnt die Kombination deshalb in der Konfiguration ab."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "A site with its own design can render the generated pages with its own route "

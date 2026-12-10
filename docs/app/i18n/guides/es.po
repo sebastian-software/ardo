@@ -1772,6 +1772,16 @@ msgstr ""
 "servidor. La resolución de metadatos y los componentes React suspendidos se "
 "ejecutan en el mismo contexto:"
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"A site with <0><1/></0> cannot use <2/> yet. The generated pages form one "
+"route tree, while i18n requires every page under every locale, so Ardo rejects"
+" the combination in the configuration."
+msgstr ""
+"Un sitio con <0><1/></0> todavía no puede usar <2/>. Las páginas generadas "
+"forman un único árbol de rutas, mientras que i18n exige cada página en cada"
+" locale, así que Ardo rechaza la combinación en la configuración."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "A site with its own design can render the generated pages with its own route "
