@@ -11,6 +11,7 @@ import type {
   ImagesConfig,
 } from "../images/types"
 import { cachedRasterImage } from "./image-cache"
+import { locatedSource } from "./image-metadata"
 import { resolveLocalImageFile } from "./image-source"
 import { renderProviderImage } from "./image-provider"
 import {
@@ -115,7 +116,8 @@ async function prepareProviderSource(
   if (passthrough && (context.image.core != null || context.image.frame != null))
     throw new Error("Framing SVG or animated images is unsupported; use a still raster image.")
   const plan = passthrough ? undefined : createImagePlan(context, { width, height })
-  return renderProviderImage({ ...input, width, height, plan, context })
+  const gpsSource = await locatedSource(input, context.root)
+  return renderProviderImage({ ...input, gpsSource, width, height, plan, context })
 }
 
 function remoteImage(context: ImageContext): PostImage {

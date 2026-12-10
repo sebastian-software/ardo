@@ -1,3 +1,5 @@
+import fs from "node:fs/promises"
+import path from "node:path"
 import type { Metadata } from "sharp"
 
 const TIFF_HEADER_OFFSET = 6
@@ -11,6 +13,19 @@ const XMP_GPS_PROPERTY = /(?:^|[ \t\r\n<])(?:([^ \t\r\n:=<>"'/]+):)?GPS[A-Z]/gu
 /** Whether an original would publish a location when it is emitted unchanged. */
 export function hasGpsMetadata({ exif, xmp }: Pick<Metadata, "exif" | "xmp">): boolean {
   return (exif != null && exifHasGpsIfd(exif)) || (xmp != null && xmpHasGpsProperty(xmp))
+}
+
+/**
+ * Names a source with GPS metadata relative to the project root. Source files are real paths, so
+ * the root is resolved too; a symlinked root would otherwise produce a `../../private/...` path.
+ */
+export async function locatedSource(
+  input: { metadata: Pick<Metadata, "exif" | "xmp">; file: string },
+  root: string
+): Promise<string | undefined> {
+  if (!hasGpsMetadata(input.metadata)) return undefined
+  const realRoot = await fs.realpath(root).catch(() => path.resolve(root))
+  return path.relative(realRoot, input.file)
 }
 
 /** XMP prefixes are arbitrary, so a GPS property counts under any prefix bound to the namespace. */
