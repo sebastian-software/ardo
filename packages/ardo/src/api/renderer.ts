@@ -176,7 +176,8 @@ function componentUsage(name: string, properties: ApiProperty[]): string {
 function withImport(item: ApiDeclaration, code: string): string {
   if (item.importPath == null) return code
   const typeOnly = item.kind === "type" || item.kind === "interface"
-  const statement = `import ${typeOnly ? "type " : ""}{ ${item.name} } from "${item.importPath}"`
+  const binding = item.exportName === "default" ? item.name : `{ ${item.name} }`
+  const statement = `import ${typeOnly ? "type " : ""}${binding} from "${item.importPath}"`
   return `${statement}\n\n${code}`
 }
 
