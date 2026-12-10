@@ -36,7 +36,7 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.restoreAllMocks()
   await server?.close()
-  await fs.rm(tempDirectory, { force: true, recursive: true })
+  await fs.rm(tempDirectory, { force: true, recursive: true, maxRetries: 5, retryDelay: 50 })
 })
 
 describe("createMdxPlugin", () => {
