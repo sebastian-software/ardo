@@ -220,7 +220,7 @@ The docs site build is guarded by performance budgets (`pnpm docs:budgets`, runs
 - **Locale eager JS gzip size** — all JavaScript referenced from one locale's prerendered HTML, so it grows with the amount of documentation; a roomy cap that only catches runaway growth
 - **Total client JS gzip size** — everything emitted including lazy chunks, with a deliberately roomy cap
 - **Search index gzip size** — the serialized `virtual:ardo/search-index` payload
-- **Docs build duration** — a generous cap that only catches pathological slowdowns
+- **Docs build duration** — about 4× the local baseline, so a several-fold slowdown fails
 
 Budget values and measured baselines live at the top of [`scripts/check-budgets.mjs`](./scripts/check-budgets.mjs). If your change intentionally exceeds a budget, update the budget and baseline there and explain the increase in the commit message. To re-check sizes without rebuilding, run `node scripts/check-budgets.mjs --no-build`.
 
