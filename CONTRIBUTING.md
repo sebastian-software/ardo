@@ -194,7 +194,8 @@ verification; do not commit tarball paths or invented registry integrity data.
 
 ### Lint warning budgets
 
-`pnpm lint` runs oxlint with type-aware rules over the package sources and enforces the per-rule
+`pnpm lint` runs oxlint with type-aware rules over the package sources, `scripts/`, and `tests/`
+(except the fixture projects in `tests/fixtures/`) and enforces the per-rule
 ceilings in `scripts/lint-warning-budget.json`. Every lint error fails the check.
 A warning category without a budget also fails, and one category cannot borrow
 unused budget from another. CI uses this same command.

@@ -4,7 +4,7 @@ const trivia = new Set(["start", "end", "raw"])
 /** Compare syntax, with an optional bounded normalization of presentation. */
 export function typeShape(value, { normalize = false, arrayNames = standardArrays } = {}) {
   const visit = (node) => {
-    if (Array.isArray(node)) return node.map(visit)
+    if (Array.isArray(node)) return node.map((child) => visit(child))
     if (node == null || typeof node !== "object") return node
     if (node.type === "TSParenthesizedType") return visit(node.typeAnnotation)
     if (
@@ -51,7 +51,6 @@ function sortableProperties(members) {
 function propertyName(key) {
   if (key.type === "Identifier") return key.name
   if (key.type === "Literal") return String(key.value)
-  return undefined
 }
 
 function compareNodes(left, right) {
@@ -62,13 +61,13 @@ function compareNodes(left, right) {
 export function globalArrayNames(programs) {
   const shadowed = new Set()
   const visit = (node) => {
-    if (Array.isArray(node)) return node.forEach(visit)
+    if (Array.isArray(node)) return node.forEach((child) => visit(child))
     if (node == null || typeof node !== "object") return
     const name = bindingName(node)
     if (standardArrays.includes(name)) shadowed.add(name)
-    Object.values(node).forEach(visit)
+    Object.values(node).forEach((child) => visit(child))
   }
-  programs.forEach(visit)
+  programs.forEach((program) => visit(program))
   return standardArrays.filter((name) => !shadowed.has(name))
 }
 
@@ -84,5 +83,4 @@ function bindingName(node) {
     ].includes(node.type)
   )
     return node.id?.name
-  return undefined
 }

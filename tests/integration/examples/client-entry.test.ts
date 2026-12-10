@@ -139,7 +139,7 @@ export default function SharedNote() { return <p>{noteTitle}</p> }
     expect(otherModules).not.toContain(module)
     const chunk = fs.readFileSync(path.join(client, "assets", path.basename(module)), "utf8")
     // The client reads `default` and `meta` from the page module by name.
-    expect(exportedNames(chunk)).toEqual(expect.arrayContaining(["default", "meta"]))
+    expect(exportedNames(chunk)).toStrictEqual(expect.arrayContaining(["default", "meta"]))
   })
 
   it("gives error pages neither a route nor a module", () => {
@@ -162,27 +162,27 @@ export default function SharedNote() { return <p>{noteTitle}</p> }
   })
 })
 
-describe("client entry growth", () => {
-  const routeCount = 50
+function routePaths(count: number): string[] {
+  return Array.from(
+    { length: count },
+    (_, index) => `/guide/topic-${String(index).padStart(3, "0")}`
+  )
+}
 
-  function routePaths(count: number): string[] {
-    return Array.from(
-      { length: count },
-      (_, index) => `/guide/topic-${String(index).padStart(3, "0")}`
+function buildWithRoutes(count: number): number {
+  const directory = project()
+  for (const route of routePaths(count)) {
+    fs.writeFileSync(
+      path.join(directory, `app/routes${route}.md`),
+      `---\ntitle: Topic ${route.slice(-3)}\n---\n\n# Topic ${route.slice(-3)}\n`
     )
   }
+  const client = build(directory)
+  return gzipSync(fs.readFileSync(assetFile(client, "entry-client-"))).length
+}
 
-  function buildWithRoutes(count: number): number {
-    const directory = project()
-    for (const route of routePaths(count)) {
-      fs.writeFileSync(
-        path.join(directory, `app/routes${route}.md`),
-        `---\ntitle: Topic ${route.slice(-3)}\n---\n\n# Topic ${route.slice(-3)}\n`
-      )
-    }
-    const client = build(directory)
-    return gzipSync(fs.readFileSync(assetFile(client, "entry-client-"))).length
-  }
+describe("client entry growth", () => {
+  const routeCount = 50
 
   it("grows only by the logical paths of added pages", () => {
     const small = buildWithRoutes(routeCount)

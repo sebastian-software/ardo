@@ -17,10 +17,9 @@ import { execSync } from "node:child_process"
 import { readdir, readFile, stat } from "node:fs/promises"
 import path from "node:path"
 import process from "node:process"
-import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const repoRoot = path.resolve(import.meta.dirname, "..")
 const clientDir = path.join(repoRoot, "docs", "build", "client")
 
 /**
@@ -206,7 +205,8 @@ async function measureLocaleChunks(jsFiles, locales, prefix) {
     locales.map(async (locale) => {
       const files = jsFiles.filter((file) => path.basename(file).startsWith(`${prefix}${locale}-`))
       if (files.length === 0) throw new Error(`Missing ${prefix}${locale} chunk`)
-      return Math.max(...(await Promise.all(files.map(gzipSize))))
+      const sizes = await Promise.all(files.map((file) => gzipSize(file)))
+      return Math.max(...sizes)
     })
   )
   return Math.max(...chunks)
@@ -221,7 +221,8 @@ async function measureLocaleCatalogs(jsFiles, locales) {
         return name.startsWith("palamedes-m-") && name.includes(`.${locale}-`)
       })
       if (files.length === 0) throw new Error(`Missing Palamedes ${locale} catalog fragments`)
-      return (await Promise.all(files.map(gzipSize))).reduce((sum, size) => sum + size, 0)
+      const sizes = await Promise.all(files.map((file) => gzipSize(file)))
+      return sizes.reduce((sum, size) => sum + size, 0)
     })
   )
   return Math.max(...totals)
@@ -263,9 +264,8 @@ async function main() {
       )),
     }))
   )
-  const eager = eagerByLocale.reduce((largest, item) =>
-    item.total > largest.total ? item : largest
-  )
+  let eager = eagerByLocale[0]
+  for (const item of eagerByLocale) if (item.total > eager.total) eager = item
   const pageEager = await measurePageEagerJs(
     jsFiles,
     path.join(clientDir, current.path.replace(/^\//u, ""))
@@ -316,7 +316,9 @@ async function main() {
   console.log("\n[budgets] All budgets passed.")
 }
 
-main().catch((error) => {
+try {
+  await main()
+} catch (error) {
   console.error(`[budgets] ${error instanceof Error ? error.message : String(error)}`)
   process.exit(1)
-})
+}

@@ -19,7 +19,7 @@
     "test:e2e:examples": "playwright test --config tests/e2e/examples/playwright.config.ts",
     "test:watch": "vitest",
     "lint": "node scripts/check-lint-budget.mjs",
-    "lint:raw": "oxlint --type-aware packages/*/src",
+    "lint:raw": "oxlint --type-aware packages/*/src scripts tests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.tooling.json",

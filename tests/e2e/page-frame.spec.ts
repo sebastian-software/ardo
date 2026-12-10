@@ -26,7 +26,7 @@ for (const width of [390, 1024, 1120, 1279, 1280, 1440, 1920]) {
     await expect(outline).toBeVisible({ visible: !hasRail })
     const text = page.locator(".ardo-content p").filter({ hasText: "Hand this sentence" }).first()
     const fontSize = await text.evaluate((element) =>
-      parseFloat(getComputedStyle(element).fontSize)
+      Number.parseFloat(getComputedStyle(element).fontSize)
     )
     expect(fontSize).toBeCloseTo(Math.min(18, Math.max(16, Math.min(width, 1440) * 0.0125)), 1)
     const textBox = (await text.boundingBox())!
@@ -54,9 +54,9 @@ for (const width of [1024, 1280, 1440, 1920]) {
 test("a medium frame keeps the compact outline usable on a large monitor", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 900 })
   await page.goto(guide)
-  await page
-    .locator("[data-ardo-frame]")
-    .evaluate((element) => element.setAttribute("data-ardo-frame", "page"))
+  await page.locator("[data-ardo-frame]").evaluate((element) => {
+    element.dataset.ardoFrame = "page"
+  })
   await page.addStyleTag({ content: ":root { --ardo-layout-pageMaxWidth: 69rem; }" })
   await expect(page.locator(".ardo-page-rail")).toBeHidden()
   const outline = page.locator(".ardo-page-outline")
@@ -78,8 +78,8 @@ for (const rootSize of ["125%", "200%"]) {
         .locator(".ardo-content p")
         .filter({ hasText: "Hand this sentence" })
         .first()
-        .evaluate((element) => parseFloat(getComputedStyle(element).fontSize))
-    ).toBe(parseFloat(rootSize) * 0.16)
+        .evaluate((element) => Number.parseFloat(getComputedStyle(element).fontSize))
+    ).toBe(Number.parseFloat(rootSize) * 0.16)
     if (rootSize === "200%") {
       await page.getByRole("button", { name: "Toggle menu", exact: true }).click()
       await expect(page.getByRole("dialog", { name: /Ardo navigation menu/ })).toBeVisible()
@@ -140,9 +140,9 @@ test("embedded hero text remains inside its column with doubled user text", asyn
 test("a narrow theme frame collapses navigation on a wide viewport", async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
   await page.goto(guide)
-  await page
-    .locator("[data-ardo-frame]")
-    .evaluate((element) => element.setAttribute("data-ardo-frame", "page"))
+  await page.locator("[data-ardo-frame]").evaluate((element) => {
+    element.dataset.ardoFrame = "page"
+  })
   await page.addStyleTag({ content: ":root { --ardo-layout-pageMaxWidth: 54rem; }" })
   await expect(page.locator(".ardo-sidebar").first()).toBeHidden()
   const trigger = page.getByRole("button", { name: "Toggle menu", exact: true })
@@ -166,9 +166,9 @@ test("a wider theme and the full-width exception make room for the outline rail"
 }) => {
   await page.setViewportSize({ width: 1920, height: 900 })
   await page.goto(guide)
-  await page
-    .locator("[data-ardo-frame]")
-    .evaluate((element) => element.setAttribute("data-ardo-frame", "page"))
+  await page.locator("[data-ardo-frame]").evaluate((element) => {
+    element.dataset.ardoFrame = "page"
+  })
   const theme = await page.addStyleTag({ content: ":root { --ardo-layout-pageMaxWidth: 90rem; }" })
   await expect(page.locator(".ardo-page-rail")).toBeVisible()
   await expect(page.locator(".ardo-page-outline")).toBeHidden()
@@ -177,7 +177,7 @@ test("a wider theme and the full-width exception make room for the outline rail"
   await theme.evaluate((element) => element.parentNode?.removeChild(element))
   // The prop and route-handle tests cover selecting this state; check its CSS geometry here.
   await page.locator("[data-ardo-frame]").evaluate((element) => {
-    element.setAttribute("data-ardo-frame", "viewport")
+    element.dataset.ardoFrame = "viewport"
   })
   expect((await page.locator("[data-ardo-frame]").boundingBox())!.width).toBe(1920)
   expect((await page.locator(".ardo-header > div").first().boundingBox())!.width).toBe(1920)
@@ -210,12 +210,14 @@ test("reading and reference widths stay bounded inside the full-width shell", as
   const before = reading.x - docBox.x
   const after = rail.x - (reading.x + reading.width)
   expect(after - before).toBeCloseTo(32, 0)
-  await doc.evaluate((element) => element.setAttribute("data-content-width", "page"))
+  await doc.evaluate((element) => {
+    element.dataset.contentWidth = "page"
+  })
   expect((await article.boundingBox())!.width).toBe(1392 - 192 - 32)
   expect((await page.locator("[data-ardo-frame]").boundingBox())!.width).toBe(1920)
   await doc.evaluate((element) => {
-    element.setAttribute("data-content-width", "reading")
-    element.setAttribute("data-rail", "false")
+    element.dataset.contentWidth = "reading"
+    element.dataset.rail = "false"
   })
   expect((await article.boundingBox())!.width).toBeCloseTo(648, 0)
 })
@@ -236,7 +238,7 @@ for (const width of [390, 1920]) {
     const paragraph = container.locator("p")
     const textWidth = (await paragraph.boundingBox())!.width
     const fontSize = await paragraph.evaluate((element) =>
-      parseFloat(getComputedStyle(element).fontSize)
+      Number.parseFloat(getComputedStyle(element).fontSize)
     )
     expect(textWidth).toBeLessThanOrEqual(fontSize * 36 + 1)
     const box = (await container.boundingBox())!
