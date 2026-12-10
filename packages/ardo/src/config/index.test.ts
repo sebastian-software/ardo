@@ -5,7 +5,9 @@ import { resolveConfig } from "./index"
 describe("resolveConfig", () => {
   it("rejects removed TypeDoc configuration supplied through a config file", () => {
     const legacy = { title: "Test", typedoc: true }
-    expect(() => resolveConfig(legacy, "/project")).toThrow("The typedoc option was removed")
+    expect(() => resolveConfig(legacy, "/project")).toThrow(
+      "The typedoc option was removed. Configure api in ardo.config.ts instead; see https://ardo-docs.dev/v6/guide/releases/migrate-from-typedoc"
+    )
   })
   it("resolves config with defaults", () => {
     const config = {
@@ -17,10 +19,8 @@ describe("resolveConfig", () => {
     expect(resolved.title).toBe("Test")
     expect(resolved.description).toBe("")
     expect(resolved.base).toBe("/")
-    expect(resolved.srcDir).toBe("content")
     expect(resolved.outDir).toBe("build")
     expect(resolved.lang).toBe("en")
-    expect(resolved.contentDir).toBe("/project/content")
     expect(resolved.sidebar).toStrictEqual({})
     expect(resolved.validation).toStrictEqual({})
   })
@@ -30,7 +30,6 @@ describe("resolveConfig", () => {
       title: "Custom",
       description: "Custom description",
       base: "/custom/",
-      srcDir: "docs",
       outDir: "release/docs",
       lang: "de",
     }
@@ -40,10 +39,8 @@ describe("resolveConfig", () => {
     expect(resolved.title).toBe("Custom")
     expect(resolved.description).toBe("Custom description")
     expect(resolved.base).toBe("/custom/")
-    expect(resolved.srcDir).toBe("docs")
     expect(resolved.outDir).toBe("release/docs")
     expect(resolved.lang).toBe("de")
-    expect(resolved.contentDir).toBe("/project/docs")
   })
 
   it("preserves generated sidebar config", () => {
@@ -240,19 +237,15 @@ describe("resolveConfig", () => {
     expect(resolved.markdown.anchor).toBe(true)
   })
 
-  it("handles head config", () => {
-    const config = {
+  it("rejects the removed srcDir and head options with migration steps", () => {
+    const legacy = {
       title: "Test",
+      srcDir: "docs",
       head: [{ tag: "meta", attrs: { name: "author", content: "Test Author" } }],
     }
-
-    const resolved = resolveConfig(config, "/project")
-
-    expect(resolved.head).toHaveLength(1)
-    expect(resolved.head[0]).toStrictEqual({
-      tag: "meta",
-      attrs: { name: "author", content: "Test Author" },
-    })
+    expect(() => resolveConfig(legacy, "/project")).toThrow(
+      /- The srcDir option was removed.*set routesDir.*\n- The head option was removed.*Export meta/su
+    )
   })
 
   it("rejects base paths without leading and trailing slashes", () => {

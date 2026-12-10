@@ -12,10 +12,8 @@ import { createCurrentRouteIdentity } from "./route-identity"
 
 const config: ResolvedConfig = {
   base: "/docs/",
-  contentDir: "/tmp/routes",
   deploymentBase: "/docs/",
   description: "Framework docs",
-  head: [],
   i18n: false,
   lang: "en",
   linkCheck: {
@@ -38,7 +36,6 @@ const config: ResolvedConfig = {
   },
   sidebar: {},
   siteUrl: "https://example.com",
-  srcDir: "app/routes",
   title: "Ardo",
   titleSeparator: " | ",
   versioning: false,

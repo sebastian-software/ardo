@@ -1,4 +1,3 @@
-import path from "node:path"
 import { URL } from "node:url"
 
 import type {
@@ -42,6 +41,7 @@ import { validateNavigationConfig } from "./navigation"
 import { validateRedirectsConfig } from "./redirects"
 import { validateOpenApiConfig } from "./openapi"
 import { validateNestedOptionKeys } from "./option-keys"
+import { findRemovedOptions } from "./plugin-options"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
 import { resolveSourceRoot, validateSourceRootConfig } from "./source-root"
 import { validateChecksConfig } from "./validation"
@@ -104,8 +104,6 @@ export const defaultMarkdownConfig: MarkdownConfig = {
 export function resolveConfig(config: ArdoConfig, root: string): ResolvedConfig {
   validateConfig(config)
 
-  const srcDir = config.srcDir ?? "content"
-  const contentDir = path.resolve(root, srcDir)
   const deploymentBase = config.base ?? "/"
   const versioning = resolveVersioningConfig(config.versioning, deploymentBase)
   const i18n = resolveI18nConfig(config.i18n)
@@ -131,10 +129,8 @@ export function resolveConfig(config: ArdoConfig, root: string): ResolvedConfig 
     ...resolveBuildMetadata(config),
     ...trailingSlashSetting(config),
     ...resolveSourceRoot(config, root),
-    srcDir,
     outDir: config.outDir ?? "build",
     lang: config.lang ?? "en",
-    head: config.head ?? [],
     seo: config.seo ?? {},
     linkCheck: config.linkCheck ?? {},
     navigation: config.navigation ?? {},
@@ -152,7 +148,6 @@ export function resolveConfig(config: ArdoConfig, root: string): ResolvedConfig 
     vite: config.vite,
     project: config.project ?? {},
     root,
-    contentDir,
   }
 }
 
@@ -190,8 +185,7 @@ function validateConfig(config: ArdoConfig): void {
 }
 
 function validateRemovedOptions(config: ArdoConfig, errors: string[]): void {
-  if ("typedoc" in config)
-    errors.push("The typedoc option was removed. Configure api in ardo() instead.")
+  errors.push(...findRemovedOptions(config))
 }
 
 function validateTrailingSlash(config: ArdoConfig, errors: string[]): void {

@@ -26,10 +26,9 @@ export type ArdoPluginOptions = {
   /** Schema-backed local Markdown/MDX collections that also materialize into routes. */
   collections?: CollectionsConfig
   /**
-   * Generate the lean favicon set recommended for modern websites:
-   * /favicon.ico, /icon.svg, and /apple-touch-icon.png.
-   *
-   * @default true
+   * Ardo generates the lean favicon set recommended for modern websites:
+   * /favicon.ico, /icon.svg, and /apple-touch-icon.png. Set `false` to skip it.
+   * Any other value is rejected; pass your own icon to `ArdoRoot` instead.
    */
   icons?: ArdoIconOptions
   /**
