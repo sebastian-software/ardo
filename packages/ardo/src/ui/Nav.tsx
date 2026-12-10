@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, use, useMemo, useState } from "react"
+import type { ReactNode } from "react"
 
 import { ArdoLink } from "../runtime/page"
 import { useArdoPath, useIsActivePath } from "../runtime/page-context"
@@ -8,18 +8,6 @@ import * as styles from "./Nav.css"
 
 /** Internal page path such as `/guide`. */
 type RoutePath = string
-
-// Nav context for shared state
-type NavContextValue = {
-  mobileMenuOpen: boolean
-  setMobileMenuOpen: (open: boolean) => void
-}
-
-const NavContext = createContext<NavContextValue | null>(null)
-
-function useNavContext() {
-  return use(NavContext)
-}
 
 // =============================================================================
 // Nav Component
@@ -76,7 +64,6 @@ export type ArdoNavLinkProps = {
  * ```
  */
 export function ArdoNavLink({ to, href, children, className, activeMatch }: ArdoNavLinkProps) {
-  const navContext = useNavContext()
   const pathname = useArdoPath()
   const pathIsActive = useIsActivePath(to ?? "", false)
   const isActive = pathIsActive || matchesActiveMatch(pathname, activeMatch)
@@ -84,21 +71,10 @@ export function ArdoNavLink({ to, href, children, className, activeMatch }: Ardo
   const hasHref = (href ?? "") !== ""
   const hasTo = to !== undefined
 
-  // Handle click for mobile menu
-  const handleClick = () => {
-    navContext?.setMobileMenuOpen(false)
-  }
-
   // External link
   if (hasHref) {
     return (
-      <a
-        href={href ?? ""}
-        className={baseClassName}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={handleClick}
-      >
+      <a href={href ?? ""} className={baseClassName} target="_blank" rel="noopener noreferrer">
         {children}
       </a>
     )
@@ -111,7 +87,6 @@ export function ArdoNavLink({ to, href, children, className, activeMatch }: Ardo
         to={to}
         className={[baseClassName, isActive && "active"].filter(Boolean).join(" ")}
         aria-current={isActive ? "page" : undefined}
-        onClick={handleClick}
       >
         {children}
       </ArdoLink>
@@ -132,23 +107,4 @@ function matchesActiveMatch(pathname: string, activeMatch: string | undefined): 
   } catch {
     return pathname.startsWith(activeMatch)
   }
-}
-
-// =============================================================================
-// NavProvider Component
-// =============================================================================
-
-export type NavProviderProps = {
-  children: ReactNode
-}
-
-/**
- * Provider for Nav context (mobile menu state).
- * Used internally by Header component.
- */
-export function NavProvider({ children }: NavProviderProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const contextValue = useMemo(() => ({ mobileMenuOpen, setMobileMenuOpen }), [mobileMenuOpen])
-
-  return <NavContext value={contextValue}>{children}</NavContext>
 }

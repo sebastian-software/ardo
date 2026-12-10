@@ -336,10 +336,3 @@ globalStyle(`${mobilePanelSidebar} > aside`, {
   padding: 0,
   borderRight: "none",
 })
-
-// Legacy - keep for backwards compat but unused
-export const mobileMenu = style({ display: "none" })
-export const mobileTopNav = style({ display: "none" })
-export const mobileMenuContent = style({})
-export const mobileMenuSection = style({})
-export const mobileNav = style({})

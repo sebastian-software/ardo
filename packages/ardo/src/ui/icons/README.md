@@ -11,7 +11,7 @@ Review rendered examples in the [Components](https://ardo-docs.dev/v6/guide/comp
 ## Change or add an icon
 
 1. Export the icon from the full Core Line set at 14 px with an editable stroke, as SVG.
-2. Save it under `packages/ardo/.icon-sources/sections/`, `packages/ardo/.icon-sources/chrome/`, or `packages/ardo/.icon-sources/content/`, named after its role (for example `light-theme.svg`). That folder is git-ignored. It needs every icon of its set, because SVGR rewrites the set's `index.ts`.
+2. Save it under `packages/ardo/.icon-sources/sections/`, `packages/ardo/.icon-sources/chrome/`, or `packages/ardo/.icon-sources/content/`, named after its role (for example `light-theme.svg`). That folder is git-ignored. The `sections/` and `chrome/` folders need every icon of their set, because SVGR rewrites the set's `index.ts`. `content/` has no index; `../content-icons.tsx` imports each component directly.
 3. Run `pnpm --filter ardo icons:generate`. The SVGR and SVGO settings live under `svgr` in `packages/ardo/package.json`.
 4. Map a new component in `../section-icons.tsx`, `../chrome-icons.tsx`, or `../content-icons.tsx`, update the tables below, and keep `packages/ardo/ICONS-LICENSE.md` in sync.
 
