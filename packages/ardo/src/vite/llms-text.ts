@@ -1,7 +1,9 @@
 import type { LlmsConfig, ResolvedConfig } from "../config/types"
+import type { LlmsBodyRenderer, LlmsStrippedPages } from "./llms-pages"
 
 import { getCurrentVersion } from "../config/versioning"
 import { spellPagePath } from "../runtime/trailing-slash"
+import { formatTitleFromName } from "../shared/title-case"
 import { resolveSectionLabel } from "../ui/section-kinds"
 import { shiftHeadings } from "./llms-headings"
 import { createLlmsBodyRenderer, toPageMarkdownFileName, toPageMarkdownPath } from "./llms-pages"
@@ -9,9 +11,7 @@ import { type ReadingOrderEntry, sortByReadingOrder } from "./reading-order"
 import { buildPublicPath } from "./route-identity"
 import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
 
-type LlmsRouteEntry = {
-  source: "markdown"
-} & RouteManifestEntry
+type LlmsRouteEntry = { source: "markdown" } & RouteManifestEntry
 
 /** One line of `llms.txt`; a generated reference index counts the pages it stands for. */
 type LlmsLink = ReadingOrderEntry<LlmsRouteEntry> & { referencePages?: number }
@@ -27,10 +27,7 @@ export type LlmsTextOptions = {
 type ResolvedLlmsConfig = Pick<LlmsConfig, "description" | "title"> &
   Required<Pick<LlmsConfig, "fullFileName" | "includeFull" | "indexFileName" | "pages">>
 
-type LlmsTextAsset = {
-  fileName: string
-  source: string
-}
+type LlmsTextAsset = { fileName: string; source: string }
 
 export function generateLlmsTxt(
   entries: RouteManifestEntry[],
@@ -52,10 +49,14 @@ export function generateLlmsTxt(
   return `${lines.join("\n").trimEnd()}\n`
 }
 
-export function generateLlmsFullTxt(entries: RouteManifestEntry[], config: ResolvedConfig): string {
+export function generateLlmsFullTxt(
+  entries: RouteManifestEntry[],
+  config: ResolvedConfig,
+  /** A renderer for these entries and config, shared with the per-page files. */
+  renderBody: LlmsBodyRenderer = createLlmsBodyRenderer(entries, config)
+): string {
   const llmsConfig = resolveLlmsConfig(config)
   const lines = createHeaderLines(llmsConfig, config)
-  const renderBody = createLlmsBodyRenderer(entries, config)
 
   for (const { entry } of getLlmsEntries(entries, config)) {
     const title = getEntryTitle(entry)
@@ -91,6 +92,9 @@ export function createLlmsTextAssets(
   options: LlmsTextOptions = {}
 ): LlmsTextAsset[] {
   const llmsAssets = getLlmsAssetNames(config)
+  // Each page's body is rendered once, and its stripped Markdown also serves the versioned copy.
+  const stripped: LlmsStrippedPages = new Map()
+  const renderBody = createLlmsBodyRenderer(entries, config, stripped)
   const assets = [
     { fileName: llmsAssets.indexFileName, source: generateLlmsTxt(entries, config, options) },
   ]
@@ -98,33 +102,48 @@ export function createLlmsTextAssets(
   if (llmsAssets.includeFull) {
     assets.push({
       fileName: llmsAssets.fullFileName,
-      source: generateLlmsFullTxt(entries, config),
+      source: generateLlmsFullTxt(entries, config, renderBody),
     })
   }
 
   // Page files sit at their own URLs, so versioned indexes link to the same files.
   if (resolveLlmsConfig(config).pages) {
-    assets.push(...createLlmsPageAssets(entries, config))
+    assets.push(...createLlmsPageAssets(entries, config, renderBody))
   }
 
+  assets.push(...createVersionedLlmsAssets(entries, config, { options, stripped }))
+
+  return assets
+}
+
+/** `llms.txt` and `llms-full.txt` again below the current version's folder, when it has one. */
+function createVersionedLlmsAssets(
+  entries: RouteManifestEntry[],
+  config: ResolvedConfig,
+  { options, stripped }: { options: LlmsTextOptions; stripped: LlmsStrippedPages }
+): LlmsTextAsset[] {
   const version = config.versioning === false ? undefined : getCurrentVersion(config.versioning)
-  if (version != null) {
-    const versionFolder = version.path.slice(config.deploymentBase.length, -1)
-    if (versionFolder !== "") {
-      const versionedConfig = { ...config, deploymentBase: version.path }
-      assets.push({
-        fileName: `${versionFolder}/${llmsAssets.indexFileName}`,
-        source: generateLlmsTxt(entries, versionedConfig, options),
-      })
-      if (llmsAssets.includeFull) {
-        assets.push({
-          fileName: `${versionFolder}/${llmsAssets.fullFileName}`,
-          source: generateLlmsFullTxt(entries, versionedConfig),
-        })
-      }
-    }
+  if (version == null) return []
+  const versionFolder = version.path.slice(config.deploymentBase.length, -1)
+  if (versionFolder === "") return []
+  const llmsAssets = getLlmsAssetNames(config)
+  const versionedConfig = { ...config, deploymentBase: version.path }
+  const assets = [
+    {
+      fileName: `${versionFolder}/${llmsAssets.indexFileName}`,
+      source: generateLlmsTxt(entries, versionedConfig, options),
+    },
+  ]
+  if (llmsAssets.includeFull) {
+    assets.push({
+      fileName: `${versionFolder}/${llmsAssets.fullFileName}`,
+      source: generateLlmsFullTxt(
+        entries,
+        versionedConfig,
+        createLlmsBodyRenderer(entries, versionedConfig, stripped)
+      ),
+    })
   }
-
   return assets
 }
 
@@ -134,9 +153,9 @@ export function createLlmsTextAssets(
  */
 function createLlmsPageAssets(
   entries: RouteManifestEntry[],
-  config: ResolvedConfig
+  config: ResolvedConfig,
+  renderBody: LlmsBodyRenderer
 ): LlmsTextAsset[] {
-  const renderBody = createLlmsBodyRenderer(entries, config)
   return getLlmsEntries(entries, config).map(({ entry }) => {
     const title = getEntryTitle(entry)
     const description = entry.metadata.description
@@ -306,9 +325,7 @@ function getEntryTitle(entry: LlmsRouteEntry): string {
 }
 
 function formatRouteTitle(routePath: string): string {
-  const segment = findLastRouteSegment(routePath)
-  const title = segment.replaceAll(/[_-]/g, " ")
-  return title.replaceAll(/\b\w/g, (character: string) => character.toUpperCase())
+  return formatTitleFromName(findLastRouteSegment(routePath))
 }
 
 function findLastRouteSegment(routePath: string): string {

@@ -14,7 +14,9 @@ import { DeclarationReader } from "./declaration-project"
 import { resolveLiteralChoices } from "./literal-choices"
 import { TypeProperties } from "./properties"
 import { readSignature } from "./signatures"
+import { displayCode } from "./renderer-markdown"
 import { annotationOf, formatType, parameterType } from "./source"
+import { ambiguousReferences } from "./type-links"
 
 /** Read public declarations without importing TypeDoc or the TypeScript compiler. */
 export async function extractDeclarations(
@@ -32,6 +34,7 @@ export async function extractDeclarations(
     const entry = { file: entryPoint, importPath: options.importPaths?.[index] }
     items.push(...(await extractEntryPoint(entry, { reader, extractor, added })))
   }
+  for (const diagnostic of ambiguousReferences(items)) reader.report(diagnostic, diagnostic.message)
   return { items, diagnostics: reader.diagnostics, files: [...reader.modules.keys()] }
 }
 
@@ -46,7 +49,7 @@ async function extractEntryPoint(
     const key = `${resolved.module.id}:${resolved.name}:${name}`
     if (state.added.has(key)) continue
     state.added.add(key)
-    const item = await state.extractor.extract(name, resolved)
+    const item = await state.extractor.extract(name, resolved, entry)
     if (item != null)
       items.push(entry.importPath == null ? item : { ...item, importPath: entry.importPath })
   }
@@ -59,31 +62,37 @@ class DeclarationExtractor {
     this.properties = new TypeProperties(reader)
   }
 
-  async extract(name: string, resolved: ResolvedDeclaration): Promise<ApiDeclaration | undefined> {
+  async extract(
+    exportName: string,
+    resolved: ResolvedDeclaration,
+    entry: { file: string; importPath?: string }
+  ): Promise<ApiDeclaration | undefined> {
     const records = resolved.records.filter((item) => !isInternal(item.comment))
     const record = records.at(0)
     if (record == null) return undefined
     const context: TypeContext = { module: record.module, bindings: new Map() }
     const comment =
       records.find((item) => item.comment.description.length > 0)?.comment ?? record.comment
-    const callables = []
+    const callables: Awaited<ReturnType<typeof resolveCallables>> = []
     for (const item of records)
       callables.push(...(await resolveCallables(item, context, { reader: this.reader })))
-    const signatures = callables.map((item) =>
-      readSignature(item.node, item.context, {
-        name:
-          record.node.type === "TSTypeAliasDeclaration" ||
-          record.node.type === "TSInterfaceDeclaration"
-            ? ""
-            : name,
-        comment: item.comment,
-      })
+    const unnamed =
+      record.node.type === "TSTypeAliasDeclaration" || record.node.type === "TSInterfaceDeclaration"
+    const { name, kind, signatures } = classify(
+      record.node,
+      declarationName(exportName, resolved, entry),
+      (label) =>
+        callables.map((item) =>
+          readSignature(item.node, item.context, {
+            name: unnamed ? "" : label,
+            comment: item.comment,
+          })
+        )
     )
-    const kind = declarationKind(record.node, name, signatures)
     if (kind == null) {
       this.reader.report(
         resolved.module,
-        `Public declaration ${name} (${record.node.type}) is not supported.`
+        `Public declaration ${exportName} (${record.node.type}) is not supported.`
       )
       return undefined
     }
@@ -97,6 +106,7 @@ class DeclarationExtractor {
         : { items: [], complete: true }
     return {
       name,
+      ...(exportName === name ? {} : { exportName }),
       kind,
       signature: declarationSignature(record.node, context, {
         name,
@@ -147,6 +157,32 @@ class DeclarationExtractor {
   }
 }
 
+/** A default export reads under its local name; an anonymous one under its entry point's. */
+function declarationName(
+  exportName: string,
+  resolved: ResolvedDeclaration,
+  entry: { file: string; importPath?: string }
+): { name: string; anonymous: boolean } {
+  if (exportName !== "default") return { name: exportName, anonymous: false }
+  if (!["default", "_default"].includes(resolved.name))
+    return { name: resolved.name, anonymous: false }
+  return { name: entryName(entry), anonymous: true }
+}
+
+/** An anonymous component or class takes a PascalCase name. */
+function classify(
+  node: DeclarationRecord["node"],
+  declared: { name: string; anonymous: boolean },
+  readSignatures: (name: string) => ApiSignature[]
+): { name: string; kind?: ApiDeclaration["kind"]; signatures: ApiSignature[] } {
+  const pascal = pascalCase(declared.name)
+  const signatures = readSignatures(declared.name)
+  const kind = declarationKind(node, declared.anonymous ? pascal : declared.name, signatures)
+  if (!declared.anonymous || (kind !== "component" && kind !== "class"))
+    return { name: declared.name, kind, signatures }
+  return { name: pascal, kind, signatures: readSignatures(pascal) }
+}
+
 function declarationKind(
   node: DeclarationRecord["node"],
   name: string,
@@ -154,10 +190,7 @@ function declarationKind(
 ): ApiDeclaration["kind"] | undefined {
   if (node.type === "TSTypeAliasDeclaration") return "type"
   if (node.type === "TSInterfaceDeclaration") return "interface"
-  if (signatures.length > 0)
-    return /^[A-Z]/u.test(name) && !/(?:Props|Options|Config)$/u.test(name)
-      ? "component"
-      : "function"
+  if (signatures.length > 0) return isComponent(name, signatures) ? "component" : "function"
   const kinds = new Map<string, ApiDeclaration["kind"]>([
     ["TSInterfaceDeclaration", "interface"],
     ["ClassDeclaration", "class"],
@@ -166,6 +199,78 @@ function declarationKind(
     ["TSEnumDeclaration", "enum"],
   ])
   return kinds.get(node.type)
+}
+
+/**
+ * A React component has a PascalCase name, takes at most a props object, and
+ * returns something React renders. Decorators and factories such as
+ * `Column(name, nullable): PropertyDecorator` stay functions.
+ */
+function isComponent(name: string, signatures: ApiSignature[]): boolean {
+  if (!/^[A-Z]/u.test(name) || /(?:Props|Options|Config)$/u.test(name)) return false
+  return signatures.every(
+    (signature) =>
+      signature.parameters.filter((parameter) => parameter.name !== "this").length <= 1 &&
+      isRenderable(signature.returnType)
+  )
+}
+
+const renderableTypes = new Set([
+  "JSX.Element",
+  "ReactElement",
+  "ReactNode",
+  "ReactPortal",
+  "null",
+  "undefined",
+])
+
+/** `JSX.Element`, `ReactNode`, `ReactElement<…>`, `null`, a union of these, or a promise of one. */
+function isRenderable(type: string): boolean {
+  const parts = splitUnion(displayCode(type).trim())
+  if (parts.length === 0 || parts.includes("")) return false
+  return parts.every((part) => {
+    const promised = /^Promise<([\s\S]*)>$/u.exec(part)
+    if (promised != null) return isRenderable(promised[1])
+    return renderableTypes.has(part.replace(/<[\s\S]*>$/u, "").replace(/^React\./u, ""))
+  })
+}
+
+/** Alternatives of a union, without splitting inside type arguments or object types. */
+function splitUnion(text: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let start = 0
+  for (let index = 0; index < text.length; index++) {
+    const character = text[index]
+    if ("<([{".includes(character)) depth++
+    else if (")]}".includes(character) || (character === ">" && text[index - 1] !== "=")) depth--
+    else if (character === "|" && depth === 0) {
+      parts.push(text.slice(start, index).trim())
+      start = index + 1
+    }
+  }
+  parts.push(text.slice(start).trim())
+  // A union written with a leading `|` has an empty first alternative.
+  return parts.length > 1 && parts[0] === "" ? parts.slice(1) : parts
+}
+
+/** `my-lib/date-picker` reads as `datePicker`; without an import path, the file name does. */
+function entryName(entry: { file: string; importPath?: string }): string {
+  const segments = (entry.importPath ?? entry.file.replace(/\.d\.[cm]?ts$/u, ""))
+    .split(/[/\\]/u)
+    .filter((part) => part !== "" && !part.startsWith("@"))
+  const last =
+    segments.at(-1) === "index" && segments.length > 1 ? segments.at(-2) : segments.at(-1)
+  const name = (last ?? "")
+    .split(/[^\p{L}\p{N}_$]+/u)
+    .filter(Boolean)
+    .map((word, index) => (index === 0 ? word : pascalCase(word)))
+    .join("")
+  return /^[\p{L}_$]/u.test(name) ? name : `default${pascalCase(name)}`
+}
+
+function pascalCase(name: string): string {
+  return name === "" ? name : `${name[0].toUpperCase()}${name.slice(1)}`
 }
 
 function declarationSignature(

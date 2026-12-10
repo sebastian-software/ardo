@@ -72,6 +72,29 @@ export type ArdoLabels = {
     copyFailed: string
     manualCode: string
   }
+  codeGroup: {
+    /** Tab name for a code block without a label, title, or language; `index` starts at 1. */
+    tab: (index: number) => string
+  }
+  errorPage: {
+    /** Eyebrow above the heading, with the HTTP status when there is one. */
+    status: (status: number | undefined) => string
+    notFoundTitle: string
+    notFoundDescription: string
+    errorTitle: string
+    errorDescription: string
+    /** Link to the locale's home page. */
+    home: string
+    reload: string
+    /** Summary of the collapsible error details. */
+    details: string
+  }
+  features: {
+    /** Default text of a feature card's link. */
+    learnMore: string
+    /** Accessible name of the default link, so repeated links stay distinct. */
+    learnMoreAbout: (title: string) => string
+  }
   footer: {
     builtOn: string
     builtWithArdo: string
@@ -136,25 +159,8 @@ export type ArdoLabels = {
   }
 }
 
-export type ArdoLabelsInput = {
-  page?: Partial<ArdoLabels["page"]>
-  publication?: Partial<ArdoLabels["publication"]>
-  breadcrumb?: Partial<ArdoLabels["breadcrumb"]>
-  container?: Partial<ArdoContainerLabels>
-  banner?: Partial<ArdoLabels["banner"]>
-  compareSlider?: Partial<ArdoLabels["compareSlider"]>
-  fileTree?: Partial<ArdoLabels["fileTree"]>
-  copyButton?: Partial<ArdoLabels["copyButton"]>
-  footer?: Partial<ArdoLabels["footer"]>
-  header?: Partial<ArdoLabels["header"]>
-  layout?: Partial<ArdoLabels["layout"]>
-  mobilePanel?: Partial<ArdoLabels["mobilePanel"]>
-  search?: Partial<ArdoLabels["search"]>
-  sidebar?: Partial<ArdoLabels["sidebar"]>
-  siteControls?: Partial<ArdoLabels["siteControls"]>
-  theme?: Partial<ArdoLabels["theme"]>
-  toc?: Partial<ArdoLabels["toc"]>
-}
+/** Partial overrides for each label group; missing entries keep the English defaults. */
+export type ArdoLabelsInput = { [Group in keyof ArdoLabels]?: Partial<ArdoLabels[Group]> }
 
 export const defaultArdoLabels: ArdoLabels = {
   page: {
@@ -207,6 +213,25 @@ export const defaultArdoLabels: ArdoLabels = {
     copyCode: "Copy code",
     copyFailed: "Copying failed. Copy the selected code below manually.",
     manualCode: "Code to copy manually",
+  },
+  codeGroup: {
+    tab: (index) => `Tab ${String(index)}`,
+  },
+  errorPage: {
+    status: (status) => (status == null ? "Error" : `Error ${String(status)}`),
+    notFoundTitle: "This page wandered off",
+    notFoundDescription:
+      "The page you were looking for has moved, been renamed, or never existed. The owl is on the case.",
+    errorTitle: "Something went wrong",
+    errorDescription:
+      "An unexpected error happened while loading this page. Try again, or head back to safer ground.",
+    home: "Back to home",
+    reload: "Reload",
+    details: "Technical details",
+  },
+  features: {
+    learnMore: "Learn more",
+    learnMoreAbout: (title) => `Learn more about ${title}`,
   },
   footer: {
     builtOn: "Built on",
@@ -280,6 +305,9 @@ export function resolveArdoLabels(input: ArdoLabelsInput | undefined): ArdoLabel
     compareSlider: { ...defaultArdoLabels.compareSlider, ...input.compareSlider },
     fileTree: { ...defaultArdoLabels.fileTree, ...input.fileTree },
     copyButton: { ...defaultArdoLabels.copyButton, ...input.copyButton },
+    codeGroup: { ...defaultArdoLabels.codeGroup, ...input.codeGroup },
+    errorPage: { ...defaultArdoLabels.errorPage, ...input.errorPage },
+    features: { ...defaultArdoLabels.features, ...input.features },
     footer: { ...defaultArdoLabels.footer, ...input.footer },
     header: { ...defaultArdoLabels.header, ...input.header },
     layout: { ...defaultArdoLabels.layout, ...input.layout },

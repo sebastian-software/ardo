@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Questions & Discussions
-    url: https://github.com/sebastian-software/ardo/discussions
-    about: Ask questions and discuss ideas in GitHub Discussions
+  - name: Existing Issues
+    url: https://github.com/sebastian-software/ardo/issues?q=is%3Aissue
+    about: Search open and closed issues before asking a question or reporting a bug
   - name: Documentation
-    url: https://ardo-docs.dev
+    url: https://ardo-docs.dev/v6/en/
     about: Check our documentation for guides and API reference

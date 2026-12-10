@@ -8,9 +8,9 @@
     "build": "ardo build",
     "preview": "ardo preview",
     "i18n:extract": "pmds extract",
-    "i18n:check": "node scripts/check-palamedes-mdx.mjs && pmds extract --check && pmds audit && pnpm i18n:test",
+    "i18n:check": "node scripts/check-palamedes-mdx.mjs && node scripts/check-catalog-placeholders.mjs && pmds extract --check && pmds audit && pnpm i18n:test",
     "i18n:generate": "node scripts/localize-guides.mjs",
-    "i18n:test": "node --test scripts/localize-guides.test.mjs"
+    "i18n:test": "node --test scripts/localize-guides.test.mjs scripts/check-catalog-placeholders.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

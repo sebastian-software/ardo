@@ -50,7 +50,7 @@ import { normalizeBasePath, resolveVersionedBase, resolveVersioningConfig } from
 export type * from "../images/public-types"
 
 export { type ArdoProjectConfigExport, defineArdoConfig } from "./project"
-export type * from "../publication/public-types"
+export type * from "./option-types"
 
 export type {
   AgentSkillsConfig,

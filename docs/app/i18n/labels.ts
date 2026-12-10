@@ -55,6 +55,23 @@ export function translatedLabels(): ArdoLabels {
       copyFailed: t`Copying failed. Copy the selected code below manually.`,
       manualCode: t`Code to copy manually`,
     },
+    codeGroup: {
+      tab: (index) => t`Tab ${index}`,
+    },
+    errorPage: {
+      status: (status) => (status == null ? t`Error` : t`Error ${status}`),
+      notFoundTitle: t`This page wandered off`,
+      notFoundDescription: t`The page you were looking for has moved, been renamed, or never existed. The owl is on the case.`,
+      errorTitle: t`Something went wrong`,
+      errorDescription: t`An unexpected error happened while loading this page. Try again, or head back to safer ground.`,
+      home: t`Back to home`,
+      reload: t`Reload`,
+      details: t`Technical details`,
+    },
+    features: {
+      learnMore: t`Learn more`,
+      learnMoreAbout: (title) => t`Learn more about ${title}`,
+    },
     footer: {
       builtOn: t`Built on`,
       builtWithArdo: t`Built with Ardo`,

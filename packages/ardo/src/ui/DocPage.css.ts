@@ -34,6 +34,12 @@ export const docPage = style({
       paddingTop: vars.space.xl,
     },
   }),
+  "@media": {
+    // The page rail does not print, so the article takes the full width.
+    print: {
+      gridTemplateColumns: "minmax(0, 1fr)",
+    },
+  },
 })
 
 export const contentContainer = style({

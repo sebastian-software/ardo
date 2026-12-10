@@ -49,7 +49,7 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> and <1/>"
-msgstr "<0/> and<1/>"
+msgstr "<0/> et <1/>"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -241,11 +241,11 @@ msgstr "<0/> pour les hébergeurs compatibles Netlify"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> for route <1/> data"
-msgstr "<0/> pour les données<1/>"
+msgstr "<0/> pour les données <1/> de la route"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> from <1/>"
-msgstr "<0/> from<1/>"
+msgstr "<0/> depuis <1/>"
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -325,20 +325,43 @@ msgid ""
 msgstr ""
 "Ardo réexporte <0/>: aucune dépendance directe à Vite n’est nécessaire."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/publications.mdx
+#~ msgid ""
+#~ "<0/> is required because feeds need absolute article and image URLs. The "
+#~ "generated <1/> directory belongs to Ardo. Choose an unused <2/> directory; "
+#~ "Ardo refuses to replace handwritten routes. Files and directories starting "
+#~ "with <3/> or <4/> in the source directory are excluded from the post "
+#~ "inventory, so helpers can live beside posts."
+#~ msgstr ""
+#~ "<0/> est obligatoire, car les flux nécessitent des URL absolues pour les "
+#~ "articles et les images. Le répertoire généré <1/> est géré par Ardo. "
+#~ "Choisissez un répertoire <2/> inutilisé ; Ardo refuse de remplacer des "
+#~ "routes écrites à la main. Les fichiers et répertoires sources commençant "
+#~ "par <3/> ou <4/> sont exclus de l'inventaire des articles, ce qui permet de "
+#~ "placer des fichiers auxiliaires à côté des articles."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "<0/> is required because feeds need absolute article and image URLs. The "
 "generated <1/> directory belongs to Ardo. Choose an unused <2/> directory; "
-"Ardo refuses to replace handwritten routes. Files and directories starting "
-"with <3/> or <4/> in the source directory are excluded from the post "
-"inventory, so helpers can live beside posts."
+"Ardo refuses to replace handwritten routes. Keep the source directory outside "
+"the routes directory, the public directory, and the build output; Ardo rejects"
+" a <3/> path inside any of them, because those files would be published "
+"without the draft and schedule checks. Files and directories starting with "
+"<4/> or <5/> in the source directory are excluded from the post inventory, so "
+"helpers can live beside posts."
 msgstr ""
 "<0/> est obligatoire, car les flux nécessitent des URL absolues pour les "
 "articles et les images. Le répertoire généré <1/> est géré par Ardo. "
 "Choisissez un répertoire <2/> inutilisé ; Ardo refuse de remplacer des "
-"routes écrites à la main. Les fichiers et répertoires sources commençant "
-"par <3/> ou <4/> sont exclus de l'inventaire des articles, ce qui permet de "
-"placer des fichiers auxiliaires à côté des articles."
+"routes écrites à la main. Gardez le répertoire source en dehors du "
+"répertoire des routes, du répertoire public et de la sortie de build ; Ardo "
+"refuse un chemin <3/> situé dans l'un d'eux, car ces fichiers seraient "
+"publiés sans les vérifications des brouillons et des publications "
+"programmées. Les fichiers et répertoires sources commençant par <4/> ou "
+"<5/> sont exclus de l'inventaire des articles, ce qui permet de placer des "
+"fichiers auxiliaires à côté des articles."
 
 #: docs/app/content/guide/deployment.mdx
 msgid ""
@@ -360,6 +383,23 @@ msgstr ""
 "interactif. Son README indique les fichiers à modifier, les fichiers "
 "générés et les commandes pour l’exécuter dans le dépôt Ardo ou "
 "indépendamment."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"<0/> is the project directory and defaults to the current directory. Every "
+"command accepts <1/> (<2/>) and prints its options."
+msgstr ""
+"<0/> est le répertoire du projet, par défaut le répertoire courant. Chaque "
+"commande accepte <1/> (<2/>) et affiche alors ses options."
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"<0/> keeps the article in the <1/> column. <2/> gives a reference page the "
+"wider page container. See <3>Page and Content Width</3>."
+msgstr ""
+"<0/> garde l’article dans la colonne <1/>. <2/> donne à une page de "
+"référence le conteneur de page plus large. Voir <3>Largeur de page et de "
+"contenu</3>."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "<0/> knows the <1/>, <2/>, <3/>, <4/>, <5/>, and <6/> icons."
@@ -410,11 +450,11 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> option, <1/>"
-msgstr "<0/> option,<1/>"
+msgstr "<0/> option, <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> or <1/>"
-msgstr "<0/> or<1/>"
+msgstr "<0/> ou <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> or <1/> in Ardo config"
@@ -460,9 +500,30 @@ msgstr ""
 "visible et n'envoie que l'origine comme référent. Il n'a pas d'attribut <1/>"
 " : n'intégrez donc que du contenu de confiance."
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"<0/> puts this page in a centered shell of <1/> plus gutters. <2/> restores "
+"the viewport-wide shell on a site that uses <3/>. An MDX <4/> export with <5/>"
+" takes precedence. See <6>Centered shell</6>."
+msgstr ""
+"<0/> place cette page dans une structure centrée de <1/> plus les marges. "
+"<2/> rétablit la structure pleine largeur sur un site qui utilise <3/>. Un "
+"export MDX <4/> avec <5/> est prioritaire. Voir <6>Structure de page "
+"centrée</6>."
+
+#: docs/app/content/guide/deployment.mdx
+msgid ""
+"<0/> reads the pnpm version from the <1/> field in <2/>, which <3/> writes. "
+"Only a project without that field needs a <4/> input on this step, set to the "
+"pnpm version that created the lockfile."
+msgstr ""
+"<0/> lit la version de pnpm dans le champ <1/> de <2/>, que <3/> crée. Seul "
+"un projet sans ce champ a besoin du paramètre <4/> à cette étape, avec la "
+"version de pnpm qui a créé le fichier de verrouillage."
+
 #: docs/app/content/guide/configuration.mdx
 msgid "<0/> redirect entries"
-msgstr "Entrées dans<0/>"
+msgstr "Entrées de redirection <0/>"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -700,6 +761,14 @@ msgstr ""
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
+"<0/> takes its text from the <1/> labels passed to <2/>, and its home link "
+"opens the current locale's home page."
+msgstr ""
+"<0/> reprend ses textes des libellés <1/> transmis à <2/>, et son lien vers "
+"l’accueil ouvre la page d’accueil de la langue courante."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
 "<0/> takes site-wide content settings as props and the chrome as children."
 msgstr ""
 "<0/> reçoit les réglages du site comme props et l’interface comme enfants."
@@ -718,7 +787,7 @@ msgid ""
 "<5/>, and <6/>. Its findings are warnings, and only rules that <7><8/></7> "
 "raises to <9/> make it exit with 1. Pages opt out with <10><11/></10>. Both "
 "commands print text by default, accept <12/> for an array of <13/>, and accept"
-" <14/>."
+" <14/> to load a specific Vite config file."
 msgstr ""
 "<0/> vérifie la version de Node.js, la configuration du projet et le "
 "frontmatter de chaque page, sans build. Son code de sortie vaut 1 lorsqu’un "
@@ -728,7 +797,28 @@ msgstr ""
 "échouer la commande avec le code 1. Les pages désactivent des règles avec "
 "<10><11/></10> dans leur frontmatter. Les deux commandes affichent du texte "
 "par défaut et acceptent <12/> pour un tableau d’objets <13/>, ainsi que "
-"<14/>."
+"<14/> pour charger un fichier de configuration Vite précis."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "<0/> validates the Node.js version, the project config, and every page's "
+#~ "frontmatter without building. Its exit code is 1 when a finding is an error. "
+#~ "<1/> reports authoring rules for Markdown and MDX pages: <2/>, <3/>, <4/>, "
+#~ "<5/>, and <6/>. Its findings are warnings, and only rules that <7><8/></7> "
+#~ "raises to <9/> make it exit with 1. Pages opt out with <10><11/></10>. Both "
+#~ "commands print text by default, accept <12/> for an array of <13/>, and accept"
+#~ " <14/>."
+#~ msgstr ""
+#~ "<0/> vérifie la version de Node.js, la configuration du projet et le "
+#~ "frontmatter de chaque page, sans build. Son code de sortie vaut 1 lorsqu’un "
+#~ "constat est une erreur. <1/> signale les règles de rédaction des pages "
+#~ "Markdown et MDX : <2/>, <3/>, <4/>, <5/> et <6/>. Les constats sont des "
+#~ "avertissements ; seules les règles que <7><8/></7> passe à <9/> font "
+#~ "échouer la commande avec le code 1. Les pages désactivent des règles avec "
+#~ "<10><11/></10> dans leur frontmatter. Les deux commandes affichent du texte "
+#~ "par défaut et acceptent <12/> pour un tableau d’objets <13/>, ainsi que "
+#~ "<14/>."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> with <1/> and anchor attributes"
@@ -738,42 +828,46 @@ msgstr "<0/> avec <1/> et attributs de lien"
 msgid "<0/> with <1/> and optional <2/>"
 msgstr "<0/> avec <1/> et <2/> facultatif"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0/> with one code block per package manager covers this today."
-msgstr "Déjà possible avec <0/> et un bloc par gestionnaire."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0/> with one code block per package manager covers this today."
+#~ msgstr "Déjà possible avec <0/> et un bloc par gestionnaire."
 
+#: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/>"
-msgstr "<0/>,<1/>"
+msgstr "<0/>, <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/> from <2/>"
-msgstr "<0/>, <1/> from<2/>"
+msgstr "<0/>, <1/> depuis <2/>"
 
+#: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>"
-msgstr "<0/>, <1/>,<2/>"
+msgstr "<0/>, <1/>, <2/>"
 
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>, <3/>"
-msgstr "<0/>, <1/>, <2/>,<3/>"
+msgstr "<0/>, <1/>, <2/>, <3/>"
 
+#: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>"
-msgstr "<0/>, <1/>, <2/>, <3/>,<4/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>"
 
 #: docs/app/content/guide/markdown.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>"
-msgstr "<0/>, <1/>, <2/>, <3/>, <4/>,<5/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>"
 
 #: docs/app/content/guide/markdown.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>"
-msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>,<6/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, and <5/> are gone; no component read them."
@@ -926,25 +1020,30 @@ msgstr ""
 "<1/> et <2/> d’<0/> deviennent <3/> et <4/>; la clé chroma <5/> devient "
 "<6/>."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#134</0>"
-msgstr "<0>#134</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#134</0>"
+#~ msgstr "<0>#134</0>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#68</0>"
-msgstr "<0>#68</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#68</0>"
+#~ msgstr "<0>#68</0>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#74</0>"
-msgstr "<0>#74</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#74</0>"
+#~ msgstr "<0>#74</0>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#77</0>"
-msgstr "<0>#77</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#77</0>"
+#~ msgstr "<0>#77</0>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#81</0>"
-msgstr "<0>#81</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#81</0>"
+#~ msgstr "<0>#81</0>"
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -1085,7 +1184,7 @@ msgstr "<0>Ardo</0>"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Build command:</0> <1/>"
-msgstr "<0>Build command :</0><1/>"
+msgstr "<0>Build command :</0> <1/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "<0>Build the site and resolve broken internal links.</0>"
@@ -1108,7 +1207,7 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> <1/>"
-msgstr "<0>Défaut :</0><1/>"
+msgstr "<0>Défaut :</0> <1/>"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> all options off"
@@ -1388,7 +1487,7 @@ msgstr "<0>Spécifications OpenAPI</0>"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Output directory:</0> <1/>"
-msgstr "<0>Output directory :</0><1/>"
+msgstr "<0>Output directory :</0> <1/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "<0>pnpm</0>"
@@ -1400,7 +1499,7 @@ msgstr "<0>pnpm</0> (recommandé), npm ou yarn"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Publish directory:</0> <1/>"
-msgstr "<0>Publish directory :</0><1/>"
+msgstr "<0>Publish directory :</0> <1/>"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "<0>Releases</0> lists what is shipped, experimental, and planned."
@@ -1476,11 +1575,11 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Type:</0> <1/>"
-msgstr "<0>Type :</0><1/>"
+msgstr "<0>Type :</0> <1/>"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Type:</0> <1/> from <2/>"
-msgstr "<0>Type :</0> <1/> de<2/>"
+msgstr "<0>Type :</0> <1/> de <2/>"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid "<0>Upgrade to Ardo 4.0</0> from Ardo 3: stable major-version URLs."
@@ -1666,16 +1765,42 @@ msgstr ""
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
-"A function name that starts with an uppercase letter is a React component. Its"
-" page shows the import, a JSX usage line with the required props, and a table "
-"of all props. A props type named after its component, such as <0/> for <1/>, "
-"gets no page of its own when that table lists every prop; links to it lead to "
-"the component's props."
+"A function is documented as a React component when its name starts with an "
+"uppercase letter, it takes at most one parameter, and it returns something "
+"React renders: <0/>, <1/>, <2/>, <3/>, or a union or promise of these. Its "
+"page shows the import, a JSX usage line with the required props, and a table "
+"of all props. Other functions, such as PascalCase decorators and schema "
+"factories, get a function page with every parameter and the return type. A "
+"default export uses the name of its declaration, or the import path when the "
+"declaration is anonymous, and its page shows a default import. A props type "
+"named after its component, such as <4/> for <5/>, gets no page of its own when"
+" that table lists every prop; links to it lead to the component's props."
 msgstr ""
-"Une fonction commençant par une majuscule est un composant React. Sa page "
-"affiche import, exemple JSX avec props obligatoires et tableau de toutes les "
-"props. Un type comme <0/> pour <1/> n’a pas de page séparée si le tableau "
-"est complet ; ses liens pointent vers les props du composant."
+"Une fonction est documentée comme composant React lorsque son nom commence "
+"par une majuscule, qu’elle prend au plus un paramètre et qu’elle renvoie "
+"quelque chose que React affiche : <0/>, <1/>, <2/>, <3/>, ou une union ou une "
+"promesse de ces types. Sa page affiche import, exemple JSX avec props "
+"obligatoires et tableau de toutes les props. Les autres fonctions, comme les "
+"décorateurs et fabriques de schémas en PascalCase, obtiennent une page de "
+"fonction avec tous les paramètres et le type de retour. Un export par défaut"
+" porte le nom de sa déclaration, ou celui du chemin d’import si elle est "
+"anonyme, et sa page affiche un import par défaut. Un type comme <4/> pour "
+"<5/> n’a pas de page séparée si le tableau est complet ; ses liens "
+"pointent vers les props du composant."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "A function name that starts with an uppercase letter is a React component. Its"
+#~ " page shows the import, a JSX usage line with the required props, and a table "
+#~ "of all props. A props type named after its component, such as <0/> for <1/>, "
+#~ "gets no page of its own when that table lists every prop; links to it lead to "
+#~ "the component's props."
+#~ msgstr ""
+#~ "Une fonction commençant par une majuscule est un composant React. Sa page "
+#~ "affiche import, exemple JSX avec props obligatoires et tableau de toutes les "
+#~ "props. Un type comme <0/> pour <1/> n’a pas de page séparée si le tableau "
+#~ "est complet ; ses liens pointent vers les props du composant."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -1730,13 +1855,32 @@ msgstr "Un thème par défaut soigné"
 msgid ""
 "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
 "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
-"it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
-"<8/> unless the project needs a custom HTML shell."
+"it when <3/> is missing. <4/> may also export <5/>, <6/>, <7/>, and <8/>; "
+"leave out <9/> unless the project needs a custom HTML shell. An optional "
+"server-only <10/> may export <11/> to wrap each page render, for example with "
+"a per-locale i18n scope. See <12>Client Recovery</12> and <13>Server Render "
+"Context</13>."
 msgstr ""
 "Un projet comprend <0/> avec les routes Markdown, MDX et TSX, un <1/> "
 "facultatif et une configuration facultative. <2/> rend un site complet, et "
-"Ardo l’utilise quand <3/> est absent. <4/> peut aussi exporter <5/>, <6/> et"
-" <7/> ; omettez <8/> sauf besoin d’un shell HTML personnalisé."
+"Ardo l’utilise quand <3/> est absent. <4/> peut aussi exporter <5/>, <6/>, "
+"<7/> et <8/> ; omettez <9/> sauf besoin d’un shell HTML personnalisé. Un "
+"<10/> facultatif, réservé au serveur, peut exporter <11/> pour envelopper "
+"chaque rendu de page, par exemple avec une portée i18n par langue. Voir "
+"<12>Récupération côté client</12> et <13>Contexte du rendu serveur</13>."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "A project consists of <0/> with Markdown, MDX, and TSX routes, an optional "
+#~ "<1/>, and optional configuration. <2/> renders a complete site, and Ardo uses "
+#~ "it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
+#~ "<8/> unless the project needs a custom HTML shell."
+#~ msgstr ""
+#~ "Un projet comprend <0/> avec les routes Markdown, MDX et TSX, un <1/> "
+#~ "facultatif et une configuration facultative. <2/> rend un site complet, et "
+#~ "Ardo l’utilise quand <3/> est absent. <4/> peut aussi exporter <5/>, <6/> et"
+#~ " <7/> ; omettez <8/> sauf besoin d’un shell HTML personnalisé."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -1794,6 +1938,17 @@ msgstr ""
 " La résolution des métadonnées et les composants React suspendus "
 "s’exécutent dans le même contexte :"
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"A site with <0><1/></0> cannot use <2/> yet. The generated pages form one "
+"route tree, while i18n requires every page under every locale, so Ardo rejects"
+" the combination in the configuration."
+msgstr ""
+"Un site avec <0><1/></0> ne peut pas encore utiliser <2/>. Les pages "
+"générées forment un seul arbre de routes, alors que l’i18n exige chaque "
+"page dans chaque locale ; Ardo refuse donc cette combinaison dans la "
+"configuration."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "A site with its own design can render the generated pages with its own route "
@@ -1801,6 +1956,14 @@ msgid ""
 msgstr ""
 "Un site doté de son propre design peut rendre les pages générées avec ses "
 "propres modules de route. Les chemins sont relatifs à la racine du projet :"
+
+#: docs/app/content/guide/releases/index.mdx
+msgid ""
+"A site's own React component with a callback or endpoint covers this today "
+"(<0>#74</0>)."
+msgstr ""
+"Un composant React propre au site, avec un callback ou un endpoint, couvre "
+"déjà ce besoin (<0>#74</0>)."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -3296,6 +3459,10 @@ msgstr "Article et introduction"
 msgid "Article Slots"
 msgstr "Emplacements d’article"
 
+#: docs/app/content/guide/troubleshooting.mdx
+msgid "Ask questions with the <0>Question issue form</0>"
+msgstr "Posez vos questions avec le <0>formulaire d’issue Question</0>"
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "Ask your agent to adapt this workflow for GitHub Pages when following <0>Agent"
@@ -3541,6 +3708,13 @@ msgstr ""
 msgid "Best fit"
 msgstr "Usage idéal"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Binds to a host. Without a value, listens on all addresses. Default: <0/>"
+msgstr ""
+"Écoute sur un hôte. Sans valeur, écoute sur toutes les adresses. Par "
+"défaut : <0/>"
+
 #: docs/app/content/guide/components.mdx
 msgid "Body content."
 msgstr "Contenu de la carte."
@@ -3631,20 +3805,31 @@ msgstr "Icônes de marque et licence"
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Brand, accent, and neutral hues retint the default color ramp from the <0/> "
-"theme prop or CSS."
+"theme prop or CSS; <1/> sets the body, heading, and code fonts."
 msgstr ""
 "Les teintes de marque, d’accent et de neutre recolorent la palette par "
-"défaut via la prop de thème de <0/> ou le CSS."
+"défaut via la prop de thème de <0/> ou le CSS ; <1/> définit les polices du"
+" texte, des titres et du code."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Brand, accent, and neutral hues retint the default color ramp from the <0/> "
+#~ "theme prop or CSS."
+#~ msgstr ""
+#~ "Les teintes de marque, d’accent et de neutre recolorent la palette par "
+#~ "défaut via la prop de thème de <0/> ou le CSS."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "Browser JavaScript"
 msgstr "JavaScript dans le navigateur"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid ""
-"Browser-native MathML may keep this lightweight if the markdown pipeline "
-"integration stays simple."
-msgstr "MathML natif pourrait rester léger avec une intégration simple."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Browser-native MathML may keep this lightweight if the markdown pipeline "
+#~ "integration stays simple."
+#~ msgstr "MathML natif pourrait rester léger avec une intégration simple."
 
 #: docs/app/content/guide/theming.mdx
 msgid "Build a landing page header without writing a single line of CSS:"
@@ -3733,6 +3918,10 @@ msgstr ""
 msgid "buildHash"
 msgstr "buildHash"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Builds the site into static HTML under <0/>"
+msgstr "Construit le site en HTML statique dans <0/>"
+
 #: docs/app/content/guide/configuration.mdx
 msgid "buildTime"
 msgstr "buildTime"
@@ -3801,13 +3990,24 @@ msgstr ""
 "conflit avec l’accent, réglez <0/>. Ardo déduit texte, fond et bordure "
 "pour les deux modes :"
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Callouts, badges, cards, tabs, accordions, steps, code blocks, icons, hero, "
+#~ "and features, shown live on <0>Components</0>."
+#~ msgstr ""
+#~ "Encadrés, badges, cartes, onglets, accordéons, étapes, code, icônes, hero "
+#~ "et fonctionnalités : <0>Composants</0>."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
-"Callouts, badges, cards, tabs, accordions, steps, code blocks, icons, hero, "
-"and features, shown live on <0>Components</0>."
+"Callouts, banners, badges, cards, tabs, accordions, steps, code blocks, "
+"package manager tabs, file trees, compare sliders, embeds, icons, hero, and "
+"features, shown live on <0>Components</0>."
 msgstr ""
-"Encadrés, badges, cartes, onglets, accordéons, étapes, code, icônes, hero "
-"et fonctionnalités : <0>Composants</0>."
+"Encadrés, bannières, badges, cartes, onglets, accordéons, étapes, code, "
+"onglets de gestionnaires de paquets, arborescences, curseurs de comparaison, "
+"intégrations, icônes, hero et fonctionnalités : <0>Composants</0>."
 
 #: docs/app/content/guide/components.mdx
 msgid "Can I use React components?"
@@ -3920,6 +4120,10 @@ msgstr ""
 msgid "Checklists and setup requirements"
 msgstr "Listes de contrôle et prérequis"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Checks for a newer stable Ardo release"
+msgstr "Vérifie s’il existe une version stable plus récente d’Ardo"
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Checks internal links in the finished build output with <0>ferrolink</0>. "
@@ -3938,6 +4142,13 @@ msgstr ""
 "destinations dans <3/> et <4/> et les chemins de version dans <5/>. Par "
 "défaut, chaque <6/> doit correspondre à un identifiant de la page cible. Les"
 " sources de redirection sont valides puisqu’Ardo génère leurs pages."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Checks the Node.js version, the config, and page frontmatter without building"
+msgstr ""
+"Vérifie la version de Node.js, la configuration et le frontmatter des pages, "
+"sans build"
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -4105,6 +4316,20 @@ msgstr ""
 msgid "Classes"
 msgstr "Classes"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Clears or keeps existing files in the output directories. Default: clear"
+msgstr ""
+"Vide les répertoires de sortie ou conserve les fichiers existants. Par "
+"défaut : vider"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Clears the screen before logging"
+msgstr "Efface l’écran avant d’afficher les journaux"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "CLI Reference"
+msgstr "Référence de la CLI"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid "Client recovery"
 msgstr "Récupération côté client"
@@ -4162,7 +4387,7 @@ msgstr "Blocs de code"
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "CodeBlock Not Highlighted in <0/> Routes"
-msgstr "CodeBlock non coloré en<0/>"
+msgstr "CodeBlock non coloré dans les routes <0/>"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
@@ -4213,6 +4438,10 @@ msgstr "Commande"
 #: docs/app/content/guide/components.mdx
 msgid "Command-line tools and shell examples"
 msgstr "Outils CLI et exemples shell"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Commands"
+msgstr "Commandes"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Common Tasks"
@@ -4285,6 +4514,14 @@ msgstr "Documentation React composable"
 #: docs/app/content/guide/components.mdx
 msgid "Concepts and tips"
 msgstr "Concepts et conseils"
+
+#: docs/app/content/guide/releases/index.mdx
+msgid ""
+"Concrete migration problems get documented as they come up, rather than four "
+"general guides (<0>#134</0>)."
+msgstr ""
+"Les problèmes de migration concrets sont documentés au fil de l’eau, "
+"plutôt que dans quatre guides généraux (<0>#134</0>)."
 
 #: docs/app/content/guide/api-documentation.mdx
 #: docs/app/content/guide/components.mdx
@@ -4464,6 +4701,10 @@ msgstr ""
 msgid "Content-heavy Astro docs"
 msgstr "Documentation Astro riche"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "contentWidth"
+msgstr "contentWidth"
+
 #: docs/app/content/guide/components.mdx
 msgid "Context and explanatory notes"
 msgstr "Contexte et explications"
@@ -4580,9 +4821,10 @@ msgstr ""
 msgid "Current limits"
 msgstr "Limites actuelles"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Custom font configuration"
-msgstr "Polices personnalisées"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Custom font configuration"
+#~ msgstr "Polices personnalisées"
 
 #: docs/app/content/guide/theming.mdx
 msgid "Custom hero section"
@@ -4681,7 +4923,7 @@ msgstr ""
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: <0/>"
-msgstr "Valeur par défaut :<0/>"
+msgstr "Valeur par défaut : <0/>"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: every <0><1/></0> rule is on"
@@ -4690,6 +4932,10 @@ msgstr "Par défaut : chaque règle de <0><1/></0> est active"
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: the neighbouring pages in the sidebar"
 msgstr "Valeur par défaut : les pages voisines dans la barre latérale"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "Default: the site's <0/> <1/> setting (<2/>)"
+msgstr "Valeur par défaut : le réglage <1/> de <0/> du site (<2/>)"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Delete the removed files"
@@ -5044,6 +5290,10 @@ msgstr "Playgrounds intégrés"
 msgid "Embeds"
 msgstr "Intégrations"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Emits source maps for the client build"
+msgstr "Génère des source maps pour le build client"
+
 #: docs/app/content/guide/markdown.mdx
 msgid "Emphasis"
 msgstr "Emphase"
@@ -5075,9 +5325,10 @@ msgstr ""
 "un répertoire local ; Ardo génère un index chronologique et une page "
 "statique par article publié."
 
-#: docs/app/content/guide/configuration.mdx
-msgid "Enable anchor links on headings."
-msgstr "Active les liens d’ancrage des titres."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Enable anchor links on headings."
+#~ msgstr "Active les liens d’ancrage des titres."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Enable line numbers with <0/>:"
@@ -5093,6 +5344,10 @@ msgstr ""
 "Active les versions majeures de documentation. Ardo construit sous le chemin "
 "courant, expose les versions au sélecteur, écrit <0/> et génère par "
 "défaut une redirection <1/> vers la version courante."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Enables CORS"
+msgstr "Active CORS"
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid "endpoint method and path;"
@@ -5245,6 +5500,11 @@ msgstr ""
 "Exclut une route Markdown du sitemap généré sans la masquer de la "
 "navigation."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Exits when the port is already in use instead of trying the next one"
+msgstr ""
+"S’arrête si le port est déjà utilisé au lieu d’essayer le suivant"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid "Experimental"
 msgstr "Expérimental"
@@ -5394,9 +5654,10 @@ msgstr ""
 msgid "File"
 msgstr "Fichier"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "File tree block"
-msgstr "Arbre de fichiers"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "File tree block"
+#~ msgstr "Arbre de fichiers"
 
 #: docs/app/content/guide/components.mdx
 msgid "File tree example"
@@ -5703,6 +5964,10 @@ msgstr ""
 " son dossier et conservez les anciennes versions dans leurs dossiers statiques"
 " :"
 
+#: docs/app/content/guide/releases/index.mdx
+msgid "Framework migration guides"
+msgstr "Guides de migration depuis d’autres frameworks"
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Framing describes the source. A preset describes an image's placement: which "
@@ -5756,6 +6021,10 @@ msgstr "Flux complets et MDX"
 msgid "Full-text search across all your pages"
 msgstr "recherche plein texte ;"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "fullWidth"
+msgstr "fullWidth"
+
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Fully Customizable"
 msgstr "Entièrement personnalisable"
@@ -5781,6 +6050,15 @@ msgstr "Limites et travaux en cours"
 #: docs/app/content/guide/markdown.mdx
 msgid "General purpose"
 msgstr "Généralistes"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Generate <0/> attributes for Markdown and MDX headings. Heading ids drive the "
+"page outline, <1/> deep links, and search results that point to a section."
+msgstr ""
+"Génère les attributs <0/> des titres Markdown et MDX. Ces identifiants "
+"alimentent le plan de la page, les liens profonds <1/> et les résultats de "
+"recherche qui pointent vers une section."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -6017,12 +6295,13 @@ msgstr "Guide"
 msgid "Guides and tutorials"
 msgstr "Guides et tutoriels"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid ""
-"Guides from Docusaurus, Starlight, VitePress, and Mintlify are still needed."
-msgstr ""
-"Les guides depuis Docusaurus, Starlight, VitePress et Mintlify restent à "
-"écrire."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Guides from Docusaurus, Starlight, VitePress, and Mintlify are still needed."
+#~ msgstr ""
+#~ "Les guides depuis Docusaurus, Starlight, VitePress et Mintlify restent à "
+#~ "écrire."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -6969,6 +7248,10 @@ msgstr "Listes"
 msgid "Lists and tables of contents"
 msgstr "Listes et sommaires"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Lists the agent recipes, or prints one as Markdown"
+msgstr "Liste les recettes pour agents, ou en affiche une en Markdown"
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid "llms"
 msgstr "llms"
@@ -7032,6 +7315,13 @@ msgstr "Vérifiez que toutes les dépendances requises sont installées :"
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "Make the Smallest Compatible Change"
 msgstr "Faire le plus petit changement compatible"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Manages optional usage reporting; see <0>Update Checks and Usage Reporting</0>"
+msgstr ""
+"Gère le rapport d’utilisation facultatif ; voir <0>Vérification des mises "
+"à jour et rapport d’utilisation</0>"
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "Manual Installation"
@@ -7131,11 +7421,20 @@ msgstr ""
 "navigateur, canoniques, Open Graph et Twitter générées depuis le "
 "frontmatter et la configuration du site."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Markdown, MDX, GFM, frontmatter, TOC extraction, and built-in MDX component "
+#~ "mapping."
+#~ msgstr "Markdown, MDX, GFM, frontmatter, sommaire et composants intégrés."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
-"Markdown, MDX, GFM, frontmatter, TOC extraction, and built-in MDX component "
-"mapping."
-msgstr "Markdown, MDX, GFM, frontmatter, sommaire et composants intégrés."
+"Markdown, MDX, GFM, frontmatter, TOC extraction, built-in MDX component "
+"mapping, and opt-in Ferromark syntax such as <0/>."
+msgstr ""
+"Markdown, MDX, GFM, frontmatter, sommaire, composants intégrés et syntaxe "
+"Ferromark optionnelle comme <0/>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid "markdown.anchor"
@@ -7180,9 +7479,10 @@ msgstr ""
 "générées. Publiez ainsi des ADR, <0/> ou README de paquets sans déplacer "
 "leur source canonique."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Math notation"
-msgstr "Notation mathématique"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Math notation"
+#~ msgstr "Notation mathématique"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Mature OSS docs"
@@ -7229,9 +7529,10 @@ msgstr "Migrer depuis TypeDoc"
 msgid "Migration"
 msgstr "Migration"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Migration guides"
-msgstr "Guides de migration"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Migration guides"
+#~ msgstr "Guides de migration"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Minimal Root"
@@ -7277,11 +7578,12 @@ msgstr ""
 "configuration restent. Voir <1>ADR 0020</1>. Si vous utilisiez <2/>, suivez "
 "aussi <3>Migrer depuis TypeDoc</3>."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid ""
-"Most teams can already handle this through CSS and app-level head "
-"customization."
-msgstr "Généralement possible via CSS et personnalisation du head."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Most teams can already handle this through CSS and app-level head "
+#~ "customization."
+#~ msgstr "Généralement possible via CSS et personnalisation du head."
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid ""
@@ -7321,7 +7623,7 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Move the theme into <0/>"
-msgstr "Déplacer le thème dans<0/>"
+msgstr "Déplacer le thème dans <0/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v5.mdx
 msgid ""
@@ -7482,9 +7784,10 @@ msgstr ""
 msgid "Need"
 msgstr "Besoin"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Needs careful accessibility and mobile interaction design."
-msgstr "Demande une conception accessible et adaptée au mobile."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Needs careful accessibility and mobile interaction design."
+#~ msgstr "Demande une conception accessible et adaptée au mobile."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Negative potential consequences of an action."
@@ -7494,13 +7797,24 @@ msgstr "Conséquences négatives possibles d’une action."
 msgid "Netlify"
 msgstr "Netlify"
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid ""
+#~ "Netlify automatically detects the Node.js version from your <0/> engines field"
+#~ " or an <1/> file."
+#~ msgstr ""
+#~ "Netlify détecte automatiquement la version de Node.js depuis le champ engines"
+#~ " de <0/> ou un fichier <1/>."
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
-"Netlify automatically detects the Node.js version from your <0/> engines field"
-" or an <1/> file."
+"Netlify reads the Node.js version from a <0/> environment variable, or from an"
+" <1/> or <2/> file in the base directory. It does not use the <3/> field in "
+"<4/>."
 msgstr ""
-"Netlify détecte automatiquement la version de Node.js depuis le champ engines"
-" de <0/> ou un fichier <1/>."
+"Netlify lit la version de Node.js dans la variable d’environnement <0/>, ou "
+"dans un fichier <1/> ou <2/> du répertoire de base. Il n’utilise pas le "
+"champ <3/> de <4/>."
 
 #: docs/app/content/guide/deployment.mdx
 msgid ""
@@ -7588,6 +7902,14 @@ msgstr "Projet Nimbus"
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "No"
 msgstr "Non"
+
+#: docs/app/content/guide/releases/index.mdx
+msgid ""
+"No documentation use case needs one yet; it would need keyboard and mobile "
+"behavior in scope (<0>#81</0>)."
+msgstr ""
+"Aucun cas de documentation n’en a encore besoin ; le clavier et le mobile "
+"devraient en faire partie (<0>#81</0>)."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "No framework-provided runtime MCP endpoint."
@@ -7754,9 +8076,10 @@ msgstr ""
 "de chaque page, et un lien canonique lorsque les métadonnées renvoyées n'en"
 " contiennent pas."
 
-#: docs/app/content/guide/troubleshooting.mdx
-msgid "Open a <0>GitHub Discussion</0> for questions"
-msgstr "Posez vos questions dans <0>GitHub Discussions</0>."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/troubleshooting.mdx
+#~ msgid "Open a <0>GitHub Discussion</0> for questions"
+#~ msgstr "Posez vos questions dans <0>GitHub Discussions</0>."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -7766,6 +8089,15 @@ msgstr ""
 "Les balises Open Graph et Twitter utilisent le JPEG de l'image de couverture. "
 "Pour partager plutôt une image préparée, comme une carte de 1200 × 630 "
 "portant le titre, définissez <0/>:"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Open pages follow later system color-scheme changes and a theme chosen in "
+"another tab, with or without a theme toggle on the page."
+msgstr ""
+"Les pages ouvertes suivent les changements ultérieurs du schéma de couleurs "
+"du système et le thème choisi dans un autre onglet, avec ou sans sélecteur "
+"de thème sur la page."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Open source"
@@ -7791,6 +8123,10 @@ msgstr "Références OpenAPI"
 msgid "OpenAPI Specs"
 msgstr "Spécifications OpenAPI"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Opens the site in a browser, at <0/> when given"
+msgstr "Ouvre le site dans un navigateur, à <0/> si indiqué"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Opt-in <0/> renders <1/> fences to static SVG at build time with the optional "
@@ -7798,6 +8134,10 @@ msgid ""
 msgstr ""
 "L’option <0/> convertit les blocs <1/> en SVG statique au moment du build "
 "avec le paquet optionnel <2/> ; voir <3>Diagrammes Mermaid</3>."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Option"
+msgstr "Option"
 
 #: docs/app/content/compare/nimbus.mdx
 msgid ""
@@ -7919,6 +8259,14 @@ msgstr "Formats de sortie"
 msgid "Override default UI chrome strings."
 msgstr "Remplace les textes de l’interface."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Overrides the configured base path"
+msgstr "Remplace le chemin de base configuré"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Overrides the static client build directory"
+msgstr "Remplace le répertoire du build client statique"
+
 #: docs/app/content/guide/publications.mdx
 msgid "Own presentation and metadata"
 msgstr "Présentation et métadonnées propres"
@@ -7931,9 +8279,10 @@ msgstr "Contrôle"
 msgid "Package Exports"
 msgstr "Exports du paquet"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Package manager tabs"
-msgstr "Onglets de gestionnaires"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Package manager tabs"
+#~ msgstr "Onglets de gestionnaires"
 
 #: docs/app/content/guide/components.mdx
 msgid "Package Managers"
@@ -8010,6 +8359,19 @@ msgstr ""
 #: docs/app/content/guide/components.mdx
 msgid "Panel content."
 msgstr "Contenu du panneau."
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"Parameters, request bodies, and responses can be <0/> references into the same"
+" document, such as <1/>. Ardo doesn't load external references like <2/>. It "
+"omits those entries, along with missing or circular references, and prints a "
+"warning naming the operation and the reference."
+msgstr ""
+"Les paramètres, corps de requête et réponses peuvent être des références"
+" <0/> vers le même document, comme <1/>. Ardo ne charge pas les références "
+"externes comme <2/>. Il omet ces entrées, ainsi que les références "
+"manquantes ou circulaires, et affiche un avertissement indiquant "
+"l’opération et la référence."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Pass <0/> as a child of <1/>."
@@ -8185,9 +8547,10 @@ msgstr ""
 "Du Markdown sans imports : Ardo reconnaît les alertes GitHub et les associe "
 "aux encadrés correspondants."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Planned"
-msgstr "Prévu"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Planned"
+#~ msgstr "Prévu"
 
 #: docs/app/content/guide/components.mdx
 msgid "Planning and maintenance"
@@ -8255,6 +8618,14 @@ msgid "Previous setting or API"
 msgstr "Ancien réglage ou API"
 
 #: docs/app/content/guide/getting-started.mdx
+msgid "Prints <0/> (default) or <1/>"
+msgstr "Affiche <0/> (par défaut) ou <1/>"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Prints the command list or the installed version"
+msgstr "Affiche la liste des commandes ou la version installée"
+
+#: docs/app/content/guide/getting-started.mdx
 msgid "Prints the disclosure and the subcommands"
 msgstr "Affiche l’avis d’information et les sous-commandes"
 
@@ -8289,9 +8660,10 @@ msgstr ""
 msgid "Project Structure"
 msgstr "Structure du projet"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Project-structure docs use code fences today."
-msgstr "Les structures de projet utilisent des blocs de code."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Project-structure docs use code fences today."
+#~ msgstr "Les structures de projet utilisent des blocs de code."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -8433,6 +8805,13 @@ msgstr ""
 "projet de documentation ; <1/> doit être un sous-répertoire des routes. <2/>"
 " utilise <3/>, <4/>, ainsi que la sortie et le titre par défaut ci-dessus. "
 "<5/> est le backend de documentation du code source."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Re-bundles dependencies instead of using Vite's optimized dependency cache"
+msgstr ""
+"Regroupe à nouveau les dépendances au lieu d’utiliser le cache de "
+"dépendances optimisées de Vite"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "React"
@@ -8729,6 +9108,10 @@ msgstr ""
 "restantes. Ne déployez pas et ne changez pas les responsabilités "
 "d’hébergement sans demande explicite."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Reports authoring rules for Markdown and MDX pages"
+msgstr "Signale les règles de rédaction des pages Markdown et MDX"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Repository-authored Markdown and MDX posts with shared authors, responsive "
@@ -8738,6 +9121,11 @@ msgstr ""
 "Articles Markdown et MDX rédigés dans le dépôt, avec des auteurs "
 "partagés, des images AVIF adaptatives accompagnées d’un unique JPEG de "
 "repli et des flux Atom/RSS complets ; voir <0>Actualités et publications</0>."
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid "request body description, required marker, and media types;"
+msgstr ""
+"description, marqueur obligatoire et types de média du corps de requête ;"
 
 #: docs/app/content/guide/components.mdx
 msgid "Required card heading."
@@ -9106,6 +9494,10 @@ msgstr "Contexte du rendu serveur"
 msgid "Servers and backend services"
 msgstr "Serveurs et services backend"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Serves the built site"
+msgstr "Sert le site construit"
+
 #: docs/app/content/guide/configuration.mdx
 msgid "Set <0/> if you want to manage these files yourself from <1/>."
 msgstr "Définissez <0/> pour gérer ces fichiers dans <1/>."
@@ -9328,6 +9720,19 @@ msgstr ""
 "hash et n’exécute aucune commande Git. Le pied de page n’affiche le hash "
 "qu’avec l’heure du build, et la prop <1/> le remplace toujours. Une valeur"
 " qui n’est pas une chaîne fait échouer le build avec <2/> suivi de <3/>"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Sets the log level: <0/>, <1/>, <2/>, or <3/>"
+msgstr "Définit le niveau de journalisation : <0/>, <1/>, <2/> ou <3/>"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Sets the port. Default: <0/> for <1/>, <2/> for <3/>"
+msgstr "Définit le port. Par défaut : <0/> pour <1/>, <2/> pour <3/>"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Sets the Vite mode. Default: <0/> for <1/>, <2/> for <3/> and <4/>"
+msgstr ""
+"Définit le mode Vite. Par défaut : <0/> pour <1/>, <2/> pour <3/> et <4/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "Settings and configuration"
@@ -9636,6 +10041,10 @@ msgstr ""
 "Commencez par la configuration openapi locale d’Ardo. Les versions d’API, "
 "vues de schémas et commandes interactives de référence de Nimbus ne se "
 "transposent pas directement."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Starts the development server"
+msgstr "Démarre le serveur de développement"
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
@@ -10324,15 +10733,16 @@ msgstr ""
 "L'exemple compare l'illustration d'accueil de ce site en thème clair et en "
 "thème sombre."
 
-#: docs/app/content/guide/deployment.mdx
-msgid ""
-"The example pins pnpm explicitly. Match the version used to create your "
-"lockfile. If your <0/> already pins pnpm with <1/>, omit the action's <2/> "
-"input so the action uses that pin."
-msgstr ""
-"L’exemple épingle pnpm explicitement. Choisissez la version qui a créé "
-"votre fichier de verrouillage. Si <0/> utilise déjà <1/>, omettez "
-"l’entrée <2/> de l’action afin qu’elle respecte ce réglage."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid ""
+#~ "The example pins pnpm explicitly. Match the version used to create your "
+#~ "lockfile. If your <0/> already pins pnpm with <1/>, omit the action's <2/> "
+#~ "input so the action uses that pin."
+#~ msgstr ""
+#~ "L’exemple épingle pnpm explicitement. Choisissez la version qui a créé "
+#~ "votre fichier de verrouillage. Si <0/> utilise déjà <1/>, omettez "
+#~ "l’entrée <2/> de l’action afin qu’elle respecte ce réglage."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -10660,9 +11070,10 @@ msgstr ""
 "Le titre de la page, utilisé dans l’onglet du navigateur et comme <0/> si "
 "le contenu n’en fournit pas."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "The UI is small; the harder part is deciding where feedback data goes."
-msgstr "Petite interface ; la destination des données est plus délicate."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "The UI is small; the harder part is deciding where feedback data goes."
+#~ msgstr "Petite interface ; la destination des données est plus délicate."
 
 #~ #@ obsolete-since: 2026-11-07
 #~ #: docs/app/content/guide/publications.mdx
@@ -10718,6 +11129,18 @@ msgstr ""
 " est important, car une variable vide désactiverait sinon le hash au lieu de "
 "revenir à Git."
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The version and language selects load the other page as soon as a reader picks"
+" an option from the list. Arrow keys on the closed select only move the "
+"selection: Enter or leaving the field loads the page, and Escape restores the "
+"current option."
+msgstr ""
+"Les selects de version et de langue chargent l'autre page dès qu'une option "
+"est choisie dans la liste. Sur le select fermé, les flèches déplacent "
+"seulement la sélection : Entrée ou la sortie du champ charge la page, et "
+"Échap rétablit l'option actuelle."
+
 #: docs/app/content/guide/components.mdx
 msgid "The view left of the divider. Required."
 msgstr "La vue à gauche du séparateur. Obligatoire."
@@ -10736,9 +11159,14 @@ msgstr ""
 " et tokens ; importez logos et favicons et utilisez Vanilla Extract ou "
 "Tailwind pour vos composants."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Theme hue overrides"
+#~ msgstr "Couleurs de thème"
+
 #: docs/app/content/guide/releases/index.mdx
-msgid "Theme hue overrides"
-msgstr "Couleurs de thème"
+msgid "Theme hues and fonts"
+msgstr "Couleurs et polices du thème"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid "Theme token overrides"
@@ -11088,9 +11516,10 @@ msgstr ""
 "valeurs du premier niveau priment champ par champ ; les presets nommés "
 "fusionnent et un preset explicite du premier niveau l’emporte."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Tracking issue"
-msgstr "Ticket"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Tracking issue"
+#~ msgstr "Ticket"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "trailingSlash"
@@ -11106,7 +11535,7 @@ msgstr "Traduction et localisation"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Trim <0/>"
-msgstr "Simplifier<0/>"
+msgstr "Simplifier <0/>"
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Troubleshooting"
@@ -11131,6 +11560,10 @@ msgid ""
 msgstr ""
 "Désactivez les règles de lint pour cette page. <0/> les désactive toutes, "
 "et <1/> nomme les règles à désactiver."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Turns minification of the build output on or off"
+msgstr "Active ou désactive la minification de la sortie du build"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
@@ -11158,7 +11591,7 @@ msgstr "Des styles typés avec Vanilla Extract"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Type: <0/>"
-msgstr "Type:<0/>"
+msgstr "Type : <0/>"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Type: <0/> or <1/>"
@@ -11240,7 +11673,7 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Update <0/>"
-msgstr "Mettre à jour<0/>"
+msgstr "Mettre à jour <0/>"
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "Update Checks and Usage Reporting"
@@ -11299,7 +11732,8 @@ msgid ""
 "Upload the generated client directory to your static host. See "
 "<0>Deployment</0> for the supported workflows."
 msgstr ""
-"Envoyez le dossier client généré à votre hébergeur statique. Voir<0/>."
+"Envoyez le dossier client généré à votre hébergeur statique. Voir "
+"<0>Déploiement</0> pour les workflows pris en charge."
 
 #: docs/app/content/guide/components.mdx
 msgid "Uploads and imported content"
@@ -11311,7 +11745,7 @@ msgstr "Informations urgentes nécessitant une attention immédiate."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "URLs are automatically converted to links: <0/>"
-msgstr "Les URL deviennent automatiquement des liens :<0/>"
+msgstr "Les URL deviennent automatiquement des liens : <0/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "Use <0/> for related snippets with their own file names:"
@@ -11648,6 +12082,14 @@ msgstr "Informations utiles à connaître."
 msgid "User accounts and profiles"
 msgstr "Comptes et profils"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Uses this Vite config file, relative to the project root, instead of <0/>. "
+"<1/> is still loaded"
+msgstr ""
+"Utilise ce fichier de configuration Vite, relatif à la racine du projet, au "
+"lieu de <0/>. <1/> reste chargé"
+
 #: docs/app/content/guide/theming.mdx
 msgid "Using tokens in your styles"
 msgstr "Utiliser les tokens"
@@ -11913,6 +12355,18 @@ msgstr ""
 "Ardo inclut toujours la langue dans les URL canoniques publiques. Avec les "
 "versions, le segment de version vient en premier :"
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"When entry points export different declarations under the same name, a type "
+"name links to the declaration from the same file, then to the one from the "
+"same entry point. A name that neither decides stays unlinked, and Ardo reports"
+" it as a diagnostic."
+msgstr ""
+"Lorsque des points d’entrée exportent des déclarations différentes sous "
+"le même nom, un nom de type pointe vers la déclaration du même fichier, "
+"puis vers celle du même point d’entrée. Un nom que ni l’un ni l’autre "
+"ne départage reste sans lien, et Ardo le signale par un diagnostic."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "When migrating a project, move options from <0/> into <1/> before removing the"
@@ -12046,6 +12500,17 @@ msgstr ""
 "Ratio largeur/hauteur sous forme de valeur CSS <0/>. Valeur par défaut : "
 "<1/>."
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+"fragment break, and search results only point to the page. Ardo renders no "
+"separate anchor-link icon, so this option does not hide anything visual."
+msgstr ""
+"Avec <0/>, les titres n’ont pas d’<1/>. Le plan est vide, les liens vers "
+"un fragment de titre ne fonctionnent plus et les résultats de recherche ne "
+"pointent que vers la page. Ardo n’affiche pas d’icône d’ancre distincte"
+" : cette option ne masque donc rien de visible."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "With <0/>, the page layout decides how search looks:"
 msgstr "Avec <0/>, la mise en page décide :"
@@ -12150,16 +12615,33 @@ msgstr ""
 "plusieurs résolutions ; le navigateur choisit via <2/> et <3/>. Ardo "
 "préserve les fichiers sources et évite l'agrandissement."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Without the setting, Ardo keeps the output of earlier versions: sitemap "
+#~ "entries and default canonical links end without the slash, internal links and "
+#~ "publication URLs with it, and dev and preview serve both spellings."
+#~ msgstr ""
+#~ "Sans ce réglage, Ardo conserve la sortie des versions précédentes : les "
+#~ "entrées du sitemap et les liens canoniques par défaut se terminent sans "
+#~ "barre oblique, les liens internes et les URL de publication avec, et le "
+#~ "serveur de développement et la prévisualisation servent les deux graphies."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Without the setting, Ardo keeps the output of earlier versions: sitemap "
 "entries and default canonical links end without the slash, internal links and "
-"publication URLs with it, and dev and preview serve both spellings."
+"publication URLs with it, and dev and preview serve both spellings. When <0/> "
+"is set, <1/> warns about this mix, because the canonical links then name URLs "
+"that hosts such as GitHub Pages redirect. Set <2/> to pick one spelling."
 msgstr ""
 "Sans ce réglage, Ardo conserve la sortie des versions précédentes : les "
 "entrées du sitemap et les liens canoniques par défaut se terminent sans "
 "barre oblique, les liens internes et les URL de publication avec, et le "
-"serveur de développement et la prévisualisation servent les deux graphies."
+"serveur de développement et la prévisualisation servent les deux graphies. "
+"Lorsque <0/> est défini, <1/> signale ce mélange, car les liens canoniques "
+"désignent alors des URL que des hébergeurs comme GitHub Pages redirigent. "
+"Définissez <2/> pour choisir une seule graphie."
 
 #: docs/app/content/guide/components.mdx
 msgid ""

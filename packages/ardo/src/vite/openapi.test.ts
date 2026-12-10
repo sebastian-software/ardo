@@ -244,6 +244,143 @@ describe("generateOpenApiDocs", () => {
     expect(index).toContain("(./endpoints/get-user-3)")
   })
 
+  it("resolves local $ref parameters, request bodies, and responses", async () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue(undefined)
+    await generate({
+      openapi: "3.1.0",
+      components: {
+        parameters: {
+          PetId: { name: "petId", in: "path", required: true, description: "Pet id" },
+          Limit: { $ref: "#/components/parameters/Paging~1Limit" },
+          "Paging/Limit": { name: "limit", in: "query", description: "Page size" },
+        },
+        requestBodies: {
+          Pet: {
+            description: "The pet to store",
+            required: true,
+            content: { "application/json": {}, "application/xml": {} },
+          },
+        },
+        responses: {
+          Ok: { description: "Stored pet" },
+          NotFound: { description: "No such pet" },
+        },
+      },
+      paths: {
+        "/pets/{petId}": {
+          parameters: [{ $ref: "#/components/parameters/PetId" }],
+          put: {
+            parameters: [{ $ref: "#/components/parameters/Limit" }],
+            requestBody: { $ref: "#/components/requestBodies/Pet" },
+            responses: {
+              "200": { $ref: "#/components/responses/Ok" },
+              "404": { $ref: "#/components/responses/NotFound", description: "Pet is gone" },
+            },
+          },
+        },
+      },
+    })
+
+    const page = await readPage("endpoints/put-pets-petid.md")
+    expect(page).toContain(
+      "## Parameters\n\n- `petId` (path, required): Pet id\n- `limit` (query): Page size\n"
+    )
+    expect(page).toContain(
+      "## Request Body\n\nRequired. The pet to store\n\n- `application/json`\n- `application/xml`\n"
+    )
+    expect(page).toContain("## Responses\n\n- `200`: Stored pet\n- `404`: Pet is gone\n")
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it("omits unresolved, external, and circular $refs with a warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue(undefined)
+    await generate({
+      openapi: "3.0.3",
+      components: {
+        parameters: {
+          Loop: { $ref: "#/components/parameters/Back" },
+          Back: { $ref: "#/components/parameters/Loop" },
+          Kept: { name: "kept", in: "query", description: "Kept" },
+        },
+      },
+      paths: {
+        "/pets": {
+          get: {
+            parameters: [
+              { $ref: "#/components/parameters/Missing" },
+              { $ref: "common.yaml#/components/parameters/Limit" },
+              { $ref: "#/components/parameters/Loop" },
+              { $ref: "#/components/parameters/Kept" },
+            ],
+            requestBody: { $ref: "#/components/requestBodies/Missing" },
+            responses: { "200": { $ref: "#/components/responses/Missing" } },
+          },
+        },
+      },
+    })
+
+    const page = await readPage("endpoints/get-pets.md")
+    expect(page).toContain("## Parameters\n\n- `kept` (query): Kept\n")
+    expect(page).not.toContain("``")
+    expect(page).not.toContain("Request Body")
+    expect(page).toContain("## Responses\n\n- `200`: \n")
+    const messages = warn.mock.calls.map(([message]) => String(message))
+    expect(messages).toStrictEqual([
+      '[ardo:openapi] GET /pets parameter: $ref "#/components/parameters/Missing" does not resolve to an object. The entry is omitted.',
+      '[ardo:openapi] GET /pets parameter: external $ref "common.yaml#/components/parameters/Limit" is not supported, only local "#/components/..." references are. The entry is omitted.',
+      '[ardo:openapi] GET /pets parameter: $ref "#/components/parameters/Loop" is circular. The entry is omitted.',
+      '[ardo:openapi] GET /pets request body: $ref "#/components/requestBodies/Missing" does not resolve to an object. The entry is omitted.',
+      '[ardo:openapi] GET /pets response 200: $ref "#/components/responses/Missing" does not resolve to an object. The entry is omitted.',
+    ])
+  })
+
+  it("keeps operations named index or home off the tag's index route", async () => {
+    await generate({
+      openapi: "3.1.0",
+      paths: {
+        "/pets": {
+          get: { operationId: "index", summary: "Index op" },
+          post: { operationId: "Home", summary: "Home op" },
+          put: { operationId: "index-2", summary: "Taken suffix" },
+        },
+      },
+    })
+
+    const files = await fs.readdir(path.join(root, "app/routes/api/endpoints"))
+    expect([...files].sort()).toStrictEqual(["home-2.md", "index-2.md", "index-3.md"])
+    await expect(readPage("endpoints/index-3.md")).resolves.toContain("Index op")
+    await expect(readPage("endpoints/home-2.md")).resolves.toContain("Home op")
+    const index = await readPage("index.md")
+    expect(index).toContain("(./endpoints/index-3)")
+    expect(index).toContain("(./endpoints/home-2)")
+    expect(index).not.toMatch(/\(\.\/endpoints\/(?:index|home)\)/u)
+  })
+
+  it("uses tag names for headings and keeps non-ASCII tags apart", async () => {
+    await generate({
+      openapi: "3.1.0",
+      paths: {
+        "/users": { get: { tags: ["User Management"] } },
+        "/accounts": { get: { tags: ["user-management"] } },
+        "/about": { get: { tags: ["Über uns"] } },
+        "/orders": { get: { tags: ["注文"] } },
+        "/items": { get: { tags: ["商品"] } },
+        "/tags": { get: { tags: ["A_*b*"] } },
+      },
+    })
+
+    const index = await readPage("index.md")
+    expect(index).toContain("## User Management\n\n- [`GET /users`](./user-management/get-users)")
+    expect(index).toContain("## user-management\n\n- [`GET /accounts`](./user-management-2/")
+    expect(index).toContain("## Über uns\n\n- [`GET /about`](./uber-uns/get-about)")
+    expect(index).toContain("## A\\_\\*b\\*\n")
+    const nonLatin = [...index.matchAll(/\]\(\.\/(tag-[0-9a-f]{8})\/get-(orders|items)\)/gu)]
+    expect(nonLatin).toHaveLength(2)
+    expect(nonLatin[0]?.[1]).not.toBe(nonLatin[1]?.[1])
+    expect(index).toContain("## 注文\n")
+    expect(index).toContain("## 商品\n")
+  })
+
   it("orders operations independently of the locale", async () => {
     vi.spyOn(String.prototype, "localeCompare").mockImplementation(() => {
       throw new Error("locale-dependent comparison")

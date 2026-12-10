@@ -285,6 +285,10 @@ Custom layouts can place the same pieces themselves: `ArdoVersionSwitcher` is th
 `ArdoVersionControl` adds the visible label, and `ArdoVersionBanner` is the older-version notice.
 Each renders nothing unless the build has two or more versions.
 
+The version and language selects load the other page as soon as a reader picks an option from the
+list. Arrow keys on the closed select only move the selection: Enter or leaving the field loads the
+page, and Escape restores the current option.
+
 ## Page and Content Width
 
 Documentation and bare pages use a viewport-wide shell by default. The header, sidebar background,
@@ -817,6 +821,9 @@ import { ArdoErrorBoundary } from "ardo/ui"
 export const ErrorBoundary = ArdoErrorBoundary
 ```
 
+`ArdoErrorBoundary` takes its text from the `errorPage` labels passed to `ArdoRoot`, and its home
+link opens the current locale's home page.
+
 ## Client Recovery
 
 Ardo catches failures while reading page data, loading a route module, or evaluating its metadata
@@ -874,6 +881,9 @@ export function Layout({ children }: { children: ReactNode }) {
 | `light`      | Always render light mode and clear stale stored theme preferences.       |
 | `dark`       | Always render dark mode and clear stale theme preferences.               |
 | `system`     | Always follow `prefers-color-scheme` and clear stored preferences.       |
+
+Open pages follow later system color-scheme changes and a theme chosen in another tab, with or
+without a theme toggle on the page.
 
 ## Document Scrolling with Site-Owned Chrome
 

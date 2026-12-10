@@ -327,16 +327,34 @@ test("mobile navigation retains usable controls and wrapping breadcrumbs with en
   await expect(toggle).toBeFocused()
 })
 
+// A linked card links its title and stretches that link over the card.
+function linkedCard(page: Page): Locator {
+  return page.locator("h3:has(> a)").first().locator("xpath=../..")
+}
+
+test("a linked card opens its destination from anywhere on the card", async ({ page }) => {
+  const card = linkedCard(page)
+  await expect(card.getByRole("link")).toHaveAccessibleName("Getting Started")
+  await card.scrollIntoViewIfNeeded()
+  // The body text sits under the stretched title link, so a click there hits the link.
+  const bodyHit = await card.locator("p").evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    return document
+      .elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+      ?.closest("a")?.textContent
+  })
+  expect(bodyHit).toBe("Getting Started")
+  await card.click()
+  await expect(page).toHaveURL(/\/en\/guide\/getting-started\/$/)
+})
+
 test("cards wrap long titles and descriptions within narrow columns", async ({ page }) => {
-  const card = page
-    .getByRole("link")
-    .filter({ has: page.locator("h3") })
-    .first()
+  const card = linkedCard(page)
   await card.evaluate((element) => {
-    const heading = element.querySelector("h3")
+    const title = element.querySelector("h3 > a")
     const paragraph = element.querySelector("p")
-    if (!heading || !paragraph) throw new Error("Expected the gallery's linked card")
-    heading.textContent = "@example/documentation-runtime-with-an-unbroken-package-identifier"
+    if (!title || !paragraph) throw new Error("Expected the gallery's linked card")
+    title.textContent = "@example/documentation-runtime-with-an-unbroken-package-identifier"
     paragraph.textContent = "https://example.test/documentation/" + "long-path-segment".repeat(12)
   })
   for (const width of [320, 390, 720, 1440]) {
@@ -366,10 +384,7 @@ test("tabs, code groups, and cards keep compact, balanced spacing", async ({ pag
   expect(triggerHeights.length).toBeGreaterThan(0)
   for (const height of triggerHeights) expect(height).toBeLessThan(40)
 
-  const card = page
-    .getByRole("link")
-    .filter({ has: page.locator("h3") })
-    .first()
+  const card = linkedCard(page)
   const textMargins = await card.evaluate((element) => {
     const text = element.querySelector("p")
     if (!text) throw new Error("Expected the gallery's linked card body")
@@ -377,4 +392,35 @@ test("tabs, code groups, and cards keep compact, balanced spacing", async ({ pag
     return [style.marginTop, style.marginBottom]
   })
   expect(textMargins).toStrictEqual(["0px", "0px"])
+})
+
+test("keyboard focus stays visible in forced-colors mode", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" })
+  await page.setViewportSize({ width: 1440, height: 900 })
+
+  // Forced colors drop box-shadow rings, so each control needs a real outline.
+  // `levels` names the ancestor that draws the ring: 0 for the focused element itself.
+  const expectVisibleFocus = async (locator: Locator, levels = 0) => {
+    await locator.focus()
+    await expect(locator).toBeFocused()
+    const outline = await locator.evaluate((element, depth) => {
+      let node: Element | null = element
+      for (let level = 0; level < depth; level += 1) node = node?.parentElement ?? null
+      if (!node) throw new Error("Expected a styled focus container")
+      const style = getComputedStyle(node)
+      return { style: style.outlineStyle, width: Number.parseFloat(style.outlineWidth) }
+    }, levels)
+    expect(outline.style).not.toBe("none")
+    expect(outline.width).toBeGreaterThanOrEqual(2)
+  }
+
+  // A keyboard interaction first, so programmatic focus matches :focus-visible.
+  await page.keyboard.press("Tab")
+  await expectVisibleFocus(page.getByRole("combobox", { name: "Search", exact: true }).first(), 1)
+  await expectVisibleFocus(page.locator("#gallery-tabs").getByRole("tab").first())
+  await expectVisibleFocus(page.locator("#gallery-tabs").getByRole("tabpanel").first())
+  await expectVisibleFocus(page.locator("#gallery-package-managers button").first())
+  // A linked card focuses its title link (a > h3 > header > card) and rings the card.
+  await expectVisibleFocus(page.locator("h3 > a", { hasText: "Configuration" }), 3)
+  await expectVisibleFocus(page.locator("#gallery-hero a").first())
 })

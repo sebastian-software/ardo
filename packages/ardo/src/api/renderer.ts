@@ -17,12 +17,16 @@ import {
   memberTable,
   typeCode,
 } from "./renderer-markdown"
+import { LINK_TAG, selectDeclaration } from "./type-links"
 
 /** Sections directly under the page title are `##`; under a signature or method, `###`. */
 type SectionHeading = "##" | "###"
 
 /** A JSX usage line longer than this breaks its props onto separate lines. */
 const USAGE_LINE_LENGTH = 80
+
+/** A page a name can link to, and the declaration it documents. */
+type LinkTarget = { url: string; declaration: ApiDeclaration }
 
 export function renderDeclarationDocs(
   items: ApiDeclaration[],
@@ -31,23 +35,29 @@ export function renderDeclarationDocs(
 ): DeclarationDocsResult["pages"] {
   const folded = foldedPropsTypes(items)
   const pageItems = items.filter((item) => !folded.has(item))
-  const { paths, links } = registerPages(pageItems, out)
-  for (const [propsType, component] of folded) {
-    const page = links.get(component.name)
-    if (page != null && !links.has(propsType.name)) links.set(propsType.name, `${page}#props`)
-  }
-  const pages = pageItems.map((item) => renderPage(item, { path: paths.get(item) ?? "", links }))
+  const paths = registerPages(pageItems)
+  const targets = new Map<string, LinkTarget[]>()
+  const url = (item: ApiDeclaration) => `/${out}/${(paths.get(item) ?? "").slice(0, -3)}`
+  const addTarget = (declaration: ApiDeclaration, target: string) =>
+    targets.set(declaration.name, [
+      ...(targets.get(declaration.name) ?? []),
+      { url: target, declaration },
+    ])
+  for (const item of pageItems) addTarget(item, url(item))
+  for (const [propsType, component] of folded) addTarget(propsType, `${url(component)}#props`)
+  const pages = pageItems.map((item) =>
+    renderPage(item, {
+      path: paths.get(item) ?? "",
+      links: { get: (name) => selectDeclaration(targets.get(name) ?? [], item)?.url },
+    })
+  )
   return [renderIndex(pageItems, { paths, out, title }), ...pages]
 }
 
-/** A unique page path per declaration, and the URL of each name. */
-function registerPages(
-  items: ApiDeclaration[],
-  out: string
-): { paths: Map<ApiDeclaration, string>; links: Links } {
+/** A unique page path per declaration. */
+function registerPages(items: ApiDeclaration[]): Map<ApiDeclaration, string> {
   const used = new Set<string>()
   const paths = new Map<ApiDeclaration, string>()
-  const links: Links = new Map()
   for (const item of items) {
     const category =
       item.kind === "class" ? "classes" : item.kind === "type" ? "types" : `${item.kind}s`
@@ -61,9 +71,8 @@ function registerPages(
     while (used.has(file)) file = `${category}/${slug}-${index++}.md`
     used.add(file)
     paths.set(item, file)
-    if (!links.has(item.name)) links.set(item.name, `/${out}/${file.slice(0, -3)}`)
   }
-  return { paths, links }
+  return paths
 }
 
 /**
@@ -72,14 +81,17 @@ function registerPages(
  * lead to the component's props.
  */
 function foldedPropsTypes(items: ApiDeclaration[]): Map<ApiDeclaration, ApiDeclaration> {
-  const components = new Map(
-    items.filter((item) => item.kind === "component").map((item) => [item.name, item])
-  )
+  const components = new Map<string, Array<{ declaration: ApiDeclaration }>>()
+  for (const item of items.filter((candidate) => candidate.kind === "component"))
+    components.set(item.name, [...(components.get(item.name) ?? []), { declaration: item }])
   const folded = new Map<ApiDeclaration, ApiDeclaration>()
   for (const item of items) {
     if ((item.kind !== "type" && item.kind !== "interface") || !item.name.endsWith("Props"))
       continue
-    const component = components.get(item.name.slice(0, -"Props".length))
+    const component = selectDeclaration(
+      components.get(item.name.slice(0, -"Props".length)) ?? [],
+      item
+    )?.declaration
     if (component == null || !component.propertiesComplete) continue
     if (component.signatures.at(0)?.parameters.at(0)?.type !== item.name) continue
     folded.set(item, component)
@@ -176,7 +188,8 @@ function componentUsage(name: string, properties: ApiProperty[]): string {
 function withImport(item: ApiDeclaration, code: string): string {
   if (item.importPath == null) return code
   const typeOnly = item.kind === "type" || item.kind === "interface"
-  const statement = `import ${typeOnly ? "type " : ""}{ ${item.name} } from "${item.importPath}"`
+  const binding = item.exportName === "default" ? item.name : `{ ${item.name} }`
+  const statement = `import ${typeOnly ? "type " : ""}${binding} from "${item.importPath}"`
   return `${statement}\n\n${code}`
 }
 
@@ -316,15 +329,12 @@ function propertyDescription(property: ApiProperty): string {
 }
 
 function renderLinks(text: string, links: Links): string {
-  return escapeTags(text).replaceAll(
-    /\{@link(?:code|plain)?\b([^}]+)\}/gu,
-    (_match, body: string) => {
-      const value = body.trim()
-      const separator = value.search(/[|\s]/u)
-      const target = separator < 0 ? value : value.slice(0, separator)
-      const label = separator < 0 ? target : value.slice(separator).replace(/^[|\s]+/u, "")
-      const url = links.get(target) ?? (/^https?:\/\//u.test(target) ? target : undefined)
-      return url == null ? inlineCode(label || target) : `[${label || target}](${url})`
-    }
-  )
+  return escapeTags(text).replaceAll(LINK_TAG, (_match, body: string) => {
+    const value = body.trim()
+    const separator = value.search(/[|\s]/u)
+    const target = separator < 0 ? value : value.slice(0, separator)
+    const label = separator < 0 ? target : value.slice(separator).replace(/^[|\s]+/u, "")
+    const url = links.get(target) ?? (/^https?:\/\//u.test(target) ? target : undefined)
+    return url == null ? inlineCode(label || target) : `[${label || target}](${url})`
+  })
 }

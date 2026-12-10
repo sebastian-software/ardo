@@ -30,19 +30,14 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "html"],
-      include: [
-        "packages/ardo/src/api/**/*.ts",
-        "packages/ardo/src/generated-docs.ts",
-        "packages/ardo/src/markdown/**/*.{ts,tsx}",
-        "packages/ardo/src/runtime/**/*.{ts,tsx}",
-        "packages/ardo/src/vite/**/*.{ts,tsx}",
-      ],
+      include: ["packages/ardo/src/**/*.{ts,tsx}"],
       exclude: ["**/*.test.{ts,tsx}"],
+      // A few points below measured coverage so ordinary changes don't flake the gate.
       thresholds: {
-        branches: 18,
-        functions: 18,
-        lines: 18,
-        statements: 18,
+        branches: 77,
+        functions: 86,
+        lines: 85,
+        statements: 83,
       },
     },
   },

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { useArdoLabels } from "../../runtime/hooks"
 import { ArdoLink } from "../../runtime/page"
 
 import * as styles from "./Features.css"
@@ -24,7 +25,7 @@ export type ArdoFeatureCardProps = {
   children: ReactNode
   /** Optional link */
   link?: string
-  /** Link text (defaults to "Learn more") */
+  /** Link text. Defaults to `labels.features.learnMore`, named after the card for screen readers. */
   linkText?: string
   /** Additional CSS class */
   className?: string
@@ -52,7 +53,7 @@ export function ArdoFeatureCard({
 }: ArdoFeatureCardProps) {
   const hasIcon = icon != null
   const hasLink = (link ?? "") !== ""
-  const resolvedLinkText = linkText ?? "Learn more"
+  const labels = useArdoLabels().features
 
   return (
     <div className={className ?? styles.feature}>
@@ -60,8 +61,13 @@ export function ArdoFeatureCard({
       <h3 className={styles.featureTitle}>{title}</h3>
       <div className={styles.featureDetails}>{children}</div>
       {hasLink && (
-        <ArdoLink to={link ?? ""} className={styles.featureLink}>
-          {resolvedLinkText}
+        <ArdoLink
+          to={link ?? ""}
+          className={styles.featureLink}
+          // The default text repeats on every card, so name the link after its card.
+          aria-label={linkText == null ? labels.learnMoreAbout(title) : undefined}
+        >
+          {linkText ?? labels.learnMore}
         </ArdoLink>
       )}
     </div>

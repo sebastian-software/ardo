@@ -343,6 +343,25 @@ describe("shared native extraction", () => {
     expect(await readPage()).toContain("Read a value.")
   })
 
+  it("extracts again when a later build or server in the same process sees changed sources", async () => {
+    const extract = vi.spyOn(NativeApiProject.prototype, "extract")
+    await configure(createApiPlugin(true), "build")
+    const source = path.join(temporary, "src/index.ts")
+    await fs.writeFile(source, "/** Renamed. */\nexport function renamed() { return 1; }")
+    await configure(createApiPlugin(true), "build")
+    expect(extract).toHaveBeenCalledTimes(2)
+    const renamed = path.join(temporary, "app/routes/api-reference/functions/renamed.md")
+    expect(await fs.readFile(renamed, "utf8")).toContain("Renamed.")
+    await expect(fs.access(pageFile())).rejects.toMatchObject({ code: "ENOENT" })
+    // The second build's result is current again, so later config evaluations reuse it.
+    await configure(createApiPlugin(true), "serve")
+    expect(extract).toHaveBeenCalledTimes(2)
+    await fs.writeFile(source, "/** Read a value. */\nexport function read() { return 1; }")
+    await configure(createApiPlugin(true), "serve")
+    expect(extract).toHaveBeenCalledTimes(3)
+    expect(await readPage()).toContain("Read a value.")
+  })
+
   it("keeps the development compiler for the attached server and shares it with later instances", async () => {
     const extract = vi.spyOn(NativeApiProject.prototype, "extract")
     const close = vi.spyOn(NativeApiProject.prototype, "close")

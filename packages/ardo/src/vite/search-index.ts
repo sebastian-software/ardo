@@ -3,6 +3,7 @@ import type { TextExtraction } from "ferromark"
 import path from "node:path"
 
 import { readNativeMarkdownMetadata } from "../markdown/native-metadata"
+import { formatTitleFromName } from "../shared/title-case"
 import { stripTrailingExtension } from "./path-utils"
 import {
   isDynamicRoutePath,
@@ -44,7 +45,7 @@ export function createSearchRecords(entries: RouteManifestEntry[]): SearchDoc[] 
 
 function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
   const pageTitle =
-    entry.metadata.title ?? formatTitle(getSearchTitleSource(entry.metadata.sourcePath))
+    entry.metadata.title ?? formatTitleFromName(getSearchTitleSource(entry.metadata.sourcePath))
   const sourcePath =
     entry.sourceLocaleId == null
       ? entry.metadata.sourcePath
@@ -59,7 +60,7 @@ function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
   const sections = splitTextSections(text)
   return sections.flatMap((section, index): SearchDoc[] => {
     const body = collapseWhitespace(section.content)
-    const excerpt = body.slice(0, 2000)
+    const excerpt = createExcerpt(body)
     if (excerpt === "" && section.anchor == null) {
       return []
     }
@@ -92,6 +93,19 @@ function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
       },
     ]
   })
+}
+
+/**
+ * The longest excerpt any consumer shows: WebMCP search results return up to 1,000 characters
+ * (code points), and the search dialog shortens excerpts to 160. `content` holds the full text.
+ */
+const EXCERPT_LENGTH = 1000
+
+function createExcerpt(body: string): string {
+  if (body.length <= EXCERPT_LENGTH) return body
+  // 1,000 code points take at most 2,000 UTF-16 units.
+  const head = body.slice(0, EXCERPT_LENGTH * 2)
+  return [...head].slice(0, EXCERPT_LENGTH).join("")
 }
 
 type SearchSection = {
@@ -195,15 +209,11 @@ function createSectionFromSourcePath(sourcePath: string): string | undefined {
 
   return directoryPath
     .split("/")
-    .map((segment) => formatTitle(segment))
+    .map((segment) => formatTitleFromName(segment))
     .join(" > ")
 }
 
 function getSearchTitleSource(sourcePath: string): string {
   const extension = sourcePath.endsWith(".mdx") ? ".mdx" : ".md"
   return stripTrailingExtension(path.basename(sourcePath), extension)
-}
-
-function formatTitle(name: string): string {
-  return name.replaceAll(/[_-]/g, " ").replaceAll(/\b\w/g, (char) => char.toUpperCase())
 }
