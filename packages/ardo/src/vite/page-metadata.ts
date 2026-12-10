@@ -76,12 +76,9 @@ export function validatePageFrontmatter(
   const frontmatter: PageFrontmatterMetadata = {}
 
   for (const [field, value] of Object.entries(data)) {
-    if (!knownFrontmatterFields.has(field)) {
-      diagnostics.push({
-        field,
-        kind: "unknown",
-        message: `Unsupported frontmatter field "${field}".`,
-      })
+    const unsupported = unsupportedFrontmatterField(field, data)
+    if (unsupported != null) {
+      diagnostics.push(unsupported)
       continue
     }
 
@@ -111,6 +108,23 @@ export function validatePageFrontmatter(
   }
 
   return { diagnostics, frontmatter }
+}
+
+function unsupportedFrontmatterField(
+  field: string,
+  data: Record<string, unknown>
+): PageMetadataDiagnostic | undefined {
+  if (!knownFrontmatterFields.has(field))
+    return { field, kind: "unknown", message: `Unsupported frontmatter field "${field}".` }
+  // Only the publication pipeline reads `draft`; on a regular page it would hide nothing.
+  if (field === "draft" && data._ardoPost == null)
+    return {
+      field,
+      kind: "invalid",
+      message:
+        'Frontmatter field "draft" is supported only for publication posts; this page is published.',
+    }
+  return undefined
 }
 
 export function createPageMetadata(input: {

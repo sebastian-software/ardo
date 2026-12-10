@@ -205,6 +205,27 @@ describe("validatePageFrontmatter", () => {
     ])
   })
 
+  it("reports draft on a regular page, which only publication posts honor", () => {
+    const result = validatePageFrontmatter({ draft: true, title: "Unfinished" })
+
+    expect(result.frontmatter).toStrictEqual({ title: "Unfinished" })
+    expect(result.diagnostics).toStrictEqual([
+      {
+        field: "draft",
+        kind: "invalid",
+        message:
+          'Frontmatter field "draft" is supported only for publication posts; this page is published.',
+      },
+    ])
+  })
+
+  it("accepts draft on a generated publication post", () => {
+    const result = validatePageFrontmatter({ draft: false, _ardoPost: {}, title: "Post" })
+
+    expect(result.diagnostics).toStrictEqual([])
+    expect(result.frontmatter).toMatchObject({ draft: false, title: "Post" })
+  })
+
   it("normalizes a single redirect source to the redirect list contract", () => {
     expect(validatePageFrontmatter({ redirectFrom: "/old-guide" }).frontmatter).toStrictEqual({
       redirectFrom: ["/old-guide"],
