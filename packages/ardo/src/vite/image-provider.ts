@@ -3,7 +3,6 @@ import path from "node:path"
 import type { Metadata } from "sharp"
 import type { ImageCropFamily, ImageProvider, PostImage } from "../images/types"
 import type { ImageInput, ImageAsset, ImagePlan } from "./image-pipeline"
-import { hasGpsMetadata } from "./image-metadata"
 import { readRaster, renderPlaceholder } from "./image-raster"
 
 type Source = ReturnType<ImageProvider["source"]>
@@ -13,6 +12,8 @@ export async function renderProviderImage(input: {
   source: Buffer
   metadata: Metadata
   file: string
+  /** The project-relative source path, when the original would publish its GPS location. */
+  gpsSource?: string
   width: number
   height: number
   plan?: ImagePlan
@@ -92,7 +93,7 @@ function originalSource(
   input: Parameters<typeof renderProviderImage>[0],
   provider: ImageProvider
 ): Source {
-  const { context, source, metadata, width, height } = input
+  const { context, source, metadata, width, height, gpsSource } = input
   const cache = sourceCache(context.assets, provider)
   const sha256 = createHash("sha256").update(source).digest("hex")
   const cached = cache.get(sha256)
@@ -124,7 +125,7 @@ function originalSource(
   context.assets.set(result.fileName, {
     fileName: result.fileName,
     source,
-    ...(hasGpsMetadata(metadata) ? { gpsSource: path.relative(context.root, input.file) } : {}),
+    ...(gpsSource == null ? {} : { gpsSource }),
   })
   const resolved = { fileName: result.fileName, url }
   cache.set(sha256, resolved)
