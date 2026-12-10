@@ -1,7 +1,10 @@
 /** Markdown building blocks for generated API pages. */
 
-/** Page URL of every documented declaration, by name. */
-export type Links = Map<string, string>
+/** Page URL of each documented name, as resolved from the page being rendered. */
+export type Links = { get: (name: string) => string | undefined }
+
+/** A documented name in type text: capitalized, and not a member, property key, or string. */
+export const TYPE_NAME = /(?<![\w$."'`])[A-Z][\w$]*/gu
 
 /** Name, type, required and description rows; drops the description column when every cell is empty. */
 export function memberTable(rows: string[][]): string[] {
@@ -44,7 +47,7 @@ export function typeCode(type: string, links: Links): string {
   const segments: string[] = []
   let last = 0
   let linked = false
-  for (const match of text.matchAll(/(?<![\w$."'`])[A-Z][\w$]*/gu)) {
+  for (const match of text.matchAll(TYPE_NAME)) {
     const url = links.get(match[0])
     if (url == null) continue
     segments.push(...codeSegment(text.slice(last, match.index)))

@@ -237,6 +237,8 @@ function useSearchOverlayFocus({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        // The search field handles its own Escape first: it closes the results, then clears.
+        if (event.defaultPrevented) return
         event.preventDefault()
         onClose()
         return

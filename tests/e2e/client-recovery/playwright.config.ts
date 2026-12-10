@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test"
 import path from "node:path"
 
 const root = path.resolve(import.meta.dirname, "../../..")
+const isCi = process.env.CI === "true"
 const sites = [
   { name: "custom", port: 4188, argument: "" },
   { name: "default", port: 4189, argument: "default-root" },
@@ -9,6 +10,7 @@ const sites = [
 export default defineConfig({
   testDir: ".",
   fullyParallel: true,
+  forbidOnly: isCi,
   reporter: "list",
   use: { trace: "retain-on-failure" },
   projects: sites.map(({ name, port }) => ({

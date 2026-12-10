@@ -11,7 +11,7 @@ import { validateArdoOptionNames } from "../config/plugin-options"
 import { createAgentOutputs } from "./agent-outputs"
 import { addApiPlugin, apiOutputDirectories } from "./api-plugin"
 import { normalizeViteBaseForArdo } from "./base"
-import { createBuildOutputAssets } from "./build-outputs"
+import { createBuildOutputAssets, trailingSlashWarning } from "./build-outputs"
 import { ardoCodeBlockPlugin } from "./codeblock-plugin"
 import { createCollectionContentSources } from "./collections"
 import { createContentSourcePlugin } from "./content-sources-plugin"
@@ -32,11 +32,10 @@ import { normalizePath, resolveRoutesDir } from "./path-utils"
 import { createPublicationPlugin, type PublicationSite } from "./publication-plugin"
 import { readProjectMeta } from "./project-meta"
 import { defineProjectStateReader } from "./project-state"
-import { createRouteManifestOptions, scanRouteManifest } from "./route-manifest"
 import { ardoRoutesPlugin, checkRoutesOption } from "./routes-plugin"
 import { createStaticSitePlugin } from "./static-site-plugin"
 import { resolveVersionedMainBase, resolveVersionedPreviewBase } from "./versioning"
-import { loadVirtualModule, resolveVirtualModuleId } from "./virtual-modules"
+import { createVirtualModuleHooks, readRouteManifest, type RouteScan } from "./virtual-modules"
 import { configureVirtualModuleInvalidation } from "./virtual-module-invalidation"
 import { createVanillaExtractPlugins } from "./vanilla-extract-plugin"
 import { createViteDefaults } from "./vite-defaults"
@@ -54,6 +53,7 @@ type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession" | "p
   referenceDirs: string[]
   resolvedConfig?: ResolvedConfig
   routesDir: string
+  routeScan?: RouteScan
 }
 
 type MainPluginOptions = {
@@ -198,12 +198,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
       })
       assertSourceRoot(state.resolvedConfig)
     },
-    resolveId(id) {
-      return resolveVirtualModuleId(id)
-    },
-    async load(id) {
-      return loadVirtualModule(id, state)
-    },
+    ...createVirtualModuleHooks(state),
     transform: {
       // Runs after Ferromark has compiled the route and declared its frontmatter.
       order: "post",
@@ -219,10 +214,12 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
 
       const resolvedConfig = state.resolvedConfig
       const manifest = await runArdoLifecyclePhase("metadata:scan", async () =>
-        scanRouteManifest(state.routesDir, createRouteManifestOptions(resolvedConfig))
+        readRouteManifest(state, resolvedConfig)
       )
       reportLocalizedRouteDiagnostics(this, manifest, resolvedConfig)
       reportFrontmatterDiagnostics(this, manifest, resolvedConfig)
+      const trailingSlash = trailingSlashWarning(resolvedConfig)
+      if (trailingSlash != null) this.warn(trailingSlash)
       await runArdoLifecyclePhase("outputs:emit", () => {
         const agent = createAgentOutputs(manifest, resolvedConfig)
         if (agent.warnings.length > 0) {

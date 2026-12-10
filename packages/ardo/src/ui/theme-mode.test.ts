@@ -94,3 +94,76 @@ describe("getArdoThemeBootstrapScript", () => {
     expect(script).toContain("localStorage.removeItem")
   })
 })
+
+describe("theme bootstrap on a page without a toggle", () => {
+  const scheme = { dark: false, listeners: new Set<() => void>() }
+  const root = document.documentElement
+  const storageListeners: EventListener[] = []
+
+  /** Run the inline head script as a page would, and keep its storage listeners to remove them. */
+  function runBootstrap(preference?: "auto" | "light") {
+    scheme.dark = false
+    scheme.listeners.clear()
+    root.className = ""
+    vi.stubGlobal("matchMedia", () => ({
+      addEventListener: (_type: string, listener: () => void) => scheme.listeners.add(listener),
+      get matches() {
+        return scheme.dark
+      },
+    }))
+    const addEventListener = globalThis.addEventListener.bind(globalThis)
+    vi.spyOn(globalThis, "addEventListener").mockImplementation(
+      (type: string, listener: EventListenerOrEventListenerObject) => {
+        if (typeof listener === "function") storageListeners.push(listener)
+        addEventListener(type, listener)
+      }
+    )
+    // eslint-disable-next-line typescript/no-implied-eval, no-new-func
+    new Function(getArdoThemeBootstrapScript(preference))()
+  }
+
+  function changeSystemScheme(dark: boolean) {
+    scheme.dark = dark
+    for (const listener of scheme.listeners) listener()
+  }
+
+  afterEach(() => {
+    for (const listener of storageListeners.splice(0)) {
+      globalThis.removeEventListener("storage", listener)
+    }
+    vi.unstubAllGlobals()
+    root.className = ""
+    delete root.dataset.ardoTheme
+  })
+
+  it("follows system color-scheme changes in system mode", () => {
+    runBootstrap()
+    expect(root.classList.contains("light")).toBe(true)
+
+    changeSystemScheme(true)
+    expect(root.classList.contains("dark")).toBe(true)
+    expect(root.classList.contains("light")).toBe(false)
+  })
+
+  it("keeps a stored or configured theme when the system scheme changes", () => {
+    localStorage.setItem(ARDO_THEME_STORAGE_KEY, "light")
+    runBootstrap()
+    changeSystemScheme(true)
+    expect(root.classList.contains("light")).toBe(true)
+
+    runBootstrap("light")
+    changeSystemScheme(true)
+    expect(root.classList.contains("light")).toBe(true)
+  })
+
+  it("follows a theme chosen in another tab", () => {
+    runBootstrap()
+    localStorage.setItem(ARDO_THEME_STORAGE_KEY, "dark")
+    globalThis.dispatchEvent(new StorageEvent("storage", { key: ARDO_THEME_STORAGE_KEY }))
+    expect(root.classList.contains("dark")).toBe(true)
+
+    localStorage.clear()
+    globalThis.dispatchEvent(new StorageEvent("storage", { key: null }))
+    expect(root.classList.contains("light")).toBe(true)
+  })
+})

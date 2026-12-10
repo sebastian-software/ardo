@@ -11,6 +11,12 @@ type SearchDoc = {
 }
 
 const searchIndexes = new Map<string, Promise<MiniSearch<SearchDoc>>>()
+const loadedSearchIndexes = new Map<string, MiniSearch<SearchDoc>>()
+
+/** The index for `locale` once it has loaded, so a query can run without waiting a tick. */
+export function getLoadedSearchIndex(locale = ""): MiniSearch<SearchDoc> | undefined {
+  return loadedSearchIndexes.get(locale)
+}
 
 /** Load search on demand, allowing another attempt after a failed request. */
 export function loadSearchIndex(locale = ""): Promise<MiniSearch<SearchDoc>> {
@@ -27,6 +33,7 @@ export function loadSearchIndex(locale = ""): Promise<MiniSearch<SearchDoc>> {
         searchOptions: { boost: { title: 2 }, fuzzy: 0.2, prefix: true },
       })
       index.addAll(docs)
+      loadedSearchIndexes.set(locale, index)
       return index
     })
     .catch((error: unknown) => {

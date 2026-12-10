@@ -13,10 +13,11 @@ import {
   isComposingKeyEvent,
 } from "./search-a11y"
 import { useGlobalSearchShortcut, useOutsideClick, useSearchShortcutModifier } from "./search-hooks"
-import { loadSearchIndex } from "./search-index"
+import { getLoadedSearchIndex, loadSearchIndex } from "./search-index"
 import { consumeSearchRecoveryQuery, reloadSearch } from "./search-recovery"
 import * as styles from "./Search.css"
 import { SearchPopover } from "./SearchPopover"
+import { normalizeSearchResults } from "./search-result-text"
 import { type SearchMatch, SearchResults } from "./SearchResults"
 
 export type ArdoSearchProps = {
@@ -31,26 +32,7 @@ export type ArdoSearchProps = {
   shortcut?: boolean
 }
 
-function normalizeResults(
-  rawResults: Array<Record<string, unknown>>,
-  sectionLabel: (section: string) => string
-): SearchMatch[] {
-  return rawResults.flatMap((result): SearchMatch[] => {
-    const resultPath = typeof result.path === "string" ? result.path : undefined
-    const title = typeof result.title === "string" ? result.title : undefined
-    if (resultPath === undefined || title === undefined) return []
-    return [
-      {
-        id: String(result.id),
-        title,
-        path: resultPath,
-        pageTitle: typeof result.pageTitle === "string" ? result.pageTitle : undefined,
-        excerpt: typeof result.excerpt === "string" ? result.excerpt : undefined,
-        section: typeof result.section === "string" ? sectionLabel(result.section) : undefined,
-      },
-    ]
-  })
-}
+type SearchIndex = Awaited<ReturnType<typeof loadSearchIndex>>
 
 function useSearch(locale: string) {
   const sectionLabel = useArdoLabels().search.sectionLabel
@@ -61,34 +43,49 @@ function useSearch(locale: string) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [status, setStatus] = useState<"loading" | "ready" | "error">("ready")
 
+  const showResults = useCallback(
+    (index: SearchIndex, searchQuery: string) => {
+      setResults(normalizeSearchResults(index.search(searchQuery).slice(0, 10), sectionLabel))
+      setStatus("ready")
+    },
+    [sectionLabel]
+  )
+
   const search = useCallback(
     (searchQuery: string) => {
       setQuery(searchQuery)
       const request = ++latestRequest.current
-      setResults([])
       setSelectedIndex(0)
       if (!searchQuery.trim()) {
+        setResults([])
         setIsOpen(false)
         setStatus("ready")
         return
       }
-      setStatus("loading")
       setIsOpen(true)
+      // A loaded index answers in the same render, so typing never flashes an empty popup.
+      const loaded = getLoadedSearchIndex(locale)
+      if (loaded != null) {
+        showResults(loaded, searchQuery)
+        return
+      }
+      // Only the first load waits. Earlier results stay visible until the new ones arrive.
+      setStatus("loading")
       void loadSearchIndex(locale)
         .then((index) => {
-          if (latestRequest.current !== request) return
-          setResults(normalizeResults(index.search(searchQuery).slice(0, 10), sectionLabel))
-          setStatus("ready")
+          if (latestRequest.current === request) showResults(index, searchQuery)
         })
         .catch(() => {
           if (latestRequest.current === request) setStatus("error")
         })
     },
-    [locale, sectionLabel]
+    [locale, showResults]
   )
 
   return { isOpen, setIsOpen, query, results, selectedIndex, setSelectedIndex, search, status }
 }
+
+type SearchState = ReturnType<typeof useSearch>
 
 function SearchInput({
   inputRef,
@@ -211,6 +208,49 @@ function useSearchRecovery(
   }, [inputRef, search])
 }
 
+function handleSearchKeyDown(
+  e: React.KeyboardEvent,
+  {
+    expanded,
+    resolveHref,
+    state,
+  }: { expanded: boolean; resolveHref: (to: string) => string; state: SearchState }
+) {
+  if (isComposingKeyEvent(e.nativeEvent)) return
+  const action = getSearchKeyboardAction({
+    key: e.key,
+    results: state.results,
+    selectedIndex: state.selectedIndex,
+  })
+
+  switch (action.type) {
+    case "select-index":
+      if (state.isOpen) {
+        e.preventDefault()
+        state.setSelectedIndex(action.index)
+      }
+      break
+    case "navigate":
+      e.preventDefault()
+      navigateTo(resolveHref(action.path))
+      state.setIsOpen(false)
+      break
+    // Escape closes the popup first, then clears the field. Focus stays in the input, and a
+    // handled Escape is marked so a surrounding overlay doesn't close as well.
+    case "close":
+      if (expanded) {
+        e.preventDefault()
+        state.setIsOpen(false)
+      } else if (state.query !== "") {
+        e.preventDefault()
+        state.search("")
+      }
+      break
+    case "none":
+      break
+  }
+}
+
 /**
  * A search field with live results from the site's search index. The header renders it; use it
  * directly in a custom header.
@@ -240,32 +280,7 @@ export function ArdoSearch({ placeholder, autoFocus = false, shortcut = true }: 
   })
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (isComposingKeyEvent(e.nativeEvent)) return
-    const action = getSearchKeyboardAction({
-      key: e.key,
-      results: state.results,
-      selectedIndex: state.selectedIndex,
-    })
-
-    switch (action.type) {
-      case "select-index":
-        if (state.isOpen) {
-          e.preventDefault()
-          state.setSelectedIndex(action.index)
-        }
-        break
-      case "navigate":
-        e.preventDefault()
-        navigateTo(resolveHref(action.path))
-        state.setIsOpen(false)
-        break
-      case "close":
-        state.setIsOpen(false)
-        inputRef.current?.blur()
-        break
-      case "none":
-        break
-    }
+    handleSearchKeyDown(e, { expanded, resolveHref, state })
   }
 
   return (

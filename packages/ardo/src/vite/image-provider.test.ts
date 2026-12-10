@@ -28,6 +28,11 @@ async function input() {
     image: { src: "./photo.png", alt: "A scene" },
   }
 }
+async function frame(background: string) {
+  return sharp({ create: { width: 8, height: 8, channels: 3, background } })
+    .png()
+    .toBuffer()
+}
 function provider() {
   return {
     source: vi.fn(({ sha256, extension }: { sha256: string; extension: string }) => ({
@@ -278,6 +283,20 @@ describe("GPS metadata in originals", () => {
     expect([...context.assets.values()].map((asset) => asset.gpsSource)).toStrictEqual([
       undefined,
       "located.jpg",
+    ])
+  })
+  it("marks an animated original, which is published unchanged without a provider", async () => {
+    const context = await input()
+    const animated = await sharp([await frame("red"), await frame("blue")], {
+      join: { animated: true },
+    })
+      .webp()
+      .withExif({ IFD3: { GPSLatitudeRef: "N", GPSLatitude: "48/1 8/1 0/1" } })
+      .toBuffer()
+    await fs.writeFile(path.join(context.root, "located.webp"), animated)
+    await preparePostImage({ ...context, image: { src: "./located.webp", alt: "A place" } })
+    expect([...context.assets.values()]).toMatchObject([
+      { source: animated, gpsSource: "located.webp" },
     ])
   })
 })

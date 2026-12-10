@@ -170,6 +170,37 @@ describe("prerendered asset directory", () => {
     expect(readFileSync(path.join(directory, "v6/static/js/client.js"), "utf8")).toBe("client")
     expect(existsSync(path.join(directory, "static/js"))).toBe(false)
   })
+
+  it("keeps prepared images at the deployment root, where their URLs point", async () => {
+    directory = mkdtempSync(path.join(os.tmpdir(), "ardo-prerender-assets-"))
+    mkdirSync(path.join(directory, ".vite"))
+    mkdirSync(path.join(directory, "assets/posts"), { recursive: true })
+    writeFileSync(path.join(directory, "assets/client.js"), "client")
+    writeFileSync(path.join(directory, "assets/posts/abc.avif"), "image")
+    writeFileSync(
+      path.join(directory, ".vite/manifest.json"),
+      JSON.stringify({ "entry-client": { file: "assets/client.js", isEntry: true } })
+    )
+    const serverEntry = path.join(directory, "server.mjs")
+    writeFileSync(
+      serverEntry,
+      `export function getStaticPaths() { return [] }
+      export async function renderPage() { return { html: "", status: 404 } }`
+    )
+
+    await prerenderSite({
+      base: "/project/v6/",
+      deploymentBase: "/project/",
+      clientDir: directory,
+      logger: createLogger("silent"),
+      rootAssets: ["assets/posts/abc.avif", "images/provider.png"],
+      serverEntry,
+    })
+
+    expect(readFileSync(path.join(directory, "v6/assets/client.js"), "utf8")).toBe("client")
+    expect(readFileSync(path.join(directory, "assets/posts/abc.avif"), "utf8")).toBe("image")
+    expect(existsSync(path.join(directory, "v6/assets/posts"))).toBe(false)
+  })
 })
 
 describe("prerender response status", () => {

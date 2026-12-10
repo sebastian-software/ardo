@@ -7,7 +7,13 @@ import type { NativeMarkdownFormat } from "../markdown/native-metadata"
 
 import { countFallbacks } from "../markdown/ferriki"
 import { buildCacheKey, getBuildCache } from "./build-cache"
-import { type PrepareRouteImages, compileMdxRouteModuleWithCode } from "./mdx-compile"
+import {
+  type MdxRouteInput,
+  type PrepareRouteImages,
+  type PreparedMdxRoute,
+  compileMdxRouteModuleWithCode,
+  prepareMdxRouteWithImages,
+} from "./mdx-compile"
 import type { PublicationPostBinding } from "./publication-routes"
 
 type CompileInput = {
@@ -27,6 +33,7 @@ export type RouteContext = {
   pageMarkdownPath?: string
   publicationPost?: PublicationPostBinding
   prepareImages?: PrepareRouteImages
+  /** The image files this route reads, filled while it compiles. */
   imageDependencies?: Set<string>
 }
 
@@ -65,17 +72,21 @@ export function createMdxPlugin(
 
       const sourceName = id.split("?", 1)[0] ?? id
       const context = route?.(sourceName)
-      const compiled = await compileRouteModuleCached(configKey, cacheRoot, {
-        prepareImages: context?.prepareImages,
-        format,
-        markdownConfig,
-        pageMarkdownPath: context?.pageMarkdownPath,
-        publicationPost: context?.publicationPost,
-        source,
-        sourceName,
-      })
-      for (const dependency of context?.imageDependencies ?? []) this.addWatchFile(dependency)
-      return { code: compiled.code, map: compiled.map }
+      try {
+        const compiled = await compileRouteModuleCached(configKey, cacheRoot, {
+          prepareImages: context?.prepareImages,
+          format,
+          markdownConfig,
+          pageMarkdownPath: context?.pageMarkdownPath,
+          publicationPost: context?.publicationPost,
+          source,
+          sourceName,
+        })
+        return { code: compiled.code, map: compiled.map }
+      } finally {
+        // Also after a failed image, so that fixing the file compiles this route again.
+        for (const dependency of context?.imageDependencies ?? []) this.addWatchFile(dependency)
+      }
     },
   }
 }
@@ -85,7 +96,12 @@ async function compileRouteModuleCached(
   cacheRoot: string | undefined,
   input: CompileInput
 ): Promise<CompiledRouteModule> {
-  if (input.prepareImages != null) return compileRouteModule(input)
+  let prepared: PreparedMdxRoute | undefined
+  if (input.prepareImages != null) {
+    // Preparing a local image adds an asset to this build, so only a route without one is cached.
+    prepared = await prepareMdxRouteWithImages(toMdxRouteInput(input))
+    if (Object.keys(prepared.images ?? {}).length > 0) return compileRouteModule(input, prepared)
+  }
   // The Markdown file URL depends on site settings, not only on the source, so it is part of the key.
   const key = [
     configKey,
@@ -93,11 +109,12 @@ async function compileRouteModuleCached(
     input.sourceName,
     input.pageMarkdownPath ?? "",
     JSON.stringify(input.publicationPost ?? null),
+    input.prepareImages == null ? "" : "images",
   ].join("\0")
   const cached = compiledRoutes.get(key)
   if (cached?.source === input.source) return cached.result
 
-  const result = compileRouteModulePersisted(key, cacheRoot, input)
+  const result = compileRouteModulePersisted(key, cacheRoot, { input, prepared })
   compiledRoutes.set(key, { result, source: input.source })
   try {
     return await result
@@ -111,40 +128,24 @@ async function compileRouteModuleCached(
 async function compileRouteModulePersisted(
   key: string,
   cacheRoot: string | undefined,
-  input: CompileInput
+  { input, prepared }: { input: CompileInput; prepared: PreparedMdxRoute | undefined }
 ): Promise<CompiledRouteModule> {
   const cache = cacheRoot == null ? undefined : getBuildCache(cacheRoot)
   const entry = buildCacheKey("compiled-route", "markdown-html-policy-v1", key, input.source)
   const cached = cache?.read<CompiledRouteModule>("compiled-route", entry)
   if (cached != null) return cached
   const fallbacks = countFallbacks()
-  const compiled = await compileRouteModule(input)
+  const compiled = await compileRouteModule(input, prepared)
   // A fallback may be transient, like a failed download; a failed diagram warns on every build.
   if (countFallbacks() === fallbacks) cache?.write("compiled-route", entry, compiled)
   return compiled
 }
 
-async function compileRouteModule({
-  prepareImages,
-  format,
-  markdownConfig,
-  pageMarkdownPath,
-  publicationPost,
-  source,
-  sourceName,
-}: CompileInput) {
-  const module = await compileMdxRouteModuleWithCode({
-    format,
-    id: sourceName,
-    prepareImages,
-    markdownConfig,
-    pageMarkdownPath,
-    publicationPost,
-    source,
-  })
+async function compileRouteModule(input: CompileInput, prepared?: PreparedMdxRoute) {
+  const module = await compileMdxRouteModuleWithCode(toMdxRouteInput(input), prepared)
   const transformed = await transformWithOxc(
     module.code,
-    sourceName,
+    input.sourceName,
     {
       jsx: { runtime: "automatic" },
       lang: "jsx",
@@ -154,6 +155,10 @@ async function compileRouteModule({
     module.map
   )
   return { code: transformed.code, map: transformed.map ?? module.map }
+}
+
+function toMdxRouteInput({ sourceName, ...input }: CompileInput): MdxRouteInput {
+  return { ...input, id: sourceName }
 }
 
 function getMarkdownFormat(id: string): NativeMarkdownFormat | undefined {

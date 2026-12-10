@@ -78,7 +78,7 @@ function warnAboutGpsOriginals(assets: Map<string, ImageAsset>, warned: Set<stri
     if (gpsSource == null || warned.has(gpsSource)) continue
     warned.add(gpsSource)
     console.warn(
-      `[ardo] Image ${gpsSource} contains GPS metadata, and image providers publish the original unchanged. Strip the metadata before committing to keep the location private.`
+      `[ardo] Image ${gpsSource} contains GPS metadata, and Ardo publishes this original unchanged. Strip the metadata before committing to keep the location private.`
     )
   }
 }

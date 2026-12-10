@@ -144,4 +144,67 @@ describe("expanded declaration members", () => {
       { name: "value", readonly: true },
     ])
   })
+
+  it("renders member modifiers, interface accessors, receivers, and computed keys", async () => {
+    const entry = await declaration(
+      [
+        "export declare abstract class Store<T> {",
+        "  /** Creates a store. */",
+        "  static create(): Store<unknown>;",
+        "  /** Adds an item. */",
+        "  create(item: T): void;",
+        "  abstract flush(): void;",
+        "  abstract readonly size: number;",
+        "  close?(): void;",
+        "  [Symbol.iterator](): Iterator<T>;",
+        "}",
+        "export interface Settings {",
+        "  /** The color theme. */",
+        "  get theme(): string;",
+        "  set theme(value: string);",
+        "  get version(): number;",
+        "  reset?(): void;",
+        "  [Symbol.toStringTag]: string;",
+        "}",
+        "/** @param a - The value. */",
+        "export declare function withThis(this: Window, a: number): void;",
+      ].join("\n")
+    )
+    const result = await generateDeclarationDocs({ entryPoints: [entry] }, temporary)
+    const page = (file: string) => String(result.pages.find((item) => item.path === file)?.content)
+
+    const store = page("classes/store.md")
+    expect(store).toContain("## static create\n\nCreates a store.")
+    expect(store).toContain("static create(): Store<unknown>")
+    expect(store).toContain("## create\n\nAdds an item.")
+    expect(store).toContain("## abstract flush\n")
+    expect(store).toContain("abstract flush(): void")
+    expect(store).toContain("| ` size ` | ` number ` | Yes | Readonly. Abstract. |")
+    expect(store).toContain("## close?\n")
+    expect(store).toContain("close?(): void")
+    expect(store).toContain("## \\[Symbol.iterator\\]\n")
+    expect(store).toContain("[Symbol.iterator](): Iterator<T>")
+
+    const settings = result.items.find((item) => item.name === "Settings")
+    expect(settings?.properties).toMatchObject([
+      {
+        name: "theme",
+        kind: "property",
+        type: "string",
+        readonly: false,
+        comment: { description: "The color theme." },
+      },
+      { name: "version", kind: "property", type: "number", readonly: true },
+      { name: "reset", kind: "method", optional: true, signatures: [{ text: "reset?(): void" }] },
+      { name: "[Symbol.toStringTag]", kind: "property", type: "string" },
+    ])
+    expect(page("interfaces/settings.md")).not.toContain("theme(")
+
+    const withThis = result.items.find((item) => item.name === "withThis")
+    expect(withThis?.signatures[0].text).toBe("withThis(this: Window, a: number): void")
+    expect(withThis?.signatures[0].parameters.map((parameter) => parameter.name)).toStrictEqual([
+      "a",
+    ])
+    expect(page("functions/withthis.md")).not.toContain("` this `")
+  })
 })

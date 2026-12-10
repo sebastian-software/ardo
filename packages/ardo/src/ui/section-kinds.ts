@@ -1,3 +1,5 @@
+import { formatTitleFromName } from "../shared/title-case"
+
 // =============================================================================
 // Section Catalog
 // =============================================================================
@@ -150,15 +152,11 @@ export function resolveSectionKind(sectionId: string): ArdoSectionKindMatch | un
 
 /** Label for a section folder: the catalog label, or the folder name in title case. */
 export function resolveSectionLabel(sectionId: string): string {
-  return resolveSectionKind(sectionId)?.label ?? formatSectionTitle(sectionId)
+  return resolveSectionKind(sectionId)?.label ?? formatTitleFromName(sectionId)
 }
 
 function normalizeSectionId(sectionId: string): string {
   return sectionId.trim().toLowerCase().replaceAll("_", "-")
-}
-
-function formatSectionTitle(sectionId: string): string {
-  return sectionId.replaceAll(/[_-]/g, " ").replaceAll(/\b\w/g, (char) => char.toUpperCase())
 }
 
 /**

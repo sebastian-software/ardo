@@ -1,4 +1,11 @@
 import { describe, expect, it } from "vitest"
+
+import type {
+  ArdoPluginOptions,
+  CollectionsConfig,
+  ContentSourceMapping,
+  NativeApiDocsConfig,
+} from "./index"
 import { defineArdoConfig } from "./project"
 import { validateArdoOptionNames } from "./plugin-options"
 
@@ -16,6 +23,12 @@ function checkConfigTypes() {
     base: environment.command === "build" ? "/docs/" : "/",
   }))
   defineArdoConfig(Promise.resolve({ base: "/docs/" }))
+  // ardo/config exports the option types that defineArdoConfig accepts.
+  const api: NativeApiDocsConfig = { entryPoints: ["./src/index.ts"], tsconfig: "./tsconfig.json" }
+  const content: ContentSourceMapping[] = [{ from: "./adr", to: "decisions" }]
+  const collections: CollectionsConfig = { recipes: { from: "./recipes", to: "recipes" } }
+  const options: ArdoPluginOptions = { title: "Docs", api, content, collections }
+  defineArdoConfig(options)
 }
 void checkConfigTypes
 

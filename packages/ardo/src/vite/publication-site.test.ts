@@ -110,7 +110,7 @@ describe("publication route modules", () => {
     )
     // Ardo's defaults are what the module's meta receives, and what applies without it.
     expect(index).toContain(
-      '{"tagName":"link","rel":"canonical","href":"https://example.test/project/news/"}'
+      '{"tagName":"link","rel":"canonical","href":"https://example.test/project/news"}'
     )
     expect(index).toContain("<View publication={publication} />")
     expect(index).not.toContain("ArdoPostList")
@@ -253,6 +253,8 @@ describe("publication URLs and feeds", () => {
     expect(tag).toContain(
       '"rel":"canonical","href":"https://example.test/project/news/tags/design/"}'
     )
+    const index = routeAt(result.routes, "app/routes/news/index.tsx").content
+    expect(index).toContain('"rel":"canonical","href":"https://example.test/project/news/"}')
     const { code } = compilePost(
       routeAt(result.routes, "app/routes/news/first/index.md"),
       p.config,
@@ -277,6 +279,9 @@ describe("publication URLs and feeds", () => {
     expect(tag).toContain(
       '"rel":"canonical","href":"https://example.test/project/news/tags/design"}'
     )
+    // The index's default canonical matches its sitemap entry, as its tag archives' do.
+    const index = routeAt(result.routes, "app/routes/news/index.tsx").content
+    expect(index).toContain('"rel":"canonical","href":"https://example.test/project/news"}')
     const { code } = compilePost(
       routeAt(result.routes, "app/routes/news/first/index.md"),
       p.config,
