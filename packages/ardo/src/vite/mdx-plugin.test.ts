@@ -7,14 +7,18 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { createServer, type Plugin, type TransformResult, type ViteDevServer } from "vite"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import type { PostImage } from "../images/types"
 import { useMDXComponents } from "../mdx/provider"
 import { createMdxPlugin } from "./mdx-plugin"
 
 const packageRoot = path.resolve(import.meta.dirname, "../..")
 let tempDirectory: string
 let server: undefined | ViteDevServer
+/** Files the Ferromark plugin asked Vite to watch during the current test. */
+let watchedFiles: string[] = []
 
 beforeEach(async () => {
+  watchedFiles = []
   tempDirectory = await fs.mkdtemp(path.join(packageRoot, ".mdx-compiler-test-"))
   await writeHarnessModules()
   server = await createServer({
@@ -382,7 +386,84 @@ describe("compiled route cache", () => {
     expect(changed.code).not.toBe(first.code)
     expect(other.code).not.toBe(changed.code)
   })
+
+  it("caches a route without local images when images are configured", async () => {
+    vi.stubEnv("ARDO_CACHE", "true")
+    try {
+      const renders = countRenders()
+      const root = await fs.mkdtemp(path.join(tempDirectory, "images-root-"))
+      const entries = path.join(root, "node_modules/.cache/ardo/compiled-route")
+      const id = path.join(tempDirectory, "plain.md")
+      const prepareImages = vi.fn(async () => ({}))
+      const plugins = [0, 1].map(() => createMdxPlugin(undefined, () => ({ prepareImages })))
+      for (const plugin of plugins) await resolveConfig(plugin, root)
+
+      const first = await transformRoute(plugins[0]!, "# Plain\n\nNo pictures.", id)
+      const second = await transformRoute(plugins[1]!, "# Plain\n\nNo pictures.", id)
+
+      expect(prepareImages).toHaveBeenCalledTimes(2)
+      expect(renders()).toBe(1)
+      expect(second.code).toBe(first.code)
+      expect(await fs.readdir(entries)).toHaveLength(1)
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it("compiles a route with local images on every request and watches its images", async () => {
+    vi.stubEnv("ARDO_CACHE", "true")
+    try {
+      const renders = countRenders()
+      const root = await fs.mkdtemp(path.join(tempDirectory, "images-root-"))
+      const file = path.join(root, "photo.png")
+      const photo: PostImage = {
+        alt: "",
+        families: [],
+        preset: { fallback: "4:3", sizes: "100vw" },
+      }
+      const imageDependencies = new Set<string>()
+      const prepareImages = vi.fn(async () => {
+        imageDependencies.add(file)
+        return { "./photo.png": photo }
+      })
+      const plugin = createMdxPlugin(undefined, () => ({ imageDependencies, prepareImages }))
+      await resolveConfig(plugin, root)
+      const id = path.join(tempDirectory, "photo.md")
+
+      await transformRoute(plugin, "# Photo\n\n![](./photo.png)", id)
+      const second = await transformRoute(plugin, "# Photo\n\n![](./photo.png)", id)
+
+      expect(renders()).toBe(2)
+      expect(second.code).toContain("_ardoImages")
+      expect(watchedFiles).toStrictEqual([file, file])
+      expect(await fs.readdir(root)).toStrictEqual([])
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
 })
+
+/** Count how many prepared documents render a module, which parsing alone does not. */
+function countRenders(): () => number {
+  let renders = 0
+  const prepare = CodeCompiler.prototype.prepare
+  vi.spyOn(CodeCompiler.prototype, "prepare").mockImplementation(function (
+    this: CodeCompiler,
+    ...args: Parameters<CodeCompiler["prepare"]>
+  ) {
+    const prepared = Reflect.apply(prepare, this, args) as ReturnType<CodeCompiler["prepare"]>
+    // The prepared document is frozen, so a derived object counts its renders.
+    const counted: typeof prepared = Object.create(prepared)
+    Object.defineProperty(counted, "renderModule", {
+      value(...input: Parameters<typeof prepared.renderModule>) {
+        renders++
+        return prepared.renderModule(...input)
+      },
+    })
+    return counted
+  })
+  return () => renders
+}
 
 describe("persistent compiled route cache", () => {
   it("keeps highlighted routes and recompiles plain-text fallbacks", async () => {
@@ -460,7 +541,11 @@ async function transformRoute(
 ): Promise<{ code: string }> {
   const hook = typeof plugin.transform === "function" ? plugin.transform : plugin.transform?.handler
   if (hook == null) throw new Error("The Ferromark plugin has no transform hook.")
-  const result: unknown = await Reflect.apply(hook, {}, [source, id])
+  const result: unknown = await Reflect.apply(
+    hook,
+    { addWatchFile: (file: string) => watchedFiles.push(file) },
+    [source, id]
+  )
   if (!isTransformResult(result)) throw new Error("Expected compiled route code.")
   return result
 }
