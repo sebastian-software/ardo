@@ -6,7 +6,7 @@ import type { ResolvedConfig } from "../config/types"
 import { resolveRoutePublicPath } from "../shared/route-links"
 
 import { findArdoPackageRoot } from "./managed-runtime"
-import { getGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
+import { getGitFileTimestamps, readGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
 import { isPathInsideDirectory, normalizePath, resolveRoutesDir } from "./path-utils"
 import { type RouteInfo, scanRoutesSync } from "./routes-core"
 
@@ -62,10 +62,17 @@ export function ardoRoutesPlugin(
       return isVirtualId(id) ? RESOLVED[id] : undefined
     },
 
-    load(id) {
+    async load(id) {
       if (id === RESOLVED[VIRTUAL_ROUTES_ID]) {
-        const routes = scan.read(this.environment?.name, id)
-        return createRoutesModule({ root, routesDir, config: state?.resolvedConfig, routes })
+        const config = state?.resolvedConfig
+        return createRoutesModule({
+          root,
+          routesDir,
+          config,
+          routes: scan.read(this.environment?.name, id),
+          // Keys are relative to the routes directory, which a staged copy shares with its source.
+          timestamps: await readGitFileTimestamps(sourceHistoryDirectory(routesDir, config)),
+        })
       }
       if (id === RESOLVED[VIRTUAL_CLIENT_ROUTES_ID]) {
         return createClientRoutesModule({
@@ -116,14 +123,16 @@ export function createRoutesModule({
   routesDir,
   config,
   routes = scanRoutesSync({ dir: routesDir, rootDir: routesDir }),
+  // Keys are relative to the routes directory, which a staged copy shares with its source.
+  timestamps = getGitFileTimestamps(sourceHistoryDirectory(routesDir, config)),
 }: {
   root: string
   routesDir: string
   config?: ResolvedConfig
   routes?: readonly RouteInfo[]
+  /** Last commit times by path relative to the routes directory; read from Git when absent. */
+  timestamps?: ReadonlyMap<string, number>
 }) {
-  // Keys are relative to the routes directory, which a staged copy shares with its source.
-  const timestamps = getGitFileTimestamps(sourceHistoryDirectory(routesDir, config))
   const publicPaths = new Map<string, string>()
   const entries = sortRoutes(routes).map((route) => {
     const relativePath = normalizePath(path.relative(routesDir, route.filePath))

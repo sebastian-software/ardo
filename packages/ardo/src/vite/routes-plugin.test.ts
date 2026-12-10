@@ -38,7 +38,7 @@ function call<T>(hook: unknown, ...args: unknown[]): T {
 /** Load a virtual module from the plugin as the named Vite environment does. */
 function load(plugin: ReturnType<typeof ardoRoutesPlugin>, id: string, environment = "client") {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  const hook = plugin.load as (this: unknown, id: string) => string
+  const hook = plugin.load as (this: unknown, id: string) => Promise<string>
   return hook.call({ environment: { name: environment } }, `\0${id}`)
 }
 
@@ -112,7 +112,7 @@ describe("client route modules", () => {
     for (const id of ["virtual:ardo/client-routes", "virtual:ardo/page-loaders"]) {
       const resolved = call<string>(plugin.resolveId, id)
       expect(resolved).toBe(`\0${id}`)
-      expect(call(plugin.load, resolved)).toContain("/guide/intro")
+      expect(await call(plugin.load, resolved)).toContain("/guide/intro")
     }
   })
 
@@ -134,7 +134,7 @@ describe("the shared route scan", () => {
 
   it("builds all route modules from one scan, so they list the same routes", async () => {
     const plugin = createPlugin()
-    expect(load(plugin, "virtual:ardo/routes", "ssr")).toContain("/guide/intro")
+    expect(await load(plugin, "virtual:ardo/routes", "ssr")).toContain("/guide/intro")
     // A file that appears between loads, without an invalidation, reaches no module.
     await fs.writeFile(path.join(routesDir, "guide/late.mdx"), "# Late")
     const loads: Array<[string, string]> = [
@@ -143,7 +143,7 @@ describe("the shared route scan", () => {
       ["ssr", "virtual:ardo/page-loaders"],
     ]
     for (const [environment, id] of loads) {
-      const source = load(plugin, id, environment)
+      const source = await load(plugin, id, environment)
       expect(source, `${environment} ${id}`).toContain("guide/intro")
       expect(source, `${environment} ${id}`).not.toContain("guide/late")
     }
@@ -151,23 +151,23 @@ describe("the shared route scan", () => {
 
   it("rescans when an environment loads a route module again after the graph invalidated it", async () => {
     const plugin = createPlugin()
-    expect(load(plugin, "virtual:ardo/client-routes")).not.toContain("/guide/late")
+    expect(await load(plugin, "virtual:ardo/client-routes")).not.toContain("/guide/late")
     // Other Ardo plugins regenerate route files and invalidate every Ardo virtual module.
     await fs.writeFile(path.join(routesDir, "guide/late.mdx"), "# Late")
-    expect(load(plugin, "virtual:ardo/client-routes")).toContain("/guide/late")
-    expect(load(plugin, "virtual:ardo/routes", "ssr")).toContain("/guide/late")
-    expect(load(plugin, "virtual:ardo/page-loaders")).toContain("guide/late.mdx")
+    expect(await load(plugin, "virtual:ardo/client-routes")).toContain("/guide/late")
+    expect(await load(plugin, "virtual:ardo/routes", "ssr")).toContain("/guide/late")
+    expect(await load(plugin, "virtual:ardo/page-loaders")).toContain("guide/late.mdx")
   })
 
   it("scans the routes directory of the latest resolved config", async () => {
     const plugin = createPlugin()
-    expect(load(plugin, "virtual:ardo/client-routes")).toContain("/guide/intro")
+    expect(await load(plugin, "virtual:ardo/client-routes")).toContain("/guide/intro")
     const other = await fs.mkdtemp(path.join(os.tmpdir(), "ardo-routes-plugin-other-"))
     try {
       await fs.mkdir(path.join(other, "app/routes"), { recursive: true })
       await fs.writeFile(path.join(other, "app/routes/about.mdx"), "# About")
       call(plugin.configResolved, { root: other })
-      const source = load(plugin, "virtual:ardo/routes", "ssr")
+      const source = await load(plugin, "virtual:ardo/routes", "ssr")
       expect(source).toContain('"/about"')
       expect(source).not.toContain("/guide/intro")
     } finally {
@@ -232,7 +232,7 @@ describe("route changes in development", () => {
 
   it("starts a new shared route scan when the routes are invalidated", async () => {
     const { plugin, watcher } = attachServer()
-    expect(load(plugin, "virtual:ardo/routes", "ssr")).not.toContain("/guide/new")
+    expect(await load(plugin, "virtual:ardo/routes", "ssr")).not.toContain("/guide/new")
     const added = path.join(routesDir, "guide/new.mdx")
     await fs.writeFile(added, "# New")
     watcher.emit("add", added)
@@ -242,7 +242,7 @@ describe("route changes in development", () => {
       "virtual:ardo/client-routes",
       "virtual:ardo/routes",
     ])
-      expect({ id, source: load(plugin, id, "ssr") }).toStrictEqual({
+      expect({ id, source: await load(plugin, id, "ssr") }).toStrictEqual({
         id,
         source: expect.stringContaining("guide/new"),
       })
