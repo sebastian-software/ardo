@@ -124,7 +124,7 @@ defineArdoConfig({
 - **Type:** `string`
 - **Default:** `""`
 
-Absolute public URL for the site. Ardo uses it to generate canonical URLs, `og:url`, and absolute social image URLs for Markdown routes.
+The origin the site is served from, such as `https://example.com`. Ardo uses it to generate canonical URLs, `og:url`, absolute social image URLs, the sitemap, llms.txt links, and feed URLs. It must not contain a path, query, or hash; Ardo rejects a value such as `https://user.github.io/repo`.
 
 ```ts
 defineArdoConfig({
@@ -133,14 +133,14 @@ defineArdoConfig({
 })
 ```
 
-If your docs are served from a subpath, configure `base` separately. Ardo combines `siteUrl`, `base`, and the route path for generated canonical URLs.
+If your docs are served from a subpath, put the subpath in `base`, for example `siteUrl: "https://user.github.io"` with `base: "/repo/"`. Ardo combines `siteUrl`, `base`, and the route path for every generated absolute URL, and percent-encodes the path the same way in all of them.
 
 ### metadata
 
 - **Type:** `{ image?: string; ogType?: string; twitterCard?: "summary_large_image" | "summary"; twitterSite?: string }`
 - **Default:** `{}`
 
-Site-level defaults for generated Markdown metadata. Page frontmatter can override these values per route.
+Site-level defaults for generated Markdown metadata. Page frontmatter can override these values per route. A root-relative `image` such as `/social.png` names a file in `public/` and is served under `base`, so with `base: "/docs/"` it becomes `https://example.com/docs/social.png`.
 
 ```ts
 defineArdoConfig({

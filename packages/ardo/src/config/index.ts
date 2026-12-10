@@ -38,6 +38,7 @@ import { validateImagesConfig } from "./images"
 
 import { resolveBuildMetadata, validateBuildMetadataConfig } from "./build-time"
 import { resolveI18nConfig } from "./i18n"
+import { isSiteOrigin } from "./site-url"
 import { validateNavigationConfig } from "./navigation"
 import { validateOpenApiConfig } from "./openapi"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
@@ -187,8 +188,12 @@ function validateBaseAndSiteUrl(config: ArdoConfig, errors: string[]): void {
   validateImagesConfig(config.images)
   if (config.base !== undefined && !isValidBasePath(config.base))
     errors.push('base must start and end with "/" (for example "/docs/").')
-  if (config.siteUrl !== undefined && config.siteUrl !== "" && !isValidUrl(config.siteUrl))
-    errors.push("siteUrl must be an absolute URL.")
+  if (config.siteUrl === undefined || config.siteUrl === "") return
+  if (!isValidUrl(config.siteUrl)) errors.push("siteUrl must be an absolute URL.")
+  else if (!isSiteOrigin(config.siteUrl))
+    errors.push(
+      `siteUrl must be an origin such as "https://example.com", without a path, query, or hash (got "${config.siteUrl}"); put a subpath in base.`
+    )
 }
 
 function validateI18nConfig(config: ArdoConfig, errors: string[]): void {

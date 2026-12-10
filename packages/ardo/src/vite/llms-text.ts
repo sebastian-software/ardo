@@ -1,4 +1,5 @@
 import type { LlmsConfig, ResolvedConfig } from "../config/types"
+import { absoluteSiteUrl } from "../config/site-url"
 
 import { getCurrentVersion } from "../config/versioning"
 import { spellPagePath } from "../runtime/trailing-slash"
@@ -43,7 +44,7 @@ export function generateLlmsTxt(
   // With per-page files, each link names the page's Markdown instead of its HTML route.
   const linkUrl = (entry: RouteManifestEntry) =>
     llmsConfig.pages
-      ? toAbsolutePublicUrl(toPageMarkdownPath(entry.publicPath), config)
+      ? absoluteSiteUrl(toPageMarkdownPath(entry.publicPath), config.siteUrl)
       : toAbsolutePageUrl(entry.publicPath, config)
 
   appendDocsSections(lines, links, linkUrl)
@@ -324,26 +325,16 @@ function findLastRouteSegment(routePath: string): string {
 }
 
 function toAbsoluteUrl(routePath: string, config: ResolvedConfig) {
-  const basePath = buildPublicPath({ basePath: config.deploymentBase, routePath })
-  if (config.siteUrl === "") {
-    return basePath
-  }
-
-  return `${config.siteUrl.replace(/\/$/u, "")}${basePath}`
+  return absoluteSiteUrl(
+    buildPublicPath({ basePath: config.deploymentBase, routePath }),
+    config.siteUrl
+  )
 }
 
 /** The page's HTML URL, spelled by the site's `trailingSlash` setting like the sitemap. */
 function toAbsolutePageUrl(publicPath: string, config: ResolvedConfig) {
-  return toAbsolutePublicUrl(
+  return absoluteSiteUrl(
     spellPagePath(publicPath, config.trailingSlash, config.deploymentBase),
-    config
+    config.siteUrl
   )
-}
-
-function toAbsolutePublicUrl(publicPath: string, config: ResolvedConfig) {
-  if (config.siteUrl === "") {
-    return publicPath
-  }
-
-  return `${config.siteUrl.replace(/\/$/u, "")}${publicPath}`
 }

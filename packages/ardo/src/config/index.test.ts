@@ -271,6 +271,24 @@ describe("resolveConfig", () => {
     )
   })
 
+  it.each([
+    "https://user.github.io/repo",
+    "https://example.com/docs/",
+    "https://x/?a",
+    "https://x/#a",
+  ])("rejects a site URL that is not an origin: %s", (siteUrl) => {
+    expect(() => resolveConfig({ title: "Test", siteUrl }, "/project")).toThrow(
+      "siteUrl must be an origin"
+    )
+  })
+
+  it.each(["https://example.com", "https://example.com/", "http://localhost:4173"])(
+    "accepts an origin as site URL: %s",
+    (siteUrl) => {
+      expect(resolveConfig({ title: "Test", siteUrl }, "/project").siteUrl).toBe(siteUrl)
+    }
+  )
+
   it.each(["/kit", ["kit"], ["/kit?preview"], ["/kit#section"], [12]])(
     "rejects invalid sitemap exclusion prefixes: %j",
     (exclude) => {

@@ -112,7 +112,7 @@ twitterTitle: Start building with Ardo
 - `canonical` overrides the generated canonical URL and `og:url`.
 - `ogTitle`, `ogDescription`, `ogImage`, and `ogType` control Open Graph tags.
 - `twitterTitle`, `twitterDescription`, `twitterImage`, and `twitterCard` control Twitter Card tags.
-- Relative canonical and image values are made absolute with `siteUrl`; without `siteUrl`, relative URL tags are omitted.
+- Relative canonical and image values are made absolute with `siteUrl` and served under `base`: with `base: "/docs/"`, `ogImage: /social.png` becomes `https://example.com/docs/social.png`. A value that already starts with the base keeps it once. Without `siteUrl`, relative URL tags are omitted.
 - A [publication post](./publications#share-images) uses its cover image when `ogImage` is not set, and its `ogImage` can name a file beside the post, such as `./social.png`.
 
 ### layout

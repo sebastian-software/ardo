@@ -150,7 +150,10 @@ export type ArdoConfig = {
   titleSeparator?: string
   /** Base URL path */
   base?: string
-  /** Absolute site URL used for canonical and social metadata URLs */
+  /**
+   * Origin of the site, such as `https://example.com`, used for canonical, social, sitemap,
+   * llms.txt, and feed URLs. A path, query, or hash is rejected; put a subpath in `base`.
+   */
   siteUrl?: string
   /** Content source directory (default: 'content') */
   srcDir?: string

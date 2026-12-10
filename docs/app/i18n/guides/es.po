@@ -1852,13 +1852,14 @@ msgstr "aprox. 10.5 s"
 msgid "about 5.6 s"
 msgstr "aprox. 5.6 s"
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Absolute public URL for the site. Ardo uses it to generate canonical URLs, "
-"<0/>, and absolute social image URLs for Markdown routes."
-msgstr ""
-"URL pública absoluta del sitio. Ardo la usa para generar URL canónicas, <0/>"
-" y URL absolutas de imágenes sociales en las rutas Markdown."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Absolute public URL for the site. Ardo uses it to generate canonical URLs, "
+#~ "<0/>, and absolute social image URLs for Markdown routes."
+#~ msgstr ""
+#~ "URL pública absoluta del sitio. Ardo la usa para generar URL canónicas, <0/>"
+#~ " y URL absolutas de imágenes sociales en las rutas Markdown."
 
 #: docs/app/content/guide/components.mdx
 msgid "Accessible title of the frame. Required."
@@ -6262,13 +6263,25 @@ msgstr ""
 "Si controlas todos los estilos de un sitio muy personalizado, activa Preflight"
 " en <0/>:"
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "If your docs are served from a subpath, configure <0/> separately. Ardo "
+#~ "combines <1/>, <2/>, and the route path for generated canonical URLs."
+#~ msgstr ""
+#~ "Configura <0/> por separado para las subrutas. Ardo combina <1/>, <2/> y la "
+#~ "ruta para generar las URL canónicas."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
-"If your docs are served from a subpath, configure <0/> separately. Ardo "
-"combines <1/>, <2/>, and the route path for generated canonical URLs."
+"If your docs are served from a subpath, put the subpath in <0/>, for example "
+"<1/> with <2/>. Ardo combines <3/>, <4/>, and the route path for every "
+"generated absolute URL, and percent-encodes the path the same way in all of "
+"them."
 msgstr ""
-"Configura <0/> por separado para las subrutas. Ardo combina <1/>, <2/> y la "
-"ruta para generar las URL canónicas."
+"Si tu documentación se sirve desde una subruta, ponla en <0/>, por ejemplo "
+"<1/> con <2/>. Ardo combina <3/>, <4/> y la ruta para cada URL absoluta "
+"generada, y codifica la ruta igual en todas ellas."
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "If your issue isn't listed here:"
@@ -8467,11 +8480,23 @@ msgstr "Nombre de icono registrado."
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
-"Relative canonical and image values are made absolute with <0/>; without <1/>,"
-" relative URL tags are omitted."
+"Relative canonical and image values are made absolute with <0/> and served "
+"under <1/>: with <2/>, <3/> becomes <4/>. A value that already starts with the"
+" base keeps it once. Without <5/>, relative URL tags are omitted."
 msgstr ""
-"<0/> convierte en absolutas las URL relativas canónicas y de imágenes. Sin "
-"<1/>, esas etiquetas relativas se omiten."
+"<0/> convierte en absolutas las URL relativas canónicas y de imágenes, que "
+"se sirven bajo <1/>: con <2/>, <3/> pasa a ser <4/>. Un valor que ya empieza "
+"por la base la conserva una sola vez. Sin <5/>, esas etiquetas relativas se "
+"omiten."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/frontmatter.mdx
+#~ msgid ""
+#~ "Relative canonical and image values are made absolute with <0/>; without <1/>,"
+#~ " relative URL tags are omitted."
+#~ msgstr ""
+#~ "<0/> convierte en absolutas las URL relativas canónicas y de imágenes. Sin "
+#~ "<1/>, esas etiquetas relativas se omiten."
 
 #: docs/app/content/guide/images.mdx
 msgid ""
@@ -9343,13 +9368,24 @@ msgstr "Descripción del sitio para los metadatos predeterminados."
 msgid "Site language. Sets the <0/> attribute on the <1/> element."
 msgstr "Idioma del sitio para el atributo <0/> de <1/>."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Site-level defaults for generated Markdown metadata. Page frontmatter can "
+#~ "override these values per route."
+#~ msgstr ""
+#~ "Valores predeterminados de los metadatos Markdown. El frontmatter puede "
+#~ "sobrescribirlos por página."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Site-level defaults for generated Markdown metadata. Page frontmatter can "
-"override these values per route."
+"override these values per route. A root-relative <0/> such as <1/> names a "
+"file in <2/> and is served under <3/>, so with <4/> it becomes <5/>."
 msgstr ""
 "Valores predeterminados de los metadatos Markdown. El frontmatter puede "
-"sobrescribirlos por página."
+"sobrescribirlos por página. Un <0/> relativo a la raíz como <1/> nombra un "
+"archivo de <2/> y se sirve bajo <3/>; con <4/> se convierte en <5/>."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Site-wide edit-link pattern for Markdown pages."
@@ -10344,6 +10380,18 @@ msgstr ""
 "<0>límites</0>. Las expansiones no admitidas conservan la expresión y "
 "generan diagnósticos. Revísalos para tu API. Para aplazar el cambio, mantén"
 " la versión y configuración anteriores."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"The origin the site is served from, such as <0/>. Ardo uses it to generate "
+"canonical URLs, <1/>, absolute social image URLs, the sitemap, llms.txt links,"
+" and feed URLs. It must not contain a path, query, or hash; Ardo rejects a "
+"value such as <2/>."
+msgstr ""
+"Origen desde el que se sirve el sitio, por ejemplo <0/>. Ardo lo usa para "
+"generar URL canónicas, <1/>, URL absolutas de imágenes sociales, el sitemap,"
+" los enlaces de llms.txt y las URL de los feeds. No puede incluir ruta, "
+"consulta ni fragmento; Ardo rechaza un valor como <2/>."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
