@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, use, useMemo, useState } from "react"
 
+import { useArdoLabels } from "../runtime/hooks"
 import { ArdoLink } from "../runtime/page"
 import { useArdoPath, useIsActivePath } from "../runtime/page-context"
 
@@ -28,6 +29,8 @@ function useNavContext() {
 export type ArdoNavProps = {
   children?: ReactNode
   className?: string
+  /** Accessible name of the navigation landmark. Defaults to `labels.header.navigation`. */
+  label?: string
 }
 
 /**
@@ -42,8 +45,16 @@ export type ArdoNavProps = {
  * </ArdoNav>
  * ```
  */
-export function ArdoNav({ children, className }: ArdoNavProps) {
-  return <nav className={joinClassNames("ardo-nav", className ?? styles.nav)}>{children}</nav>
+export function ArdoNav({ children, className, label }: ArdoNavProps) {
+  const labels = useArdoLabels()
+  return (
+    <nav
+      className={joinClassNames("ardo-nav", className ?? styles.nav)}
+      aria-label={label ?? labels.header.navigation}
+    >
+      {children}
+    </nav>
+  )
 }
 
 // =============================================================================

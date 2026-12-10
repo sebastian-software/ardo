@@ -809,6 +809,10 @@ msgid "Setup prompt"
 msgstr "Prompt de instalación"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Site navigation"
+msgstr "Navegación del sitio"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Skip to content"
 msgstr "Saltar al contenido"
 

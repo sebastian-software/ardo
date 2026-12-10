@@ -36,6 +36,11 @@ function buildLine(view: string): string {
 }
 
 describe("ArdoFooter", () => {
+  it("stays a contentinfo landmark inside the scrolling main", () => {
+    expect(renderFooter(<ArdoFooter />)).toMatch(/<footer[^>]* role="contentinfo"/)
+    expect(renderFooter(<ArdoFooter>Custom</ArdoFooter>)).toMatch(/<footer[^>]* role="contentinfo"/)
+  })
+
   it("names the site by its title rather than the docs package name", () => {
     const view = renderToStaticMarkup(
       <ArdoProvider config={{ title: "Acme Docs", project: { name: "acme-docs" } }} sidebar={[]}>

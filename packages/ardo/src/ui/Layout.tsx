@@ -134,7 +134,10 @@ export type ArdoLayoutProps = {
   header?: ReactNode
   /** Sidebar content */
   sidebar?: ReactNode
-  /** Footer content */
+  /**
+   * Footer content. It renders inside the scrolling `<main>`, so a custom `<footer>` needs
+   * `role="contentinfo"` to stay a landmark; `ArdoFooter` sets it.
+   */
   footer?: ReactNode
   /** Main content */
   children: ReactNode

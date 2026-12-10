@@ -789,6 +789,10 @@ msgid "Setup prompt"
 msgstr "Setup prompt"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Site navigation"
+msgstr "Site navigation"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Skip to content"
 msgstr "Skip to content"
 
