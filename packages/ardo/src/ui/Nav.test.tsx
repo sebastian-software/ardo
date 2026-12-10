@@ -26,21 +26,35 @@ describe("ArdoNav", () => {
 })
 
 describe("ArdoNavLink activeMatch", () => {
-  it.each(["/guide", "/guide/installation", "/topic/messages"])(
-    "exposes the visible active state to assistive technology at %s",
-    (path) => {
-      const html = renderToStaticMarkup(
-        <ArdoPageProvider base="/project/" path={path}>
-          <ArdoNavLink to="/guide" activeMatch="^/topic/">
-            Guide
-          </ArdoNavLink>
-        </ArdoPageProvider>
-      )
-      expect(html).toContain('aria-current="page"')
-      expect(html).toMatch(/class="[^"]* active"/u)
-      expect(html).toContain('href="/project/guide/"')
-    }
-  )
+  it.each([
+    ["/guide", "page"],
+    ["/guide/installation", "true"],
+    ["/topic/messages", "true"],
+  ])("exposes the visible active state to assistive technology at %s", (path, current) => {
+    const html = renderToStaticMarkup(
+      <ArdoPageProvider base="/project/" path={path}>
+        <ArdoNavLink to="/guide" activeMatch="^/topic/">
+          Guide
+        </ArdoNavLink>
+      </ArdoPageProvider>
+    )
+    // Only the linked page itself is the current page; its section is the current location.
+    expect(html).toContain(`aria-current="${current}"`)
+    expect(html).toMatch(/class="[^"]* active"/u)
+    expect(html).toContain('href="/project/guide/"')
+  })
+
+  it("leaves the current page to the most specific link", () => {
+    const html = renderToStaticMarkup(
+      <ArdoPageProvider path="/guide/install">
+        <ArdoNavLink to="/guide">Guide</ArdoNavLink>
+        <ArdoNavLink to="/guide/install">Install</ArdoNavLink>
+      </ArdoPageProvider>
+    )
+    expect(html.match(/aria-current="page"/gu)).toHaveLength(1)
+    expect(html).toMatch(/aria-current="true"[^>]*>Guide</u)
+    expect(html).toMatch(/aria-current="page"[^>]*>Install</u)
+  })
 
   it.each(["/guidebook", "/topics", "/elsewhere"])(
     "does not mark unrelated pages current at %s",

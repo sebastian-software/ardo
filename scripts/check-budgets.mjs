@@ -85,8 +85,10 @@ const budgets = {
     // 2026-11: the same coordinated all-four checkpoint adds 7,042 B of generated
     // API, guide, and comparison text to the largest locale search index.
     // Full section text makes terms beyond the 2,000-character excerpt searchable.
-    budget: 141_000,
-    baseline: "137,032 B (2026-11, full section search; de locale, previously 123,836 B)",
+    // 2026-12: API pages render @see, @throws, @since, and property examples
+    // (#673); the property examples of Ardo's own API add about 2.5 KB.
+    budget: 147_000,
+    baseline: "≈142,700 B (2026-12, API property examples; previously 137,032 B)",
   },
   catalogGzip: {
     label: "largest locale catalog gzip",

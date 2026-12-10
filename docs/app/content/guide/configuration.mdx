@@ -447,6 +447,10 @@ defineArdoConfig({
 
 Use frontmatter `redirectFrom` when a redirect belongs to one page instead of the whole site.
 
+Each `from` is a site path that starts with `/`, without a query or fragment. Each `to` is a site
+path or an absolute `http(s)` URL. The build fails when one source leads to two different targets,
+or when a source is also a page, because hosts would then disagree about what to serve.
+
 ### trailingSlash
 
 - **Type:** `boolean`
@@ -813,10 +817,13 @@ they migrate.
 
 ### routes
 
-- **Type:** `ArdoRoutesPluginOptions | false`
-- **Default:** automatic
+- **Type:** `false`
+- **Status:** Deprecated
 
-Configuration for the automatic route generation plugin. Set to `false` to disable auto-routing entirely.
+Ardo always generates routes from [`routesDir`](#routesdir). `routes: false` does not turn that off;
+it has no effect and logs a deprecation warning. `routes.routesDir` fails the build, because it
+moved only the route table, while sidebars, search, and the sitemap kept reading the top-level
+`routesDir`. Set [`routesDir`](#routesdir) instead.
 
 ### icons
 

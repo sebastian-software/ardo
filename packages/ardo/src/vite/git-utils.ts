@@ -1,4 +1,4 @@
-import { execFileSync, execSync } from "node:child_process"
+import { execFileSync, execSync, spawn } from "node:child_process"
 import fs from "node:fs"
 import path from "node:path"
 
@@ -41,6 +41,9 @@ const COMMIT_MARKER = "\u0001"
 
 let warnedHistoryFailure = false
 
+/** `git log` arguments that list each commit's time and the files it changed, unquoted. */
+const HISTORY_ARGS = ["log", "-z", `--format=${COMMIT_MARKER}%ct`, "--name-only", "--relative"]
+
 /**
  * Read commit dates only for tracked files that exist, keyed by their path relative to
  * `directory`; generated routes, and files the directory lacks, use file times.
@@ -48,43 +51,145 @@ let warnedHistoryFailure = false
 export function getGitFileTimestamps(directory: string): Map<string, number> {
   const timestamps = new Map<string, number>()
   try {
-    const tracked = new Set(
-      readGit(directory, ["ls-files", "-z", "--", "."])
-        .split("\0")
-        // A staged copy can still have a file that the source deleted without a commit.
-        .filter((file) => file !== "" && fs.existsSync(path.join(directory, file)))
-    )
+    const tracked = trackedFiles(directory, readGit(directory, ["ls-files", "-z", "--", "."]))
     // With -z, names arrive unquoted, so tabs, quotes, and non-ASCII names match `tracked`.
-    const history = readGit(directory, [
-      "log",
-      "-z",
-      `--format=${COMMIT_MARKER}%ct`,
-      "--name-only",
-      "--relative",
-      "--",
-      ".",
-    ])
-    let timestamp: number | undefined
-    let afterHeader = false
-    for (const token of history.split("\0")) {
-      // Git separates a commit header from its first file name with a newline.
-      const field: string = afterHeader && token.startsWith("\n") ? token.slice(1) : token
-      afterHeader = field.startsWith(COMMIT_MARKER)
-      if (afterHeader) timestamp = Number(field.slice(COMMIT_MARKER.length)) * 1000
-      else if (tracked.has(field) && timestamp != null && !timestamps.has(field))
-        timestamps.set(field, timestamp)
-    }
+    const history = readGit(directory, [...HISTORY_ARGS, "--", "."])
+    const read = createHistoryReader(tracked, timestamps)
+    for (const token of history.split("\0")) read(token)
   } catch (error) {
-    // Source archives and fresh projects have no Git history; use file times. A repository whose
-    // history cannot be read would date every page by its checkout, so say so.
-    if (!warnedHistoryFailure && hasCommits(directory)) {
-      warnedHistoryFailure = true
-      console.warn(
-        `[ardo] Could not read the Git history of ${directory}; page dates use file times instead. ${formatGitError(error)}`
-      )
-    }
+    if (hasCommits(directory)) warnHistoryFailure(directory, error)
   }
   return timestamps
+}
+
+/**
+ * Histories read in this process, by directory and HEAD commit. A build, and a dev server until
+ * the next commit, reads each history once however often routes and outputs need it.
+ */
+const histories = new Map<string, Promise<Map<string, number> | undefined>>()
+
+/**
+ * The dates of `getGitFileTimestamps`, read without blocking the event loop. Git stops once
+ * every tracked file has its date, and the result is kept until HEAD moves.
+ */
+export async function readGitFileTimestamps(directory: string): Promise<Map<string, number>> {
+  // Source archives and fresh projects have no Git history; use file times.
+  let head: string
+  try {
+    head = await runGit(directory, ["rev-parse", "--verify", "--quiet", "HEAD"])
+  } catch {
+    return new Map()
+  }
+  const key = `${directory}\0${head.trim()}`
+  let history = histories.get(key)
+  if (history == null) {
+    history = readHistory(directory)
+    histories.set(key, history)
+    // A failed read is tried again by the next caller, as the synchronous reader does.
+    void history.then((read) => {
+      if (read == null) histories.delete(key)
+    })
+  }
+  const dates = (await history) ?? new Map<string, number>()
+  // Files deleted since the history was read use file times, as on a fresh read.
+  return new Map([...dates].filter(([file]) => fs.existsSync(path.join(directory, file))))
+}
+
+/** The dates, or undefined when Git failed partway; the synchronous reader also drops them. */
+async function readHistory(directory: string): Promise<Map<string, number> | undefined> {
+  const timestamps = new Map<string, number>()
+  try {
+    const tracked = trackedFiles(directory, await runGit(directory, ["ls-files", "-z", "--", "."]))
+    const read = createHistoryReader(tracked, timestamps)
+    await runGit(directory, [...HISTORY_ARGS, "--", "."], (token) => {
+      read(token)
+      return timestamps.size === tracked.size
+    })
+  } catch (error) {
+    warnHistoryFailure(directory, error)
+    return undefined
+  }
+  return timestamps
+}
+
+function trackedFiles(directory: string, files: string): Set<string> {
+  return new Set(
+    files
+      .split("\0")
+      // A staged copy can still have a file that the source deleted without a commit.
+      .filter((file) => file !== "" && fs.existsSync(path.join(directory, file)))
+  )
+}
+
+/** Reads `git log -z` tokens in order, dating each tracked file by its latest commit. */
+function createHistoryReader(
+  tracked: ReadonlySet<string>,
+  timestamps: Map<string, number>
+): (token: string) => void {
+  let timestamp: number | undefined
+  let afterHeader = false
+  return (token) => {
+    // Git separates a commit header from its first file name with a newline.
+    const field: string = afterHeader && token.startsWith("\n") ? token.slice(1) : token
+    afterHeader = field.startsWith(COMMIT_MARKER)
+    if (afterHeader) timestamp = Number(field.slice(COMMIT_MARKER.length)) * 1000
+    else if (tracked.has(field) && timestamp != null && !timestamps.has(field))
+      timestamps.set(field, timestamp)
+  }
+}
+
+/** A repository whose history cannot be read would date every page by its checkout; say so. */
+function warnHistoryFailure(directory: string, error: unknown): void {
+  if (warnedHistoryFailure) return
+  warnedHistoryFailure = true
+  console.warn(
+    `[ardo] Could not read the Git history of ${directory}; page dates use file times instead. ${formatGitError(error)}`
+  )
+}
+
+/**
+ * Run Git without blocking. With `onToken`, stdout is read as NUL-separated tokens, and Git is
+ * stopped once `onToken` returns true; otherwise the whole stdout is the result.
+ */
+function runGit(
+  directory: string,
+  args: string[],
+  onToken?: (token: string) => boolean
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("git", args, { cwd: directory, stdio: ["ignore", "pipe", "pipe"] })
+    let output = ""
+    let stderr = ""
+    let done = false
+    child.stdout.setEncoding("utf8")
+    child.stderr.setEncoding("utf8")
+    child.stdout.on("data", (chunk: string) => {
+      if (done) return
+      output += chunk
+      if (onToken == null) return
+      const tokens = output.split("\0")
+      output = tokens.pop() ?? ""
+      if (tokens.some((token) => onToken(token))) {
+        done = true
+        child.kill()
+        resolve("")
+      }
+    })
+    child.stderr.on("data", (chunk: string) => {
+      stderr += chunk
+    })
+    child.on("error", reject)
+    child.on("close", (code) => {
+      if (done) return
+      done = true
+      if (code !== 0) {
+        reject(Object.assign(new Error(`git ${args[0]} exited with ${code}`), { stderr }))
+        return
+      }
+      if (onToken != null) onToken(output)
+      resolve(onToken == null ? output : "")
+    })
+  })
 }
 
 function readGit(directory: string, args: string[]): string {

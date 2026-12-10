@@ -39,6 +39,7 @@ import { resolveBuildMetadata, validateBuildMetadataConfig } from "./build-time"
 import { resolveI18nConfig } from "./i18n"
 import { siteUrlErrors } from "./site-url"
 import { validateNavigationConfig } from "./navigation"
+import { validateRedirectsConfig } from "./redirects"
 import { validateOpenApiConfig } from "./openapi"
 import { validateNestedOptionKeys } from "./option-keys"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
@@ -176,6 +177,7 @@ const configValidators: Array<(config: ArdoConfig, errors: string[]) => void> = 
   validateAgentSkillsConfig,
   validateChecksConfig,
   validateNavigationConfig,
+  validateRedirectsConfig,
 ]
 
 function validateConfig(config: ArdoConfig): void {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import type { ApiDeclaration, ApiSignature } from "./types"
+import type { ApiDeclaration, ApiProperty, ApiSignature } from "./types"
 
 import { renderDeclarationDocs } from "./renderer"
 
@@ -12,6 +12,19 @@ function signature(description = ""): ApiSignature {
     parameters: [{ name: "config", type: "Config", optional: false, rest: false, description }],
     returnType: "Config",
     comment: noComment,
+  }
+}
+
+function property(name: string, comment: ApiDeclaration["comment"]): ApiProperty {
+  return {
+    name,
+    kind: "property",
+    type: "string",
+    optional: true,
+    readonly: false,
+    static: false,
+    comment,
+    signatures: [],
   }
 }
 
@@ -69,6 +82,76 @@ describe("renderDeclarationDocs", () => {
 
     expect(page).toContain(
       "Renders a &lt;div> around `<code>` and links to <https://ardo-docs.dev>."
+    )
+  })
+
+  it("renders @since, @throws, and @see with resolved links", () => {
+    const page = render({
+      comment: {
+        description: "Defines a config.",
+        tags: [
+          { name: "since", text: "2.1.0" },
+          { name: "throws", text: "{TypeError} When the config is\nnot an object." },
+          { name: "throws", text: "When the file is missing." },
+          { name: "example", text: "defineConfig({})" },
+          { name: "see", text: "{@link Config | the config type}" },
+          { name: "see", text: "Config" },
+          { name: "see", text: "defineConfig" },
+          { name: "see", text: "https://ardo-docs.dev/guide" },
+          { name: "see", text: "The configuration guide." },
+        ],
+      },
+    })
+
+    expect(page).toContain("Defines a config.\n\nAdded in 2.1.0.\n")
+    expect(page).toContain(
+      "## Throws\n\n- ` TypeError `: When the config is not an object.\n- When the file is missing.\n"
+    )
+    expect(page.indexOf("## Throws")).toBeLessThan(page.indexOf("## Example"))
+    expect(page.indexOf("## Example")).toBeLessThan(page.indexOf("## See also"))
+    expect(page).toContain(
+      [
+        "## See also",
+        "",
+        "- ` the config type `",
+        "- ` Config `",
+        "- [` defineConfig `](/api-reference/functions/defineconfig)",
+        "- <https://ardo-docs.dev/guide>",
+        "- The configuration guide.",
+      ].join("\n")
+    )
+  })
+
+  it("moves property examples and fenced description code below the table", () => {
+    const page = render({
+      name: "Options",
+      kind: "interface",
+      signature: "interface Options",
+      signatures: [],
+      properties: [
+        property("label", {
+          description: "Visible label.",
+          tags: [
+            { name: "example", text: "label: 'Save'" },
+            { name: "since", text: "1.2" },
+            { name: "see", text: "{@link Options}" },
+          ],
+        }),
+        property("format", {
+          description: "Formats the value:\n```ts\nformat: (value) => value.trim()\n```",
+          tags: [],
+        }),
+      ],
+    })
+
+    expect(page).toContain(
+      "| ` label ` | ` string ` | No | Visible label. Added in 1.2. See [Options](/api-reference/interfaces/options). |"
+    )
+    expect(page).toContain("| ` format ` | ` string ` | No | Formats the value: |")
+    expect(page).not.toContain("<br />")
+    expect(page).toContain("### ` label ` example\n\n```ts\nlabel: 'Save'\n```\n")
+    expect(page).toContain(
+      "### ` format ` example\n\n```ts\nformat: (value) => value.trim()\n```\n"
     )
   })
 })

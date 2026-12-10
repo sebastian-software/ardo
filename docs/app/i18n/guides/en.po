@@ -1204,9 +1204,10 @@ msgstr "<0>Default:</0> <1/>"
 msgid "<0>Default:</0> all options off"
 msgstr "<0>Default:</0> all options off"
 
-#: docs/app/content/guide/configuration.mdx
-msgid "<0>Default:</0> automatic"
-msgstr "<0>Default:</0> automatic"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Default:</0> automatic"
+#~ msgstr "<0>Default:</0> automatic"
 
 #~ #@ obsolete-since: 2026-12-01
 #~ #: docs/app/content/guide/configuration.mdx
@@ -1524,6 +1525,10 @@ msgid ""
 msgstr ""
 "<0>Static by default</0>; request rendering and remote MCP need a server "
 "adapter."
+
+#: docs/app/content/guide/configuration.mdx
+msgid "<0>Status:</0> Deprecated"
+msgstr "<0>Status:</0> Deprecated"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Status:</0> Ignored"
@@ -2549,6 +2554,18 @@ msgstr ""
 "Ardo also renders <0/> as the visible lede under the page title. If the first "
 "body paragraph has the same normalized text, Ardo skips the lede to avoid "
 "showing the sentence twice."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ardo always generates routes from <0><1/></0>. <2/> does not turn that off; it"
+" has no effect and logs a deprecation warning. <3/> fails the build, because "
+"it moved only the route table, while sidebars, search, and the sitemap kept "
+"reading the top-level <4/>. Set <5><6/></5> instead."
+msgstr ""
+"Ardo always generates routes from <0><1/></0>. <2/> does not turn that off; it"
+" has no effect and logs a deprecation warning. <3/> fails the build, because "
+"it moved only the route table, while sidebars, search, and the sitemap kept "
+"reading the top-level <4/>. Set <5><6/></5> instead."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid ""
@@ -4499,13 +4516,14 @@ msgstr "Configuration"
 msgid "Configuration and maintenance"
 msgstr "Configuration and maintenance"
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Configuration for the automatic route generation plugin. Set to <0/> to "
-"disable auto-routing entirely."
-msgstr ""
-"Configuration for the automatic route generation plugin. Set to <0/> to "
-"disable auto-routing entirely."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Configuration for the automatic route generation plugin. Set to <0/> to "
+#~ "disable auto-routing entirely."
+#~ msgstr ""
+#~ "Configuration for the automatic route generation plugin. Set to <0/> to "
+#~ "disable auto-routing entirely."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid "Configure a Local Spec"
@@ -5082,6 +5100,18 @@ msgstr "draft"
 #: docs/app/content/guide/theming.mdx
 msgid "Drop this into any <0/> file — it works immediately:"
 msgstr "Drop this into any <0/> file — it works immediately:"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Each <0/> is a site path that starts with <1/>, without a query or fragment. "
+"Each <2/> is a site path or an absolute <3/> URL. The build fails when one "
+"source leads to two different targets, or when a source is also a page, "
+"because hosts would then disagree about what to serve."
+msgstr ""
+"Each <0/> is a site path that starts with <1/>, without a query or fragment. "
+"Each <2/> is a site path or an absolute <3/> URL. The build fails when one "
+"source leads to two different targets, or when a source is also a page, "
+"because hosts would then disagree about what to serve."
 
 #~ #@ obsolete-since: 2026-11-08
 #~ #: docs/app/content/guide/configuration.mdx
@@ -5981,12 +6011,25 @@ msgstr "Fumadocs"
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
 "Functions, hooks, and types show their signature or definition. Type names in "
-"tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, and "
-"<4/> appear on the page."
+"tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, <4/>, "
+"<5/>, <6/>, and <7/> appear on the page. A property's examples follow the "
+"property table."
 msgstr ""
 "Functions, hooks, and types show their signature or definition. Type names in "
-"tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, and "
-"<4/> appear on the page."
+"tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, <4/>, "
+"<5/>, <6/>, and <7/> appear on the page. A property's examples follow the "
+"property table."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "Functions, hooks, and types show their signature or definition. Type names in "
+#~ "tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, and "
+#~ "<4/> appear on the page."
+#~ msgstr ""
+#~ "Functions, hooks, and types show their signature or definition. Type names in "
+#~ "tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, and "
+#~ "<4/> appear on the page."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "Gaps and Current Work"

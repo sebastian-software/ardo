@@ -36,7 +36,6 @@ describe("createArdoProjectViteConfig", () => {
         {
           ardoConfig: async () => ({
             icons: false,
-            routes: false,
             vite: {
               base: "/consumer/",
               define: { __ARDO_CONFIG__: "true" },
@@ -94,7 +93,6 @@ describe("createArdoProjectViteConfig", () => {
         {
           ardoConfig: {
             icons: false,
-            routes: false,
             vite: {
               define: { __BUILD_TIME__: '"project-build-time"' },
               environments: { ssr: { optimizeDeps: { noDiscovery: true } } },
@@ -168,7 +166,7 @@ describe("createArdoProjectViteConfig", () => {
   })
 
   it("keeps an Ardo plugin already declared by vite.config exactly once", async () => {
-    const existingArdo = ardo({ routes: false })
+    const existingArdo = ardo()
     const vitePlugins: PluginOption[] = [[Promise.resolve(existingArdo)]]
     const config = await createArdoProjectViteConfig("/project", {
       viteConfig: { plugins: vitePlugins },
@@ -180,7 +178,7 @@ describe("createArdoProjectViteConfig", () => {
   })
 
   it("reports when ardo.config and vite.config both configure Ardo", async () => {
-    const existingArdo = ardo({ routes: false })
+    const existingArdo = ardo()
     const resolveConfig = createArdoProjectViteConfig("/project", {
       ardoConfig: { title: "Docs" },
       viteConfig: { plugins: [existingArdo] },

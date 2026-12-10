@@ -1,10 +1,20 @@
-import { execFileSync } from "node:child_process"
+import * as childProcess from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { getGitFileTimestamps } from "./git-utils"
+import { getGitFileTimestamps, readGitFileTimestamps } from "./git-utils"
+
+const { spawn } = vi.hoisted(() => ({ spawn: vi.fn<typeof childProcess.spawn>() }))
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const actual = await importOriginal<typeof childProcess>()
+  spawn.mockImplementation(actual.spawn)
+  return { ...actual, spawn }
+})
+
+const { execFileSync } = childProcess
 
 let directory: string
 
@@ -101,5 +111,44 @@ describe("getGitFileTimestamps", () => {
     expect(getGitFileTimestamps(directory).size).toBe(0)
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn.mock.calls[0]?.[0]).toContain("[ardo]")
+  })
+})
+
+/** How often `git log` ran through the asynchronous reader. */
+function logCalls(): number {
+  return spawn.mock.calls.filter(([, args]) => args?.[0] === "log").length
+}
+
+describe("readGitFileTimestamps", () => {
+  it("reads the same dates as the synchronous reader once per HEAD", async () => {
+    git("init", "-q")
+    commit({ "a b.md": "a", "über.md": "b", "guide/start.md": "c" }, 1_700_000_000)
+    commit({ "a b.md": "changed" }, 1_800_000_000)
+    spawn.mockClear()
+
+    const dates = await readGitFileTimestamps(directory)
+    expect(dates).toStrictEqual(getGitFileTimestamps(directory))
+    expect(await readGitFileTimestamps(directory)).toStrictEqual(dates)
+    expect(logCalls()).toBe(1)
+
+    fs.rmSync(path.join(directory, "über.md"))
+    const afterDelete = await readGitFileTimestamps(directory)
+    expect(afterDelete.has("über.md")).toBe(false)
+    expect(logCalls()).toBe(1)
+
+    commit({ "guide/start.md": "changed" }, 1_900_000_000)
+    const afterCommit = await readGitFileTimestamps(directory)
+    expect(afterCommit.get("guide/start.md")).toBe(1_900_000_000_000)
+    expect(logCalls()).toBe(2)
+  })
+
+  it("stays silent outside a repository", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {
+      // Asserted below.
+    })
+    vi.stubEnv("GIT_CEILING_DIRECTORIES", path.dirname(directory))
+    const dates = await readGitFileTimestamps(directory)
+    expect(dates.size).toBe(0)
+    expect(warn).not.toHaveBeenCalled()
   })
 })

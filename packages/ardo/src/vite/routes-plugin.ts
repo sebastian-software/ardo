@@ -6,13 +6,30 @@ import type { ResolvedConfig } from "../config/types"
 import { resolveRoutePublicPath } from "../shared/route-links"
 
 import { findArdoPackageRoot } from "./managed-runtime"
-import { getGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
+import { getGitFileTimestamps, readGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
 import { isPathInsideDirectory, normalizePath, resolveRoutesDir } from "./path-utils"
 import { type RouteInfo, scanRoutesSync } from "./routes-core"
 
 export type ArdoRoutesPluginOptions = {
   /** Directory where routes are located (default: "./app/routes") */
   routesDir?: string
+}
+
+/**
+ * The deprecated `routes` option never turned routing off, and its `routesDir` changed only the
+ * route table while sidebars, search, and the sitemap read the top-level `routesDir`. Reject that
+ * split and warn that anything else has no effect.
+ */
+export function checkRoutesOption(routes: unknown): void {
+  if (routes === undefined) return
+  if (typeof routes === "object" && routes !== null && "routesDir" in routes) {
+    throw new Error(
+      "[ardo] routes.routesDir is not supported: it moved only the route table, while sidebars, search, and the sitemap kept reading app/routes. Set the top-level routesDir option instead."
+    )
+  }
+  console.warn(
+    "[ardo] The routes option is deprecated and has no effect; routes: false does not disable routing. Remove it, and set the top-level routesDir to change where routes live."
+  )
 }
 
 export const VIRTUAL_ROUTES_ID = "virtual:ardo/routes"
@@ -62,10 +79,17 @@ export function ardoRoutesPlugin(
       return isVirtualId(id) ? RESOLVED[id] : undefined
     },
 
-    load(id) {
+    async load(id) {
       if (id === RESOLVED[VIRTUAL_ROUTES_ID]) {
-        const routes = scan.read(this.environment?.name, id)
-        return createRoutesModule({ root, routesDir, config: state?.resolvedConfig, routes })
+        const config = state?.resolvedConfig
+        return createRoutesModule({
+          root,
+          routesDir,
+          config,
+          routes: scan.read(this.environment?.name, id),
+          // Keys are relative to the routes directory, which a staged copy shares with its source.
+          timestamps: await readGitFileTimestamps(sourceHistoryDirectory(routesDir, config)),
+        })
       }
       if (id === RESOLVED[VIRTUAL_CLIENT_ROUTES_ID]) {
         return createClientRoutesModule({
@@ -116,14 +140,16 @@ export function createRoutesModule({
   routesDir,
   config,
   routes = scanRoutesSync({ dir: routesDir, rootDir: routesDir }),
+  // Keys are relative to the routes directory, which a staged copy shares with its source.
+  timestamps = getGitFileTimestamps(sourceHistoryDirectory(routesDir, config)),
 }: {
   root: string
   routesDir: string
   config?: ResolvedConfig
   routes?: readonly RouteInfo[]
+  /** Last commit times by path relative to the routes directory; read from Git when absent. */
+  timestamps?: ReadonlyMap<string, number>
 }) {
-  // Keys are relative to the routes directory, which a staged copy shares with its source.
-  const timestamps = getGitFileTimestamps(sourceHistoryDirectory(routesDir, config))
   const publicPaths = new Map<string, string>()
   const entries = sortRoutes(routes).map((route) => {
     const relativePath = normalizePath(path.relative(routesDir, route.filePath))
