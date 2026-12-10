@@ -65,7 +65,7 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
     if (context.config?.provider != null)
       return await prepareProviderSource({ source, metadata, file }, context)
     return metadata.format === "svg" || (metadata.pages ?? 1) > 1
-      ? passthroughImage({ source, metadata, file }, context)
+      ? await passthroughImage({ source, metadata, file }, context)
       : await cachedRasterImage(source, context, (assets) =>
           rasterImage(source, { ...context, assets })
         )
@@ -133,13 +133,15 @@ function remoteImage(context: ImageContext): PostImage {
   }
 }
 
-function passthroughImage(
+/** SVG and animated images are published unchanged, with any metadata they carry. */
+async function passthroughImage(
   input: { source: Buffer; metadata: Metadata; file: string },
   context: ImageContext
-): PostImage {
+): Promise<PostImage> {
   if (context.image.core != null || context.image.frame != null)
     throw new Error("Framing SVG or animated images is unsupported; use a still raster image.")
-  const src = storeImage(input.source, context, path.extname(input.file).slice(1))
+  const gpsSource = await locatedSource(input, context.root)
+  const src = storeImage(input.source, { ...context, gpsSource }, path.extname(input.file).slice(1))
   return {
     alt: context.image.alt,
     caption: context.image.caption,
@@ -285,12 +287,13 @@ async function renderJpeg(
 
 function storeImage(
   source: Buffer,
-  context: Pick<ImageInput, "assets" | "base">,
+  context: Pick<ImageInput, "assets" | "base"> & Pick<ImageAsset, "gpsSource">,
   extension: string
 ): string {
   const hash = createHash("sha256").update(source).digest("hex").slice(0, 20)
   const fileName = `assets/posts/${hash}.${extension}`
-  context.assets.set(fileName, { fileName, source })
+  const { gpsSource } = context
+  context.assets.set(fileName, { fileName, source, ...(gpsSource == null ? {} : { gpsSource }) })
   return `${context.base}${fileName}`
 }
 

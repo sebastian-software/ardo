@@ -9362,18 +9362,35 @@ msgstr ""
 "développement, les fichiers Sharp locaux permettent de voir les originaux non"
 " publiés."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/publications.mdx
+#~ msgid ""
+#~ "Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or "
+#~ "development preparation. No additional codec package or WebAssembly runtime is"
+#~ " needed. SVG, animated images, and external images keep their existing "
+#~ "pass-through behavior."
+#~ msgstr ""
+#~ "Sharp/libvips gère le recadrage, le redimensionnement, l’AVIF et le JPEG "
+#~ "lors du build ou de la préparation en développement. Aucun paquet de codec "
+#~ "supplémentaire ni environnement d’exécution WebAssembly n’est "
+#~ "nécessaire. Les SVG, les images animées et les images externes conservent "
+#~ "leur traitement sans modification."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or "
 "development preparation. No additional codec package or WebAssembly runtime is"
 " needed. SVG, animated images, and external images keep their existing "
-"pass-through behavior."
+"pass-through behavior. A passed-through original keeps its EXIF and XMP "
+"metadata, so the build warns when one contains GPS data."
 msgstr ""
 "Sharp/libvips gère le recadrage, le redimensionnement, l’AVIF et le JPEG "
 "lors du build ou de la préparation en développement. Aucun paquet de codec "
 "supplémentaire ni environnement d’exécution WebAssembly n’est "
 "nécessaire. Les SVG, les images animées et les images externes conservent "
-"leur traitement sans modification."
+"leur traitement sans modification. Un original publié sans modification "
+"conserve ses métadonnées EXIF et XMP ; le build avertit donc lorsqu’il "
+"contient des données GPS."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Shell & DevOps"

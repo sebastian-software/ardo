@@ -9371,17 +9371,33 @@ msgstr ""
 "nutzt Ardo lokale Sharp-Dateien, damit unveröffentlichte Originale sichtbar "
 "bleiben."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/publications.mdx
+#~ msgid ""
+#~ "Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or "
+#~ "development preparation. No additional codec package or WebAssembly runtime is"
+#~ " needed. SVG, animated images, and external images keep their existing "
+#~ "pass-through behavior."
+#~ msgstr ""
+#~ "Sharp/libvips übernimmt Zuschnitt, Skalierung, AVIF und JPEG beim Build oder "
+#~ "bei der Vorbereitung im Entwicklungsmodus. Ein zusätzliches Codec-Paket oder "
+#~ "eine WebAssembly-Laufzeit ist nicht erforderlich. SVGs, animierte und externe "
+#~ "Bilder werden weiterhin unverändert durchgereicht."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or "
 "development preparation. No additional codec package or WebAssembly runtime is"
 " needed. SVG, animated images, and external images keep their existing "
-"pass-through behavior."
+"pass-through behavior. A passed-through original keeps its EXIF and XMP "
+"metadata, so the build warns when one contains GPS data."
 msgstr ""
 "Sharp/libvips übernimmt Zuschnitt, Skalierung, AVIF und JPEG beim Build oder "
 "bei der Vorbereitung im Entwicklungsmodus. Ein zusätzliches Codec-Paket oder "
 "eine WebAssembly-Laufzeit ist nicht erforderlich. SVGs, animierte und externe "
-"Bilder werden weiterhin unverändert durchgereicht."
+"Bilder werden weiterhin unverändert durchgereicht. Ein durchgereichtes "
+"Original behält seine EXIF- und XMP-Metadaten, deshalb warnt der Build, wenn "
+"eines GPS-Daten enthält."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Shell & DevOps"
