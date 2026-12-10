@@ -62,14 +62,15 @@ afterEach(async () => {
 
 async function configure(
   plugin: Plugin,
-  command: "build" | "serve",
+  command: "build" | "serve" | "preview",
   user: UserConfig = { root: temporary }
 ): Promise<void> {
   plugins.push(plugin)
+  // Vite resolves preview as a production `serve` config.
   const env: ConfigEnv = {
-    command,
-    mode: command === "build" ? "production" : "development",
-    isPreview: false,
+    command: command === "build" ? "build" : "serve",
+    mode: command === "serve" ? "development" : "production",
+    isPreview: command === "preview",
     isSsrBuild: false,
   }
   const hook = typeof plugin.config === "function" ? plugin.config : plugin.config?.handler
@@ -203,6 +204,17 @@ describe("native API build and development plugin", () => {
     const unchanged = await fs.stat(pageFile(), { bigint: true })
     expect(unchanged.mtimeNs).toBe(published.mtimeNs)
     expect(ws.send.mock.calls.filter(([message]) => message.type === "full-reload")).toHaveLength(1)
+  })
+
+  it("leaves the compiler and generated pages alone in preview", async () => {
+    const extract = vi.spyOn(NativeApiProject.prototype, "extract")
+    await configure(createApiPlugin(true), "preview")
+    expect(extract).not.toHaveBeenCalled()
+    await expect(fs.access(path.join(temporary, "app/routes/api-reference"))).rejects.toMatchObject(
+      {
+        code: "ENOENT",
+      }
+    )
   })
 
   it("rejects the removed TypeDoc option instead of silently omitting API documentation", () => {
