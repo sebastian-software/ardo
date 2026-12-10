@@ -93,6 +93,26 @@ describe("declaration namespace resolution", () => {
     ])
   })
 
+  it("names namespace re-exports of an entry point as not documented yet", async () => {
+    const result = await extract(
+      `
+      import * as helpers from "./helpers";
+      export * as utils from "./utils";
+      export { helpers };
+      export declare function kept(): void;
+    `,
+      {
+        "helpers.d.ts": "export declare const ONE: 1;",
+        "utils.d.ts": "export declare function add(a: number, b: number): number;",
+      }
+    )
+    expect(result.items.map((item) => item.name)).toStrictEqual(["kept"])
+    expect(result.diagnostics.map((item) => item.message)).toStrictEqual([
+      "Namespace re-exports aren't documented yet: utils.",
+      "Namespace re-exports aren't documented yet: helpers.",
+    ])
+  })
+
   it("resolves qualified export assignments and dotted namespace declarations", async () => {
     const result = await extract(
       `
