@@ -2,6 +2,7 @@ import type { LlmsConfig, ResolvedConfig } from "../config/types"
 
 import { getCurrentVersion } from "../config/versioning"
 import { spellPagePath } from "../runtime/trailing-slash"
+import { formatTitleFromName } from "../shared/title-case"
 import { resolveSectionLabel } from "../ui/section-kinds"
 import { shiftHeadings } from "./llms-headings"
 import { createLlmsBodyRenderer, toPageMarkdownFileName, toPageMarkdownPath } from "./llms-pages"
@@ -296,9 +297,7 @@ function getEntryTitle(entry: LlmsRouteEntry): string {
 }
 
 function formatRouteTitle(routePath: string): string {
-  const segment = findLastRouteSegment(routePath)
-  const title = segment.replaceAll(/[_-]/g, " ")
-  return title.replaceAll(/\b\w/g, (character: string) => character.toUpperCase())
+  return formatTitleFromName(findLastRouteSegment(routePath))
 }
 
 function findLastRouteSegment(routePath: string): string {
