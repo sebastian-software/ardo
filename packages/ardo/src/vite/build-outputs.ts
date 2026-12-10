@@ -19,6 +19,22 @@ export type BuildOutputAsset = {
   source: string
 }
 
+/**
+ * Without `trailingSlash`, sitemap entries and default canonical links end without the slash while
+ * internal links and publication URLs end with it. With absolute URLs published, warn about it.
+ */
+export function trailingSlashWarning(
+  config: Pick<ResolvedConfig, "siteUrl" | "trailingSlash">
+): string | undefined {
+  if (config.siteUrl === "" || config.trailingSlash !== undefined) return undefined
+  return [
+    "[ardo] siteUrl is set but trailingSlash is not, so sitemap entries and canonical links end",
+    "without a slash (/guide) while internal links end with one (/guide/). Hosts such as GitHub",
+    "Pages redirect /guide to /guide/, so the canonical links name redirecting URLs. Set",
+    "trailingSlash to true or false to use one spelling everywhere.",
+  ].join(" ")
+}
+
 export function generateRobots(config: ResolvedConfig) {
   const robotsConfig = typeof config.seo.robots === "object" ? config.seo.robots : {}
   const allowRules = robotsConfig.allow ?? ["/"]

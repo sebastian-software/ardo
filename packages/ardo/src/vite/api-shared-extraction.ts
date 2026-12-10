@@ -1,3 +1,5 @@
+import fs from "node:fs/promises"
+
 import type { NativeApiProject } from "../api/native-project"
 import type { NativeApiDocsConfig, NativeApiExtraction } from "../api/types"
 
@@ -6,6 +8,8 @@ export type SharedExtraction = {
   holders: Set<object>
   project: NativeApiProject | undefined
   result: Promise<NativeApiExtraction>
+  /** Size and modification time of each input when a build stopped the compiler. */
+  inputs?: Map<string, string>
 }
 
 /**
@@ -18,6 +22,28 @@ const sharedExtractions = new Map<string, SharedExtraction>()
 
 export function getSharedExtraction(config: NativeApiDocsConfig): SharedExtraction | undefined {
   return sharedExtractions.get(extractionKey(config))
+}
+
+/**
+ * The shared extraction for a new plugin instance. A finished build's result is
+ * only reused while its inputs are unchanged, so a later build or development
+ * server in the same process does not publish stale pages.
+ */
+export async function reuseSharedExtraction(
+  config: NativeApiDocsConfig
+): Promise<SharedExtraction | undefined> {
+  const entry = getSharedExtraction(config)
+  if (entry?.inputs == null) return entry
+  const current = await fingerprintInputs([...entry.inputs.keys()])
+  if ([...entry.inputs].every(([file, stamp]) => current.get(file) === stamp)) return entry
+  if (getSharedExtraction(config) === entry) forgetSharedExtraction(config)
+  // Another instance may have started a new extraction during the check.
+  return getSharedExtraction(config)
+}
+
+/** Remember the inputs of a result whose compiler stops, so later reuse can verify them. */
+export async function recordSharedInputs(entry: SharedExtraction, files: string[]): Promise<void> {
+  entry.inputs = await fingerprintInputs(files)
 }
 
 /** Start the compiler for a project and share its first extraction with later instances. */
@@ -41,4 +67,14 @@ export function forgetSharedExtraction(config: NativeApiDocsConfig): void {
 
 function extractionKey(config: NativeApiDocsConfig): string {
   return JSON.stringify({ tsconfig: config.tsconfig, entryPoints: config.entryPoints })
+}
+
+async function fingerprintInputs(files: string[]): Promise<Map<string, string>> {
+  const stamps = await Promise.all(
+    files.map(async (file) => {
+      const stats = await fs.stat(file, { bigint: true }).catch(() => null)
+      return [file, stats == null ? "missing" : `${stats.size}:${stats.mtimeNs}`] as const
+    })
+  )
+  return new Map(stamps)
 }

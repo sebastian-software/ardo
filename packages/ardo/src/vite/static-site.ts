@@ -7,8 +7,10 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   renameSync,
+  rmdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs"
@@ -128,6 +130,11 @@ export async function prerenderSite(options: {
   clientDir: string
   deploymentBase: string
   logger: Logger
+  /**
+   * Prepared image files, relative to the client directory. Their URLs use the deployment base,
+   * so they stay at the deployment root when the version's assets move below it.
+   */
+  rootAssets?: Iterable<string>
   serverEntry: string
 }): Promise<number> {
   const { base, clientDir, logger } = options
@@ -137,7 +144,7 @@ export async function prerenderSite(options: {
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as Record<string, ManifestChunk>
   const assets = createAssetResolver(manifest, base)
   const pageDir = resolvePageDirectory(clientDir, base, options.deploymentBase)
-  moveAssets(clientDir, pageDir, options.assetsDir ?? "assets")
+  moveAssets(clientDir, pageDir, options)
 
   // The server build is plain ESM that Vite just wrote.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
@@ -206,7 +213,12 @@ function archivedVersionGlobs(versioning: DocumentationVersioningConfig | false 
     .map((version) => `${version.path}**`)
 }
 
-function moveAssets(clientDir: string, pageDir: string, assetsDir: string): void {
+function moveAssets(
+  clientDir: string,
+  pageDir: string,
+  options: { assetsDir?: string; rootAssets?: Iterable<string> }
+): void {
+  const assetsDir = options.assetsDir ?? "assets"
   const relative = trimSlashes(path.posix.normalize(assetsDir.replaceAll("\\", "/")))
   // An empty assetsDir writes assets into the client root itself, which cannot move below it.
   if (relative === "" || relative === ".") return
@@ -219,4 +231,28 @@ function moveAssets(clientDir: string, pageDir: string, assetsDir: string): void
     cpSync(source, target, { recursive: true })
     rmSync(source, { recursive: true, force: true })
   } else renameSync(source, target)
+  keepAtDeploymentRoot(clientDir, pageDir, options.rootAssets ?? [])
+}
+
+/** Return files that moved with the asset directory to the deployment root their URLs name. */
+function keepAtDeploymentRoot(clientDir: string, pageDir: string, files: Iterable<string>): void {
+  for (const fileName of files) {
+    const moved = path.join(pageDir, fileName)
+    const original = path.join(clientDir, fileName)
+    if (!existsSync(moved) || existsSync(original)) continue
+    mkdirSync(path.dirname(original), { recursive: true })
+    renameSync(moved, original)
+    removeEmptyDirectories(path.dirname(moved), pageDir)
+  }
+}
+
+function removeEmptyDirectories(directory: string, stop: string): void {
+  for (
+    let current = directory;
+    current.startsWith(`${stop}${path.sep}`);
+    current = path.dirname(current)
+  ) {
+    if (readdirSync(current).length > 0) return
+    rmdirSync(current)
+  }
 }

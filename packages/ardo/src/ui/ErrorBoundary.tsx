@@ -1,3 +1,5 @@
+import { useArdoLabels } from "../runtime/hooks"
+import { useArdoHomePath } from "../runtime/locale"
 import { ArdoLink } from "../runtime/page"
 import { type ArdoPageError, isArdoNotFound, useArdoPage } from "../runtime/page-context"
 
@@ -5,14 +7,14 @@ import * as styles from "./ErrorBoundary.css"
 import { ArdoOwlMark } from "./OwlMark"
 
 export type ArdoErrorBoundaryProps = {
-  /** Override the heading/description shown for 404 responses. */
+  /** Override the 404 copy. Defaults come from `labels.errorPage` and the locale's home page. */
   notFound?: {
     title?: string
     description?: string
     homeLabel?: string
     homeHref?: string
   }
-  /** Override the heading/description shown for non-404 errors. */
+  /** Override the copy for other errors. Defaults come from `labels.errorPage`. */
   error?: {
     title?: string
     description?: string
@@ -20,23 +22,6 @@ export type ArdoErrorBoundaryProps = {
     homeHref?: string
   }
 }
-
-const defaults = {
-  notFound: {
-    title: "This page wandered off",
-    description:
-      "The page you were looking for has moved, been renamed, or never existed. The owl is on the case.",
-    homeLabel: "Back to home",
-    homeHref: "/",
-  },
-  error: {
-    title: "Something went wrong",
-    description:
-      "An unexpected error happened while loading this page. Try again, or head back to safer ground.",
-    homeLabel: "Back to home",
-    homeHref: "/",
-  },
-} as const
 
 /**
  * Themed error/404 page. Ardo renders it for missing pages and explicit error pages;
@@ -56,11 +41,25 @@ export function ArdoErrorBoundary(props: ArdoErrorBoundaryProps = {}) {
   // landmark. A render error replaces the root, so this page brings its own.
   const Container = is404 ? "div" : "main"
 
+  const labels = useArdoLabels().errorPage
+  const homeHref = useArdoHomePath()
   const copy = is404
-    ? { ...defaults.notFound, ...props.notFound }
-    : { ...defaults.error, ...props.error }
+    ? {
+        title: labels.notFoundTitle,
+        description: labels.notFoundDescription,
+        homeLabel: labels.home,
+        homeHref,
+        ...props.notFound,
+      }
+    : {
+        title: labels.errorTitle,
+        description: labels.errorDescription,
+        homeLabel: labels.home,
+        homeHref,
+        ...props.error,
+      }
 
-  const statusLabel = status == null ? "Error" : `Error ${String(status)}`
+  const statusLabel = labels.status(status)
   const errorDetails = is404 ? undefined : formatErrorDetails(error)
 
   return (
@@ -82,13 +81,13 @@ export function ArdoErrorBoundary(props: ArdoErrorBoundaryProps = {}) {
               }}
               className={styles.secondaryAction}
             >
-              Reload
+              {labels.reload}
             </button>
           )}
         </div>
         {errorDetails != null && (
           <details className={styles.details}>
-            <summary className={styles.detailsSummary}>Technical details</summary>
+            <summary className={styles.detailsSummary}>{labels.details}</summary>
             <pre className={styles.detailsPre}>{errorDetails}</pre>
           </details>
         )}

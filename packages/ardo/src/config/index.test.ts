@@ -383,6 +383,18 @@ describe("resolveConfig", () => {
     ).toThrow("openapi.spec must be a local file path")
   })
 
+  it("rejects OpenAPI output on a localized site, which needs a copy per locale", () => {
+    const config = {
+      title: "Docs",
+      openapi: { spec: "./openapi.yaml" },
+      i18n: { defaultLocale: "en", locales: [{ id: "en" }, { id: "de" }] },
+    }
+    expect(() => resolveConfig(config, "/project")).toThrow(
+      "openapi cannot be combined with i18n yet"
+    )
+    expect(() => resolveConfig({ ...config, i18n: false }, "/project")).not.toThrow()
+  })
+
   it("resolves a configured buildTime to its canonical UTC form", () => {
     expect(
       resolveConfig({ title: "Test", buildTime: "2026-12-01T00:00:00+01:00" }, "/project").buildTime

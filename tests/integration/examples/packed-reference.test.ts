@@ -62,6 +62,23 @@ function run(cwd: string, args: string[], timeout = 120_000): string {
   return output
 }
 
+/** npm resolves peers differently from pnpm (nesting, strict optional-peer ranges). */
+function runNpm(cwd: string, args: string[], timeout = 120_000): string {
+  const result = spawnSync("npm", args, {
+    cwd,
+    stdio: "pipe",
+    encoding: "utf8",
+    timeout,
+    env: { ...process.env, CI: "true" },
+  })
+  if (result.error != null) throw result.error
+  const output = `${result.stdout ?? ""}\n${result.stderr ?? ""}`
+  if (result.status !== 0) {
+    throw new Error(`npm ${args.join(" ")} exited with ${result.status}.\n${output}`)
+  }
+  return output
+}
+
 function manualFile(source: string, file: string, language: string): string {
   const marker = `**\`${file}\`**:`
   const section = source.split(marker)[1]
@@ -246,6 +263,32 @@ describe("Basic and optional API configuration as packed-package consumers", () 
     for (const entry of fs.readdirSync(path.join(client, "assets")))
       expect(entry).not.toMatch(/(?:jsquash|jxl_enc|\.wasm$)/u)
   }, 180_000)
+
+  it.each([
+    ["basic", "guide/getting-started/index.html"],
+    ["publication", "news/reading/index.html"],
+  ])(
+    "installs the %s reference with npm and no lockfile, then builds it",
+    (reference, page) => {
+      const consumer = path.join(temporaryRoot, `npm-${reference}`)
+      copyProjectSource(consumer, reference === "basic" ? undefined : reference)
+      const manifestPath = path.join(consumer, "package.json")
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"))
+      manifest.dependencies.ardo = `file:${tarball}`
+      const overrides = readEngineOverrides()
+      if (Object.keys(overrides).length > 0) manifest.overrides = overrides
+      fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+
+      runNpm(consumer, ["install", "--no-package-lock", "--no-audit", "--no-fund"], 300_000)
+      expect(fs.existsSync(path.join(consumer, "package-lock.json"))).toBe(false)
+      runNpm(consumer, ["run", "build"], 180_000)
+
+      const client = path.join(consumer, "build/client")
+      expect(fs.readFileSync(path.join(client, "index.html"), "utf8")).toContain("<!DOCTYPE html>")
+      expect(fs.existsSync(path.join(client, page))).toBe(true)
+    },
+    480_000
+  )
 
   it.each(["basic", "native-api"])(
     "installs, typechecks, and builds the %s reference outside the workspace",

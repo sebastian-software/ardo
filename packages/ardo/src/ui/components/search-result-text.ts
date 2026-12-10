@@ -9,6 +9,28 @@ export type SearchMatch = {
   section?: string
 }
 
+/** Turn raw index hits into results, dropping hits without a path or title. */
+export function normalizeSearchResults(
+  rawResults: Array<Record<string, unknown>>,
+  sectionLabel: (section: string) => string
+): SearchMatch[] {
+  return rawResults.flatMap((result): SearchMatch[] => {
+    const resultPath = typeof result.path === "string" ? result.path : undefined
+    const title = typeof result.title === "string" ? result.title : undefined
+    if (resultPath === undefined || title === undefined) return []
+    return [
+      {
+        id: String(result.id),
+        title,
+        path: resultPath,
+        pageTitle: typeof result.pageTitle === "string" ? result.pageTitle : undefined,
+        excerpt: typeof result.excerpt === "string" ? result.excerpt : undefined,
+        section: typeof result.section === "string" ? sectionLabel(result.section) : undefined,
+      },
+    ]
+  })
+}
+
 const EXCERPT_LENGTH = 160
 
 /**

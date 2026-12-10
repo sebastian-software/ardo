@@ -98,8 +98,8 @@ it("builds a complete publication beside versioned documentation under a deploym
     expect(feed).not.toContain(".avif")
   }
   // Without trailingSlash, Ardo keeps its earlier spelling: listing and post URLs and links with
-  // the slash, sitemap entries and the post's default canonical without it.
-  expect(listing).toContain('<link rel="canonical" href="https://example.test/project/news/"/>')
+  // the slash, sitemap entries and the default canonicals of the listing and post without it.
+  expect(listing).toContain('<link rel="canonical" href="https://example.test/project/news"/>')
   expect(post).toContain('<link rel="canonical" href="https://example.test/project/news/reading"/>')
   expect(fs.readFileSync(path.join(output, "news/atom.xml"), "utf8")).toContain(
     '<link href="https://example.test/project/news/reading/"/>'

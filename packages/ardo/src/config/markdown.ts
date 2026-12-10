@@ -48,7 +48,15 @@ export type MarkdownConfig = {
    * package. `config` is passed to Ferrigura's renderer. Default: off.
    */
   mermaid?: boolean | { config?: Readonly<Record<string, unknown>> }
-  /** Enable anchor links for headings */
+  /**
+   * Generate `id` attributes for Markdown and MDX headings. Default: `true`.
+   *
+   * Heading ids drive the page outline, `#fragment` deep links, and search
+   * results that point to a section. With `false`, headings get no `id`, the
+   * outline is empty, links to a heading fragment break, and search results
+   * only point to the page. Ardo renders no separate anchor-link UI, so there
+   * is nothing visual to hide with this option.
+   */
   anchor?: boolean
   /** Table of contents configuration */
   toc?: {
