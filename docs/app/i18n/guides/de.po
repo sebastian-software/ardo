@@ -4893,6 +4893,10 @@ msgstr "Geht das ohne Server?"
 msgid "Downloads and exported artifacts"
 msgstr "Downloads und Exporte"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "draft"
+msgstr "draft"
+
 #: docs/app/content/guide/theming.mdx
 msgid "Drop this into any <0/> file — it works immediately:"
 msgstr "Das funktioniert direkt in jeder <0/>-Datei:"
@@ -7695,6 +7699,17 @@ msgstr ""
 "Gerendert werden nur <0/>-URLs. Andere URLs erscheinen nicht und lösen in der"
 " Entwicklung eine Warnung aus. Dieses Beispiel zeigt nur Code, weil ein "
 "Live-Rahmen Inhalte von Drittanbietern in die Galerie laden würde."
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"Only <0>publication posts</0> support <1/>. A regular page is always "
+"published, so Ardo reports <2/> on it as a frontmatter warning. Keep "
+"unfinished pages out of the routes directory until they are ready."
+msgstr ""
+"Nur <0>Beiträge einer Publikation</0> unterstützen <1/>. Eine normale Seite "
+"wird immer veröffentlicht, deshalb meldet Ardo <2/> dort als "
+"Frontmatter-Warnung. Halte unfertige Seiten aus dem Routenverzeichnis heraus, "
+"bis sie fertig sind."
 
 #~ #@ obsolete-since: 2026-11-13
 #~ #: docs/app/content/guide/configuration.mdx
