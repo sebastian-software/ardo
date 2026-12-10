@@ -62,6 +62,7 @@ export function translatedLabels(): ArdoLabels {
     },
     header: {
       toggleMenu: t`Toggle menu`,
+      navigation: t`Site navigation`,
     },
     layout: {
       skipToContent: t`Skip to content`,

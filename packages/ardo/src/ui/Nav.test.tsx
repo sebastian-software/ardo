@@ -1,8 +1,29 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { ArdoSiteConfigProvider } from "../runtime/hooks"
 import { ArdoPageProvider } from "../runtime/page"
-import { ArdoNavLink } from "./Nav"
+import { resolveArdoLabels } from "./labels"
+import { ArdoNav, ArdoNavLink } from "./Nav"
+
+describe("ArdoNav", () => {
+  it("names the header navigation from the site labels", () => {
+    const html = renderToStaticMarkup(
+      <ArdoSiteConfigProvider
+        value={{ labels: resolveArdoLabels({ header: { navigation: "Website-Navigation" } }) }}
+      >
+        <ArdoNav />
+      </ArdoSiteConfigProvider>
+    )
+    expect(html).toContain('<nav class="ardo-nav')
+    expect(html).toContain('aria-label="Website-Navigation"')
+  })
+
+  it("defaults to the English label and accepts an explicit one", () => {
+    expect(renderToStaticMarkup(<ArdoNav />)).toContain('aria-label="Site navigation"')
+    expect(renderToStaticMarkup(<ArdoNav label="Products" />)).toContain('aria-label="Products"')
+  })
+})
 
 describe("ArdoNavLink activeMatch", () => {
   it.each(["/guide", "/guide/installation", "/topic/messages"])(

@@ -79,6 +79,8 @@ export type ArdoLabels = {
   }
   header: {
     toggleMenu: string
+    /** Accessible name of the header's `ArdoNav`. */
+    navigation: string
   }
   layout: {
     skipToContent: string
@@ -213,6 +215,7 @@ export const defaultArdoLabels: ArdoLabels = {
   },
   header: {
     toggleMenu: "Toggle menu",
+    navigation: "Site navigation",
   },
   layout: {
     skipToContent: "Skip to content",
