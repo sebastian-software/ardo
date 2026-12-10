@@ -227,6 +227,35 @@ export default defineArdoConfig({ title: "Versioned images", base: "/project/", 
     },
   })
 })
+it("keeps ordinary image output at deploymentBase in a fully versioned build", () => {
+  const directory = fs.realpathSync(createTestProject())
+  directories.push(directory)
+  fs.copyFileSync(
+    path.join(import.meta.dirname, "../../fixtures/publication/posts/scene.png"),
+    path.join(directory, "app/routes/scene.png")
+  )
+  fs.writeFileSync(
+    path.join(directory, "ardo.config.ts"),
+    `import { defineArdoConfig } from "ardo/config"
+export default defineArdoConfig({ title: "Versioned images", base: "/project/", images: { widths: [96] }, versioning: { current: "v6", versions: [{ id: "v6", path: "/v6/" }] } })`
+  )
+  fs.writeFileSync(
+    path.join(directory, "app/routes/photos.md"),
+    `---\ntitle: Photos\n---\n\n![Local scene](./scene.png)\n`
+  )
+  execFileSync("pnpm", ["--config.verifyDepsBeforeRun=false", "exec", "ardo", "build"], {
+    cwd: directory,
+    stdio: "pipe",
+    timeout: 120_000,
+  })
+  const output = path.join(directory, "build/client")
+  const html = fs.readFileSync(path.join(output, "v6/photos/index.html"), "utf8")
+  const sources = [...html.matchAll(/(?:src|srcset)="(\/project\/assets\/posts\/[^" ]+)/gu)]
+  expect(sources.length).toBeGreaterThan(0)
+  for (const [, source] of sources)
+    expect(fs.existsSync(path.join(output, source.slice("/project/".length)))).toBe(true)
+  expect(fs.existsSync(path.join(output, "v6/assets/posts"))).toBe(false)
+})
 it("resolves images beside canonical materialized sources with normalized mapping targets", () => {
   const directory = project(true)
   fs.mkdirSync(path.join(directory, "content"))
