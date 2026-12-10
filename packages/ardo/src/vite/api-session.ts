@@ -73,7 +73,8 @@ export class ApiPluginState {
   }
 
   async initialize(userConfig: UserConfig, env: ConfigEnv): Promise<void> {
-    if (this.initialized) return
+    // Preview serves an existing build: it must neither start the compiler nor rewrite pages.
+    if (this.initialized || env.isPreview === true) return
     this.root = path.resolve(userConfig.root ?? process.cwd())
     this.routesDir = resolveRoutesDir(this.root, this.routesDirOption)
     this.config = this.resolveConfig()
