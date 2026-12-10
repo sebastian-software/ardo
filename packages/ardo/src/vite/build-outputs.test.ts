@@ -207,6 +207,8 @@ describe("build outputs", () => {
           ...item,
           routePath: "/de",
           publicPath: "/docs/en/de",
+          // A second page with the same redirect source would be a conflict.
+          metadata: { ...item.metadata, redirectFrom: [] },
         })),
       ],
       localized
@@ -320,6 +322,55 @@ describe("build outputs", () => {
     ])
     expect(generateNetlifyRedirects(redirects)).toContain("/old-guide /docs/guide 301")
     expect(generateVercelRedirects(redirects)).toContain('"source": "/old-guide"')
+  })
+
+  it("rejects a redirect source with several targets", () => {
+    expect(() =>
+      collectRedirects(entries, {
+        ...baseConfig,
+        redirects: [
+          { from: "/legacy", to: "/guide" },
+          { from: "/legacy/", to: "/reference" },
+          { from: "/old-guide", to: "/elsewhere" },
+        ],
+      })
+    ).toThrow(
+      [
+        "[ardo] Conflicting redirects:",
+        "- /legacy/ redirects to both /guide and /reference. Keep one target.",
+        "- /old-guide redirects to both /elsewhere and /docs/guide. Keep one target.",
+      ].join("\n")
+    )
+  })
+
+  it("keeps one redirect when sources and targets differ only by a trailing slash", () => {
+    expect(() =>
+      collectRedirects(entries, {
+        ...baseConfig,
+        redirects: [
+          { from: "/legacy", to: "/guide" },
+          { from: "/legacy/", to: "/guide/" },
+        ],
+      })
+    ).not.toThrow()
+  })
+
+  it("rejects a redirect source that is also a page", () => {
+    expect(entries.map((item) => item.publicPath)).toContain("/docs/guide")
+    expect(() =>
+      collectRedirects(entries, {
+        ...baseConfig,
+        redirects: [
+          { from: "/docs/guide/", to: "/" },
+          { from: "/guide", to: "/elsewhere" },
+        ],
+      })
+    ).toThrow(
+      [
+        "- /docs/guide/ redirects to /, but it is also a page.",
+        "- /guide redirects to /elsewhere, but it is also a page.",
+      ].join(" Remove the redirect or move the page.\n")
+    )
   })
 
   it("adds a static root redirect and versions metadata for versioned docs", () => {

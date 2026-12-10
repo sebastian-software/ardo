@@ -447,6 +447,10 @@ defineArdoConfig({
 
 Use frontmatter `redirectFrom` when a redirect belongs to one page instead of the whole site.
 
+Each `from` is a site path that starts with `/`, without a query or fragment. Each `to` is a site
+path or an absolute `http(s)` URL. The build fails when one source leads to two different targets,
+or when a source is also a page, because hosts would then disagree about what to serve.
+
 ### trailingSlash
 
 - **Type:** `boolean`
