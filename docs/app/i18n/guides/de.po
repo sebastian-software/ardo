@@ -740,9 +740,10 @@ msgstr "<0/> mit <1/> und Ankerattributen"
 msgid "<0/> with <1/> and optional <2/>"
 msgstr "<0/> mit <1/> und optionalem<2/>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0/> with one code block per package manager covers this today."
-msgstr "Bereits mit <0/> und Codeblock pro Paketmanager möglich."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0/> with one code block per package manager covers this today."
+#~ msgstr "Bereits mit <0/> und Codeblock pro Paketmanager möglich."
 
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
@@ -928,25 +929,30 @@ msgstr ""
 "<1/> und <2/> aus <0/> werden <3/> und <4/>; der Chroma-Schlüssel <5/> wird "
 "<6/>."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#134</0>"
-msgstr "<0>#134</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#134</0>"
+#~ msgstr "<0>#134</0>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#68</0>"
-msgstr "<0>#68</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#68</0>"
+#~ msgstr "<0>#68</0>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#74</0>"
-msgstr "<0>#74</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#74</0>"
+#~ msgstr "<0>#74</0>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#77</0>"
-msgstr "<0>#77</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#77</0>"
+#~ msgstr "<0>#77</0>"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "<0>#81</0>"
-msgstr "<0>#81</0>"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>#81</0>"
+#~ msgstr "<0>#81</0>"
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -1808,6 +1814,14 @@ msgid ""
 msgstr ""
 "Eine Website mit eigenem Design kann die generierten Seiten mit eigenen "
 "Routenmodulen rendern. Pfade sind relativ zum Projektstamm:"
+
+#: docs/app/content/guide/releases/index.mdx
+msgid ""
+"A site's own React component with a callback or endpoint covers this today "
+"(<0>#74</0>)."
+msgstr ""
+"Eine eigene React-Komponente der Website mit Callback oder Endpunkt deckt das "
+"heute ab (<0>#74</0>)."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -3650,21 +3664,32 @@ msgstr "Markenicons und Lizenz"
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Brand, accent, and neutral hues retint the default color ramp from the <0/> "
-"theme prop or CSS."
+"theme prop or CSS; <1/> sets the body, heading, and code fonts."
 msgstr ""
 "Marken-, Akzent- und Neutralfarbtöne färben die Standardpalette über die "
-"Theme-Prop von <0/> oder per CSS neu ein."
+"Theme-Prop von <0/> oder per CSS neu ein; <1/> setzt die Schriften für "
+"Fließtext, Überschriften und Code."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Brand, accent, and neutral hues retint the default color ramp from the <0/> "
+#~ "theme prop or CSS."
+#~ msgstr ""
+#~ "Marken-, Akzent- und Neutralfarbtöne färben die Standardpalette über die "
+#~ "Theme-Prop von <0/> oder per CSS neu ein."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "Browser JavaScript"
 msgstr "JavaScript im Browser"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid ""
-"Browser-native MathML may keep this lightweight if the markdown pipeline "
-"integration stays simple."
-msgstr ""
-"Browser-MathML könnte bei einfacher Integration leichtgewichtig bleiben."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Browser-native MathML may keep this lightweight if the markdown pipeline "
+#~ "integration stays simple."
+#~ msgstr ""
+#~ "Browser-MathML könnte bei einfacher Integration leichtgewichtig bleiben."
 
 #: docs/app/content/guide/theming.mdx
 msgid "Build a landing page header without writing a single line of CSS:"
@@ -3820,13 +3845,24 @@ msgstr ""
 "bleiben. Bei Konflikten mit dem Akzent setzt <0/> neue Farbtöne. Ardo leitet "
 "Text, Fläche und Rahmen für beide Modi ab:"
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Callouts, badges, cards, tabs, accordions, steps, code blocks, icons, hero, "
+#~ "and features, shown live on <0>Components</0>."
+#~ msgstr ""
+#~ "Callouts, Badges, Karten, Tabs, Akkordeons, Schritte, Code, Icons, Hero und "
+#~ "Features: <0>Komponenten</0>."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
-"Callouts, badges, cards, tabs, accordions, steps, code blocks, icons, hero, "
-"and features, shown live on <0>Components</0>."
+"Callouts, banners, badges, cards, tabs, accordions, steps, code blocks, "
+"package manager tabs, file trees, compare sliders, embeds, icons, hero, and "
+"features, shown live on <0>Components</0>."
 msgstr ""
-"Callouts, Badges, Karten, Tabs, Akkordeons, Schritte, Code, Icons, Hero und "
-"Features: <0>Komponenten</0>."
+"Callouts, Banner, Badges, Karten, Tabs, Akkordeons, Schritte, Code, "
+"Paketmanager-Tabs, Dateibäume, Vergleichsregler, Einbettungen, Icons, Hero "
+"und Features: <0>Komponenten</0>."
 
 #: docs/app/content/guide/components.mdx
 msgid "Can I use React components?"
@@ -4307,6 +4343,14 @@ msgstr "Kombinierbare React-Dokumentation"
 msgid "Concepts and tips"
 msgstr "Konzepte und Tipps"
 
+#: docs/app/content/guide/releases/index.mdx
+msgid ""
+"Concrete migration problems get documented as they come up, rather than four "
+"general guides (<0>#134</0>)."
+msgstr ""
+"Konkrete Migrationsprobleme werden dokumentiert, sobald sie auftreten, statt "
+"vier allgemeiner Anleitungen (<0>#134</0>)."
+
 #: docs/app/content/guide/api-documentation.mdx
 #: docs/app/content/guide/components.mdx
 #: docs/app/content/guide/configuration.mdx
@@ -4600,9 +4644,10 @@ msgstr ""
 msgid "Current limits"
 msgstr "Aktuelle Grenzen"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Custom font configuration"
-msgstr "Eigene Schriftarten"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Custom font configuration"
+#~ msgstr "Eigene Schriftarten"
 
 #: docs/app/content/guide/theming.mdx
 msgid "Custom hero section"
@@ -5391,9 +5436,10 @@ msgstr ""
 msgid "File"
 msgstr "Datei"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "File tree block"
-msgstr "Dateibaum"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "File tree block"
+#~ msgstr "Dateibaum"
 
 #: docs/app/content/guide/components.mdx
 msgid "File tree example"
@@ -5700,6 +5746,10 @@ msgid ""
 msgstr ""
 "Baue die aktuelle Dokumentation für stabile Hauptversions-URLs in einen "
 "Versionsordner und erhalte ältere Versionen als statische Ordner:"
+
+#: docs/app/content/guide/releases/index.mdx
+msgid "Framework migration guides"
+msgstr "Migrationsanleitungen für andere Frameworks"
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -6013,11 +6063,12 @@ msgstr "Anleitung"
 msgid "Guides and tutorials"
 msgstr "Handbücher und Tutorials"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid ""
-"Guides from Docusaurus, Starlight, VitePress, and Mintlify are still needed."
-msgstr ""
-"Anleitungen von Docusaurus, Starlight, VitePress und Mintlify fehlen noch."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Guides from Docusaurus, Starlight, VitePress, and Mintlify are still needed."
+#~ msgstr ""
+#~ "Anleitungen von Docusaurus, Starlight, VitePress und Mintlify fehlen noch."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -7119,12 +7170,21 @@ msgstr ""
 "Website-Konfiguration generierte Browser-, Canonical-, Open-Graph- und "
 "Twitter-Metadaten."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Markdown, MDX, GFM, frontmatter, TOC extraction, and built-in MDX component "
+#~ "mapping."
+#~ msgstr ""
+#~ "Markdown, MDX, GFM, Frontmatter, Inhaltsverzeichnis und Standardkomponenten."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
-"Markdown, MDX, GFM, frontmatter, TOC extraction, and built-in MDX component "
-"mapping."
+"Markdown, MDX, GFM, frontmatter, TOC extraction, built-in MDX component "
+"mapping, and opt-in Ferromark syntax such as <0/>."
 msgstr ""
-"Markdown, MDX, GFM, Frontmatter, Inhaltsverzeichnis und Standardkomponenten."
+"Markdown, MDX, GFM, Frontmatter, Inhaltsverzeichnis, Standardkomponenten und "
+"optionale Ferromark-Syntax wie <0/>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid "markdown.anchor"
@@ -7169,9 +7229,10 @@ msgstr ""
 "Routen. So veröffentlichst du ADRs, <0/> oder Paket-READMEs, ohne ihre "
 "kanonische Quelldatei zu verschieben."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Math notation"
-msgstr "Mathematik"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Math notation"
+#~ msgstr "Mathematik"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Mature OSS docs"
@@ -7218,9 +7279,10 @@ msgstr "Von TypeDoc migrieren"
 msgid "Migration"
 msgstr "Migration"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Migration guides"
-msgstr "Migrationsanleitungen"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Migration guides"
+#~ msgstr "Migrationsanleitungen"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Minimal Root"
@@ -7267,11 +7329,12 @@ msgstr ""
 "und Ardo-Konfiguration bleiben. Hintergründe stehen in <1>ADR 0020</1>. Bei "
 "bisherigem <2/> folge zusätzlich der <3>TypeDoc-Migration</3>."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid ""
-"Most teams can already handle this through CSS and app-level head "
-"customization."
-msgstr "Meist bereits mit CSS und Head-Anpassungen möglich."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "Most teams can already handle this through CSS and app-level head "
+#~ "customization."
+#~ msgstr "Meist bereits mit CSS und Head-Anpassungen möglich."
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid ""
@@ -7474,9 +7537,10 @@ msgstr ""
 msgid "Need"
 msgstr "Bedarf"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Needs careful accessibility and mobile interaction design."
-msgstr "Braucht sorgfältige Barrierefreiheit und mobile Bedienung."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Needs careful accessibility and mobile interaction design."
+#~ msgstr "Braucht sorgfältige Barrierefreiheit und mobile Bedienung."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Negative potential consequences of an action."
@@ -7580,6 +7644,14 @@ msgstr "Nimbus-Projekt"
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "No"
 msgstr "Nein"
+
+#: docs/app/content/guide/releases/index.mdx
+msgid ""
+"No documentation use case needs one yet; it would need keyboard and mobile "
+"behavior in scope (<0>#81</0>)."
+msgstr ""
+"Noch braucht kein Dokumentationsfall eine; Tastatur- und Mobilverhalten "
+"müssten dazugehören (<0>#81</0>)."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "No framework-provided runtime MCP endpoint."
@@ -7908,9 +7980,10 @@ msgstr "Kontrolle"
 msgid "Package Exports"
 msgstr "Paketexports"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Package manager tabs"
-msgstr "Paketmanager-Tabs"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Package manager tabs"
+#~ msgstr "Paketmanager-Tabs"
 
 #: docs/app/content/guide/components.mdx
 msgid "Package Managers"
@@ -8164,9 +8237,10 @@ msgstr ""
 "Einfaches Markdown ohne Importe: Ardo erkennt GitHubs Hinweissyntax und ordnet"
 " jeden Typ der passenden Komponente zu."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Planned"
-msgstr "Geplant"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Planned"
+#~ msgstr "Geplant"
 
 #: docs/app/content/guide/components.mdx
 msgid "Planning and maintenance"
@@ -8268,9 +8342,10 @@ msgstr ""
 msgid "Project Structure"
 msgstr "Projektstruktur"
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Project-structure docs use code fences today."
-msgstr "Projektstrukturen nutzen derzeit Codeblöcke."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Project-structure docs use code fences today."
+#~ msgstr "Projektstrukturen nutzen derzeit Codeblöcke."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -10623,9 +10698,10 @@ msgstr ""
 "Der Seitentitel. Er erscheint im Browser-Tab und als <0/>, falls der Inhalt "
 "keine entsprechende Überschrift enthält."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "The UI is small; the harder part is deciding where feedback data goes."
-msgstr "Kleine Oberfläche; schwieriger ist das Ziel der Feedbackdaten."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "The UI is small; the harder part is deciding where feedback data goes."
+#~ msgstr "Kleine Oberfläche; schwieriger ist das Ziel der Feedbackdaten."
 
 #~ #@ obsolete-since: 2026-11-07
 #~ #: docs/app/content/guide/publications.mdx
@@ -10698,9 +10774,14 @@ msgstr ""
 "Tokens, importiere Logos und Favicons und nutze Vanilla Extract oder Tailwind "
 "für eigene Komponenten."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Theme hue overrides"
+#~ msgstr "Theme-Farben"
+
 #: docs/app/content/guide/releases/index.mdx
-msgid "Theme hue overrides"
-msgstr "Theme-Farben"
+msgid "Theme hues and fonts"
+msgstr "Theme-Farben und Schriften"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid "Theme token overrides"
@@ -11057,9 +11138,10 @@ msgstr ""
 "Vorrang; benannte Presets werden zusammengeführt, wobei ein explizites Preset"
 " auf oberster Ebene gewinnt."
 
-#: docs/app/content/guide/releases/index.mdx
-msgid "Tracking issue"
-msgstr "Issue"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "Tracking issue"
+#~ msgstr "Issue"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "trailingSlash"
