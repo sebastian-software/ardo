@@ -7628,6 +7628,15 @@ msgstr ""
 "proyecto obtienen las mismas fechas. Una ruta relativa se resuelve respecto a "
 "la raíz del proyecto."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"Namespace re-exports of an entry point, such as <0/>, don't get pages yet, and"
+" neither do their members. Ardo prints a warning that names each one."
+msgstr ""
+"Las reexportaciones de namespace de un punto de entrada, como <0/>, todavía "
+"no tienen páginas, y sus miembros tampoco. Ardo muestra un aviso que nombra "
+"cada una."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Narrow screens"
 msgstr "Pantallas pequeñas"

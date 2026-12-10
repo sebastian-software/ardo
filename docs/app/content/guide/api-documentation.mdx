@@ -188,6 +188,9 @@ expansion. Arbitrary mapped or conditional types, complete TSDoc behavior,
 namespace pages, pages for `export =` entry points, globally installed namespace members, and original-source links remain migration work. References to unsupported global namespace members report incomplete expansion. Each project has its own compiler session; TypeScript solution-builder behavior
 is not provided.
 
+Namespace re-exports of an entry point, such as `export * as utils from "./utils"`, don't get
+pages yet, and neither do their members. Ardo prints a warning that names each one.
+
 Place member JSDoc on its own line before the member. The compiler can omit
 comments after the opening brace on the same line. If the same package request
 resolves to different declarations in import and require modes within one file,
