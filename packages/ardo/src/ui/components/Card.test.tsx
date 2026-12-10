@@ -45,6 +45,20 @@ describe("ArdoCard", () => {
     expect(view).toContain('href="/guide/getting-started/"')
   })
 
+  it("links the title instead of wrapping the body in a link", () => {
+    const view = renderToStaticMarkup(
+      <ArdoPageProvider>
+        <ArdoCard title="Install" href="/guide/install">
+          See <a href="/faq">the FAQ</a>.
+        </ArdoCard>
+      </ArdoPageProvider>
+    )
+
+    expect(view).toMatch(/^<div/)
+    expect(view).toMatch(/<h3[^>]*><a [^>]*href="\/guide\/install\/"[^>]*>Install<\/a><\/h3>/)
+    expect(view.match(/<a /g)).toHaveLength(2)
+  })
+
   it("renders registered icon names and custom icon nodes", () => {
     registerIcons({
       CardTestIcon,
