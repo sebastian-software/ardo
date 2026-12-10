@@ -9315,17 +9315,32 @@ msgstr ""
 "planning, presets, HTML, feeds, and social metadata. Development uses local "
 "Sharp output so unpublished originals remain viewable."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/publications.mdx
+#~ msgid ""
+#~ "Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or "
+#~ "development preparation. No additional codec package or WebAssembly runtime is"
+#~ " needed. SVG, animated images, and external images keep their existing "
+#~ "pass-through behavior."
+#~ msgstr ""
+#~ "Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or "
+#~ "development preparation. No additional codec package or WebAssembly runtime is"
+#~ " needed. SVG, animated images, and external images keep their existing "
+#~ "pass-through behavior."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or "
 "development preparation. No additional codec package or WebAssembly runtime is"
 " needed. SVG, animated images, and external images keep their existing "
-"pass-through behavior."
+"pass-through behavior. A passed-through original keeps its EXIF and XMP "
+"metadata, so the build warns when one contains GPS data."
 msgstr ""
 "Sharp/libvips handles cropping, resizing, AVIF, and JPEG during build or "
 "development preparation. No additional codec package or WebAssembly runtime is"
 " needed. SVG, animated images, and external images keep their existing "
-"pass-through behavior."
+"pass-through behavior. A passed-through original keeps its EXIF and XMP "
+"metadata, so the build warns when one contains GPS data."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Shell & DevOps"
