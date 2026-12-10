@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { parseArgs } from "node:util"
 
 const root = fileURLToPath(new URL("../", import.meta.url))
-const script = fileURLToPath(import.meta.url)
+const script = import.meta.filename
 const marker = "ARDO_BENCHMARK_RESULT:"
 
 if (process.argv[2] === "--worker") {
@@ -59,9 +59,8 @@ async function benchmark() {
   const compiler = process.env.ARDO_DECLARATION_TSC
   if (!compiler) throw new Error("Set ARDO_DECLARATION_TSC to a native TypeScript 7 executable.")
   const version = compilerVersion(compiler)
-  if (!/^Version 7\./u.test(version))
+  if (!version.startsWith("Version 7."))
     throw new Error(`Expected native TypeScript 7; got ${version}.`)
-  const require = createRequire(path.join(root, "packages/ardo/package.json"))
   const defaultProfiles = [
     {
       name: "ardo",
@@ -137,7 +136,7 @@ async function benchmark() {
   const javascriptCompiler = process.env.ARDO_JAVASCRIPT_TSC
   if (
     modes.includes("workspace-one-pass") &&
-    (!javascriptCompiler || !/^Version 6\./u.test(compilerVersion(javascriptCompiler)))
+    (!javascriptCompiler || !compilerVersion(javascriptCompiler).startsWith("Version 6."))
   ) {
     throw new Error(
       "workspace-one-pass requires ARDO_JAVASCRIPT_TSC pointing to a TypeScript 6 executable."
@@ -404,7 +403,8 @@ async function benchmark() {
 }
 
 async function apiImplementationHashes(directory) {
-  const chunks = (await fs.readdir(directory)).filter((file) =>
+  const entries = await fs.readdir(directory)
+  const chunks = entries.filter((file) =>
     /^(?:native-project|generated-docs|generator|renderer)-.*\.js$/u.test(file)
   )
   return Promise.all(
@@ -601,7 +601,10 @@ async function declarationStats(directory) {
   })
   const declarations = files.filter((file) => /\.d\.[cm]?ts(?:\.map)?$/u.test(file))
   let bytes = 0
-  for (const file of declarations) bytes += (await fs.stat(path.join(directory, file))).size
+  for (const file of declarations) {
+    const stats = await fs.stat(path.join(directory, file))
+    bytes += stats.size
+  }
   return { files: declarations.length, bytes }
 }
 

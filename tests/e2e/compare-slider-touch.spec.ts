@@ -13,8 +13,10 @@ const galleryPath = "/v6/en/guide/components/"
 
 type Point = { x: number; y: number }
 
+const steps = 12
+
 /** Drags one finger from `from` to `to` through Chromium's touch input, as a phone would. */
-async function touchDrag(cdp: CDPSession, from: Point, to: Point, steps = 12) {
+async function touchDrag(cdp: CDPSession, from: Point, to: Point) {
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] })
   for (let step = 1; step <= steps; step += 1) {
     const point = {

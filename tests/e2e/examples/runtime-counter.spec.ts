@@ -117,7 +117,7 @@ test("document scrolling keeps site chrome, the outline, and the footer in the d
   expect(desktopMetrics.headerOffset).toBe("4rem")
   expect(desktopMetrics.scrollPadding).toBe("96px")
   expect(desktopMetrics.sidebarOffset).toBe("64px")
-  expect(parseFloat(desktopMetrics.railOffset ?? "0")).toBeGreaterThan(
+  expect(Number.parseFloat(desktopMetrics.railOffset ?? "0")).toBeGreaterThan(
     desktopMetrics.headerHeight ?? 0
   )
   expect(desktopMetrics.railRight).toBeLessThanOrEqual(desktopMetrics.viewportWidth)
@@ -150,7 +150,10 @@ test("document scrolling keeps site chrome, the outline, and the footer in the d
   expect(desktopScrollState.headingTop).toBeLessThanOrEqual(desktopScrollState.headerBottom + 64)
   expect(desktopScrollState.documentScrollTop).toBeLessThan(desktopScrollState.maxScrollTop - 100)
   expect(desktopScrollState.sidebarTop).toBe(64)
-  expect(desktopScrollState.railTop).toBeCloseTo(parseFloat(desktopMetrics.railOffset ?? "0"), 1)
+  expect(desktopScrollState.railTop).toBeCloseTo(
+    Number.parseFloat(desktopMetrics.railOffset ?? "0"),
+    1
+  )
 
   await page.getByRole("link", { name: "First section" }).click()
   await expect(page).toHaveURL(/#first-section$/)
@@ -243,7 +246,8 @@ test.describe("build date hydration", () => {
   }) => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
-    const html = await (await request.get("/")).text()
+    const response = await request.get("/")
+    const html = await response.text()
     expect(html).toContain("January 5, 2026")
     await page.goto("/")
     const counter = page.getByTestId("runtime-counter")

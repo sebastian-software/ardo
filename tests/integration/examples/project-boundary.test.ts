@@ -53,7 +53,7 @@ describe("Ardo documentation import boundary", () => {
     mkdirSync(path.join(publicDir, "pdfs"), { recursive: true })
     writeFileSync(path.join(root, "entry.mjs"), "export const value = 1;")
     const logger = createLogger("silent")
-    logger.error = vi.fn()
+    vi.spyOn(logger, "error")
     const server = await createServer({
       ...config(),
       publicDir,
@@ -67,12 +67,14 @@ describe("Ardo documentation import boundary", () => {
       server.watcher.emit("add", pdf)
       const base = server.resolvedUrls.local[0]
       await vi.waitFor(async () => {
-        expect((await fetch(new URL("/pdfs/generated.pdf", base))).status).toBe(200)
+        const pdfResponse = await fetch(new URL("/pdfs/generated.pdf", base))
+        expect(pdfResponse.status).toBe(200)
       })
       await expect(
         server.environments.client.moduleGraph.getModuleByUrl("/pdfs/generated.pdf")
       ).resolves.toBeUndefined()
-      expect((await fetch(new URL("/entry.mjs", base))).status).toBe(200)
+      const entryResponse = await fetch(new URL("/entry.mjs", base))
+      expect(entryResponse.status).toBe(200)
       expect(server.httpServer.listening).toBe(true)
       expect(logger.error).not.toHaveBeenCalled()
     } finally {
@@ -194,13 +196,15 @@ describe("Ardo documentation import boundary", () => {
       expect(transformedComponent?.code).toContain(`${canonicalTokens}/index.ts`)
       expect(transformedComponent?.code).toContain("/.vite/deps/cjs-dependency.js")
       const url = `/@fs${canonicalTokens}/index.ts`
-      expect((await server.transformRequest(url))?.code).toContain("42")
+      const transformedTokens = await server.transformRequest(url)
+      expect(transformedTokens?.code).toContain("42")
       await vi.waitFor(() => {
         expect(server.watcher.getWatched()[canonicalTokens]).toContain("index.ts")
       })
       writeFileSync(tokenSource, "export const value: number = 43;")
       await vi.waitFor(async () => {
-        expect((await server.transformRequest(url))?.code).toContain("43")
+        const updatedTokens = await server.transformRequest(url)
+        expect(updatedTokens?.code).toContain("43")
       })
     } finally {
       await server.close()

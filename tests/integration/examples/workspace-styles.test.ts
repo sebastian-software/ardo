@@ -19,13 +19,15 @@ beforeEach(() => {
 afterEach(() => rmSync(project.parent, { recursive: true, force: true }))
 
 function config() {
-  const names = ["ardo:project-boundary", "ardo:managed-runtime", "vite-plugin-vanilla-extract"]
+  const names = new Set([
+    "ardo:project-boundary",
+    "ardo:managed-runtime",
+    "vite-plugin-vanilla-extract",
+  ])
   return {
     root: project.root,
     configFile: false,
-    plugins: ardo({ icons: false }).filter((plugin: { name: string }) =>
-      names.includes(plugin.name)
-    ),
+    plugins: ardo({ icons: false }).filter((plugin: { name: string }) => names.has(plugin.name)),
     logLevel: "silent",
     environments: { ssr: { optimizeDeps: {} } },
     build: { outDir: "build", minify: false, cssMinify: false, modulePreload: { polyfill: false } },
@@ -53,7 +55,8 @@ it("serves generated transitive workspace CSS while rejecting direct transitive 
     ]
     const tokenStyle = styles.find((match) => match[1]?.includes(project.tokens))?.[1]
     expect(tokenStyle).toBeDefined()
-    expect((await server.transformRequest(tokenStyle!))?.code).toContain("rgb(23, 45, 67)")
+    const transformedToken = await server.transformRequest(tokenStyle!)
+    expect(transformedToken?.code).toContain("rgb(23, 45, 67)")
     await expect(
       server.environments.client.pluginContainer.resolveId(
         path.join(project.tokens, "index.ts"),

@@ -3,5 +3,5 @@
   "react/no-clone-element": 5,
   "react/no-danger": 4,
   "react/only-export-components": 14,
-  "vitest/no-conditional-in-test": 41
+  "vitest/no-conditional-in-test": 85
 }

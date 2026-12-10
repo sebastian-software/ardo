@@ -40,7 +40,7 @@ function readEngineOverrides(): Record<string, string> {
   }
   const overrides: Record<string, string> = {}
   for (const [name, value] of Object.entries(input)) {
-    if (typeof value !== "string") throw new Error(`Invalid local engine override for ${name}`)
+    if (typeof value !== "string") throw new TypeError(`Invalid local engine override for ${name}`)
     overrides[name] = value
   }
   return overrides
@@ -79,6 +79,10 @@ function runNpm(cwd: string, args: string[], timeout = 120_000): string {
   return output
 }
 
+function guidePage(name: string): string {
+  return fs.readFileSync(path.join(repositoryRoot, `docs/app/content/guide/${name}.mdx`), "utf8")
+}
+
 function manualFile(source: string, file: string, language: string): string {
   const marker = `**\`${file}\`**:`
   const section = source.split(marker)[1]
@@ -115,6 +119,89 @@ async function assertPackedBasicDevSSRWithoutArdoConfig(consumer: string): Promi
   } finally {
     fs.renameSync(backupPath, configPath)
   }
+}
+
+function assertPackedNativeApi(client: string): void {
+  const renderer = fs.readFileSync(
+    path.join(client, "api-reference/types/documentrenderer/index.html"),
+    "utf8"
+  )
+  expect(renderer).toContain("The document source")
+  expect(renderer).toContain("The rendered document")
+}
+
+type PackageManifest = {
+  dependencies: Record<string, string | undefined>
+  peerDependencies: Record<string, string | undefined>
+}
+
+async function assertPackedBasic(
+  consumer: string,
+  manifest: PackageManifest,
+  installed: PackageManifest
+): Promise<void> {
+  const client = path.join(consumer, "build/client")
+  expect(Object.keys(manifest.dependencies)).toStrictEqual(["ardo"])
+  for (const name of ["react", "react-dom", "vite"]) {
+    expect(installed.dependencies[name]).toBeDefined()
+    expect(installed.peerDependencies[name]).toBeUndefined()
+    expect(fs.existsSync(path.join(consumer, "node_modules", name))).toBe(false)
+  }
+  expect(
+    fs.readFileSync(path.join(client, "index.html"), "utf8").replaceAll(/<!--.*?-->/gs, "")
+  ).toContain("Count: 0")
+  run(consumer, ["exec", "ardo", "--version"])
+  // The recipes ship inside the tarball, so the installed CLI lists and prints them.
+  const recipeList = run(consumer, ["exec", "ardo", "add"])
+  for (const name of ["api-reference", "locale", "version"]) {
+    expect(recipeList).toMatch(new RegExp(`^\\s+${name}\\s+\\S`, "mu"))
+  }
+  expect(run(consumer, ["exec", "ardo", "add", "locale"])).toContain("name: locale")
+  // TypeScript stays an optional peer: Ardo never installs it for a Basic site.
+  expect(installed.dependencies.typescript).toBeUndefined()
+  expect(fs.existsSync(path.join(consumer, "node_modules/oxc-parser"))).toBe(false)
+  // Exercise the CLI's generated default wrapper as well as the configured
+  // production build above. A Basic project must work without ardo.config.ts.
+  await assertPackedBasicDevSSRWithoutArdoConfig(consumer)
+  assertPackedBasicBuildWithoutRoot(consumer)
+
+  fs.writeFileSync(
+    path.join(consumer, "ardo.config.ts"),
+    `import { defineArdoConfig } from "ardo/config";
+
+export default defineArdoConfig(({ command, mode }) => ({
+  title: \`Packed Basic \${mode}-\${command}\`,
+}));
+`
+  )
+  fs.writeFileSync(
+    path.join(consumer, "vite.config.ts"),
+    `import { defineConfig } from "ardo/vite";
+
+export default defineConfig(({ command, mode }) => ({
+  plugins: [{
+    name: "packed-basic-config-header",
+    configureServer(server) {
+      server.middlewares.use((_request, response, next) => {
+        response.setHeader("x-ardo-config", \`\${mode}-\${command}\`);
+        next();
+      });
+    },
+  }],
+}));
+`
+  )
+
+  run(consumer, ["exec", "tsc", "--noEmit"])
+  const devConfigIdentity = "development-serve"
+  await assertDevSSR(consumer, {
+    title: `Packed Basic ${devConfigIdentity}`,
+    responseHeader: { name: "x-ardo-config", value: devConfigIdentity },
+  })
+
+  run(consumer, ["build"])
+  const configuredBuildHtml = fs.readFileSync(path.join(client, "index.html"), "utf8")
+  expect(configuredBuildHtml).toContain("Packed Basic production-build")
 }
 
 describe("Basic and optional API configuration as packed-package consumers", () => {
@@ -187,7 +274,7 @@ describe("Basic and optional API configuration as packed-package consumers", () 
     expect(
       fs
         .readFileSync(path.join(client, "guide/getting-started/index.html"), "utf8")
-        .replace(/<!--.*?-->/gs, "")
+        .replaceAll(/<!--.*?-->/gs, "")
     ).toContain("Welcome to your documentation site!")
 
     const logo = path.join(consumer, "app/assets/logo.svg")
@@ -200,8 +287,6 @@ describe("Basic and optional API configuration as packed-package consumers", () 
       path.join(consumer, "openapi.yaml"),
       "openapi: 3.1.0\ninfo:\n  title: Pet API\n  version: 1.0.0\npaths: {}\n"
     )
-    const guidePage = (name: string) =>
-      fs.readFileSync(path.join(repositoryRoot, `docs/app/content/guide/${name}.mdx`), "utf8")
     // The theming recipe lives in root.tsx: theme, logo, and favicon from imported files.
     fs.writeFileSync(
       path.join(consumer, "app/root.tsx"),
@@ -256,7 +341,7 @@ describe("Basic and optional API configuration as packed-package consumers", () 
     const post = fs.readFileSync(path.join(client, "news/reading/index.html"), "utf8")
     expect(post).toContain('type="image/avif"')
     const assets = fs.readdirSync(path.join(client, "assets/posts"))
-    expect(assets.map((file) => path.extname(file))).toEqual(
+    expect(assets.map((file) => path.extname(file))).toStrictEqual(
       expect.arrayContaining([".avif", ".jpg"])
     )
     expect(assets.some((file) => /\.(?:jxl|webp)$/u.test(file))).toBe(false)
@@ -346,76 +431,8 @@ describe("Basic and optional API configuration as packed-package consumers", () 
       expect(installed.exports["./typedoc"]).toBeUndefined()
       expect(fs.existsSync(path.join(consumer, "node_modules/typedoc"))).toBe(false)
 
-      if (reference === "native-api") {
-        const renderer = fs.readFileSync(
-          path.join(client, "api-reference/types/documentrenderer/index.html"),
-          "utf8"
-        )
-        expect(renderer).toContain("The document source")
-        expect(renderer).toContain("The rendered document")
-      } else {
-        expect(Object.keys(manifest.dependencies)).toEqual(["ardo"])
-        for (const name of ["react", "react-dom", "vite"]) {
-          expect(installed.dependencies[name]).toBeDefined()
-          expect(installed.peerDependencies[name]).toBeUndefined()
-          expect(fs.existsSync(path.join(consumer, "node_modules", name))).toBe(false)
-        }
-        expect(
-          fs.readFileSync(path.join(client, "index.html"), "utf8").replace(/<!--.*?-->/gs, "")
-        ).toContain("Count: 0")
-        run(consumer, ["exec", "ardo", "--version"])
-        // The recipes ship inside the tarball, so the installed CLI lists and prints them.
-        const recipeList = run(consumer, ["exec", "ardo", "add"])
-        for (const name of ["api-reference", "locale", "version"]) {
-          expect(recipeList).toMatch(new RegExp(`^\\s+${name}\\s+\\S`, "mu"))
-        }
-        expect(run(consumer, ["exec", "ardo", "add", "locale"])).toContain("name: locale")
-        // TypeScript stays an optional peer: Ardo never installs it for a Basic site.
-        expect(installed.dependencies.typescript).toBeUndefined()
-        expect(fs.existsSync(path.join(consumer, "node_modules/oxc-parser"))).toBe(false)
-        // Exercise the CLI's generated default wrapper as well as the configured
-        // production build above. A Basic project must work without ardo.config.ts.
-        await assertPackedBasicDevSSRWithoutArdoConfig(consumer)
-        assertPackedBasicBuildWithoutRoot(consumer)
-
-        fs.writeFileSync(
-          path.join(consumer, "ardo.config.ts"),
-          `import { defineArdoConfig } from "ardo/config";
-
-export default defineArdoConfig(({ command, mode }) => ({
-  title: \`Packed Basic \${mode}-\${command}\`,
-}));
-`
-        )
-        fs.writeFileSync(
-          path.join(consumer, "vite.config.ts"),
-          `import { defineConfig } from "ardo/vite";
-
-export default defineConfig(({ command, mode }) => ({
-  plugins: [{
-    name: "packed-basic-config-header",
-    configureServer(server) {
-      server.middlewares.use((_request, response, next) => {
-        response.setHeader("x-ardo-config", \`\${mode}-\${command}\`);
-        next();
-      });
-    },
-  }],
-}));
-`
-        )
-
-        run(consumer, ["exec", "tsc", "--noEmit"])
-        const devConfigIdentity = "development-serve"
-        await assertDevSSR(consumer, {
-          title: `Packed Basic ${devConfigIdentity}`,
-          responseHeader: { name: "x-ardo-config", value: devConfigIdentity },
-        })
-
-        run(consumer, ["build"])
-        const configuredBuildHtml = fs.readFileSync(path.join(client, "index.html"), "utf8")
-        expect(configuredBuildHtml).toContain("Packed Basic production-build")
-      }
+      if (reference === "native-api") assertPackedNativeApi(client)
+      else await assertPackedBasic(consumer, manifest, installed)
     },
     420_000
   )

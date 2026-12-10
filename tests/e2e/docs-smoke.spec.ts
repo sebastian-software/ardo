@@ -36,7 +36,7 @@ test("a built page hydrates from its own preloaded chunk without the loader tabl
   request,
 }) => {
   const requests: string[] = []
-  page.on("request", (request) => requests.push(new URL(request.url()).pathname))
+  page.on("request", (sent) => requests.push(new URL(sent.url()).pathname))
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto(gettingStartedPath)
 
@@ -53,11 +53,13 @@ test("a built page hydrates from its own preloaded chunk without the loader tabl
   // The served entry names exactly one loader chunk, which exists but was never requested.
   const entry = (await page.locator('script[type="module"][src]').getAttribute("src")) ?? ""
   expect(entry).toMatch(/^\/assets\/entry-client-[^/]+\.js$/u)
-  const entrySource = await (await request.get(entry)).text()
+  const entryResponse = await request.get(entry)
+  const entrySource = await entryResponse.text()
   const loaderChunks = new Set(entrySource.match(/page-loaders-[\w-]+\.js/gu))
   expect(loaderChunks.size).toBe(1)
   const loaderChunk = `/assets/${[...loaderChunks][0] ?? ""}`
-  expect((await request.get(loaderChunk)).ok()).toBe(true)
+  const loaderResponse = await request.get(loaderChunk)
+  expect(loaderResponse.ok()).toBe(true)
   expect(requests).toContain(entry)
   expect(requests).not.toContain(loaderChunk)
 })
@@ -259,15 +261,15 @@ test("code lines keep a single horizontal gutter", async ({ page }) => {
     const line = pre.locator("code > span").first()
     await expect(line).toBeVisible()
     const gutter = await line.evaluate((element) => {
-      const pre = element.closest("pre")!
-      const preStyle = getComputedStyle(pre)
+      const block = element.closest("pre")!
+      const preStyle = getComputedStyle(block)
       const lineStyle = getComputedStyle(element)
       const text = element.querySelector("span")!
       const range = document.createRange()
       range.selectNodeContents(text)
       return {
-        lineOffset: element.getBoundingClientRect().left - pre.getBoundingClientRect().left,
-        textOffset: range.getBoundingClientRect().left - pre.getBoundingClientRect().left,
+        lineOffset: element.getBoundingClientRect().left - block.getBoundingClientRect().left,
+        textOffset: range.getBoundingClientRect().left - block.getBoundingClientRect().left,
         padding: Number.parseFloat(preStyle.paddingLeft),
         border: Number.parseFloat(lineStyle.borderLeftWidth),
       }
