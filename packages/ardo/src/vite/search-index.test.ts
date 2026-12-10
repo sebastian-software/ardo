@@ -47,6 +47,16 @@ describe("generateSearchIndex", () => {
     })
   })
 
+  it("keeps the full text in content and caps the excerpt at 1,000 characters", async () => {
+    const words = Array.from({ length: 400 }, (_, index) => `word${index} 🚀`).join(" ")
+    await writeRoute("long.md", `---\ntitle: Long\n---\n\n${words}`)
+    const docs = await generateSearchIndex(routesDir)
+
+    expect(docs[0].content).toBe(`Long ${words}`)
+    expect([...docs[0].excerpt]).toHaveLength(1000)
+    expect(words.startsWith(docs[0].excerpt)).toBe(true)
+  })
+
   it("indexes authored MDX text without exports, JSX tags, or props", async () => {
     await writeRoute(
       "rendering.mdx",
@@ -373,7 +383,7 @@ Keep redirects.
     const results = index.search("lateoption")
     expect(results).toHaveLength(1)
     expect(results[0]).toMatchObject({ path: "/de/guide/long#optionen", title: "Optionen" })
-    expect(results[0].excerpt).toHaveLength(2000)
+    expect(results[0].excerpt).toHaveLength(1000)
     expect(results[0].excerpt).not.toContain("lateoption")
     expect(docs[0].publicPath).toBe("/project/v6/de/guide/long#optionen")
   })
