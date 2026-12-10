@@ -87,7 +87,6 @@
       "description": "Batch lint, formatting and the hooks that run those tools.",
       "matchUpdateTypes": ["minor", "patch"],
       "matchPackageNames": [
-        "eslint-config-setup",
         "husky",
         "lint-staged",
         "oxfmt",

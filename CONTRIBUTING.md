@@ -298,7 +298,7 @@ docs: update getting started guide
 ### Code Style
 
 - We use [Prettier](https://prettier.io/) for code formatting
-- We use [oxlint](https://oxc.rs/docs/guide/usage/linter) for linting, configured through `eslint-config-setup`'s `getOxlintConfig()`
+- We use [oxlint](https://oxc.rs/docs/guide/usage/linter) for linting, configured in `oxlint.config.ts`
 - TypeScript is required for all source code
 - Run `pnpm format` before committing
 
