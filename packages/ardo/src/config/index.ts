@@ -1,4 +1,3 @@
-import path from "node:path"
 import { URL } from "node:url"
 
 import type {
@@ -40,6 +39,7 @@ import { resolveBuildMetadata, validateBuildMetadataConfig } from "./build-time"
 import { resolveI18nConfig } from "./i18n"
 import { validateNavigationConfig } from "./navigation"
 import { validateOpenApiConfig } from "./openapi"
+import { findRemovedOptions } from "./plugin-options"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
 import { resolveSourceRoot, validateSourceRootConfig } from "./source-root"
 import { validateChecksConfig } from "./validation"
@@ -102,8 +102,6 @@ export const defaultMarkdownConfig: MarkdownConfig = {
 export function resolveConfig(config: ArdoConfig, root: string): ResolvedConfig {
   validateConfig(config)
 
-  const srcDir = config.srcDir ?? "content"
-  const contentDir = path.resolve(root, srcDir)
   const deploymentBase = config.base ?? "/"
   const versioning = resolveVersioningConfig(config.versioning, deploymentBase)
   const i18n = resolveI18nConfig(config.i18n)
@@ -129,10 +127,8 @@ export function resolveConfig(config: ArdoConfig, root: string): ResolvedConfig 
     ...resolveBuildMetadata(config),
     ...trailingSlashSetting(config),
     ...resolveSourceRoot(config, root),
-    srcDir,
     outDir: config.outDir ?? "build",
     lang: config.lang ?? "en",
-    head: config.head ?? [],
     seo: config.seo ?? {},
     linkCheck: config.linkCheck ?? {},
     navigation: config.navigation ?? {},
@@ -150,7 +146,6 @@ export function resolveConfig(config: ArdoConfig, root: string): ResolvedConfig 
     vite: config.vite,
     project: config.project ?? {},
     root,
-    contentDir,
   }
 }
 
@@ -161,8 +156,7 @@ function trailingSlashSetting(config: ArdoConfig): Pick<ResolvedConfig, "trailin
 
 function validateConfig(config: ArdoConfig): void {
   const errors: string[] = []
-  if ("typedoc" in config)
-    errors.push("The typedoc option was removed. Configure api in ardo() instead.")
+  errors.push(...findRemovedOptions(config))
 
   validateBaseAndSiteUrl(config, errors)
   if (config.trailingSlash !== undefined && typeof config.trailingSlash !== "boolean")

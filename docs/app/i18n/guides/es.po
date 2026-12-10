@@ -1418,9 +1418,14 @@ msgstr ""
 "<0>Estático por defecto</0>; el renderizado bajo demanda y MCP remoto "
 "necesitan un adaptador de servidor."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Status:</0> Ignored"
+#~ msgstr "<0>Estado:</0> Ignorado"
+
 #: docs/app/content/guide/configuration.mdx
-msgid "<0>Status:</0> Ignored"
-msgstr "<0>Estado:</0> Ignorado"
+msgid "<0>Status:</0> Removed"
+msgstr "<0>Estado:</0> Eliminado"
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -2323,17 +2328,26 @@ msgstr ""
 "anteriores son proyectos Ardo normales y se actualizan con estas "
 "instrucciones."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
-" typed as <2/> from <3/>."
-msgstr ""
-"Ardo 6 ya no renderiza estas etiquetas. Exporta <0/> desde <1/> o una ruta con"
-" el tipo <2/> de <3/>."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
+#~ " typed as <2/> from <3/>."
+#~ msgstr ""
+#~ "Ardo 6 ya no renderiza estas etiquetas. Exporta <0/> desde <1/> o una ruta con"
+#~ " el tipo <2/> de <3/>."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "Ardo 6 Project Rules"
 msgstr "Reglas de los proyectos Ardo 6"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
+"instead, typed as <2/> from <3/>."
+msgstr ""
+"Ardo 6 rechaza esta opción con un error. Exporta <0/> desde <1/> o una ruta "
+"con el tipo <2/> de <3/>."
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid ""

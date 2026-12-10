@@ -1432,9 +1432,14 @@ msgstr ""
 "<0>Static by default</0>; request rendering and remote MCP need a server "
 "adapter."
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Status:</0> Ignored"
+#~ msgstr "<0>Status:</0> Ignored"
+
 #: docs/app/content/guide/configuration.mdx
-msgid "<0>Status:</0> Ignored"
-msgstr "<0>Status:</0> Ignored"
+msgid "<0>Status:</0> Removed"
+msgstr "<0>Status:</0> Removed"
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -2328,17 +2333,26 @@ msgstr ""
 "Ardo 6 has no <0/> starter. Sites created by an older starter are ordinary "
 "Ardo projects and upgrade with these instructions."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
-" typed as <2/> from <3/>."
-msgstr ""
-"Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
-" typed as <2/> from <3/>."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
+#~ " typed as <2/> from <3/>."
+#~ msgstr ""
+#~ "Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
+#~ " typed as <2/> from <3/>."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "Ardo 6 Project Rules"
 msgstr "Ardo 6 Project Rules"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
+"instead, typed as <2/> from <3/>."
+msgstr ""
+"Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
+"instead, typed as <2/> from <3/>."
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid ""

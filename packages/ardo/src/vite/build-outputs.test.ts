@@ -79,7 +79,7 @@ function entry(
     metadata: createPageMetadata({
       frontmatter: input.frontmatter,
       identity,
-      sourcePath: path.relative(config.contentDir, input.filePath),
+      sourcePath: path.relative(path.join(config.root, "app/routes"), input.filePath),
     }),
     routePath: identity.routePath,
   }
