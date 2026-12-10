@@ -13,33 +13,120 @@ on:
 
 permissions:
   contents: read
-  id-token: write # Required for OIDC
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Release events have no inputs, so they always publish.
+  PUBLISH: ${{ github.event_name == 'release' || inputs.dry-run == false }}
 
 jobs:
-  publish:
+  pack:
+    name: Verify and pack
     runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      actions: read # Look up the CI run for this commit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Require a release tag that matches the package version
+        if: env.PUBLISH == 'true'
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/ardo-v*) ;;
+            *)
+              echo "::error::Publishing requires an ardo-v* tag, got $GITHUB_REF"
+              exit 1
+              ;;
+          esac
+          tag="${GITHUB_REF#refs/tags/}"
+          expected="ardo-v$(jq -r .version packages/ardo/package.json)"
+          if [ "$tag" != "$expected" ]; then
+            echo "::error::Tag $tag does not match packages/ardo/package.json ($expected)"
+            exit 1
+          fi
+
+      - name: Wait for CI to pass on this commit
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          deadline=$((SECONDS + 60 * 60))
+          missing_deadline=$((SECONDS + 10 * 60))
+          while :; do
+            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --event push \
+              --commit "$GITHUB_SHA" --json databaseId,status,conclusion)
+            if jq -e 'any(.[]; .conclusion == "success")' <<<"$runs" >/dev/null; then
+              echo "CI passed on $GITHUB_SHA"
+              exit 0
+            fi
+            if jq -e 'length > 0 and all(.[]; .status == "completed")' <<<"$runs" >/dev/null; then
+              echo "::error::CI did not pass on $GITHUB_SHA"
+              exit 1
+            fi
+            if jq -e 'length == 0' <<<"$runs" >/dev/null && [ "$SECONDS" -gt "$missing_deadline" ]; then
+              echo "::error::No CI run found for $GITHUB_SHA"
+              exit 1
+            fi
+            if [ "$SECONDS" -gt "$deadline" ]; then
+              echo "::error::Timed out waiting for CI on $GITHUB_SHA"
+              exit 1
+            fi
+            sleep 30
+          done
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
+      # No dependency cache: the release tarball comes from a clean install.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24.23.0" # npm v11+ required for OIDC
-          cache: "pnpm"
-          registry-url: "https://registry.npmjs.org"
+          node-version: "24.23.0"
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
 
-      # For release events: only publish the package matching the tag
-      - name: Publish ardo
-        if: |
-          (github.event_name == 'release' && startsWith(github.event.release.tag_name, 'ardo-v')) ||
-          (github.event_name == 'workflow_dispatch' && !inputs.dry-run)
-        run: pnpm --filter ardo publish --access public --no-git-checks --provenance
+      # A dry run stops after this job, so the tarball listing is its result.
+      - name: Pack ardo
+        run: |
+          pnpm --filter ardo pack --out "$RUNNER_TEMP/package/ardo.tgz"
+          tar -tzvf "$RUNNER_TEMP/package/ardo.tgz"
 
-      # Dry run (workflow_dispatch only)
-      - name: Dry run ardo
-        if: github.event_name == 'workflow_dispatch' && inputs.dry-run
-        run: pnpm --filter ardo publish --dry-run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ardo-package
+          path: ${{ runner.temp }}/package/ardo.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  # Install scripts and the build run above without an OIDC token. This job only
+  # uploads the packed tarball.
+  publish:
+    name: Publish to npm
+    needs: pack
+    if: github.event_name == 'release' || inputs.dry-run == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # npm trusted publishing for ardo is bound to this environment.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # Required for OIDC
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.23.0" # npm v11+ required for OIDC
+          registry-url: "https://registry.npmjs.org"
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ardo-package
+          path: ${{ runner.temp }}/package
+
+      - name: Publish ardo
+        run: npm publish "$RUNNER_TEMP/package/ardo.tgz" --access public --provenance
