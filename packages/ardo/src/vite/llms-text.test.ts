@@ -173,6 +173,28 @@ describe("llms-text", () => {
     expect(text).not.toContain("Private")
   })
 
+  it("escapes link text and keeps each description on its index line", () => {
+    const text = generateLlmsTxt(
+      [
+        entry({
+          frontmatter: {
+            title: "Ranges [a, b) \\ c",
+            description:
+              "First line.\n## Injected heading\n- [Unrelated](https://other.example/)\n",
+          },
+          routePath: "/ranges",
+        }),
+      ],
+      config
+    )
+
+    expect(text).toContain(
+      "- [Ranges \\[a, b) \\\\ c](https://example.com/docs/ranges.md): First line. ## Injected heading - [Unrelated](https://other.example/)"
+    )
+    expect(text).not.toMatch(/^## Injected heading$/mu)
+    expect(text).not.toMatch(/^- \[Unrelated\]/mu)
+  })
+
   it("follows the sidebar, one section per tab, with the API reference as one link", () => {
     const pages = [
       entry({
