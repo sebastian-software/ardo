@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest"
 
 import { resolveConfig } from "../config"
 import { loadVirtualModule, RESOLVED_IDS, VIRTUAL_MODULE_ID } from "../vite/virtual-modules"
-import { createSpeculationRules, resolveNavigationHead, VIEW_TRANSITION_CSS } from "./navigation"
+import {
+  createSpeculationRules,
+  fileLinkPattern,
+  isFileLinkPath,
+  resolveNavigationHead,
+  VIEW_TRANSITION_CSS,
+} from "./navigation"
 
 describe("resolveNavigationHead", () => {
   const build = { deploymentBase: "/", dev: false }
@@ -44,7 +50,7 @@ describe("createSpeculationRules", () => {
           where: {
             and: [
               { href_matches: "/docs/*" },
-              { not: { href_matches: "/docs/*.*" } },
+              { not: { href_matches: "/docs/*.:extension" } },
               {
                 not: {
                   selector_matches:
@@ -57,6 +63,28 @@ describe("createSpeculationRules", () => {
         },
       ],
     })
+  })
+})
+
+const linkPaths: Array<[string, boolean]> = [
+  ["/three.js/", false],
+  ["/three.js/guide/", false],
+  ["/three.js/guide/release-6.0/", false],
+  ["/three.js/llms.txt", true],
+  ["/three.js/guide/setup.md", true],
+]
+
+describe("isFileLinkPath", () => {
+  it.each(linkPaths)("checks only the last segment of %s for an extension", (pathname, isFile) => {
+    expect(isFileLinkPath(pathname, "/three.js/")).toBe(isFile)
+  })
+})
+
+// URLPattern is global from Node.js 23.8; the oldest supported Node.js skips these checks.
+describe.runIf(typeof globalThis.URLPattern === "function")("fileLinkPattern", () => {
+  it.each(linkPaths)("applies the same rule to %s in speculation rules", (pathname, isFile) => {
+    const pattern = new URLPattern(fileLinkPattern("/three.js/"), "https://example.test")
+    expect(pattern.test(`https://example.test${pathname}`)).toBe(isFile)
   })
 })
 

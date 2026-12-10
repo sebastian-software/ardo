@@ -25,6 +25,20 @@ export const NOT_SPECULATED_LINKS =
   "[download], [target], [rel~='nofollow'], [data-ardo-no-speculation]"
 
 /**
+ * Whether a path below the deployment base names a file such as `llms.txt` or `page.md`: its
+ * last segment has an extension. Dots elsewhere, as in a `/three.js/` base or a
+ * `/guide/release-6.0/` page, still make a page link.
+ */
+export function isFileLinkPath(pathname: string, deploymentBase: string): boolean {
+  return /\.[^/]+$/u.test(pathname.slice(deploymentBase.length))
+}
+
+/** The URL pattern form of `isFileLinkPath`, for speculation rules. */
+export function fileLinkPattern(deploymentBase: string): string {
+  return `${deploymentBase}*.:extension`
+}
+
+/**
  * Speculation rules for every page link below the deployment base. Moderate eagerness starts
  * after the pointer rests on a link for a moment, or on pointer down, so a page full of links
  * does not load them all.
@@ -40,7 +54,7 @@ export function createSpeculationRules(
         where: {
           and: [
             { href_matches: `${deploymentBase}*` },
-            { not: { href_matches: `${deploymentBase}*.*` } },
+            { not: { href_matches: fileLinkPattern(deploymentBase) } },
             { not: { selector_matches: NOT_SPECULATED_LINKS } },
           ],
         },
