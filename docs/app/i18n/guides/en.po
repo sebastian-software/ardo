@@ -5091,9 +5091,10 @@ msgstr ""
 "Enable a publication in <0/>. Keep canonical posts in a local directory; Ardo "
 "generates a chronological index and one static page per published post."
 
-#: docs/app/content/guide/configuration.mdx
-msgid "Enable anchor links on headings."
-msgstr "Enable anchor links on headings."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Enable anchor links on headings."
+#~ msgstr "Enable anchor links on headings."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Enable line numbers with <0/>:"
@@ -5801,6 +5802,14 @@ msgstr "Gaps and Current Work"
 #: docs/app/content/guide/markdown.mdx
 msgid "General purpose"
 msgstr "General purpose"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Generate <0/> attributes for Markdown and MDX headings. Heading ids drive the "
+"page outline, <1/> deep links, and search results that point to a section."
+msgstr ""
+"Generate <0/> attributes for Markdown and MDX headings. Heading ids drive the "
+"page outline, <1/> deep links, and search results that point to a section."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -12094,6 +12103,16 @@ msgstr "Why no Preflight?"
 #: docs/app/content/guide/components.mdx
 msgid "Width-to-height ratio as a CSS <0/> value. Defaults to <1/>."
 msgstr "Width-to-height ratio as a CSS <0/> value. Defaults to <1/>."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+"fragment break, and search results only point to the page. Ardo renders no "
+"separate anchor-link icon, so this option does not hide anything visual."
+msgstr ""
+"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+"fragment break, and search results only point to the page. Ardo renders no "
+"separate anchor-link icon, so this option does not hide anything visual."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "With <0/>, the page layout decides how search looks:"

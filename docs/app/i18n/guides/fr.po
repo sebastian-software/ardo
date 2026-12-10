@@ -5121,9 +5121,10 @@ msgstr ""
 "un répertoire local ; Ardo génère un index chronologique et une page "
 "statique par article publié."
 
-#: docs/app/content/guide/configuration.mdx
-msgid "Enable anchor links on headings."
-msgstr "Active les liens d’ancrage des titres."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Enable anchor links on headings."
+#~ msgstr "Active les liens d’ancrage des titres."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Enable line numbers with <0/>:"
@@ -5832,6 +5833,15 @@ msgstr "Limites et travaux en cours"
 #: docs/app/content/guide/markdown.mdx
 msgid "General purpose"
 msgstr "Généralistes"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Generate <0/> attributes for Markdown and MDX headings. Heading ids drive the "
+"page outline, <1/> deep links, and search results that point to a section."
+msgstr ""
+"Génère les attributs <0/> des titres Markdown et MDX. Ces identifiants "
+"alimentent le plan de la page, les liens profonds <1/> et les résultats de "
+"recherche qui pointent vers une section."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -12159,6 +12169,17 @@ msgid "Width-to-height ratio as a CSS <0/> value. Defaults to <1/>."
 msgstr ""
 "Ratio largeur/hauteur sous forme de valeur CSS <0/>. Valeur par défaut : "
 "<1/>."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+"fragment break, and search results only point to the page. Ardo renders no "
+"separate anchor-link icon, so this option does not hide anything visual."
+msgstr ""
+"Avec <0/>, les titres n’ont pas d’<1/>. Le plan est vide, les liens vers "
+"un fragment de titre ne fonctionnent plus et les résultats de recherche ne "
+"pointent que vers la page. Ardo n’affiche pas d’icône d’ancre distincte"
+" : cette option ne masque donc rien de visible."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "With <0/>, the page layout decides how search looks:"
