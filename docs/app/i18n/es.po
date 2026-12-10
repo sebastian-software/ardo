@@ -158,12 +158,13 @@ msgstr ""
 msgid "ardo on npm"
 msgstr "ardo en npm"
 
-#: docs/app/home/Hero.tsx#NpmLabel
-msgid ""
-"Ardo on npm: version {version}, {downloads} downloads last month, MIT license"
-msgstr ""
-"Ardo en npm: versión {version}, {downloads} descargas el mes pasado, licencia"
-" MIT"
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/home/Hero.tsx#NpmLabel
+#~ msgid ""
+#~ "Ardo on npm: version {version}, {downloads} downloads last month, MIT license"
+#~ msgstr ""
+#~ "Ardo en npm: versión {version}, {downloads} descargas el mes pasado, licencia"
+#~ " MIT"
 
 #: docs/app/home/Engines.tsx#Engines
 msgid ""
