@@ -48,7 +48,7 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> and <1/>"
-msgstr "<0/> and<1/>"
+msgstr "<0/> y <1/>"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -236,11 +236,11 @@ msgstr "<0/> para alojamientos compatibles con Netlify"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> for route <1/> data"
-msgstr "<0/> para datos<1/>"
+msgstr "<0/> para datos <1/> de la ruta"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> from <1/>"
-msgstr "<0/> from<1/>"
+msgstr "<0/> de <1/>"
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -404,11 +404,11 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> option, <1/>"
-msgstr "<0/> option,<1/>"
+msgstr "<0/> option, <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> or <1/>"
-msgstr "<0/> or<1/>"
+msgstr "<0/> o <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> or <1/> in Ardo config"
@@ -456,7 +456,7 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0/> redirect entries"
-msgstr "Entradas en<0/>"
+msgstr "Entradas de redirección de <0/>"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -735,35 +735,35 @@ msgstr "Ya posible con <0/> y un bloque por gestor."
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/>"
-msgstr "<0/>,<1/>"
+msgstr "<0/>, <1/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/> from <2/>"
-msgstr "<0/>, <1/> from<2/>"
+msgstr "<0/>, <1/> de <2/>"
 
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>"
-msgstr "<0/>, <1/>,<2/>"
+msgstr "<0/>, <1/>, <2/>"
 
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>, <3/>"
-msgstr "<0/>, <1/>, <2/>,<3/>"
+msgstr "<0/>, <1/>, <2/>, <3/>"
 
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>"
-msgstr "<0/>, <1/>, <2/>, <3/>,<4/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>"
 
 #: docs/app/content/guide/markdown.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>"
-msgstr "<0/>, <1/>, <2/>, <3/>, <4/>,<5/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>"
 
 #: docs/app/content/guide/markdown.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>"
-msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>,<6/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, and <5/> are gone; no component read them."
@@ -1071,7 +1071,7 @@ msgstr "<0>Ardo</0>"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Build command:</0> <1/>"
-msgstr "<0>Build command:</0><1/>"
+msgstr "<0>Build command:</0> <1/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "<0>Build the site and resolve broken internal links.</0>"
@@ -1093,7 +1093,7 @@ msgstr "<0>Variables CSS y Vanilla Extract:</0> tus estilos con tokens Ardo."
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> <1/>"
-msgstr "<0>Predeterminado:</0><1/>"
+msgstr "<0>Predeterminado:</0> <1/>"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> all options off"
@@ -1369,7 +1369,7 @@ msgstr "<0>Especificaciones OpenAPI</0>"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Output directory:</0> <1/>"
-msgstr "<0>Output directory:</0><1/>"
+msgstr "<0>Output directory:</0> <1/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "<0>pnpm</0>"
@@ -1381,7 +1381,7 @@ msgstr "<0>pnpm</0> (recomendado), npm o yarn"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Publish directory:</0> <1/>"
-msgstr "<0>Publish directory:</0><1/>"
+msgstr "<0>Publish directory:</0> <1/>"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "<0>Releases</0> lists what is shipped, experimental, and planned."
@@ -1457,11 +1457,11 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Type:</0> <1/>"
-msgstr "<0>Tipo:</0><1/>"
+msgstr "<0>Tipo:</0> <1/>"
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Type:</0> <1/> from <2/>"
-msgstr "<0>Tipo:</0> <1/> de<2/>"
+msgstr "<0>Tipo:</0> <1/> de <2/>"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid "<0>Upgrade to Ardo 4.0</0> from Ardo 3: stable major-version URLs."
@@ -4115,7 +4115,7 @@ msgstr "Bloques de código"
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "CodeBlock Not Highlighted in <0/> Routes"
-msgstr "CodeBlock sin resaltado en<0/>"
+msgstr "CodeBlock sin resaltado en rutas <0/>"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
@@ -4628,7 +4628,7 @@ msgstr ""
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: <0/>"
-msgstr "Predeterminado:<0/>"
+msgstr "Predeterminado: <0/>"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: every <0><1/></0> rule is on"
@@ -7218,7 +7218,7 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Move the theme into <0/>"
-msgstr "Mover el tema a<0/>"
+msgstr "Mover el tema a <0/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v5.mdx
 msgid ""
@@ -10954,7 +10954,7 @@ msgstr "Traducción y localización"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Trim <0/>"
-msgstr "Simplificar<0/>"
+msgstr "Simplificar <0/>"
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Troubleshooting"
@@ -11005,7 +11005,7 @@ msgstr "Estilos tipados con Vanilla Extract"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Type: <0/>"
-msgstr "Tipo:<0/>"
+msgstr "Tipo: <0/>"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Type: <0/> or <1/>"
@@ -11084,7 +11084,7 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Update <0/>"
-msgstr "Actualizar<0/>"
+msgstr "Actualizar <0/>"
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "Update Checks and Usage Reporting"
@@ -11144,7 +11144,8 @@ msgid ""
 "Upload the generated client directory to your static host. See "
 "<0>Deployment</0> for the supported workflows."
 msgstr ""
-"Sube el directorio cliente generado al alojamiento estático. Consulta<0/>."
+"Sube el directorio cliente generado al alojamiento estático. Consulta "
+"<0>Despliegue</0> para ver los flujos compatibles."
 
 #: docs/app/content/guide/components.mdx
 msgid "Uploads and imported content"
@@ -11156,7 +11157,7 @@ msgstr "Información urgente que requiere atención inmediata."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "URLs are automatically converted to links: <0/>"
-msgstr "Las URL se convierten automáticamente en enlaces:<0/>"
+msgstr "Las URL se convierten automáticamente en enlaces: <0/>"
 
 #: docs/app/content/guide/components.mdx
 msgid "Use <0/> for related snippets with their own file names:"
