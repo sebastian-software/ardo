@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto"
 import fs from "node:fs/promises"
 import path from "node:path"
-import sharp, { type Metadata } from "sharp"
+import type { Metadata } from "sharp"
 import type {
   ImageComposition,
   ImageCropFamily,
@@ -16,6 +16,8 @@ import { resolveLocalImageFile } from "./image-source"
 import { renderProviderImage } from "./image-provider"
 import {
   cropRaster,
+  encodeShareImage,
+  readMetadata,
   readRaster,
   renderPlaceholder,
   renditionWidths,
@@ -61,7 +63,7 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
   input.dependencies?.add(file)
   try {
     const source = await fs.readFile(file)
-    const metadata = await sharp(source).metadata()
+    const metadata = await readMetadata(source)
     if (context.config?.provider != null)
       return await prepareProviderSource({ source, metadata, file }, context)
     return metadata.format === "svg" || (metadata.pages ?? 1) > 1
@@ -89,12 +91,8 @@ export async function prepareShareImage(
   const file = await resolveLocalImageFile({ ...input, image: { src: input.src } })
   input.dependencies?.add(file)
   try {
-    const source = await fs.readFile(file)
-    const { format } = await sharp(source).metadata()
-    if (format !== "jpeg" && format !== "png") throw new Error("Share images must be JPEG or PNG.")
-    const image = sharp(source).autoOrient()
-    const output = await (format === "png" ? image.png() : image.jpeg({ quality: 90 })).toBuffer()
-    return storeImage(output, input, format === "png" ? "png" : "jpg")
+    const { output, extension } = await encodeShareImage(await fs.readFile(file))
+    return storeImage(output, input, extension)
   } catch (error) {
     throw new Error(
       `[ardo] Image ${file} in ${input.sourceFile}: ${error instanceof Error ? error.message : String(error)}`,
