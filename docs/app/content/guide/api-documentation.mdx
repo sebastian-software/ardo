@@ -220,7 +220,10 @@ The initial static reference includes:
 - tag-based grouping;
 - endpoint summary or description;
 - declared parameters and required markers;
+- request body description, required marker, and media types;
 - declared response status codes and descriptions.
+
+Parameters, request bodies, and responses can be `$ref` references into the same document, such as `#/components/parameters/Limit`. Ardo doesn't load external references like `common.yaml#/...`. It omits those entries, along with missing or circular references, and prints a warning naming the operation and the reference.
 
 Generated directories are marked as Ardo-managed. Edit the OpenAPI source, not the generated MDX files.
 

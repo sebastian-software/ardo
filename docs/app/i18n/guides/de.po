@@ -8081,6 +8081,18 @@ msgstr ""
 msgid "Panel content."
 msgstr "Inhalt des Panels."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"Parameters, request bodies, and responses can be <0/> references into the same"
+" document, such as <1/>. Ardo doesn't load external references like <2/>. It "
+"omits those entries, along with missing or circular references, and prints a "
+"warning naming the operation and the reference."
+msgstr ""
+"Parameter, Request Bodies und Antworten können <0/>-Verweise in dasselbe "
+"Dokument sein, etwa <1/>. Externe Verweise wie <2/> lädt Ardo nicht. Solche "
+"Einträge lässt Ardo weg, ebenso fehlende oder zirkuläre Verweise, und gibt "
+"eine Warnung mit Operation und Verweis aus."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Pass <0/> as a child of <1/>."
 msgstr "Übergib <0/> als Kind von <1/>."
@@ -8812,6 +8824,10 @@ msgstr ""
 "Markdown- und MDX-Beiträge aus dem Repository mit gemeinsamen Autoren, "
 "responsiven AVIF-Bildern mit einem einzelnen JPEG-Fallback und vollständigen "
 "Atom-/RSS-Feeds; siehe <0>News und Publikationen</0>."
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid "request body description, required marker, and media types;"
+msgstr "Beschreibung, Pflichtfeldmarkierung und Medientypen des Request Bodys;"
 
 #: docs/app/content/guide/components.mdx
 msgid "Required card heading."
