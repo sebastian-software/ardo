@@ -48,17 +48,29 @@ export function compileMdxRouteModule(input: MdxRouteInput): { code: string; map
   return renderMdxRouteModule(input, prepareMdxRoute(input))
 }
 
+/** A parsed route and, when images are configured, the local images it renders. */
+export type PreparedMdxRoute = {
+  route: ReturnType<typeof prepareMdxRoute>
+  images?: Record<string, PostImage>
+}
+
+/** Parse a route and prepare its images, so a caller can tell whether it renders any. */
+export async function prepareMdxRouteWithImages(input: MdxRouteInput): Promise<PreparedMdxRoute> {
+  const route = prepareMdxRoute(input)
+  return { route, images: await input.prepareImages?.(route) }
+}
+
 /** Compile a route with highlighting and, when configured, Mermaid diagrams. */
 export async function compileMdxRouteModuleWithCode(
-  input: MdxRouteInput
+  input: MdxRouteInput,
+  prepared?: PreparedMdxRoute
 ): Promise<{ code: string; map: JsxModuleMap }> {
-  const route = prepareMdxRoute(input)
+  const { route, images } = prepared ?? (await prepareMdxRouteWithImages(input))
   const codeHooks = await getArdoCodeHooks(input.markdownConfig, {
     languages: route.prepared.metadata.codeBlocks.map((block) => block.language),
     source: input.source,
     sourcePath: input.id,
   })
-  const images = await input.prepareImages?.(route)
   return renderMdxRouteModule(input, route, { codeHooks, images })
 }
 
@@ -66,7 +78,7 @@ export type PrepareRouteImages = (
   route: ReturnType<typeof prepareMdxRoute>
 ) => Promise<Record<string, PostImage>>
 
-type MdxRouteInput = {
+export type MdxRouteInput = {
   prepareImages?: PrepareRouteImages
   format: NativeMarkdownFormat
   id: string

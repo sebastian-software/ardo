@@ -18,25 +18,32 @@ export function preparePageImages(input: {
   content: ContentSourceMapping[]
   routesDir: string
   publicDir?: string
+  /** Receives the image files this page reads; the session's set receives them too. */
+  dependencies: Set<string>
 }): PrepareRouteImages {
   return async ({ prepared, frontmatter }) => {
     const result = Object.create(null)
     const source = originalFile(input)
-    for (const [src, image] of collectImageInputs({
-      data: frontmatter,
-      prepared,
-      markdown: input.config.markdown,
-    })) {
-      if (/^(?:https?:)?\/\//iu.test(src)) continue
-      result[src] = await prepareImage({
-        image,
-        ...source,
-        publicDir: input.publicDir,
-        root: input.config.root,
-        base: input.config.deploymentBase,
-        config: input.options,
-        ...input.session,
-      })
+    try {
+      for (const [src, image] of collectImageInputs({
+        data: frontmatter,
+        prepared,
+        markdown: input.config.markdown,
+      })) {
+        if (/^(?:https?:)?\/\//iu.test(src)) continue
+        result[src] = await prepareImage({
+          image,
+          ...source,
+          publicDir: input.publicDir,
+          root: input.config.root,
+          base: input.config.deploymentBase,
+          config: input.options,
+          assets: input.session.assets,
+          dependencies: input.dependencies,
+        })
+      }
+    } finally {
+      for (const file of input.dependencies) input.session.dependencies.add(file)
     }
     return result
   }
@@ -83,10 +90,13 @@ export function pageImagesContext(input: {
     state.publicationPost?.(file) != null
   )
     return {}
+  // Each compilation of the page collects its own files, so an image edit reloads only its pages.
+  const dependencies = new Set<string>()
   return {
-    imageDependencies: input.session.dependencies,
+    imageDependencies: dependencies,
     prepareImages: preparePageImages({
       ...input,
+      dependencies,
       config: state.resolvedConfig,
       routesDir: state.routesDir,
       publicDir: state.publicDir,
