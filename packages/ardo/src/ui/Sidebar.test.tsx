@@ -201,6 +201,22 @@ describe("ArdoSidebar", () => {
     expect(view).toContain('aria-label="Collapse API"')
   })
 
+  it("marks only the exact sidebar link as the current page", () => {
+    const manual = renderSidebar(
+      <ArdoSidebarSection id="guide" label="Guide" to="/guide">
+        <ArdoSidebarLink to="/guide">Overview</ArdoSidebarLink>
+        <ArdoSidebarLink to="/guide/install">Install</ArdoSidebarLink>
+      </ArdoSidebarSection>,
+      "/guide/install"
+    )
+    expect(manual.match(/aria-current="page"/g)).toHaveLength(1)
+    expect(manual).toMatch(/aria-current="page"[^>]*href="\/guide\/install\/"/)
+
+    const flat = renderSidebar(generatedSection("flat", "/intro"), "/intro/child")
+    expect(flat).not.toContain('aria-current="page"')
+    expect(flat).not.toMatch(/class="[^"]*\bactive\b/)
+  })
+
   it("marks a linked generated group node active only on its own page", () => {
     const onOverview = headerClass(renderSidebar(generatedSection("adr"), "/adr"))
     expect(onOverview.split(/\s+/)).toContain("active")

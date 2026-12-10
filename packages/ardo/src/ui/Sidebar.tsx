@@ -325,7 +325,7 @@ export type ArdoSidebarLinkProps = {
 }
 
 /**
- * Sidebar navigation link.
+ * Sidebar navigation link. It is marked current only on its own page, not on pages below it.
  *
  * @example
  * ```tsx
@@ -338,6 +338,7 @@ export function ArdoSidebarLink({ to, children, className }: ArdoSidebarLinkProp
     <li className={styles.sidebarItem}>
       <ArdoActiveLink
         to={to}
+        end
         className={({ isActive }) =>
           [baseClassName, isActive && "active"].filter(Boolean).join(" ")
         }
@@ -587,7 +588,7 @@ function SidebarLeafItem({ item, depth }: ItemProps) {
         {hasItemLink ? (
           <ArdoActiveLink
             to={item.link ?? "/"}
-            end={hasChildren}
+            end
             className={({ isActive }) =>
               [linkClassName, isActive && "active"].filter(Boolean).join(" ")
             }
