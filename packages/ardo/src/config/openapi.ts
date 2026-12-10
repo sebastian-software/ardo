@@ -6,6 +6,12 @@ export function validateOpenApiConfig(config: ArdoConfig, errors: string[]): voi
   const openapi = config.openapi
   if (openapi == null) return
 
+  // One generated route tree cannot satisfy strict i18n, which needs it under every locale.
+  if (config.i18n != null && config.i18n !== false) {
+    errors.push(
+      "openapi cannot be combined with i18n yet: it generates one route tree, while i18n needs a complete copy under every locale. Remove one of the two options."
+    )
+  }
   if (openapi.spec.trim() === "") {
     errors.push("openapi.spec must be a non-empty local JSON or YAML file path.")
   }

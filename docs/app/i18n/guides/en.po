@@ -1831,6 +1831,16 @@ msgstr ""
 "render. This module is only included in the server bundle. Metadata resolution"
 " and suspended React components run inside the same context:"
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"A site with <0><1/></0> cannot use <2/> yet. The generated pages form one "
+"route tree, while i18n requires every page under every locale, so Ardo rejects"
+" the combination in the configuration."
+msgstr ""
+"A site with <0><1/></0> cannot use <2/> yet. The generated pages form one "
+"route tree, while i18n requires every page under every locale, so Ardo rejects"
+" the combination in the configuration."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "A site with its own design can render the generated pages with its own route "
