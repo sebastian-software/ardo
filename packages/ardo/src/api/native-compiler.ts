@@ -1,5 +1,8 @@
 import type * as NativeAst from "typescript/ast"
 import type * as NativeCompiler from "typescript/async"
+import type { ChildProcess } from "node:child_process"
+
+import { EventEmitter } from "node:events"
 
 export type { NativeAst, NativeCompiler }
 
@@ -29,6 +32,24 @@ async function importFirst(specifiers: readonly string[]): Promise<unknown> {
 export async function loadNativeCompiler(): Promise<typeof NativeCompiler> {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the specifiers all resolve to this module shape
   return (await importFirst(COMPILER_SPECIFIERS)) as typeof NativeCompiler
+}
+
+type ClientInternals = { client?: { connect?: () => Promise<void>; process?: unknown } }
+
+/**
+ * Connects the API client and returns its compiler child process.
+ * The async client keeps the child internal and does not reject pending requests when
+ * it dies, so Ardo watches the process itself. Returns `undefined` if a client release
+ * stops exposing it.
+ */
+export async function connectNativeCompiler(
+  api: NativeCompiler.API
+): Promise<ChildProcess | undefined> {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- reads optional client internals defensively
+  const client = (api as unknown as ClientInternals).client
+  if (typeof client?.connect !== "function") return undefined
+  await client.connect()
+  return client.process instanceof EventEmitter ? (client.process as ChildProcess) : undefined
 }
 
 /** Loads the native TypeScript 7 AST helpers from whichever path the installed version provides. */
