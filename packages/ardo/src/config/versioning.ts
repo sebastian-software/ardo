@@ -1,5 +1,7 @@
 import type { DocumentationVersioningConfig } from "./types"
 
+import { joinUrlPath, normalizeBasePath, trimSlashes } from "../shared/url"
+
 export function resolveVersioningConfig(
   versioning: DocumentationVersioningConfig | false | undefined,
   deploymentBase: string
@@ -42,47 +44,9 @@ export function isVersionedRoute(
 ): boolean {
   if (versioning == null || versioning === false) return false
   if (versioning.directories == null) return true
-  const pathname = routePath.replaceAll(/^\/+|\/+$/gu, "")
+  const pathname = trimSlashes(routePath)
   return versioning.directories.some((directory) => {
-    const prefix = directory.replaceAll(/^\/+|\/+$/gu, "")
+    const prefix = trimSlashes(directory)
     return pathname === prefix || pathname.startsWith(`${prefix}/`)
   })
-}
-
-export function joinUrlPath(basePath: string, routePath: string) {
-  const normalizedBase = normalizeBasePath(basePath)
-  const normalizedRoute = normalizeBasePath(routePath)
-
-  if (normalizedBase === "/") {
-    return normalizedRoute
-  }
-
-  if (normalizedRoute === "/") {
-    return normalizedBase
-  }
-
-  return `/${[trimSlashes(normalizedBase), trimSlashes(normalizedRoute)].filter(Boolean).join("/")}/`
-}
-
-export function normalizeBasePath(value: string) {
-  const trimmed = value.trim()
-  if (trimmed === "" || trimmed === "/") {
-    return "/"
-  }
-
-  return `/${trimSlashes(trimmed)}/`
-}
-
-function trimSlashes(value: string) {
-  let trimmed = value
-
-  while (trimmed.startsWith("/")) {
-    trimmed = trimmed.slice(1)
-  }
-
-  while (trimmed.endsWith("/")) {
-    trimmed = trimmed.slice(0, -1)
-  }
-
-  return trimmed
 }

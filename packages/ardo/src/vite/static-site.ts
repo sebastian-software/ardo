@@ -1,3 +1,4 @@
+import { trimSlashes } from "../shared/url"
 import { assertRouteSegments } from "./path-utils"
 import type { Logger } from "vite"
 
@@ -96,13 +97,9 @@ export function resolvePageDirectory(clientDir: string, base: string, deployment
   return path.join(clientDir, trimSlashes(relative))
 }
 
-function trimSlashes(value: string): string {
-  return value.replaceAll(/^\/+|\/+$/gu, "")
-}
-
 /** HTML file of a page path inside the page directory. */
 export function toHtmlFile(pagePath: string): string {
-  const trimmed = pagePath.replaceAll(/^\/+|\/+$/gu, "")
+  const trimmed = trimSlashes(pagePath)
   if (trimmed === "") return "index.html"
   assertRouteSegments(trimmed)
   return `${trimmed}/index.html`

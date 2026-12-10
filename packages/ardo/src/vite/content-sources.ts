@@ -5,6 +5,7 @@ import { stringify } from "yaml"
 
 import { parseNativeFrontmatter } from "../markdown/native-metadata"
 import { formatTitleFromName } from "../shared/title-case"
+import { isMarkdownFile } from "../shared/url"
 
 const GENERATED_SENTINEL_FILE = ".ardo-generated"
 
@@ -267,8 +268,4 @@ async function pathExists(filePath: string): Promise<boolean> {
   } catch {
     return false
   }
-}
-
-function isMarkdownFile(filePath: string): boolean {
-  return filePath.endsWith(".md") || filePath.endsWith(".mdx")
 }

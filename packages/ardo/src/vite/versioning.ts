@@ -1,10 +1,7 @@
 import type { ArdoConfig } from "../config/types"
 
-import {
-  normalizeBasePath,
-  resolveVersionedBase,
-  resolveVersioningConfig,
-} from "../config/versioning"
+import { resolveVersionedBase, resolveVersioningConfig } from "../config/versioning"
+import { normalizeBasePath, trimSlashes } from "../shared/url"
 import { normalizeViteBaseForArdo } from "./base"
 
 export type VersionedMainBaseInput = {
@@ -99,15 +96,4 @@ function stripVersionPath(base: string, versionPath: string): string {
   }
 
   return normalizedBase
-}
-
-function trimSlashes(value: string): string {
-  let trimmed = value
-  while (trimmed.startsWith("/")) {
-    trimmed = trimmed.slice(1)
-  }
-  while (trimmed.endsWith("/")) {
-    trimmed = trimmed.slice(0, -1)
-  }
-  return trimmed
 }
