@@ -96,6 +96,14 @@ msgid "All articles"
 msgstr "Alle Artikel"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid ""
+"An unexpected error happened while loading this page. Try again, or head back "
+"to safer ground."
+msgstr ""
+"Beim Laden dieser Seite ist ein unerwarteter Fehler aufgetreten. Versuche es "
+"noch einmal oder kehre auf sicheren Boden zurück."
+
+#: docs/app/i18n/labels.ts#translatedLabels
 #: docs/app/root.tsx
 msgid "API reference"
 msgstr "API-Referenz"
@@ -198,6 +206,10 @@ msgstr "Ardos Standard"
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "Authors"
 msgstr "Autoren"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Back to home"
+msgstr "Zur Startseite"
 
 #: docs/app/i18n/messages.ts
 msgid "Bake it"
@@ -367,6 +379,14 @@ msgstr "Diese Seite bearbeiten"
 msgid "Edit this page on GitHub"
 msgstr "Diese Seite auf GitHub bearbeiten"
 
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Error"
+msgstr "Fehler"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Error {status}"
+msgstr "Fehler {status}"
+
 #: docs/app/i18n/messages.ts
 msgid ""
 "Every page is complete HTML. Search engines see everything, readers get the "
@@ -497,6 +517,14 @@ msgstr "Neueste Artikel"
 #: docs/app/i18n/messages.ts
 msgid "Latest release"
 msgstr "Neueste Version"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Learn more"
+msgstr "Mehr erfahren"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Learn more about {title}"
+msgstr "Mehr erfahren über {title}"
 
 #: docs/app/i18n/messages.ts
 msgid "Let your agent do the setup."
@@ -726,6 +754,10 @@ msgid "Releases"
 msgstr "Releases"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Reload"
+msgstr "Neu laden"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Reload search"
 msgstr "Suche neu laden"
 
@@ -810,6 +842,10 @@ msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Something went wrong"
+msgstr "Etwas ist schiefgelaufen"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Sponsored by"
 msgstr "Unterstützt von"
 
@@ -841,12 +877,20 @@ msgid "Switch to system theme"
 msgstr "Zum System-Theme wechseln"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Tab {index}"
+msgstr "Tab {index}"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Table of contents"
 msgstr "Inhaltsverzeichnis"
 
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "Tags"
 msgstr "Tags"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Technical details"
+msgstr "Technische Details"
 
 #: docs/app/i18n/messages.ts
 msgid "The dev server you already love. Save a file, watch the page update."
@@ -861,6 +905,14 @@ msgstr "der einfache Einstieg"
 #: docs/app/i18n/messages.ts
 msgid "the owl says hi"
 msgstr "die Eule lässt grüßen"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid ""
+"The page you were looking for has moved, been renamed, or never existed. The "
+"owl is on the case."
+msgstr ""
+"Die gesuchte Seite wurde verschoben, umbenannt oder hat nie existiert. Die "
+"Eule ist schon auf der Suche."
 
 #: docs/app/i18n/messages.ts
 msgid "The same idea for Nuxt and Vue. Ardo is the React counterpart."
@@ -898,6 +950,10 @@ msgstr ""
 "Diese API-Referenz wird aus den englischen TypeScript-Quellkommentaren "
 "erzeugt. Namen, Signaturen und Beispiele entsprechen dem veröffentlichten "
 "Paket."
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "This page wandered off"
+msgstr "Diese Seite hat sich verirrt"
 
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "TIP"
