@@ -3,7 +3,9 @@ import type {
   ClassElement,
   Expression,
   MethodDefinition,
+  PropertyKey,
   TSIndexSignature,
+  TSMethodSignature,
   TSSignature,
 } from "oxc-parser"
 
@@ -35,10 +37,16 @@ export function readMembers(
   context: TypeContext,
   reader: DeclarationReader
 ): Properties {
-  return mergeProperties(
-    members.map((member) => readMember(member, context, reader)),
-    "overloads"
-  )
+  const items: ApiProperty[] = []
+  const accessors = new Map<string, number>()
+  let complete = true
+  for (const member of members) {
+    const read = readMember(member, context, reader)
+    complete &&= read.complete
+    const accessor = member.type === "TSMethodSignature" && member.kind !== "method"
+    for (const property of read.items) appendMember(items, property, { accessors, accessor })
+  }
+  return mergeProperties([{ items, complete }], "overloads")
 }
 
 function readMember(
@@ -58,10 +66,13 @@ function readMember(
     )
     return { items: [], complete: false }
   }
-  const name =
-    member.key.type === "Literal" ? String(member.key.value) : formatType(member.key, context)
+  const name = memberName(member.key, member.computed, context)
+  if (member.type === "TSMethodSignature" && member.kind !== "method")
+    return { items: [readAccessorSignature(member, context, { name, comment })], complete: true }
   const signatures =
-    member.type === "TSMethodSignature" ? [readSignature(member, context, { name, comment })] : []
+    member.type === "TSMethodSignature"
+      ? [readSignature(member, context, { name: member.optional ? `${name}?` : name, comment })]
+      : []
   const annotation = annotationOf(member)
   const type =
     signatures.at(0)?.text ??
@@ -83,6 +94,28 @@ function readMember(
   }
 }
 
+/** An interface accessor reads like a property: its getter's type, or its setter's value. */
+function readAccessorSignature(
+  member: TSMethodSignature,
+  context: TypeContext,
+  metadata: { name: string; comment: ApiProperty["comment"] }
+): ApiProperty {
+  const signature = readSignature(member, context, metadata)
+  const type = member.kind === "get" ? signature.returnType : signature.parameters.at(0)?.type
+  return {
+    ...recordMember(metadata.name, type || "/* type not declared */", "property"),
+    readonly: member.kind === "get",
+    comment: metadata.comment,
+  }
+}
+
+/** A computed key such as `[Symbol.iterator]` keeps its brackets; a quoted key reads as its text. */
+function memberName(key: PropertyKey, computed: boolean, context: TypeContext): string {
+  if (key.type === "Literal") return String(key.value)
+  const name = formatType(key, context)
+  return computed ? `[${name}]` : name
+}
+
 export function readClassMembers(node: Class, context: TypeContext): Properties {
   const items: ApiProperty[] = []
   const accessors = new Map<string, number>()
@@ -95,7 +128,7 @@ export function readClassMembers(node: Class, context: TypeContext): Properties 
     }
     const property = readClassMember(member, context)
     if (property != null)
-      appendClassMember(items, property, {
+      appendMember(items, property, {
         accessors,
         accessor: isAccessor(member),
       })
@@ -121,7 +154,8 @@ function readIndexSignature(
   }
 }
 
-function appendClassMember(
+/** A getter and setter pair becomes one property, readonly when there is no setter. */
+function appendMember(
   items: ApiProperty[],
   property: ApiProperty,
   options: { accessors: Map<string, number>; accessor: boolean }
@@ -158,11 +192,14 @@ function readClassMember(
     member.key.type === "PrivateIdentifier"
   )
     return undefined
-  const name = formatType(member.key, context)
+  const name = member.computed
+    ? memberName(member.key, true, context)
+    : formatType(member.key, context)
   if (isMethod(member)) return readClassMethod(member, context, { name, comment })
   const annotation = annotationOf(member)
   return {
     name,
+    ...(member.type === "TSAbstractPropertyDefinition" ? { abstract: true } : {}),
     kind: "property",
     type:
       annotation == null
@@ -197,7 +234,16 @@ function readClassMethod(
   context: TypeContext,
   metadata: { name: string; comment: ApiProperty["comment"] }
 ): ApiProperty {
-  const signature = readSignature(member.value, context, metadata)
+  const abstract = member.type === "TSAbstractMethodDefinition"
+  const modifiers = `${member.static ? "static " : ""}${abstract ? "abstract " : ""}`
+  const signature = readSignature(member.value, context, {
+    ...metadata,
+    // Method signatures read as declared: `static create(): Store`, `close?(): void`.
+    name:
+      member.kind === "method"
+        ? `${modifiers}${metadata.name}${member.optional === true ? "?" : ""}`
+        : metadata.name,
+  })
   const accessor = member.kind === "get" || member.kind === "set"
   const type =
     member.kind === "get"
@@ -207,6 +253,7 @@ function readClassMethod(
         : signature.text
   return {
     ...metadata,
+    ...(abstract ? { abstract: true } : {}),
     kind: member.kind === "constructor" ? "constructor" : accessor ? "property" : "method",
     type,
     optional: member.optional ?? false,

@@ -97,6 +97,8 @@ export type ApiProperty = {
   optional: boolean
   readonly: boolean
   static: boolean
+  /** An abstract class member that subclasses implement. */
+  abstract?: boolean
   comment: ApiComment
   signatures: ApiSignature[]
 }

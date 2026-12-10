@@ -211,7 +211,7 @@ function appendMethods(lines: string[], item: ApiDeclaration, links: Links): voi
   for (const method of item.properties.filter(
     (property) => property.kind === "method" || property.kind === "constructor"
   )) {
-    lines.push(`## ${method.name}`, "", ...renderComment(method.comment, links, "###"))
+    lines.push(`## ${methodHeading(method)}`, "", ...renderComment(method.comment, links, "###"))
     for (const signature of method.signatures)
       lines.push(
         codeBlock(displayCode(signature.text)),
@@ -219,6 +219,17 @@ function appendMethods(lines: string[], item: ApiDeclaration, links: Links): voi
         ...renderSignature(signature, links, "###")
       )
   }
+}
+
+/**
+ * `static create`, `abstract render`, or `close?`. Static and instance methods
+ * of the same name get distinct headings and anchors.
+ */
+function methodHeading(method: ApiProperty): string {
+  const modifiers = `${method.static ? "static " : ""}${method.abstract === true ? "abstract " : ""}`
+  const optional = method.kind === "method" && method.optional ? "?" : ""
+  // A computed key such as `[Symbol.iterator]` must not read as a Markdown link.
+  return `${modifiers}${method.name.replaceAll(/[[\]]/gu, "\\$&")}${optional}`
 }
 
 /** Deprecation note, description, and remarks. */
@@ -295,6 +306,7 @@ function propertyDescription(property: ApiProperty): string {
   return [
     property.readonly ? "Readonly." : "",
     property.static ? "Static." : "",
+    property.abstract === true ? "Abstract." : "",
     property.comment.description,
     defaultValue == null ? "" : `Default: ${inlineCode(defaultValue)}.`,
     deprecated == null ? "" : `Deprecated: ${deprecated}.`,

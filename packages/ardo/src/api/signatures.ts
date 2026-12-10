@@ -41,7 +41,10 @@ export function readSignature(
     .join(", ")
   return {
     text: `${metadata.name}${generic}(${params})${returnType === "" ? "" : `: ${returnType}`}`,
-    parameters,
+    // A `this` parameter types the receiver; callers never pass it.
+    parameters: parameters.filter(
+      (parameter, index) => index > 0 || parameter.name !== "this" || parameter.rest
+    ),
     returnType,
     comment: metadata.comment,
   }
