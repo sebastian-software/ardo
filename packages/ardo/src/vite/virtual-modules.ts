@@ -51,6 +51,8 @@ export async function loadVirtualModule(
       lang: state.resolvedConfig.lang,
       versioning: state.resolvedConfig.versioning,
       sidebar: state.resolvedConfig.sidebar,
+      // A DOM outline reads its heading levels here, like the build-time outline does.
+      markdown: { toc: state.resolvedConfig.markdown.toc },
       i18n: state.resolvedConfig.i18n,
       project: state.resolvedConfig.project,
       // Pages link ard.json from the server render; JSON drops the key when it is absent.

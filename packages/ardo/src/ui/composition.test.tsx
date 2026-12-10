@@ -62,6 +62,21 @@ function MappedContent() {
   )
 }
 
+function levelsOutline(config: { title: string; markdown?: { toc: { level: [number, number] } } }) {
+  return render(
+    <ArdoPageProvider>
+      <ArdoProvider config={config} sidebar={[]}>
+        <section id="levels">
+          <h2 id="setup">Setup</h2>
+          <h3 id="install">Install</h3>
+          <h4 id="pnpm">With pnpm</h4>
+        </section>
+        <ArdoTOC source="dom" scope="#levels" />
+      </ArdoProvider>
+    </ArdoPageProvider>
+  )
+}
+
 const domPage = (extra = false) => (
   <Page>
     <main id="main-content">
@@ -221,5 +236,15 @@ describe("site-owned documentation composition", () => {
       "#authored"
     )
     expect(screen.queryByRole("link", { name: "A component title" })).toBeNull()
+  })
+
+  it("lists the heading levels from markdown.toc.level in a DOM outline", async () => {
+    const custom = levelsOutline({ title: "Docs", markdown: { toc: { level: [2, 4] } } })
+    expect(await screen.findByRole("link", { name: "With pnpm" })).toBeTruthy()
+    custom.unmount()
+
+    levelsOutline({ title: "Docs" })
+    expect(await screen.findByRole("link", { name: "Install" })).toBeTruthy()
+    expect(screen.queryByRole("link", { name: "With pnpm" })).toBeNull()
   })
 })
