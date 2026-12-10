@@ -1,7 +1,6 @@
-import { parse as parseYaml } from "yaml"
-
 import type { LintRuleId } from "../config/lint-rules"
 
+import { readMarkdownFrontmatter } from "../markdown/frontmatter"
 import { validatePageFrontmatter } from "../vite/page-metadata"
 
 /** A problem a rule found on one line of a page. The caller assigns the severity. */
@@ -40,7 +39,7 @@ const atxHeading = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$/u
  */
 export function lintPage(source: string): LintFinding[] {
   const lines = source.split(/\r?\n/u)
-  const page = readPageSource(lines)
+  const page = readPageSource(source)
   if (page == null) return []
 
   const { frontmatter } = validatePageFrontmatter(page.data)
@@ -144,23 +143,21 @@ function shellPrompt(codeBlocks: CodeBlock[]): LintFinding[] {
 }
 
 /**
- * Read the YAML frontmatter the way Ardo does: a `---` block at the top of the file. Returns
- * undefined when the block is not a YAML mapping.
+ * Read the frontmatter with the build's reader, so lint and build agree on every page, including
+ * one that starts with a byte order mark. Returns undefined when the build would reject it.
  */
-function readPageSource(lines: string[]): PageSource | undefined {
-  if (lines[0]?.trimEnd() !== "---") return { bodyIndex: 0, data: {} }
-  const closing = lines.findIndex((line, index) => index > 0 && line.trimEnd() === "---")
-  if (closing === -1) return { bodyIndex: 0, data: {} }
-
-  let value: unknown
+function readPageSource(source: string): PageSource | undefined {
+  let page: ReturnType<typeof readMarkdownFrontmatter>
   try {
-    value = parseYaml(lines.slice(1, closing).join("\n"))
+    page = readMarkdownFrontmatter(source)
   } catch {
     return undefined
   }
-  if (value == null) return { bodyIndex: closing + 1, data: {} }
-  if (typeof value !== "object" || Array.isArray(value)) return undefined
-  return { bodyIndex: closing + 1, data: { ...value } }
+  if (page.bodyStart === 0) return { bodyIndex: 0, data: page.data }
+  // The block ends after the closing fence's line break, or at the end of the file.
+  const head = source.slice(0, page.bodyStart)
+  const fenceLines = head.split(/\r?\n/u).length - (head.endsWith("\n") ? 1 : 0)
+  return { bodyIndex: fenceLines, data: page.data }
 }
 
 type BodyScan = {

@@ -1,7 +1,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { parse as parseYaml } from "yaml"
+
+import { readMarkdownFrontmatter } from "../markdown/frontmatter"
 
 export type Recipe = {
   name: string
@@ -31,17 +32,9 @@ export function listRecipes(directory: string = recipesDirectory): Recipe[] {
 }
 
 function parseRecipe(file: string, markdown: string): Recipe {
-  const frontmatter = /^---\n([\s\S]*?)\n---\n/u.exec(markdown)?.[1]
-  const data: unknown = frontmatter == null ? undefined : parseYaml(frontmatter)
-  if (
-    typeof data !== "object" ||
-    data === null ||
-    !("name" in data) ||
-    !("description" in data) ||
-    typeof data.name !== "string" ||
-    typeof data.description !== "string"
-  ) {
-    throw new Error(`Recipe ${file} needs name and description frontmatter.`)
+  const { data } = readMarkdownFrontmatter(markdown)
+  if (typeof data.name !== "string" || typeof data.description !== "string") {
+    throw new TypeError(`Recipe ${file} needs name and description frontmatter.`)
   }
   if (data.name !== path.basename(file, ".md")) {
     throw new Error(`Recipe ${file} must be named after its frontmatter name "${data.name}".`)

@@ -9,6 +9,7 @@ import {
 } from "react"
 
 import { useArdoLabels } from "../../runtime/hooks"
+import { outdent } from "../../shared/outdent"
 import { getNodeText } from "../text-content"
 import { shikiContainerClassName } from "./code-block-classes"
 import * as styles from "./CodeBlock.css"
@@ -16,42 +17,6 @@ import { ArdoCopyButton } from "./CopyButton"
 import { handleTabListKeyDown, useHiddenUntilFound } from "./disclosure"
 
 const EMPTY_HIGHLIGHT_LINES: number[] = []
-
-/**
- * Strips leading/trailing blank lines and removes common leading whitespace
- * so that template literals in indented JSX render cleanly.
- */
-function outdent(text: string): string {
-  let start = 0
-  while (start < text.length && text[start] === "\n") {
-    start++
-  }
-
-  let end = text.length
-  while (
-    end > start &&
-    (text[end - 1] === "\n" ||
-      text[end - 1] === "\r" ||
-      text[end - 1] === "\t" ||
-      text[end - 1] === " ")
-  ) {
-    end--
-  }
-
-  const trimmed = text.slice(start, end)
-  const lines = trimmed.split("\n")
-
-  // Find minimum indentation (ignoring empty lines)
-  let indent = Infinity
-  for (const line of lines) {
-    if (line.trim().length === 0) continue
-    const match = /^(\s*)/.exec(line)
-    if (match) indent = Math.min(indent, match[1].length)
-  }
-
-  if (indent === 0 || indent === Infinity) return trimmed
-  return lines.map((line) => line.slice(indent)).join("\n")
-}
 
 export type ArdoCodeBlockProps = {
   /** The code to display (as prop or as children string) */
