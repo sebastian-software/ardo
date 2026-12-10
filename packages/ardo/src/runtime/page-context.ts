@@ -86,14 +86,22 @@ export function useArdoHrefResolver(): (to: string) => string {
 
 /** Whether `to` names the current page, or with `end: false` one of its ancestors. */
 export function useIsActivePath(to: string, end = false): boolean {
+  return useActivePathMatch(to, end) !== undefined
+}
+
+/**
+ * How `to` relates to the current page: `"page"` for the page itself, `"ancestor"` for a
+ * folder that contains it (only with `end: false`), or `undefined`.
+ */
+export function useActivePathMatch(to: string, end = false): "ancestor" | "page" | undefined {
   const { base, path } = use(ArdoPageContext)
   const internal = toInternalPath(to, { base, path })
-  if (internal == null) return false
+  if (internal == null) return undefined
   const target = trimTrailingSlash(internal)
   const current = trimTrailingSlash(path)
-  if (current === target) return true
-  if (end) return false
-  return target === "/" ? false : current.startsWith(`${target}/`)
+  if (current === target) return "page"
+  if (end || target === "/") return undefined
+  return current.startsWith(`${target}/`) ? "ancestor" : undefined
 }
 
 /** Load another page. Pages are static documents, so this is a full navigation. */
