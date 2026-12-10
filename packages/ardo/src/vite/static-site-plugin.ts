@@ -10,6 +10,7 @@ import { getDefaultLocaleId } from "../config/i18n"
 import { getCurrentVersion } from "../config/versioning"
 import { getBuildCache, pruneBuildCache } from "./build-cache"
 import { getVersioningRedirects } from "./build-versioning"
+import type { ImageSession } from "./image-session"
 import { createDevRenderMiddleware } from "./dev-render"
 import { configureStaticPreview } from "./preview-static"
 import { VIRTUAL_ENTRY_CLIENT_ID, VIRTUAL_ENTRY_SERVER_ID } from "./routes-plugin"
@@ -20,6 +21,7 @@ const REACT_MODULES = /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/
 
 export type StaticSiteState = {
   deploymentBase?: string
+  imageSession?: ImageSession
   outDir?: string
   resolvedConfig?: ResolvedConfig
   routesDir: string
@@ -97,6 +99,7 @@ export function createStaticSitePlugin(state: StaticSiteState): Plugin {
           clientDir,
           deploymentBase: state.deploymentBase ?? viteConfig.base,
           logger: viteConfig.logger,
+          rootAssets: state.imageSession?.assets.keys(),
           serverEntry: path.join(serverDir, "index.js"),
         })
         if (config != null) {

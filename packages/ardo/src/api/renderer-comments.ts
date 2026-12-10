@@ -10,6 +10,7 @@ import {
   memberTable,
   typeCode,
 } from "./renderer-markdown"
+import { LINK_TAG } from "./type-links"
 
 /** Sections directly under the page title are `##`; under a signature or method, `###`. */
 export type SectionHeading = "##" | "###"
@@ -147,15 +148,12 @@ function withoutFences(text: string): { prose: string; fences: string[] } {
 }
 
 export function renderLinks(text: string, links: Links): string {
-  return escapeTags(text).replaceAll(
-    /\{@link(?:code|plain)?\b([^}]+)\}/gu,
-    (_match, body: string) => {
-      const value = body.trim()
-      const separator = value.search(/[|\s]/u)
-      const target = separator < 0 ? value : value.slice(0, separator)
-      const label = separator < 0 ? target : value.slice(separator).replace(/^[|\s]+/u, "")
-      const url = links.get(target) ?? (/^https?:\/\//u.test(target) ? target : undefined)
-      return url == null ? inlineCode(label || target) : `[${label || target}](${url})`
-    }
-  )
+  return escapeTags(text).replaceAll(LINK_TAG, (_match, body: string) => {
+    const value = body.trim()
+    const separator = value.search(/[|\s]/u)
+    const target = separator < 0 ? value : value.slice(0, separator)
+    const label = separator < 0 ? target : value.slice(separator).replace(/^[|\s]+/u, "")
+    const url = links.get(target) ?? (/^https?:\/\//u.test(target) ? target : undefined)
+    return url == null ? inlineCode(label || target) : `[${label || target}](${url})`
+  })
 }

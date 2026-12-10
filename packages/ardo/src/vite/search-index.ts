@@ -3,6 +3,7 @@ import type { TextExtraction } from "ferromark"
 import path from "node:path"
 
 import { readNativeMarkdownMetadata } from "../markdown/native-metadata"
+import { formatTitleFromName } from "../shared/title-case"
 import { stripTrailingExtension } from "./path-utils"
 import {
   isDynamicRoutePath,
@@ -44,7 +45,7 @@ export function createSearchRecords(entries: RouteManifestEntry[]): SearchDoc[] 
 
 function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
   const pageTitle =
-    entry.metadata.title ?? formatTitle(getSearchTitleSource(entry.metadata.sourcePath))
+    entry.metadata.title ?? formatTitleFromName(getSearchTitleSource(entry.metadata.sourcePath))
   const sourcePath =
     entry.sourceLocaleId == null
       ? entry.metadata.sourcePath
@@ -195,15 +196,11 @@ function createSectionFromSourcePath(sourcePath: string): string | undefined {
 
   return directoryPath
     .split("/")
-    .map((segment) => formatTitle(segment))
+    .map((segment) => formatTitleFromName(segment))
     .join(" > ")
 }
 
 function getSearchTitleSource(sourcePath: string): string {
   const extension = sourcePath.endsWith(".mdx") ? ".mdx" : ".md"
   return stripTrailingExtension(path.basename(sourcePath), extension)
-}
-
-function formatTitle(name: string): string {
-  return name.replaceAll(/[_-]/g, " ").replaceAll(/\b\w/g, (char) => char.toUpperCase())
 }

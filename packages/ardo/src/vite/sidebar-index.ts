@@ -8,6 +8,7 @@ import type { PageFrontmatterMetadata } from "./page-metadata"
 import { createManifestRouteIdentity, type RouteManifestOptions } from "./route-manifest"
 
 import { readNativeMarkdownFrontmatter } from "../markdown/native-metadata"
+import { formatTitleFromName } from "../shared/title-case"
 import { parsePageFrontmatterMetadata, toFrontmatterRecord } from "./page-metadata"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
 import type { RouteIdentity } from "./route-identity"
@@ -160,7 +161,7 @@ async function createDirectoryNode(
     // Requires an index page to provide a valid link.
     if (identity == null) return null
     return {
-      text: metadata.title ?? formatTitle(entry.name),
+      text: metadata.title ?? formatTitleFromName(entry.name),
       ...toSidebarRouteFields(identity, context.localePrefix),
       order: metadata.order,
       sectionId: entry.name,
@@ -173,7 +174,7 @@ async function createDirectoryNode(
   }
 
   return {
-    text: metadata?.title ?? formatTitle(entry.name),
+    text: metadata?.title ?? formatTitleFromName(entry.name),
     link,
     ...(identity == null ? {} : toSidebarRouteFields(identity, context.localePrefix)),
     items: children,
@@ -198,7 +199,8 @@ async function createMarkdownNode(
     return null
   }
 
-  const title = frontmatter.title ?? formatTitle(stripTrailingExtension(entry.name, extension))
+  const title =
+    frontmatter.title ?? formatTitleFromName(stripTrailingExtension(entry.name, extension))
   const relativePath = path.relative(context.rootDir, fullPath)
   const routePath = `/${routeFileStem(relativePath, extension)}`
   const identity = createSidebarRouteIdentity(routePath, context.options)
@@ -339,10 +341,6 @@ function isSidebarMarkdownFile(fileName: string): boolean {
   if (extension == null || isIgnoredRouteFile(fileName)) return false
   // Index pages link the folder node instead of appearing as its children.
   return !isIndexRoute(stripTrailingExtension(fileName, extension))
-}
-
-function formatTitle(name: string): string {
-  return name.replaceAll(/[_-]/g, " ").replaceAll(/\b\w/g, (char) => char.toUpperCase())
 }
 
 function stripOrderFromNode(node: SidebarNode): SidebarItem {

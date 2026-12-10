@@ -1,5 +1,7 @@
 import type { ArdoPluginOptions } from "../vite/plugin-options"
 
+import { suggestOptionName } from "./option-keys"
+
 // The type check keeps this runtime boundary in sync when a public option is added.
 const optionNames = {
   api: true,
@@ -52,9 +54,7 @@ export function validateArdoOptionNames(options: ArdoPluginOptions): ArdoPluginO
   }
   for (const name of Object.keys(options)) {
     if (Object.hasOwn(optionNames, name)) continue
-    const suggestion = Object.keys(optionNames).find(
-      (candidate) => candidate.toLowerCase() === name.toLowerCase()
-    )
+    const suggestion = suggestOptionName(name, Object.keys(optionNames))
     throw new Error(
       `[ardo] Unknown configuration option ${JSON.stringify(name)}.${suggestion == null ? "" : ` Did you mean ${JSON.stringify(suggestion)}?`}`
     )

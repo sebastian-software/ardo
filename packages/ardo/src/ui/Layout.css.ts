@@ -125,3 +125,54 @@ export const skipLink = style({
     },
   },
 })
+
+// Print engines paginate the document, not inner scrollers, so release the
+// viewport frame and let the article flow across pages without site chrome.
+globalStyle(`${pageFrame}, ${pageFrame} ${main}`, {
+  "@media": {
+    print: {
+      height: "auto",
+      minHeight: 0,
+      overflow: "visible",
+      background: "transparent",
+    },
+  },
+})
+
+globalStyle(`${pageFrame} ${withHeader}`, {
+  "@media": {
+    print: { paddingTop: 0 },
+  },
+})
+
+// `body` outranks the single-class component rules that set these elements' display.
+globalStyle(
+  [
+    skipLink,
+    ".ardo-header",
+    ".ardo-sidebar",
+    ".ardo-mobile-panel",
+    ".ardo-page-rail",
+    ".ardo-toc",
+    ".ardo-page-outline",
+    ".ardo-page-actions",
+    ".ardo-copy-button",
+  ]
+    .map((selector) => `body ${selector}`)
+    .join(", "),
+  {
+    "@media": {
+      print: { display: "none" },
+    },
+  }
+)
+
+// Paper cannot scroll sideways, so long code lines wrap instead of being cut off.
+globalStyle("body .ardo-code-block pre", {
+  "@media": {
+    print: {
+      whiteSpace: "pre-wrap",
+      overflowWrap: "anywhere",
+    },
+  },
+})
