@@ -334,6 +334,53 @@ describe("generateOpenApiDocs", () => {
     ])
   })
 
+  it("keeps operations named index or home off the tag's index route", async () => {
+    await generate({
+      openapi: "3.1.0",
+      paths: {
+        "/pets": {
+          get: { operationId: "index", summary: "Index op" },
+          post: { operationId: "Home", summary: "Home op" },
+          put: { operationId: "index-2", summary: "Taken suffix" },
+        },
+      },
+    })
+
+    const files = await fs.readdir(path.join(root, "app/routes/api/endpoints"))
+    expect([...files].sort()).toStrictEqual(["home-2.md", "index-2.md", "index-3.md"])
+    await expect(readPage("endpoints/index-3.md")).resolves.toContain("Index op")
+    await expect(readPage("endpoints/home-2.md")).resolves.toContain("Home op")
+    const index = await readPage("index.md")
+    expect(index).toContain("(./endpoints/index-3)")
+    expect(index).toContain("(./endpoints/home-2)")
+    expect(index).not.toMatch(/\(\.\/endpoints\/(?:index|home)\)/u)
+  })
+
+  it("uses tag names for headings and keeps non-ASCII tags apart", async () => {
+    await generate({
+      openapi: "3.1.0",
+      paths: {
+        "/users": { get: { tags: ["User Management"] } },
+        "/accounts": { get: { tags: ["user-management"] } },
+        "/about": { get: { tags: ["Über uns"] } },
+        "/orders": { get: { tags: ["注文"] } },
+        "/items": { get: { tags: ["商品"] } },
+        "/tags": { get: { tags: ["A_*b*"] } },
+      },
+    })
+
+    const index = await readPage("index.md")
+    expect(index).toContain("## User Management\n\n- [`GET /users`](./user-management/get-users)")
+    expect(index).toContain("## user-management\n\n- [`GET /accounts`](./user-management-2/")
+    expect(index).toContain("## Über uns\n\n- [`GET /about`](./uber-uns/get-about)")
+    expect(index).toContain("## A\\_\\*b\\*\n")
+    const nonLatin = [...index.matchAll(/\]\(\.\/(tag-[0-9a-f]{8})\/get-(orders|items)\)/gu)]
+    expect(nonLatin).toHaveLength(2)
+    expect(nonLatin[0]?.[1]).not.toBe(nonLatin[1]?.[1])
+    expect(index).toContain("## 注文\n")
+    expect(index).toContain("## 商品\n")
+  })
+
   it("orders operations independently of the locale", async () => {
     vi.spyOn(String.prototype, "localeCompare").mockImplementation(() => {
       throw new Error("locale-dependent comparison")

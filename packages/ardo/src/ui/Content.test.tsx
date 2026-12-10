@@ -46,6 +46,16 @@ describe("ArdoContent", () => {
     expect(view.indexOf("Read the migration guide.")).toBeLessThan(view.indexOf("Body text."))
   })
 
+  it("renders a banner given as plain frontmatter text", () => {
+    const view = renderContent(
+      createPageData({ banner: "Version 7 is in beta.", title: "Guide" }),
+      <p>Body text.</p>
+    )
+
+    expect(view).toContain("Version 7 is in beta.")
+    expect(view.indexOf("Version 7 is in beta.")).toBeLessThan(view.indexOf("Guide</h1>"))
+  })
+
   it("does not render duplicate lede text when the first paragraph matches description", () => {
     const view = renderContent(
       createPageData({

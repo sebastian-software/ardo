@@ -1,4 +1,4 @@
-import { type ChangeEvent, use } from "react"
+import { use } from "react"
 import { useArdoHrefResolver, useArdoPath } from "../runtime/page-context"
 
 import { useArdoConfig, useArdoLabels } from "../runtime/hooks"
@@ -6,6 +6,7 @@ import { useArdoLocale } from "../runtime/locale"
 import { ChromeIcon } from "./chrome-icons"
 import { joinClassNames } from "./classnames"
 import * as headerStyles from "./Header.css"
+import { useNavigationSelect } from "./navigation-select"
 import * as styles from "./site-controls.css"
 import {
   ArdoMobilePanelContext,
@@ -37,25 +38,23 @@ export function ArdoVersionSwitcher({ className }: ArdoVersionSwitcherProps) {
   const activeLocale = useArdoLocale()
   const i18n = useArdoConfig().i18n
   const locale = i18n === false || i18n == null ? undefined : activeLocale
-  if (choice == null) return null
-  const { current, versions } = choice
-
-  function handleChange(event: ChangeEvent<HTMLSelectElement>) {
-    const target = versions.find((version) => version.id === event.target.value)
-    if (target == null || target.id === current.id) return
+  const select = useNavigationSelect(choice?.current.id ?? "", (id) => {
+    const target = choice?.versions.find((version) => version.id === id)
+    if (target == null) return
     globalThis.location.assign(
       `${getVersionHref(pathname, target.path, { locale, locales: target.locales })}${globalThis.location.search}${globalThis.location.hash}`
     )
-  }
+  })
+  if (choice == null) return null
+  const { versions } = choice
 
   return (
     <span className={joinClassNames(headerStyles.selectControl, className)}>
       <select
+        {...select}
         aria-label={labels.siteControls.version}
         className={headerStyles.versionSwitcher}
-        onChange={handleChange}
         title={labels.siteControls.version}
-        value={current.id}
       >
         {versions.map((version) => (
           <option key={version.id} value={version.id}>
@@ -74,26 +73,23 @@ export function ArdoLocaleSwitcher() {
   const pathname = useArdoPath()
   const resolveHref = useArdoHrefResolver()
   const labels = useArdoLabels()
-  if (choice == null) return null
-  const { current, locales } = choice
-
-  function handleChange(event: ChangeEvent<HTMLSelectElement>) {
-    const target = event.target.value
-    if (target === current) return
+  const current = choice?.current ?? ""
+  const select = useNavigationSelect(current, (target) => {
     globalThis.location.assign(
       `${resolveHref(getLocalizedPath(pathname, current, target))}${globalThis.location.search}${globalThis.location.hash}`
     )
-  }
+  })
+  if (choice == null) return null
+  const { locales } = choice
 
   return (
     <span className={headerStyles.selectControl}>
       <ChromeIcon name="language" className={headerStyles.selectLeading} />
       <select
+        {...select}
         aria-label={labels.siteControls.language}
         className={headerStyles.localeSwitcher}
-        onChange={handleChange}
         title={labels.siteControls.language}
-        value={current}
       >
         {locales.map((locale) => (
           <option key={locale.id} value={locale.id} lang={locale.id}>

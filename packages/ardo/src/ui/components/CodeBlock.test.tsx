@@ -1,6 +1,8 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 
+import { ArdoSiteConfigProvider } from "../../runtime/hooks"
+import { resolveArdoLabels } from "../labels"
 import { ArdoCodeBlock, ArdoCodeGroup } from "./CodeBlock"
 
 describe("ArdoCodeBlock", () => {
@@ -49,5 +51,20 @@ describe("ArdoCodeGroup", () => {
     expect(view).toContain("npm install ardo")
     expect(view).toContain("pnpm add ardo")
     expect(view.match(/hidden=""/gu)).toHaveLength(1)
+  })
+
+  it("names unlabeled tabs through the site labels", () => {
+    const labels = resolveArdoLabels({ codeGroup: { tab: (index) => `Reiter ${String(index)}` } })
+    const view = renderToString(
+      <ArdoSiteConfigProvider value={{ labels }}>
+        <ArdoCodeGroup>
+          <ArdoCodeBlock code="first" />
+          <ArdoCodeBlock code="second" />
+        </ArdoCodeGroup>
+      </ArdoSiteConfigProvider>
+    )
+
+    expect(view).toMatch(/role="tab"[^>]*>Reiter 1<\/button>/u)
+    expect(view).toMatch(/role="tab"[^>]*>Reiter 2<\/button>/u)
   })
 })

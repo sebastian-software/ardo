@@ -25,13 +25,8 @@ function NpmLabel({ facts }: { facts: NpmFacts | null }) {
   }
 
   const downloads = formatCount(facts.lastMonth, getI18n().locale)
-  const version = facts.version
   return (
-    <a
-      className={styles.facts}
-      href={NPM_PACKAGE_URL}
-      aria-label={t`Ardo on npm: version ${version}, ${downloads} downloads last month, MIT license`}
-    >
+    <a className={styles.facts} href={NPM_PACKAGE_URL}>
       <ToolMark name="npm" size={22} />
       <span className={styles.mono}>ardo {facts.version}</span>
       <span className={`${styles.factSeparator} ${styles.hideSmall}`} />

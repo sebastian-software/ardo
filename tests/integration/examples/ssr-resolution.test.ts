@@ -131,9 +131,13 @@ export const html = renderToStaticMarkup(createElement(Component));
     )
 
     const plugins = ardo({ routes: false, icons: false })
-    const main = plugins.find((plugin) => plugin.name === "ardo")
-    const boundary = plugins.find((plugin) => plugin.name === "ardo:project-boundary")
-    const managedRuntime = plugins.find((plugin) => plugin.name === "ardo:managed-runtime")
+    const main = plugins.find((plugin: { name: string }) => plugin.name === "ardo")
+    const boundary = plugins.find(
+      (plugin: { name: string }) => plugin.name === "ardo:project-boundary"
+    )
+    const managedRuntime = plugins.find(
+      (plugin: { name: string }) => plugin.name === "ardo:managed-runtime"
+    )
     if (main == null || boundary == null || managedRuntime == null) {
       throw new Error("Ardo runtime plugins are unavailable")
     }
