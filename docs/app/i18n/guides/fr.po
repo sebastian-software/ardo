@@ -10673,6 +10673,18 @@ msgstr ""
 " est important, car une variable vide désactiverait sinon le hash au lieu de "
 "revenir à Git."
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The version and language selects load the other page as soon as a reader picks"
+" an option from the list. Arrow keys on the closed select only move the "
+"selection: Enter or leaving the field loads the page, and Escape restores the "
+"current option."
+msgstr ""
+"Les selects de version et de langue chargent l'autre page dès qu'une option "
+"est choisie dans la liste. Sur le select fermé, les flèches déplacent "
+"seulement la sélection : Entrée ou la sortie du champ charge la page, et "
+"Échap rétablit l'option actuelle."
+
 #: docs/app/content/guide/components.mdx
 msgid "The view left of the divider. Required."
 msgstr "La vue à gauche du séparateur. Obligatoire."
