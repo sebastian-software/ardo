@@ -1,5 +1,5 @@
 import type { ContentSignalsConfig, ResolvedConfig } from "../config/types"
-import type { RouteManifestEntry } from "./route-manifest"
+import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
 
 import { createVersioningBuildOutputAssets, getVersioningRedirects } from "./build-versioning"
 import { createLlmsTextAssets, type LlmsTextOptions } from "./llms-text"
@@ -82,7 +82,51 @@ export function collectRedirects(entries: RouteManifestEntry[], config: Resolved
     }
   }
 
-  return dedupeRedirects(redirects)
+  const deduped = dedupeRedirects(redirects)
+  assertRedirectsAreUnambiguous(deduped, entries, config.deploymentBase)
+  return deduped
+}
+
+/**
+ * Hosts disagree when a source has several targets (Netlify takes the first, and both write the
+ * same HTML file) or when it is also a page (Vercel redirects before serving files, static hosts
+ * serve the page). Both are configuration mistakes, so the build stops with all of them.
+ */
+function assertRedirectsAreUnambiguous(
+  redirects: Array<{ from: string; to: string }>,
+  entries: RouteManifestEntry[],
+  deploymentBase: string
+): void {
+  const source = (from: string) => withoutTrailingSlash(toRedirectSourcePath(from, deploymentBase))
+  const pages = new Set(
+    entries
+      .filter((entry) => !isDynamicRoutePath(entry.routePath))
+      .map((entry) => withoutTrailingSlash(entry.publicPath))
+  )
+  const targets = new Map<string, { from: string; to: string }>()
+  const problems: string[] = []
+  for (const redirect of redirects) {
+    const key = source(redirect.from)
+    if (pages.has(key)) {
+      problems.push(
+        `${redirect.from} redirects to ${redirect.to}, but it is also a page. Remove the redirect or move the page.`
+      )
+    }
+    const previous = targets.get(key)
+    if (previous === undefined) targets.set(key, redirect)
+    else if (withoutTrailingSlash(previous.to) !== withoutTrailingSlash(redirect.to)) {
+      problems.push(
+        `${redirect.from} redirects to both ${previous.to} and ${redirect.to}. Keep one target.`
+      )
+    }
+  }
+  if (problems.length > 0) {
+    throw new Error(`[ardo] Conflicting redirects:\n${problems.map((p) => `- ${p}`).join("\n")}`)
+  }
+}
+
+function withoutTrailingSlash(value: string): string {
+  return value.length > 1 ? value.replace(/\/+$/u, "") : value
 }
 
 export function generateRedirectHtml(to: string) {

@@ -4884,6 +4884,19 @@ msgstr "draft"
 msgid "Drop this into any <0/> file — it works immediately:"
 msgstr "Ce contenu fonctionne directement dans tout <0/>:"
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Each <0/> is a site path that starts with <1/>, without a query or fragment. "
+"Each <2/> is a site path or an absolute <3/> URL. The build fails when one "
+"source leads to two different targets, or when a source is also a page, "
+"because hosts would then disagree about what to serve."
+msgstr ""
+"Chaque <0/> est un chemin du site qui commence par <1/>, sans requête ni "
+"fragment. Chaque <2/> est un chemin du site ou une URL <3/> absolue. Le build "
+"échoue lorsqu’une source mène à deux cibles différentes, ou lorsqu’une"
+" source est aussi une page, car les hébergeurs ne serviraient alors pas la "
+"même chose."
+
 #~ #@ obsolete-since: 2026-11-08
 #~ #: docs/app/content/guide/configuration.mdx
 #~ msgid ""
