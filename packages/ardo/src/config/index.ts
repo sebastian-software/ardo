@@ -1,5 +1,4 @@
 import path from "node:path"
-import { URL } from "node:url"
 
 import type {
   AgentSkillsConfig,
@@ -38,7 +37,7 @@ import { validateImagesConfig } from "./images"
 
 import { resolveBuildMetadata, validateBuildMetadataConfig } from "./build-time"
 import { resolveI18nConfig } from "./i18n"
-import { isSiteOrigin } from "./site-url"
+import { siteUrlErrors } from "./site-url"
 import { validateNavigationConfig } from "./navigation"
 import { validateOpenApiConfig } from "./openapi"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
@@ -188,12 +187,7 @@ function validateBaseAndSiteUrl(config: ArdoConfig, errors: string[]): void {
   validateImagesConfig(config.images)
   if (config.base !== undefined && !isValidBasePath(config.base))
     errors.push('base must start and end with "/" (for example "/docs/").')
-  if (config.siteUrl === undefined || config.siteUrl === "") return
-  if (!isValidUrl(config.siteUrl)) errors.push("siteUrl must be an absolute URL.")
-  else if (!isSiteOrigin(config.siteUrl))
-    errors.push(
-      `siteUrl must be an origin such as "https://example.com", without a path, query, or hash (got "${config.siteUrl}"); put a subpath in base.`
-    )
+  errors.push(...siteUrlErrors(config.siteUrl))
 }
 
 function validateI18nConfig(config: ArdoConfig, errors: string[]): void {
@@ -319,13 +313,4 @@ function validateVersionEntry(
 
 function isValidBasePath(value: string): boolean {
   return value === "/" || (value.startsWith("/") && value.endsWith("/"))
-}
-
-function isValidUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === "http:" || url.protocol === "https:"
-  } catch {
-    return false
-  }
 }

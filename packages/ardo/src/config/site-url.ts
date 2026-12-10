@@ -19,3 +19,22 @@ export function isSiteOrigin(value: string): boolean {
   const url = new URL(value)
   return url.pathname === "/" && url.search === "" && url.hash === "" && !/[?#]/u.test(value)
 }
+
+/** Config validation messages for `siteUrl`: none when it is unset, empty, or an origin. */
+export function siteUrlErrors(siteUrl: string | undefined): string[] {
+  if (siteUrl === undefined || siteUrl === "") return []
+  if (!isHttpUrl(siteUrl)) return ["siteUrl must be an absolute URL."]
+  if (isSiteOrigin(siteUrl)) return []
+  return [
+    `siteUrl must be an origin such as "https://example.com", without a path, query, or hash (got "${siteUrl}"); put a subpath in base.`,
+  ]
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === "http:" || url.protocol === "https:"
+  } catch {
+    return false
+  }
+}
