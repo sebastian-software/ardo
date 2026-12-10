@@ -18,9 +18,16 @@ second starter template.
   Upgrade when requested; preserve the application's routes, styling, and
   scripts when adding documentation.
 - Start with <https://ardo-docs.dev/llms.txt> and follow its Agent Instructions
-  link. The latest index leads to the current documentation. For a selected older major, use the matching
-  `/v<major>/llms.txt` and `/v<major>/guide/agent-instructions/` paths.
-  Verify that the instructions match the selected package major. If matching
+  link. The latest index leads to the current documentation and links each
+  guide as a Markdown export, such as
+  <https://ardo-docs.dev/v6/en/guide/agent-instructions.md>.
+- Ardo 5, 4, and 3 predate the Agent Instructions page and localized paths.
+  For one of those majors, start at <https://ardo-docs.dev/v5/>,
+  <https://ardo-docs.dev/v4/>, or <https://ardo-docs.dev/v3/> and follow its
+  links. Each has its setup guides at `/v<major>/guide/getting-started/` and
+  `/v<major>/guide/adopt-ardo/`. Only Ardo 5 also publishes
+  <https://ardo-docs.dev/v5/llms.txt>.
+- Verify that the instructions match the selected package major. If matching
   documentation or a release tag is unavailable, report the gap rather than
   substituting `main`.
 - Read `examples/basic` from the matching `ardo-v<version>` release tag at

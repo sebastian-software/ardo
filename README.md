@@ -17,10 +17,10 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-typed-blue.svg)](https://www.typescriptlang.org/)
 [![Node](https://img.shields.io/badge/Node-%3E%3D22.22.0-green.svg)](https://nodejs.org/)
 
-[Documentation](https://ardo-docs.dev/v6/) ·
-[Getting Started](https://ardo-docs.dev/v6/guide/getting-started) ·
-[Components](https://ardo-docs.dev/v6/guide/components) ·
-[API Reference](https://ardo-docs.dev/v6/api-reference)
+[Documentation](https://ardo-docs.dev/v6/en/) ·
+[Getting Started](https://ardo-docs.dev/v6/en/guide/getting-started/) ·
+[Components](https://ardo-docs.dev/v6/en/guide/components/) ·
+[API Reference](https://ardo-docs.dev/v6/en/api-reference/)
 
 ---
 
@@ -36,10 +36,10 @@ Hand this sentence to your coding agent, in a fresh repository or one you alread
 Set up Ardo in this repository following https://ardo-docs.dev/llms.txt.
 ```
 
-The link points it to Ardo's [Agent Instructions](https://ardo-docs.dev/v6/guide/agent-instructions).
+The link points it to Ardo's [Agent Instructions](https://ardo-docs.dev/v6/en/guide/agent-instructions/).
 It adapts the tested [Basic example](./examples/basic) and tells you how typecheck, tests, and build
 went. You review the result like any other pull request. Prefer to do it by hand? Follow the
-[manual installation](https://ardo-docs.dev/v6/guide/getting-started#manual-installation).
+[manual installation](https://ardo-docs.dev/v6/en/guide/getting-started/#manual-installation).
 
 ## How it works
 
@@ -62,7 +62,7 @@ export default function Root() {
 ```
 
 That renders a header with search, a sidebar built from your folders, dark mode, and a footer.
-[Theming](https://ardo-docs.dev/v6/guide/theming) starts with three hues in the `theme` prop of
+[Theming](https://ardo-docs.dev/v6/en/guide/theming/) starts with three hues in the `theme` prop of
 `<ArdoRoot>` in `app/root.tsx`.
 
 ## Is Ardo your kind of bird?
@@ -78,9 +78,9 @@ Maybe not if:
 - you want prose only, without React (try Starlight or VitePress);
 - you need hosted editing and analytics (a hosted platform does that).
 
-See [how Ardo compares](https://ardo-docs.dev/v6/guide/what-is-ardo#how-ardo-compares) to
+See [how Ardo compares](https://ardo-docs.dev/v6/en/guide/what-is-ardo/#how-ardo-compares) to
 Docusaurus, Starlight, VitePress, Nextra, Fumadocs, and Mintlify. For another repo-native approach,
-read [Ardo vs Nimbus](https://ardo-docs.dev/en/compare/nimbus).
+read [Ardo vs Nimbus](https://ardo-docs.dev/en/compare/nimbus/).
 
 ## Under the hood
 
@@ -99,7 +99,7 @@ source-to-Markdown generation with a fresh compiler session; it excludes the doc
 
 [**ardo**](./packages/ardo) is the one package: CLI, Vite integration, runtime, and theme components.
 Release history lives in [packages/ardo/CHANGELOG.md](./packages/ardo/CHANGELOG.md), and
-[Releases](https://ardo-docs.dev/v6/guide/releases) lists what is shipped, experimental, and planned.
+[Releases](https://ardo-docs.dev/v6/en/guide/releases/) lists what is shipped, experimental, and planned.
 
 ## Development
 
