@@ -56,7 +56,7 @@ it("builds a complete publication beside versioned documentation under a deploym
   expect(post).toContain('type="image/avif"')
   expect(
     fs.readdirSync(path.join(output, "assets/posts")).map((file) => path.extname(file))
-  ).toEqual(expect.arrayContaining([".avif", ".jpg"]))
+  ).toStrictEqual(expect.arrayContaining([".avif", ".jpg"]))
   expect(
     fs.readdirSync(path.join(output, "assets/posts")).some((f) => /\.(?:jxl|webp)$/u.test(f))
   ).toBe(false)
@@ -108,16 +108,23 @@ it("builds a complete publication beside versioned documentation under a deploym
   expect(sitemap).toContain("<loc>https://example.test/project/news/reading</loc>")
   expect(sitemap).toContain("https://example.test/project/v2/guide/getting-started")
   expect(sitemap).not.toContain("draft")
-  const scan = (directory: string): void => {
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-      const file = path.join(directory, entry.name)
-      if (entry.isDirectory()) scan(file)
-      else if (/\.(?:js|html|xml|txt)$/u.test(entry.name))
-        expect(fs.readFileSync(file, "utf8")).not.toContain("PRIVATE_DRAFT_BODY_MUST_NOT_SHIP")
-    }
+  for (const file of textOutputFiles(output)) {
+    expect(fs.readFileSync(file, "utf8")).not.toContain("PRIVATE_DRAFT_BODY_MUST_NOT_SHIP")
   }
-  scan(output)
 })
+
+/** Every JavaScript, HTML, XML, and text file below `directory`. */
+function textOutputFiles(directory: string): string[] {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(directory, entry.name)
+    if (entry.isDirectory()) return textOutputFiles(file)
+    return /\.(?:js|html|xml|txt)$/u.test(entry.name) ? [file] : []
+  })
+}
+
+function canonicals(html: string): string[] {
+  return [...html.matchAll(/<link[^>]+rel="canonical"[^>]*>/gu)].map((match) => match[0])
+}
 
 /** Every JavaScript file an HTML page loads or preloads. */
 function pageScripts(output: string, html: string): string[] {
@@ -232,8 +239,6 @@ export default tagLabel
   // The label is resolved while the page renders, not written into the route.
   expect(tagRoute).not.toContain("Gestaltung")
   const output = path.join(directory, "build/client")
-  const canonicals = (html: string) =>
-    [...html.matchAll(/<link[^>]+rel="canonical"[^>]*>/gu)].map((match) => match[0])
   const listing = fs.readFileSync(path.join(output, "news/index.html"), "utf8")
   expect(listing).toContain('data-site="overview"')
   expect(listing).toContain("<title>Site blog</title>")
@@ -356,7 +361,7 @@ it("keeps React SSR working after a colocated image triggers publication regener
   directories.push(directory)
   await assertDevSSR(directory, {
     pathname: "/project/news/interactive/",
-    afterFirstResponse: async ({ origin }) => {
+    async afterFirstResponse({ origin }) {
       const before = await fetch(`${origin}/project/news/reading/`)
       expect(before.status).toBe(200)
       const html = await before.text()

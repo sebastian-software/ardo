@@ -5,7 +5,7 @@ import { paths } from "virtual:ardo/client-routes"
 import virtualConfig from "virtual:ardo/config"
 import { rootModule, routes } from "virtual:ardo/routes"
 
-import type { ResolvedConfig } from "../config/types"
+import type { SerializedClientConfig } from "../config/types"
 
 import { ArdoApp, ArdoPageScope } from "../runtime/app"
 import { ArdoDocumentProvider } from "../runtime/document"
@@ -57,7 +57,7 @@ export async function renderPage(
   path: string,
   options: ArdoRenderOptions
 ): Promise<ArdoRenderResult> {
-  const config: ResolvedConfig = virtualConfig
+  const config: SerializedClientConfig = virtualConfig
   const root: ArdoRootModule = rootModule
   // `/guide/` and `/guide` are the same page; components see one path.
   const pagePath = path.length > 1 ? path.replace(/\/+$/u, "") : path
@@ -147,7 +147,7 @@ function insertAppHtml(shell: string, body: string): string {
 
 function applyLocaleMetadata(
   page: Awaited<ReturnType<typeof resolvePage>>,
-  config: ResolvedConfig,
+  config: SerializedClientConfig,
   { path, base }: { path: string; base: string }
 ): string | undefined {
   const locale =

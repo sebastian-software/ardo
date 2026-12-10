@@ -17,16 +17,15 @@ import { execSync } from "node:child_process"
 import { readdir, readFile, stat } from "node:fs/promises"
 import path from "node:path"
 import process from "node:process"
-import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const repoRoot = path.resolve(import.meta.dirname, "..")
 const clientDir = path.join(repoRoot, "docs", "build", "client")
 
 /**
  * All sizes are gzip bytes (what actually goes over the wire).
- * Durations are wall-clock milliseconds with deliberately generous caps:
- * CI machines vary, so time budgets only catch pathological regressions.
+ * Durations are wall-clock milliseconds with roomy caps:
+ * CI machines vary, so time budgets only catch several-fold regressions.
  */
 const budgets = {
   entryClientGzip: {
@@ -96,9 +95,11 @@ const budgets = {
     baseline: "≈8 KB per locale (2026-10, compiled UI and MDX catalog fragments)",
   },
   buildDurationMs: {
+    // 2026-12: lowered from 300 s, which let a 10-20x slowdown pass (#661). 60 s is
+    // about 4x the local baseline and 2x the slowest recent CI run (17-29 s).
     label: "docs build duration",
-    budget: 300_000,
-    baseline: "≈15 s local (2026-10, four-locale static site)",
+    budget: 60_000,
+    baseline: "≈15 s local, 17-29 s CI (2026-12, four-locale static site)",
   },
 }
 
@@ -204,7 +205,8 @@ async function measureLocaleChunks(jsFiles, locales, prefix) {
     locales.map(async (locale) => {
       const files = jsFiles.filter((file) => path.basename(file).startsWith(`${prefix}${locale}-`))
       if (files.length === 0) throw new Error(`Missing ${prefix}${locale} chunk`)
-      return Math.max(...(await Promise.all(files.map(gzipSize))))
+      const sizes = await Promise.all(files.map((file) => gzipSize(file)))
+      return Math.max(...sizes)
     })
   )
   return Math.max(...chunks)
@@ -219,7 +221,8 @@ async function measureLocaleCatalogs(jsFiles, locales) {
         return name.startsWith("palamedes-m-") && name.includes(`.${locale}-`)
       })
       if (files.length === 0) throw new Error(`Missing Palamedes ${locale} catalog fragments`)
-      return (await Promise.all(files.map(gzipSize))).reduce((sum, size) => sum + size, 0)
+      const sizes = await Promise.all(files.map((file) => gzipSize(file)))
+      return sizes.reduce((sum, size) => sum + size, 0)
     })
   )
   return Math.max(...totals)
@@ -261,9 +264,8 @@ async function main() {
       )),
     }))
   )
-  const eager = eagerByLocale.reduce((largest, item) =>
-    item.total > largest.total ? item : largest
-  )
+  let eager = eagerByLocale[0]
+  for (const item of eagerByLocale) if (item.total > eager.total) eager = item
   const pageEager = await measurePageEagerJs(
     jsFiles,
     path.join(clientDir, current.path.replace(/^\//u, ""))
@@ -314,7 +316,9 @@ async function main() {
   console.log("\n[budgets] All budgets passed.")
 }
 
-main().catch((error) => {
+try {
+  await main()
+} catch (error) {
   console.error(`[budgets] ${error instanceof Error ? error.message : String(error)}`)
   process.exit(1)
-})
+}

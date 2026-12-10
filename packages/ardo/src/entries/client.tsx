@@ -1,7 +1,7 @@
 import { hydrateRoot } from "react-dom/client"
 import { paths, rootModule } from "virtual:ardo/client-routes"
 import virtualConfig from "virtual:ardo/config"
-import type { ResolvedConfig } from "../config/types"
+import type { SerializedClientConfig } from "../config/types"
 
 import { ArdoApp } from "../runtime/app"
 import { reportClientRecoveryError, showClientRecovery } from "../runtime/client-recovery"
@@ -16,7 +16,7 @@ import {
   resolvePage,
 } from "../runtime/routing"
 
-const config: ResolvedConfig = virtualConfig
+const config: SerializedClientConfig = virtualConfig
 const root: ArdoRootModule = rootModule
 const container = document.getElementById(ARDO_APP_ELEMENT_ID)
 const pageData = container?.getAttribute(ARDO_PAGE_DATA_ATTRIBUTE)

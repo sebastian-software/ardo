@@ -28,10 +28,10 @@ describe("runtime and bare-layout regression build", () => {
   it("produces build/client/index.html", () => {
     const indexHtml = path.join(__dirname, "build", "client", "index.html")
     expect(fs.existsSync(indexHtml)).toBe(true)
-    const content = fs.readFileSync(indexHtml, "utf-8")
+    const content = fs.readFileSync(indexHtml, "utf8")
     expect(content).toContain("<!DOCTYPE html>")
     expect(content).toContain('data-testid="runtime-counter"')
-    expect(content.replace(/<!--.*?-->/gs, "")).toContain("Count: 0")
+    expect(content.replaceAll(/<!--.*?-->/gs, "")).toContain("Count: 0")
   })
 
   it("generates getting-started page", () => {
@@ -50,7 +50,7 @@ describe("runtime and bare-layout regression build", () => {
     expect(cssFiles.length).toBeGreaterThan(0)
     expect(
       jsFiles.some((file) =>
-        fs.readFileSync(path.join(assetsDir, file), "utf-8").includes("runtime-counter")
+        fs.readFileSync(path.join(assetsDir, file), "utf8").includes("runtime-counter")
       )
     ).toBe(true)
   })
@@ -67,12 +67,14 @@ describe("runtime and bare-layout regression build", () => {
   it("publishes one complete, layered stylesheet without component CSS imports", () => {
     const packageDir = path.join(repositoryRoot, "packages/ardo/dist")
     const files = fs.readdirSync(packageDir, { recursive: true }).map(String)
-    expect(files.filter((file) => file.endsWith(".css"))).toEqual([path.join("ui", "styles.css")])
+    expect(files.filter((name) => name.endsWith(".css"))).toStrictEqual([
+      path.join("ui", "styles.css"),
+    ])
     const css = fs.readFileSync(path.join(packageDir, "ui/styles.css"), "utf8")
     expect(css).toMatch(/^@layer ardo \{/)
     expect(css).toContain("--ardo-color-bg")
     expect(css).toContain("@keyframes")
-    for (const file of files.filter((file) => file.endsWith(".js"))) {
+    for (const file of files.filter((name) => name.endsWith(".js"))) {
       expect(fs.readFileSync(path.join(packageDir, file), "utf8")).not.toMatch(
         /^import\s+["'][^"']+\.css["']/m
       )
@@ -91,7 +93,7 @@ describe("runtime and bare-layout regression build", () => {
   it("bundles components and their runtime into the consumer SSR graph", () => {
     const serverDir = path.join(__dirname, "build/server")
     const files = fs.readdirSync(serverDir, { recursive: true }).map(String)
-    for (const file of files.filter((file) => file.endsWith(".js"))) {
+    for (const file of files.filter((name) => name.endsWith(".js"))) {
       expect(fs.readFileSync(path.join(serverDir, file), "utf8")).not.toMatch(
         /^\s*import[^;\n]*from ["']react(?:-dom|-router)?(?:\/[^"']*)?["']/m
       )

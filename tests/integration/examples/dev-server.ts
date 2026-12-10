@@ -13,7 +13,9 @@ async function getAvailablePort(): Promise<number> {
   })
   const address = server.address()
   if (address == null || typeof address === "string") {
-    await new Promise<void>((resolve) => server.close(() => resolve()))
+    await new Promise<void>((resolve) => {
+      server.close(() => resolve())
+    })
     throw new Error("Could not determine a free port for the Ardo server smoke test")
   }
   const port = address.port
@@ -37,27 +39,29 @@ function isPortReady(port: number): Promise<boolean> {
   })
 }
 
+type ServerState = { output: () => string; spawnError: () => Error | undefined }
+
+const devServerTimeoutMs = 90_000
+
 async function waitForDevServer(
   child: ChildProcess,
   port: number,
-  getOutput: () => string,
-  getSpawnError: () => Error | undefined,
-  timeoutMs = 90_000
+  state: ServerState
 ): Promise<void> {
-  const deadline = Date.now() + timeoutMs
+  const deadline = Date.now() + devServerTimeoutMs
   while (Date.now() < deadline) {
-    const spawnError = getSpawnError()
+    const spawnError = state.spawnError()
     if (spawnError != null) throw spawnError
     if (child.exitCode != null || child.signalCode != null) {
       throw new Error(
-        `Ardo server exited before listening (code ${child.exitCode ?? child.signalCode}).\n${getOutput()}`
+        `Ardo server exited before listening (code ${child.exitCode ?? child.signalCode}).\n${state.output()}`
       )
     }
     if (await isPortReady(port)) return
     await delay(200)
   }
   throw new Error(
-    `Ardo server did not listen on port ${port} within ${timeoutMs} ms.\n${getOutput()}`
+    `Ardo server did not listen on port ${port} within ${devServerTimeoutMs} ms.\n${state.output()}`
   )
 }
 
@@ -74,12 +78,11 @@ function signalDevServer(child: ChildProcess, signal: NodeJS.Signals): void {
 function waitForChildExit(child: ChildProcess, timeoutMs: number): Promise<boolean> {
   if (child.exitCode != null || child.signalCode != null) return Promise.resolve(true)
   return new Promise((resolve) => {
-    let timer: NodeJS.Timeout
     const onExit = () => {
       clearTimeout(timer)
       resolve(true)
     }
-    timer = setTimeout(() => {
+    const timer = setTimeout(() => {
       child.off("exit", onExit)
       resolve(false)
     }, timeoutMs)
@@ -90,9 +93,9 @@ function waitForChildExit(child: ChildProcess, timeoutMs: number): Promise<boole
 async function stopDevServer(child: ChildProcess): Promise<void> {
   if (child.pid == null || child.exitCode != null || child.signalCode != null) return
   signalDevServer(child, "SIGTERM")
-  if (await waitForChildExit(child, 5_000)) return
+  if (await waitForChildExit(child, 5000)) return
   signalDevServer(child, "SIGKILL")
-  if (!(await waitForChildExit(child, 5_000))) {
+  if (!(await waitForChildExit(child, 5000))) {
     throw new Error("Ardo server process did not stop after SIGKILL")
   }
 }
@@ -122,9 +125,9 @@ type ServerExpectation = {
   responseHeader?: { name: string; value: string }
   pathname?: string
   args?: string[]
-  pages?: { pathname: string; contains: string[] }[]
+  pages?: Array<{ pathname: string; contains: string[] }>
   /** Requests that must answer with this redirect status and `Location`, unfollowed. */
-  redirects?: { pathname: string; status: number; location: string }[]
+  redirects?: Array<{ pathname: string; status: number; location: string }>
 }
 
 async function assertServerSSR(
@@ -167,45 +170,11 @@ async function assertServerSSR(
   child.stderr?.on("data", appendOutput)
 
   try {
-    await waitForDevServer(
-      child,
-      port,
-      () => serverOutput,
-      () => spawnError
-    )
-
-    // A TCP readiness probe above avoids consuming the first HTTP request, which
-    // must exercise the project's initial dev SSR dependency graph. The probe can
-    // still succeed before Ardo listens, so the request retries refused connections.
-    const response = await fetchOnceListening(
-      `http://${devHost}:${port}${expected?.pathname ?? "/"}`
-    )
-    const html = await response.text()
-    expect(response.status, `First server response: ${html.slice(0, 2_000)}`).toBe(200)
-    const normalizedHtml = html.replace(/<!--.*?-->/gs, "")
-    expect(normalizedHtml).toContain("Count: 0")
-    if (expected?.title != null) expect(normalizedHtml).toContain(expected.title)
-    if (expected?.responseHeader != null) {
-      expect(response.headers.get(expected.responseHeader.name)).toBe(expected.responseHeader.value)
-    }
-    await expected?.afterFirstResponse?.({ origin: `http://${devHost}:${port}`, html })
-
-    for (const page of expected?.pages ?? []) {
-      const pageResponse = await fetch(`http://${devHost}:${port}${page.pathname}`, {
-        signal: AbortSignal.timeout(60_000),
-      })
-      const pageHtml = await pageResponse.text()
-      expect(pageResponse.status, `${page.pathname}: ${pageHtml.slice(0, 2_000)}`).toBe(200)
-      for (const content of page.contains) expect(pageHtml).toContain(content)
-    }
-    for (const redirect of expected?.redirects ?? []) {
-      const redirectResponse = await fetch(`http://${devHost}:${port}${redirect.pathname}`, {
-        redirect: "manual",
-        signal: AbortSignal.timeout(60_000),
-      })
-      expect(redirectResponse.status, redirect.pathname).toBe(redirect.status)
-      expect(redirectResponse.headers.get("location"), redirect.pathname).toBe(redirect.location)
-    }
+    await waitForDevServer(child, port, {
+      output: () => serverOutput,
+      spawnError: () => spawnError,
+    })
+    await assertServerResponses(`http://${devHost}:${port}`, expected)
   } catch (error) {
     failure = error
   } finally {
@@ -222,6 +191,39 @@ async function assertServerSSR(
         .join("\n\n"),
       { cause: failure }
     )
+  }
+}
+
+async function assertServerResponses(origin: string, expected?: ServerExpectation): Promise<void> {
+  // The TCP readiness probe in waitForDevServer avoids consuming the first HTTP request, which
+  // must exercise the project's initial dev SSR dependency graph. The probe can
+  // still succeed before Ardo listens, so the request retries refused connections.
+  const response = await fetchOnceListening(`${origin}${expected?.pathname ?? "/"}`)
+  const html = await response.text()
+  expect(response.status, `First server response: ${html.slice(0, 2000)}`).toBe(200)
+  const normalizedHtml = html.replaceAll(/<!--.*?-->/gs, "")
+  expect(normalizedHtml).toContain("Count: 0")
+  if (expected?.title != null) expect(normalizedHtml).toContain(expected.title)
+  if (expected?.responseHeader != null) {
+    expect(response.headers.get(expected.responseHeader.name)).toBe(expected.responseHeader.value)
+  }
+  await expected?.afterFirstResponse?.({ origin, html })
+
+  for (const page of expected?.pages ?? []) {
+    const pageResponse = await fetch(`${origin}${page.pathname}`, {
+      signal: AbortSignal.timeout(60_000),
+    })
+    const pageHtml = await pageResponse.text()
+    expect(pageResponse.status, `${page.pathname}: ${pageHtml.slice(0, 2000)}`).toBe(200)
+    for (const content of page.contains) expect(pageHtml).toContain(content)
+  }
+  for (const redirect of expected?.redirects ?? []) {
+    const redirectResponse = await fetch(`${origin}${redirect.pathname}`, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(60_000),
+    })
+    expect(redirectResponse.status, redirect.pathname).toBe(redirect.status)
+    expect(redirectResponse.headers.get("location"), redirect.pathname).toBe(redirect.location)
   }
 }
 
