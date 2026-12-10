@@ -41,7 +41,10 @@ function page(
   return {
     anchors: [],
     content: "# Page",
-    filePath: path.join(config.contentDir, `${routePath === "/" ? "index" : routePath}.md`),
+    filePath: path.join(
+      path.join(config.root, "app/routes"),
+      `${routePath === "/" ? "index" : routePath}.md`
+    ),
     frontmatter,
     identity,
     lastmod: new Date("2026-11-01"),

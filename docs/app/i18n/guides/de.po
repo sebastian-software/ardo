@@ -1541,9 +1541,14 @@ msgstr ""
 msgid "<0>Status:</0> Deprecated"
 msgstr "<0>Status:</0> Veraltet"
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "<0>Status:</0> Ignored"
+#~ msgstr "<0>Status:</0> Ignoriert"
+
 #: docs/app/content/guide/configuration.mdx
-msgid "<0>Status:</0> Ignored"
-msgstr "<0>Status:</0> Ignoriert"
+msgid "<0>Status:</0> Removed"
+msgstr "<0>Status:</0> Entfernt"
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -2524,17 +2529,26 @@ msgstr ""
 "Ardo 6 hat keinen <0/>-Starter. Websites aus einem älteren Starter sind "
 "gewöhnliche Ardo-Projekte und werden mit dieser Anleitung aktualisiert."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
-" typed as <2/> from <3/>."
-msgstr ""
-"Ardo 6 rendert diese Tags nicht mehr. Exportiere stattdessen <0/> aus <1/> "
-"oder einer Route mit dem Typ <2/> aus <3/>."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
+#~ " typed as <2/> from <3/>."
+#~ msgstr ""
+#~ "Ardo 6 rendert diese Tags nicht mehr. Exportiere stattdessen <0/> aus <1/> "
+#~ "oder einer Route mit dem Typ <2/> aus <3/>."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "Ardo 6 Project Rules"
 msgstr "Projektregeln für Ardo 6"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
+"instead, typed as <2/> from <3/>."
+msgstr ""
+"Ardo 6 lehnt diese Option mit einem Fehler ab. Exportiere stattdessen <0/> aus"
+" <1/> oder einer Route mit dem Typ <2/> aus <3/>."
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid ""

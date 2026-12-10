@@ -17,6 +17,10 @@ function checkConfigTypes() {
   defineArdoConfig({ title: "Docs", linkCheck: { level: "errors" } })
   // @ts-expect-error Nested option spelling must be checked as well.
   defineArdoConfig({ title: "Docs", brand: { clor: "green" } })
+  // @ts-expect-error srcDir was removed; routesDir sets where pages live.
+  defineArdoConfig({ title: "Docs", srcDir: "content" })
+  // @ts-expect-error head was removed; routes export meta instead.
+  defineArdoConfig({ title: "Docs", head: [] })
   defineArdoConfig({ title: "Docs", base: "/docs/", linkCheck: { level: "error" } })
   defineArdoConfig((environment) => ({ base: environment.command === "build" ? "/docs/" : "/" }))
   defineArdoConfig(async (environment) => ({
@@ -40,9 +44,26 @@ describe("Ardo configuration option names", () => {
     expect(() => validateArdoOptionNames(linkConfig)).toThrow('Did you mean "linkCheck"?')
   })
 
+  it.each([
+    [{ brand: { color: "green" } }, "/v6/guide/releases/upgrade-to-v6"],
+    [{ typedoc: true }, "/v6/guide/releases/migrate-from-typedoc"],
+    [{ srcDir: "content" }, "/v6/guide/configuration#routesdir"],
+    [{ head: [] }, "/v6/guide/configuration#head"],
+    [{ icons: { source: "./icon.svg" } }, "/v6/guide/theming#colors-logo-and-favicon"],
+    [{ icons: true }, "<ArdoRoot icon={icon} />"],
+  ])("rejects the removed option %j with a link to its migration", (removed, guide) => {
+    const config = { title: "Docs", ...removed } as Parameters<typeof validateArdoOptionNames>[0]
+    expect(() => validateArdoOptionNames(config)).toThrow(guide)
+  })
+
   it("accepts current configuration options", () => {
     expect(() =>
-      validateArdoOptionNames({ base: "/docs/", linkCheck: { level: "error" }, api: true })
+      validateArdoOptionNames({
+        base: "/docs/",
+        linkCheck: { level: "error" },
+        api: true,
+        icons: false,
+      })
     ).not.toThrow()
   })
 })

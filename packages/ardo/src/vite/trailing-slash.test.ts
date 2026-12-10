@@ -44,7 +44,7 @@ function entry(config: ReturnType<typeof site>, routePath: string): RouteManifes
     metadata: createPageMetadata({
       frontmatter,
       identity,
-      sourcePath: path.relative(config.contentDir, filePath),
+      sourcePath: path.relative(path.join(config.root, "app/routes"), filePath),
     }),
     path: identity.routePath,
     publicPath: identity.publicPath,

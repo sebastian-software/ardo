@@ -49,6 +49,10 @@ export type SocialLink = {
 // Head Config
 // =============================================================================
 
+/**
+ * @deprecated The `head` option was removed and Ardo rejects it. Export `meta` from
+ * `app/root.tsx` or a route instead, typed as `ArdoMetaFunction` from `ardo/runtime`.
+ */
 export type HeadConfig = {
   tag: string
   attrs?: Record<string, boolean | string>
@@ -155,14 +159,10 @@ export type ArdoConfig = {
    * llms.txt, and feed URLs. A path, query, or hash is rejected; put a subpath in `base`.
    */
   siteUrl?: string
-  /** Content source directory (default: 'content') */
-  srcDir?: string
   /** Build output base directory, containing client/ and server/ (default: 'build') */
   outDir?: string
   /** Site language (default: 'en') */
   lang?: string
-  /** Additional head tags (deprecated: export `meta` from the route or `app/root.tsx` instead) */
-  head?: HeadConfig[]
   /** Markdown processing options */
   markdown?: MarkdownConfig
   /** Generated sidebar options */
@@ -507,7 +507,6 @@ export type ResolvedConfig = {
   project: ProjectMeta
   vite?: Record<string, unknown>
   root: string
-  contentDir: string
   /** Optional for compatibility with manually constructed test/config fixtures. */
   validation?: ContentValidationConfig
   /** Optional for the same reason as `validation`. */
