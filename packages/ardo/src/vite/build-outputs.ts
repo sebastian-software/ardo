@@ -191,6 +191,8 @@ export function createBuildOutputAssets(
   llms: LlmsTextOptions & {
     /** With it, sitemap dates of pages without post dates come from their last Git commit. */
     routesDir?: string
+    /** Those commit times by path relative to `routesDir`; read from Git when absent. */
+    commits?: ReadonlyMap<string, number>
   } = {}
 ): BuildOutputAsset[] {
   const assets: BuildOutputAsset[] = []
@@ -198,7 +200,7 @@ export function createBuildOutputAssets(
     const commits =
       llms.routesDir == null
         ? undefined
-        : getGitFileTimestamps(sourceHistoryDirectory(llms.routesDir, config))
+        : (llms.commits ?? getGitFileTimestamps(sourceHistoryDirectory(llms.routesDir, config)))
     const commitTime = (filePath: string) =>
       llms.routesDir == null
         ? undefined

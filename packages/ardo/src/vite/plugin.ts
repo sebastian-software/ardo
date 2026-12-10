@@ -16,7 +16,7 @@ import { ardoCodeBlockPlugin } from "./codeblock-plugin"
 import { createCollectionContentSources } from "./collections"
 import { createContentSourcePlugin } from "./content-sources-plugin"
 import { reportFrontmatterDiagnostics } from "./frontmatter-diagnostics"
-import { assertSourceRoot } from "./git-utils"
+import { assertSourceRoot, readGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
 import { reportLocalizedRouteDiagnostics } from "./i18n-routes"
 import { createIconsPlugin } from "./icons"
 import { runArdoLifecyclePhase } from "./lifecycle"
@@ -220,6 +220,10 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
       reportFrontmatterDiagnostics(this, manifest, resolvedConfig)
       const trailingSlash = trailingSlashWarning(resolvedConfig)
       if (trailingSlash != null) this.warn(trailingSlash)
+      // Sitemap dates; the route table of the server build reuses the same read.
+      const commits = await readGitFileTimestamps(
+        sourceHistoryDirectory(state.routesDir, resolvedConfig)
+      )
       await runArdoLifecyclePhase("outputs:emit", () => {
         const agent = createAgentOutputs(manifest, resolvedConfig)
         if (agent.warnings.length > 0) {
@@ -232,7 +236,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
         }
         for (const asset of [
           // The state carries referenceDirs for llms.txt and routesDir for sitemap dates.
-          ...createBuildOutputAssets(manifest, resolvedConfig, state),
+          ...createBuildOutputAssets(manifest, resolvedConfig, { ...state, commits }),
           ...agent.assets,
         ]) {
           this.emitFile({ type: "asset", fileName: asset.fileName, source: asset.source })
