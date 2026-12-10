@@ -104,7 +104,7 @@
   "scripts": {
     "dev": "tsdown --watch",
     "build": "tsdown",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.dts.json",
     "icons:generate": "svgr --out-dir src/ui/icons/sections .icon-sources/sections && svgr --out-dir src/ui/icons/chrome .icon-sources/chrome && svgr --no-index --out-dir src/ui/icons/content .icon-sources/content && oxlint --fix src/ui/icons/sections src/ui/icons/chrome src/ui/icons/content && prettier --write src/ui/icons"
   },
   "dependencies": {
