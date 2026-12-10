@@ -269,10 +269,20 @@ function appendDocsSections(
       (link.referencePages
         ? `Index of ${link.referencePages} generated reference page${link.referencePages === 1 ? "" : "s"}.`
         : undefined)
-    const suffix = description == null ? "" : `: ${description}`
-    lines.push(`- [${getEntryTitle(entry)}](${linkUrl(entry)})${suffix}`)
+    const suffix = description == null ? "" : `: ${oneLine(description)}`
+    lines.push(`- [${escapeLinkText(getEntryTitle(entry))}](${linkUrl(entry)})${suffix}`)
   }
   if (currentGroup != null) lines.push("")
+}
+
+/** Keeps a title such as `Ranges [a, b)` inside its Markdown link text. */
+function escapeLinkText(text: string): string {
+  return text.replaceAll(/[\\[\]]/gu, "\\$&")
+}
+
+/** Keeps a multi-line description on its index line, so it cannot add headings or links. */
+function oneLine(text: string): string {
+  return text.replaceAll(/\s*[\r\n\u2028\u2029]+\s*/gu, " ").trim()
 }
 
 function appendFullDocSection(
