@@ -10998,6 +10998,18 @@ msgstr ""
 "ist wichtig, denn eine leere Variable würde den Hash sonst abschalten, statt "
 "auf Git zurückzufallen."
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The version and language selects load the other page as soon as a reader picks"
+" an option from the list. Arrow keys on the closed select only move the "
+"selection: Enter or leaving the field loads the page, and Escape restores the "
+"current option."
+msgstr ""
+"Die Auswahl für Version und Sprache lädt die andere Seite, sobald jemand "
+"eine Option aus der Liste wählt. Pfeiltasten im geschlossenen Select "
+"verschieben nur die Auswahl: Enter oder das Verlassen des Felds lädt die "
+"Seite, Escape stellt die aktuelle Option wieder her."
+
 #: docs/app/content/guide/components.mdx
 msgid "The view left of the divider. Required."
 msgstr "Die Ansicht links vom Trenner. Pflichtangabe."

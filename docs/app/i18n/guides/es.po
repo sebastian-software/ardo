@@ -10875,6 +10875,18 @@ msgstr ""
 " de entorno. Para usar una, asígnala tú mismo. <1/> es importante, porque "
 "una variable vacía desactivaría el hash en lugar de recurrir a Git."
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The version and language selects load the other page as soon as a reader picks"
+" an option from the list. Arrow keys on the closed select only move the "
+"selection: Enter or leaving the field loads the page, and Escape restores the "
+"current option."
+msgstr ""
+"Los selects de versión e idioma cargan la otra página en cuanto se elige una"
+" opción de la lista. Con el select cerrado, las flechas solo mueven la "
+"selección: Enter o salir del campo carga la página, y Escape restaura la "
+"opción actual."
+
 #: docs/app/content/guide/components.mdx
 msgid "The view left of the divider. Required."
 msgstr "La vista a la izquierda del divisor. Obligatorio."
