@@ -1,6 +1,7 @@
 import type { ViteDevServer } from "vite"
 import type { ResolvedConfig } from "../config/types"
 import { isPathInsideDirectory, normalizePath } from "./path-utils"
+import { refreshSidebarFrontmatter } from "./sidebar-frontmatter"
 import {
   RESOLVED_IDS,
   VIRTUAL_COLLECTIONS_ID,
@@ -14,18 +15,23 @@ export function configureVirtualModuleInvalidation(
 ): void {
   server.watcher.add(state.routesDir)
 
-  const handleRouteContentChange = (changedPath: string) => {
-    if (!shouldInvalidateRouteVirtualModules(changedPath, state.routesDir)) {
-      return
-    }
-
-    invalidateVirtualModules(server, state.resolvedConfig)
+  // A new or removed page changes the sidebars; an edit only when it changes their fields.
+  const handleFileSetChange = (changedPath: string) => {
+    if (!shouldInvalidateRouteVirtualModules(changedPath, state.routesDir)) return
+    invalidateVirtualModules(server, state.resolvedConfig, { sidebars: true })
     server.ws.send({ type: "full-reload" })
   }
+  const handleEdit = (changedPath: string) => {
+    if (!shouldInvalidateRouteVirtualModules(changedPath, state.routesDir)) return
+    void refreshSidebarFrontmatter(changedPath, state.resolvedConfig?.markdown).then((sidebars) => {
+      invalidateVirtualModules(server, state.resolvedConfig, { sidebars })
+      server.ws.send({ type: "full-reload" })
+    })
+  }
 
-  server.watcher.on("add", handleRouteContentChange)
-  server.watcher.on("change", handleRouteContentChange)
-  server.watcher.on("unlink", handleRouteContentChange)
+  server.watcher.on("add", handleFileSetChange)
+  server.watcher.on("change", handleEdit)
+  server.watcher.on("unlink", handleFileSetChange)
 }
 
 function shouldInvalidateRouteVirtualModules(changedPath: string, routesDir: string): boolean {
@@ -36,10 +42,14 @@ function shouldInvalidateRouteVirtualModules(changedPath: string, routesDir: str
   )
 }
 
-function invalidateVirtualModules(server: ViteDevServer, config: ResolvedConfig | undefined): void {
+function invalidateVirtualModules(
+  server: ViteDevServer,
+  config: ResolvedConfig | undefined,
+  { sidebars }: { sidebars: boolean }
+): void {
   const virtualIds = [
     RESOLVED_IDS[VIRTUAL_COLLECTIONS_ID],
-    RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID],
+    ...(sidebars ? [RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]] : []),
     RESOLVED_IDS[VIRTUAL_SEARCH_ID],
     ...(config?.i18n === false || config?.i18n == null
       ? []
