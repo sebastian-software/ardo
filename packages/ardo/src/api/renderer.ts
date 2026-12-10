@@ -1,26 +1,25 @@
-import type {
-  ApiComment,
-  ApiDeclaration,
-  ApiProperty,
-  ApiSignature,
-  DeclarationDocsResult,
-} from "./types"
+import type { ApiDeclaration, ApiProperty, ApiSignature, DeclarationDocsResult } from "./types"
 
 import { getTag } from "./comments"
+import {
+  propertyExamples,
+  propertyTable,
+  renderComment,
+  renderDescription,
+  renderLinks,
+  renderSections,
+  type SectionHeading,
+} from "./renderer-comments"
 import { renderIndex } from "./renderer-index"
 import {
   codeBlock,
   displayCode,
-  escapeTags,
   inlineCode,
   type Links,
   memberTable,
   typeCode,
 } from "./renderer-markdown"
-import { LINK_TAG, selectDeclaration } from "./type-links"
-
-/** Sections directly under the page title are `##`; under a signature or method, `###`. */
-type SectionHeading = "##" | "###"
+import { selectDeclaration } from "./type-links"
 
 /** A JSX usage line longer than this breaks its props onto separate lines. */
 const USAGE_LINE_LENGTH = 80
@@ -127,7 +126,14 @@ function renderComponent(item: ApiDeclaration, links: Links): string[] {
     codeBlock(withImport(item, componentUsage(item.name, properties)), "tsx"),
     "",
   ]
-  if (properties.length > 0) lines.push("## Props", "", ...propertyTable(properties, links), "")
+  if (properties.length > 0)
+    lines.push(
+      "## Props",
+      "",
+      ...propertyTable(properties, links),
+      "",
+      ...propertyExamples(properties)
+    )
   const propsType = item.signatures.at(0)?.parameters.at(0)?.type
   const ownPage = links.get(item.name)
   if (propsType != null && propsType !== "")
@@ -143,7 +149,7 @@ function renderComponent(item: ApiDeclaration, links: Links): string[] {
       "> Additional members may be defined by the props type above; this table shows the members that could be expanded.",
       ""
     )
-  lines.push(...renderExamples(item.comment, "##"))
+  lines.push(...renderSections(item.comment, links, "##"))
   return lines
 }
 
@@ -160,7 +166,13 @@ function renderDeclaration(item: ApiDeclaration, links: Links): string[] {
   appendCallSignatures(lines, item, links)
   const properties = item.properties.filter((property) => property.kind === "property")
   if (properties.length > 0)
-    lines.push("## Properties", "", ...propertyTable(properties, links), "")
+    lines.push(
+      "## Properties",
+      "",
+      ...propertyTable(properties, links),
+      "",
+      ...propertyExamples(properties)
+    )
   if (!item.propertiesComplete)
     lines.push(
       "> Additional members may be defined by the type expression above; this table shows the members that could be expanded.",
@@ -168,7 +180,7 @@ function renderDeclaration(item: ApiDeclaration, links: Links): string[] {
     )
   appendIndexSignatures(lines, item, links)
   appendMethods(lines, item, links)
-  lines.push(...renderExamples(item.comment, "##"))
+  lines.push(...renderSections(item.comment, links, "##"))
   return lines
 }
 
@@ -245,36 +257,6 @@ function methodHeading(method: ApiProperty): string {
   return `${modifiers}${method.name.replaceAll(/[[\]]/gu, "\\$&")}${optional}`
 }
 
-/** Deprecation note, description, and remarks. */
-function renderDescription(comment: ApiComment, links: Links): string[] {
-  const lines: string[] = []
-  const deprecated = getTag(comment, "deprecated")
-  if (deprecated != null) lines.push(`> **Deprecated.** ${renderLinks(deprecated, links)}`, "")
-  if (comment.description !== "") lines.push(renderLinks(comment.description, links), "")
-  const remarks = getTag(comment, "remarks")
-  if (remarks != null) lines.push(renderLinks(remarks, links), "")
-  return lines
-}
-
-function renderExamples(comment: ApiComment, heading: SectionHeading): string[] {
-  const lines: string[] = []
-  for (const example of comment.tags.filter((tag) => tag.name === "example")) {
-    lines.push(
-      `${heading} Example`,
-      "",
-      example.text.includes("```") || example.text.includes("~~~")
-        ? example.text
-        : codeBlock(example.text),
-      ""
-    )
-  }
-  return lines
-}
-
-function renderComment(comment: ApiComment, links: Links, heading: SectionHeading): string[] {
-  return [...renderDescription(comment, links), ...renderExamples(comment, heading)]
-}
-
 function renderSignature(signature: ApiSignature, links: Links, heading: SectionHeading): string[] {
   const lines: string[] = []
   if (signature.parameters.length > 0) {
@@ -299,42 +281,4 @@ function renderSignature(signature: ApiSignature, links: Links, heading: Section
       ""
     )
   return lines
-}
-
-function propertyTable(properties: ApiProperty[], links: Links): string[] {
-  return memberTable(
-    properties.map((property) => [
-      inlineCode(property.name),
-      typeCode(property.type, links),
-      property.optional ? "No" : "Yes",
-      renderLinks(propertyDescription(property), links),
-    ])
-  )
-}
-
-function propertyDescription(property: ApiProperty): string {
-  const defaultValue =
-    getTag(property.comment, "defaultValue") ?? getTag(property.comment, "default")
-  const deprecated = getTag(property.comment, "deprecated")
-  return [
-    property.readonly ? "Readonly." : "",
-    property.static ? "Static." : "",
-    property.abstract === true ? "Abstract." : "",
-    property.comment.description,
-    defaultValue == null ? "" : `Default: ${inlineCode(defaultValue)}.`,
-    deprecated == null ? "" : `Deprecated: ${deprecated}.`,
-  ]
-    .filter(Boolean)
-    .join(" ")
-}
-
-function renderLinks(text: string, links: Links): string {
-  return escapeTags(text).replaceAll(LINK_TAG, (_match, body: string) => {
-    const value = body.trim()
-    const separator = value.search(/[|\s]/u)
-    const target = separator < 0 ? value : value.slice(0, separator)
-    const label = separator < 0 ? target : value.slice(separator).replace(/^[|\s]+/u, "")
-    const url = links.get(target) ?? (/^https?:\/\//u.test(target) ? target : undefined)
-    return url == null ? inlineCode(label || target) : `[${label || target}](${url})`
-  })
 }

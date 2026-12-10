@@ -6010,12 +6010,25 @@ msgstr "Fumadocs"
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
 "Functions, hooks, and types show their signature or definition. Type names in "
-"tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, and "
-"<4/> appear on the page."
+"tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, <4/>, "
+"<5/>, <6/>, and <7/> appear on the page. A property's examples follow the "
+"property table."
 msgstr ""
 "Functions, hooks, and types show their signature or definition. Type names in "
-"tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, and "
-"<4/> appear on the page."
+"tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, <4/>, "
+"<5/>, <6/>, and <7/> appear on the page. A property's examples follow the "
+"property table."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "Functions, hooks, and types show their signature or definition. Type names in "
+#~ "tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, and "
+#~ "<4/> appear on the page."
+#~ msgstr ""
+#~ "Functions, hooks, and types show their signature or definition. Type names in "
+#~ "tables link to their pages. JSDoc descriptions, <0/>, <1/>, <2/>, <3/>, and "
+#~ "<4/> appear on the page."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "Gaps and Current Work"
