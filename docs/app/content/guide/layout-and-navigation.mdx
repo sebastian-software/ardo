@@ -875,6 +875,9 @@ export function Layout({ children }: { children: ReactNode }) {
 | `dark`       | Always render dark mode and clear stale theme preferences.               |
 | `system`     | Always follow `prefers-color-scheme` and clear stored preferences.       |
 
+Open pages follow later system color-scheme changes and a theme chosen in another tab, with or
+without a theme toggle on the page.
+
 ## Document Scrolling with Site-Owned Chrome
 
 Set `scrollMode="document"` when the site's header or footer lives outside Ardo's layout, or when

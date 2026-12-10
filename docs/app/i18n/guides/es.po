@@ -7647,6 +7647,15 @@ msgstr ""
 "compartir en su lugar una imagen preparada, como una tarjeta de 1200 × 630 "
 "con el título, define <0/>:"
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Open pages follow later system color-scheme changes and a theme chosen in "
+"another tab, with or without a theme toggle on the page."
+msgstr ""
+"Las páginas abiertas siguen los cambios posteriores del esquema de color del "
+"sistema y el tema elegido en otra pestaña, haya o no un selector de tema en "
+"la página."
+
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Open source"
 msgstr "Código abierto"

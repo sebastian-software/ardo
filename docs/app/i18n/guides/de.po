@@ -7743,6 +7743,14 @@ msgstr ""
 "ein vorbereitetes Bild zu teilen, etwa eine Karte mit 1200 × 630 Pixeln und "
 "dem Titel, setze <0/>:"
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Open pages follow later system color-scheme changes and a theme chosen in "
+"another tab, with or without a theme toggle on the page."
+msgstr ""
+"Offene Seiten folgen späteren Änderungen des System-Farbschemas und einem in"
+" einem anderen Tab gewählten Theme, auch ohne Theme-Umschalter auf der Seite."
+
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Open source"
 msgstr "Open Source"
