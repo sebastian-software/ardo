@@ -1,10 +1,16 @@
+import type { Plugin } from "vite"
+
 import type { ResolvedConfig } from "../config/types"
 import type { CollectionsConfig } from "./collections"
 
 import { readCollections } from "./collections"
 import { detectGitHash } from "./git-utils"
-import { createRouteManifestOptions } from "./route-manifest"
-import { generateSearchIndex } from "./search-index"
+import {
+  createRouteManifestOptions,
+  type RouteManifestEntry,
+  scanRouteManifest,
+} from "./route-manifest"
+import { createSearchRecords, type SearchDoc } from "./search-index"
 import { generateContextSidebars } from "./sidebar-index"
 import { generateContextSectionIndexes } from "./sidebar-section-indexes"
 
@@ -22,10 +28,39 @@ export const RESOLVED_IDS: Record<string, string> = {
   [VIRTUAL_COLLECTIONS_ID]: `\0${VIRTUAL_COLLECTIONS_ID}`,
 }
 
+/** A build's one scan of the routes, shared by its search modules and build outputs. */
+export type RouteScan = {
+  manifest: Promise<RouteManifestEntry[]>
+  search?: Promise<SearchDoc[]>
+}
+
 export type ArdoVirtualModuleState = {
   collections?: CollectionsConfig
+  /** Vite's command; a build scans its routes once, the dev server on every load. */
+  command?: "build" | "serve"
   resolvedConfig?: ResolvedConfig
   routesDir: string
+  /** The current build's route scan; the plugin clears it when an environment starts building. */
+  routeScan?: RouteScan
+}
+
+/** The main plugin's hooks that serve Ardo's virtual modules. */
+export function createVirtualModuleHooks(
+  state: ArdoVirtualModuleState
+): Pick<Plugin, "buildStart" | "load" | "resolveId"> {
+  return {
+    buildStart() {
+      // Each environment build reads the routes as they are when it starts.
+      state.routeScan = undefined
+    },
+    resolveId(id) {
+      return resolveVirtualModuleId(id)
+    },
+    async load(id) {
+      const loaders = id === RESOLVED_IDS[VIRTUAL_SEARCH_LOADERS_ID]
+      return loadVirtualModule(id, state, loaders ? this.environment.config.consumer : undefined)
+    },
+  }
 }
 
 export function resolveVirtualModuleId(id: string): string | undefined {
@@ -33,9 +68,36 @@ export function resolveVirtualModuleId(id: string): string | undefined {
   return RESOLVED_IDS[id]
 }
 
+/**
+ * The routes of the current build, scanned once per build. The dev server scans on every call,
+ * since route files change while it runs.
+ */
+export function readRouteManifest(
+  state: ArdoVirtualModuleState,
+  config: ResolvedConfig
+): Promise<RouteManifestEntry[]> {
+  const scan = () => scanRouteManifest(state.routesDir, createRouteManifestOptions(config))
+  if (state.command !== "build") return scan()
+  state.routeScan ??= { manifest: scan() }
+  return state.routeScan.manifest
+}
+
+/** Search records for every locale, built once per build from its route scan. */
+async function readSearchRecords(
+  state: ArdoVirtualModuleState,
+  config: ResolvedConfig
+): Promise<SearchDoc[]> {
+  const manifest = readRouteManifest(state, config)
+  if (state.routeScan == null) return createSearchRecords(await manifest)
+  state.routeScan.search ??= manifest.then((entries) => createSearchRecords(entries))
+  return state.routeScan.search
+}
+
 export async function loadVirtualModule(
   id: string,
-  state: ArdoVirtualModuleState
+  state: ArdoVirtualModuleState,
+  /** The environment's consumer; the server render never loads search indexes. */
+  consumer?: "client" | "server"
 ): Promise<string | undefined> {
   if (state.resolvedConfig == null) {
     return undefined
@@ -77,14 +139,16 @@ export async function loadVirtualModule(
   }
 
   if (id === RESOLVED_IDS[VIRTUAL_SEARCH_LOADERS_ID]) {
-    return searchLoadersModule(state.resolvedConfig)
+    return consumer === "server"
+      ? serverSearchLoadersModule(state.resolvedConfig)
+      : searchLoadersModule(state.resolvedConfig)
   }
 
   if (
     id === RESOLVED_IDS[VIRTUAL_SEARCH_ID] ||
     id.startsWith(`${RESOLVED_IDS[VIRTUAL_SEARCH_ID]}?locale=`)
   ) {
-    return searchIndexModule(id, state.routesDir, state.resolvedConfig)
+    return searchIndexModule(id, await readSearchRecords(state, state.resolvedConfig))
   }
 
   if (id === RESOLVED_IDS[VIRTUAL_COLLECTIONS_ID]) {
@@ -107,12 +171,7 @@ async function generatedSidebarsModule(
   return `export default ${JSON.stringify(sidebars)}; export const sectionIndexes = ${JSON.stringify(sectionIndexes)}`
 }
 
-async function searchIndexModule(
-  id: string,
-  routesDir: string,
-  config: ResolvedConfig
-): Promise<string> {
-  const searchIndex = await generateSearchIndex(routesDir, createRouteManifestOptions(config))
+function searchIndexModule(id: string, searchIndex: SearchDoc[]): string {
   const locale = id.includes("?locale=")
     ? decodeURIComponent(id.slice(id.indexOf("?locale=") + "?locale=".length))
     : undefined
@@ -121,6 +180,21 @@ async function searchIndexModule(
 }
 
 function searchLoadersModule(config: ResolvedConfig): string {
-  const locales = config.i18n === false ? [""] : config.i18n.locales.map((locale) => locale.id)
+  const locales = searchLocales(config)
   return `export default {${locales.map((locale) => `${JSON.stringify(locale)}: () => import(${JSON.stringify(locale === "" ? VIRTUAL_SEARCH_ID : `${VIRTUAL_SEARCH_ID}?locale=${encodeURIComponent(locale)}`)})`).join(",")}}`
+}
+
+/**
+ * The server bundle imports the UI, and so these loaders, but only the browser loads search.
+ * Its loaders reject instead of bundling and generating every index once more.
+ */
+function serverSearchLoadersModule(config: ResolvedConfig): string {
+  const loader = `() => Promise.reject(new Error("[ardo] Search indexes load in the browser."))`
+  return `export default {${searchLocales(config)
+    .map((locale) => `${JSON.stringify(locale)}: ${loader}`)
+    .join(",")}}`
+}
+
+function searchLocales(config: ResolvedConfig): string[] {
+  return config.i18n === false ? [""] : config.i18n.locales.map((locale) => locale.id)
 }

@@ -78,15 +78,37 @@ export async function scanRouteManifest(
   routesDir: string,
   options: RouteManifestOptions = {}
 ): Promise<RouteManifestEntry[]> {
-  const entries: RouteManifestEntry[] = []
-  for (const filePath of await listRouteFiles(routesDir)) {
-    const manifestEntry = await createManifestEntry(filePath, routesDir, options)
-    if (manifestEntry != null) {
-      entries.push(manifestEntry)
-    }
-  }
+  const files = await listRouteFiles(routesDir)
+  const read = await mapInOrder(files, (filePath) =>
+    createManifestEntry(filePath, routesDir, options)
+  )
+  const entries = read.filter((entry): entry is RouteManifestEntry => entry != null)
   // A fixed locale keeps the order, and so llms.txt and the route chunks, the same on every machine.
   return entries.sort((left, right) => left.routePath.localeCompare(right.routePath, "en"))
+}
+
+/** How many route files a scan reads at once. */
+const SCAN_CONCURRENCY = 16
+
+/** Map items a few at a time, keeping their order; the first failing item, by order, rejects. */
+async function mapInOrder<T, R>(items: readonly T[], map: (item: T) => Promise<R>): Promise<R[]> {
+  const results: Array<PromiseSettledResult<R>> = []
+  // Workers share one iterator, so each item is mapped exactly once.
+  const queue = items.entries()
+  const work = async () => {
+    for (const [index, item] of queue) {
+      try {
+        results[index] = { status: "fulfilled", value: await map(item) }
+      } catch (error) {
+        results[index] = { status: "rejected", reason: error }
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(SCAN_CONCURRENCY, items.length) }, work))
+  return results.map((result) => {
+    if (result.status === "rejected") throw result.reason
+    return result.value
+  })
 }
 
 /**
