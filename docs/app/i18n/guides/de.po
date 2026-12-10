@@ -5071,9 +5071,10 @@ msgstr ""
 "einem lokalen Verzeichnis auf; Ardo generiert einen chronologischen Index und "
 "eine statische Seite pro veröffentlichtem Beitrag."
 
-#: docs/app/content/guide/configuration.mdx
-msgid "Enable anchor links on headings."
-msgstr "Ankerlinks an Überschriften aktivieren."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Enable anchor links on headings."
+#~ msgstr "Ankerlinks an Überschriften aktivieren."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Enable line numbers with <0/>:"
@@ -5779,6 +5780,15 @@ msgstr "Lücken und laufende Arbeiten"
 #: docs/app/content/guide/markdown.mdx
 msgid "General purpose"
 msgstr "Allgemein"
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Generate <0/> attributes for Markdown and MDX headings. Heading ids drive the "
+"page outline, <1/> deep links, and search results that point to a section."
+msgstr ""
+"Erzeugt <0/>-Attribute für Überschriften in Markdown und MDX. "
+"Überschriften-IDs speisen die Gliederung der Seite, <1/>-Deep-Links und "
+"Suchtreffer, die auf einen Abschnitt zeigen."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -12013,6 +12023,17 @@ msgstr "Warum ohne Preflight?"
 #: docs/app/content/guide/components.mdx
 msgid "Width-to-height ratio as a CSS <0/> value. Defaults to <1/>."
 msgstr "Seitenverhältnis als CSS-Wert <0/>. Standardwert ist <1/>."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+"fragment break, and search results only point to the page. Ardo renders no "
+"separate anchor-link icon, so this option does not hide anything visual."
+msgstr ""
+"Mit <0/> erhalten Überschriften kein <1/>. Die Gliederung bleibt leer, Links "
+"auf ein Überschriftenfragment funktionieren nicht mehr, und Suchtreffer "
+"zeigen nur noch auf die Seite. Ardo rendert kein eigenes Ankerlink-Symbol, "
+"diese Option blendet also nichts Sichtbares aus."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "With <0/>, the page layout decides how search looks:"
