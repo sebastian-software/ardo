@@ -32,11 +32,10 @@ import { normalizePath, resolveRoutesDir } from "./path-utils"
 import { createPublicationPlugin, type PublicationSite } from "./publication-plugin"
 import { readProjectMeta } from "./project-meta"
 import { defineProjectStateReader } from "./project-state"
-import { createRouteManifestOptions, scanRouteManifest } from "./route-manifest"
 import { ardoRoutesPlugin } from "./routes-plugin"
 import { createStaticSitePlugin } from "./static-site-plugin"
 import { resolveVersionedMainBase, resolveVersionedPreviewBase } from "./versioning"
-import { loadVirtualModule, resolveVirtualModuleId } from "./virtual-modules"
+import { createVirtualModuleHooks, readRouteManifest, type RouteScan } from "./virtual-modules"
 import { configureVirtualModuleInvalidation } from "./virtual-module-invalidation"
 import { createVanillaExtractPlugins } from "./vanilla-extract-plugin"
 import { createViteDefaults } from "./vite-defaults"
@@ -54,6 +53,7 @@ type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession" | "p
   referenceDirs: string[]
   resolvedConfig?: ResolvedConfig
   routesDir: string
+  routeScan?: RouteScan
 }
 
 type MainPluginOptions = {
@@ -202,12 +202,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
       })
       assertSourceRoot(state.resolvedConfig)
     },
-    resolveId(id) {
-      return resolveVirtualModuleId(id)
-    },
-    async load(id) {
-      return loadVirtualModule(id, state)
-    },
+    ...createVirtualModuleHooks(state),
     transform: {
       // Runs after Ferromark has compiled the route and declared its frontmatter.
       order: "post",
@@ -223,7 +218,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
 
       const resolvedConfig = state.resolvedConfig
       const manifest = await runArdoLifecyclePhase("metadata:scan", async () =>
-        scanRouteManifest(state.routesDir, createRouteManifestOptions(resolvedConfig))
+        readRouteManifest(state, resolvedConfig)
       )
       reportLocalizedRouteDiagnostics(this, manifest, resolvedConfig)
       reportFrontmatterDiagnostics(this, manifest, resolvedConfig)
