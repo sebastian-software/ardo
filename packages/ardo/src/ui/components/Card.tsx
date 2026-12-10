@@ -41,22 +41,19 @@ function CardIcon({ icon }: { icon: ReactNode | string }) {
   )
 }
 
-function CardContent({
-  title,
-  icon,
-  children,
-}: Pick<ArdoCardProps, "children" | "icon" | "title">) {
-  const hasIcon = icon != null
-  const hasChildren = children != null
+function CardTitleLink({ href, title }: { href: string; title: string }) {
+  if (isExternalHref(href)) {
+    return (
+      <a className={styles.cardTitleLink} href={href} target="_blank" rel="noopener noreferrer">
+        {title}
+      </a>
+    )
+  }
 
   return (
-    <>
-      <div className={styles.cardHeader}>
-        {hasIcon && <CardIcon icon={icon} />}
-        <h3 className={styles.cardTitle}>{title}</h3>
-      </div>
-      {hasChildren && <div className={styles.cardBody}>{children}</div>}
-    </>
+    <ArdoLink className={styles.cardTitleLink} to={href}>
+      {title}
+    </ArdoLink>
   )
 }
 
@@ -64,37 +61,24 @@ function CardContent({
  * General-purpose documentation card.
  *
  * Cards can be static content blocks or clickable navigation items when `href` is provided.
+ * A linked card links its title and stretches that link over the card, so the body can
+ * still contain its own links.
  */
 export function ArdoCard({ title, icon, children, href, className }: ArdoCardProps) {
-  const cardClassName = className == null ? styles.card : `${styles.card} ${className}`
-  const cardLinkClassName = className == null ? styles.cardLink : `${styles.cardLink} ${className}`
-
-  if (href == null || href === "") {
-    return (
-      <div className={cardClassName}>
-        <CardContent title={title} icon={icon}>
-          {children}
-        </CardContent>
-      </div>
-    )
-  }
-
-  if (isExternalHref(href)) {
-    return (
-      <a className={cardLinkClassName} href={href} target="_blank" rel="noopener noreferrer">
-        <CardContent title={title} icon={icon}>
-          {children}
-        </CardContent>
-      </a>
-    )
-  }
+  const isLinked = href != null && href !== ""
+  const baseClassName = isLinked ? styles.cardLink : styles.card
+  const cardClassName = className == null ? baseClassName : `${baseClassName} ${className}`
 
   return (
-    <ArdoLink className={cardLinkClassName} to={href}>
-      <CardContent title={title} icon={icon}>
-        {children}
-      </CardContent>
-    </ArdoLink>
+    <div className={cardClassName}>
+      <div className={styles.cardHeader}>
+        {icon != null && <CardIcon icon={icon} />}
+        <h3 className={styles.cardTitle}>
+          {isLinked ? <CardTitleLink href={href} title={title} /> : title}
+        </h3>
+      </div>
+      {children != null && <div className={styles.cardBody}>{children}</div>}
+    </div>
   )
 }
 
