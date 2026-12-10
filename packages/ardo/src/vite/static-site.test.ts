@@ -63,6 +63,34 @@ describe("createAssetResolver", () => {
     expect(assets(undefined)).not.toHaveProperty("page")
   })
 
+  it("preloads the generated sidebars a page rendered, and no other section's", () => {
+    const assets = createAssetResolver(
+      {
+        ...manifest,
+        "../../virtual:ardo/generated-sidebars?section=en%3Aguide": {
+          file: "assets/sidebar-en-guide.js",
+          isDynamicEntry: true,
+        },
+        "../../virtual:ardo/generated-sidebars?section=en%3Aapi": {
+          file: "assets/sidebar-en-api.js",
+          isDynamicEntry: true,
+        },
+      },
+      "/"
+    )
+
+    expect(assets("app/routes/guide.mdx", ["en:guide"]).modulePreloads).toStrictEqual([
+      "/assets/shared.js",
+      "/assets/sidebar-en-guide.js",
+      "/assets/guide.js",
+      "/assets/doc.js",
+    ])
+    expect(assets(undefined, ["en:api", "missing"]).modulePreloads).toStrictEqual([
+      "/assets/shared.js",
+      "/assets/sidebar-en-api.js",
+    ])
+  })
+
   it("rejects a client build without an entry", () => {
     expect(() => createAssetResolver({}, "/")).toThrow("no entry chunk")
   })

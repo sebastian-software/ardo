@@ -56,6 +56,8 @@ export type ArdoPageData = {
   module?: string
   path: string
   routeId?: string
+  /** Keys of the generated sidebars the page rendered; the client loads them before hydrating. */
+  sidebars?: string[]
   source?: ArdoPage["source"]
 }
 

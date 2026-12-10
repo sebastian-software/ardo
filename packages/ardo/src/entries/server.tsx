@@ -21,6 +21,7 @@ import {
   resolvePage,
 } from "../runtime/routing"
 import { spellPagePath } from "../runtime/trailing-slash"
+import { ArdoGeneratedSidebarRecorderContext } from "../ui/generated-sidebar-data"
 import { ArdoRootLayout } from "../ui/Layout"
 
 /** The full route table, which only the server entry carries; the client gets its logical paths. */
@@ -39,7 +40,11 @@ export type ArdoRenderAssets = {
 }
 
 export type ArdoRenderOptions = {
-  assets: (routeId: string | undefined) => ArdoRenderAssets
+  /**
+   * The assets of a route. `sidebars` names the generated sidebars the page rendered, whose
+   * modules the client loads before it hydrates.
+   */
+  assets: (routeId: string | undefined, sidebars?: readonly string[]) => ArdoRenderAssets
   base: string
   /** Render the not-found page instead of looking up a route. */
   notFound?: boolean
@@ -72,7 +77,6 @@ export async function renderPage(
   if (config.agentDiscoveryUrl !== undefined) {
     page.meta.push({ tagName: "link", rel: "ard", href: config.agentDiscoveryUrl })
   }
-  const assets = options.assets(page.data.routeId)
   const Layout = root.Layout ?? ArdoRootLayout
   const navigation = resolveNavigationHead(config.navigation, {
     deploymentBase: config.deploymentBase,
@@ -86,10 +90,11 @@ export async function renderPage(
         ? options.base
         : `${route.publicPath.replace(/\/$/u, "").slice(0, -page.data.path.length)}/`,
   })
-  const { body, icons } = await renderWithIcons(
+  const { body, icons, sidebars } = await renderBody(
     // The client derives its links from the same logical paths.
     <ArdoApp config={config} page={page} paths={paths} root={root} />
   )
+  const assets = options.assets(page.data.routeId, sidebars)
   const shell = await renderToHtml(
     <ArdoDocumentProvider
       value={{
@@ -109,7 +114,7 @@ export async function renderPage(
           <div
             id={ARDO_APP_ELEMENT_ID}
             style={{ display: "contents" }}
-            {...{ [ARDO_PAGE_DATA_ATTRIBUTE]: serializePageData(page.data, assets) }}
+            {...{ [ARDO_PAGE_DATA_ATTRIBUTE]: serializePageData(page.data, assets, sidebars) }}
           />
         </Layout>
       </ArdoPageScope>
@@ -123,9 +128,20 @@ export async function renderPage(
   }
 }
 
-/** Page data for the client, with the URL of the page's own chunk when the build has one. */
-function serializePageData(data: ArdoPageData, assets: ArdoRenderAssets): string {
-  return JSON.stringify(assets.page == null ? data : { ...data, module: assets.page })
+/**
+ * Page data for the client, with the URL of the page's own chunk when the build has one, and the
+ * generated sidebars the page rendered.
+ */
+function serializePageData(
+  data: ArdoPageData,
+  assets: ArdoRenderAssets,
+  sidebars: string[]
+): string {
+  return JSON.stringify({
+    ...data,
+    ...(assets.page == null ? {} : { module: assets.page }),
+    ...(sidebars.length === 0 ? {} : { sidebars }),
+  })
 }
 
 /** Render to a complete HTML string, waiting for every suspended component. */
@@ -188,16 +204,20 @@ function applyLocaleMetadata(
   return locale
 }
 
-async function renderWithIcons(element: ReactNode) {
+/** Render the page tree, collecting the icons the shell links and the sidebars the page reads. */
+async function renderBody(element: ReactNode) {
   let icons: ArdoDocumentIcons = {}
+  const sidebars = new Set<string>()
   const body = await renderToHtml(
     <ArdoDocumentIconsContext
       value={(value) => {
         icons = value
       }}
     >
-      {element}
+      <ArdoGeneratedSidebarRecorderContext value={(key) => sidebars.add(key)}>
+        {element}
+      </ArdoGeneratedSidebarRecorderContext>
     </ArdoDocumentIconsContext>
   )
-  return { body, icons }
+  return { body, icons, sidebars: [...sidebars].sort() }
 }

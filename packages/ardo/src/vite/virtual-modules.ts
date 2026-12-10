@@ -10,12 +10,18 @@ import {
   type RouteManifestEntry,
   scanRouteManifest,
 } from "./route-manifest"
+import {
+  type GeneratedSidebarData,
+  generatedSidebarSectionModule,
+  generatedSidebarsModule,
+  generateSidebarData,
+  readGeneratedSidebarSectionKey,
+  VIRTUAL_GENERATED_SIDEBARS_ID,
+} from "./generated-sidebar-modules"
 import { createSearchRecords, type SearchDoc } from "./search-index"
-import { generateContextSidebars } from "./sidebar-index"
-import { generateContextSectionIndexes } from "./sidebar-section-indexes"
 
+export { VIRTUAL_GENERATED_SIDEBARS_ID }
 export const VIRTUAL_MODULE_ID = "virtual:ardo/config"
-export const VIRTUAL_GENERATED_SIDEBARS_ID = "virtual:ardo/generated-sidebars"
 export const VIRTUAL_SEARCH_LOADERS_ID = "virtual:ardo/search-loaders"
 export const VIRTUAL_SEARCH_ID = "virtual:ardo/search-index"
 export const VIRTUAL_COLLECTIONS_ID = "virtual:ardo/collections"
@@ -42,6 +48,8 @@ export type ArdoVirtualModuleState = {
   routesDir: string
   /** The current build's route scan; the plugin clears it when an environment starts building. */
   routeScan?: RouteScan
+  /** The current build's generated sidebars, shared by the eager module and the section modules. */
+  sidebarScan?: Promise<GeneratedSidebarData>
 }
 
 /** The main plugin's hooks that serve Ardo's virtual modules. */
@@ -52,19 +60,27 @@ export function createVirtualModuleHooks(
     buildStart() {
       // Each environment build reads the routes as they are when it starts.
       state.routeScan = undefined
+      state.sidebarScan = undefined
     },
     resolveId(id) {
       return resolveVirtualModuleId(id)
     },
     async load(id) {
-      const loaders = id === RESOLVED_IDS[VIRTUAL_SEARCH_LOADERS_ID]
-      return loadVirtualModule(id, state, loaders ? this.environment.config.consumer : undefined)
+      const byConsumer =
+        id === RESOLVED_IDS[VIRTUAL_SEARCH_LOADERS_ID] ||
+        id === RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]
+      return loadVirtualModule(id, state, byConsumer ? this.environment.config.consumer : undefined)
     },
   }
 }
 
 export function resolveVirtualModuleId(id: string): string | undefined {
   if (id.startsWith(`${VIRTUAL_SEARCH_ID}?locale=`)) return `\0${id}`
+  if (
+    id.startsWith(`${VIRTUAL_GENERATED_SIDEBARS_ID}?`) &&
+    readGeneratedSidebarSectionKey(id) != null
+  )
+    return `\0${id}`
   return RESOLVED_IDS[id]
 }
 
@@ -82,6 +98,32 @@ export function readRouteManifest(
   return state.routeScan.manifest
 }
 
+/** The generated sidebars of the current build, read once per build like its route scan. */
+async function readSidebarData(
+  state: ArdoVirtualModuleState,
+  config: ResolvedConfig
+): Promise<GeneratedSidebarData> {
+  const generate = () => generateSidebarData(state.routesDir, createRouteManifestOptions(config))
+  if (state.command !== "build") return generate()
+  state.sidebarScan ??= generate()
+  return state.sidebarScan
+}
+
+/** The eager sidebar module, or the module of one section's tree. */
+async function loadGeneratedSidebarModule(
+  id: string,
+  consumer: "client" | "server" | undefined,
+  read: () => Promise<GeneratedSidebarData>
+): Promise<string | undefined> {
+  if (id === RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]) {
+    return generatedSidebarsModule(await read(), consumer)
+  }
+  const key = id.startsWith(`${RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]}?`)
+    ? readGeneratedSidebarSectionKey(id)
+    : undefined
+  return key == null ? undefined : generatedSidebarSectionModule(await read(), key)
+}
+
 /** Search records for every locale, built once per build from its route scan. */
 async function readSearchRecords(
   state: ArdoVirtualModuleState,
@@ -96,7 +138,10 @@ async function readSearchRecords(
 export async function loadVirtualModule(
   id: string,
   state: ArdoVirtualModuleState,
-  /** The environment's consumer; the server render never loads search indexes. */
+  /**
+   * The environment's consumer. The server render never loads search indexes, and reads every
+   * generated sidebar synchronously, while the browser loads them per section.
+   */
   consumer?: "client" | "server"
 ): Promise<string | undefined> {
   if (state.resolvedConfig == null) {
@@ -133,10 +178,11 @@ export async function loadVirtualModule(
     return `export default ${JSON.stringify(clientConfig)}`
   }
 
-  if (id === RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]) {
-    return generatedSidebarsModule(
-      state.routesDir,
-      createRouteManifestOptions(state.resolvedConfig)
+  if (id.startsWith(RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID])) {
+    return loadGeneratedSidebarModule(
+      id,
+      consumer,
+      readSidebarData.bind(undefined, state, state.resolvedConfig)
     )
   }
 
@@ -162,15 +208,6 @@ export async function loadVirtualModule(
   }
 
   return undefined
-}
-
-async function generatedSidebarsModule(
-  routesDir: string,
-  options: ReturnType<typeof createRouteManifestOptions>
-): Promise<string> {
-  const sidebars = await generateContextSidebars(routesDir, options)
-  const sectionIndexes = await generateContextSectionIndexes(routesDir, options)
-  return `export default ${JSON.stringify(sidebars)}; export const sectionIndexes = ${JSON.stringify(sectionIndexes)}`
 }
 
 function searchIndexModule(id: string, searchIndex: SearchDoc[]): string {

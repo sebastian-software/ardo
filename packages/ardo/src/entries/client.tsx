@@ -5,6 +5,7 @@ import type { ResolvedConfig } from "../config/types"
 
 import { ArdoApp } from "../runtime/app"
 import { reportClientRecoveryError, showClientRecovery } from "../runtime/client-recovery"
+import { loadGeneratedSidebars } from "../ui/generated-sidebar-data"
 import {
   ARDO_APP_ELEMENT_ID,
   ARDO_PAGE_DATA_ATTRIBUTE,
@@ -91,7 +92,11 @@ if (container != null && pageData != null) {
                 }
               ),
           }
-    const page = await resolvePage({ ...data, root, route, siteTitle: config.title })
+    // The page's sidebar trees load with its module, so they hydrate as the server rendered them.
+    const [page] = await Promise.all([
+      resolvePage({ ...data, root, route, siteTitle: config.title }),
+      loadGeneratedSidebars(Array.isArray(data.sidebars) ? data.sidebars : []),
+    ])
     hydrating = true
     hydrateRoot(container, <ArdoApp config={config} page={page} paths={paths} root={root} />, {
       onUncaughtError(error) {
