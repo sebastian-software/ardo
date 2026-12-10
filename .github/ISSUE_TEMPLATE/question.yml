@@ -1,0 +1,24 @@
+name: Question
+description: Ask how to do something with Ardo
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [documentation](https://ardo-docs.dev/v6/en/guide/troubleshooting/) and [existing issues](https://github.com/sebastian-software/ardo/issues?q=is%3Aissue) first.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What are you trying to do, and what did you try so far?
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Ardo Version
+      description: Which version of Ardo are you using?
+      placeholder: e.g. 6.0.0

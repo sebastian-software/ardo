@@ -166,6 +166,51 @@ describe("declaration API documentation", () => {
     expect(result.pages.some((item) => /default/u.test(item.path))).toBe(false)
   })
 
+  it("links type names to the declaration of the same module or entry point", async () => {
+    const ui = await declaration(
+      "ui.d.ts",
+      [
+        "export interface Options { theme: string; }",
+        "export declare function render(options: Options): void;",
+      ].join("\n")
+    )
+    await declaration("hooks/options.d.ts", "export interface Options { url: string; }")
+    const hooks = await declaration(
+      "hooks/index.d.ts",
+      [
+        "import type { Options } from './options';",
+        "export type { Options } from './options';",
+        "/** Fetches with {@link Options}. */",
+        "export declare function useFetch(options: Options): void;",
+      ].join("\n")
+    )
+    const extra = await declaration(
+      "extra.d.ts",
+      "import type { Options } from './ui'; export declare function useExtra(options: Options): void;"
+    )
+    const result = await generateDeclarationDocs(
+      { entryPoints: [ui, hooks, extra], importPaths: ["lib/ui", "lib/hooks", "lib/extra"] },
+      temporary
+    )
+    const page = (file: string) => result.pages.find((item) => item.path === file)?.content
+    expect(page("interfaces/options.md")).toContain("theme")
+    expect(page("interfaces/options-2.md")).toContain("url")
+    expect(page("functions/render.md")).toContain(
+      "| ` options ` | [` Options `](/api-reference/interfaces/options) | Yes |"
+    )
+    expect(page("functions/usefetch.md")).toContain(
+      "| ` options ` | [` Options `](/api-reference/interfaces/options-2) | Yes |"
+    )
+    expect(page("functions/usefetch.md")).toContain(
+      "Fetches with [Options](/api-reference/interfaces/options-2)."
+    )
+    // Neither the module nor the entry point decides which Options useExtra means.
+    expect(page("functions/useextra.md")).toContain("| ` options ` | ` Options ` | Yes |")
+    expect(result.diagnostics.map((diagnostic) => diagnostic.message)).toStrictEqual([
+      "useExtra refers to Options, which is ambiguous between lib/ui, lib/hooks; the reference is not linked.",
+    ])
+  })
+
   it("locates preceding JSDoc among unrelated and nested comments without borrowing later documentation", async () => {
     const entry = await declaration(
       "api.d.ts",

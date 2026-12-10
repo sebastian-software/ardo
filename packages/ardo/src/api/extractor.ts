@@ -16,6 +16,7 @@ import { TypeProperties } from "./properties"
 import { readSignature } from "./signatures"
 import { displayCode } from "./renderer-markdown"
 import { annotationOf, formatType, parameterType } from "./source"
+import { ambiguousReferences } from "./type-links"
 
 /** Read public declarations without importing TypeDoc or the TypeScript compiler. */
 export async function extractDeclarations(
@@ -33,6 +34,7 @@ export async function extractDeclarations(
     const entry = { file: entryPoint, importPath: options.importPaths?.[index] }
     items.push(...(await extractEntryPoint(entry, { reader, extractor, added })))
   }
+  for (const diagnostic of ambiguousReferences(items)) reader.report(diagnostic, diagnostic.message)
   return { items, diagnostics: reader.diagnostics, files: [...reader.modules.keys()] }
 }
 

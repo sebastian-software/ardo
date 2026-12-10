@@ -33,7 +33,8 @@ export const tabPanel = style({
       marginTop: 0,
     },
     "&:focus-visible": {
-      outline: "none",
+      // Forced-colors mode drops box-shadow but paints this outline in a system color.
+      outline: "2px solid transparent",
       borderRadius: vars.radius.base,
       boxShadow: `0 0 0 3px ${vars.color.ring}`,
     },

@@ -1,5 +1,6 @@
 import type { RouteManifestEntry } from "./route-manifest"
 
+import { formatTitleFromName } from "../shared/title-case"
 import { compareSectionIds } from "../ui/section-kinds"
 
 type ReadingOrderPage = Pick<RouteManifestEntry, "metadata" | "routePath" | "sourceLocaleId">
@@ -97,8 +98,5 @@ function comparePages<T extends ReadingOrderPage>(
 }
 
 function nodeTitle<T extends ReadingOrderPage>(node: ReadingNode<T>): string {
-  return (
-    node.page?.metadata.title ??
-    node.name.replaceAll(/[_-]/g, " ").replaceAll(/\b\w/g, (char) => char.toUpperCase())
-  )
+  return node.page?.metadata.title ?? formatTitleFromName(node.name)
 }

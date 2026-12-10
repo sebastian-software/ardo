@@ -37,6 +37,11 @@ function metaOf(code: string) {
   })
 }
 
+/** The generated `meta` export, without the compiled page it was appended to. */
+function metaExportOf(code: string | undefined): string | undefined {
+  return code?.slice(code.lastIndexOf("\nexport const meta = "))
+}
+
 describe("transformMarkdownMeta", () => {
   it("adds Open Graph, Twitter, and canonical metadata from page and site defaults", () => {
     const result = transformMarkdownMeta(
@@ -221,6 +226,68 @@ describe("compiled route modules", () => {
     const code = compileRoute('```tsx\nexport const meta = () => [{ title: "Custom" }]\n```\n')
 
     expect(metaOf(code)?.code).toContain('{ title: "Upgrade | Docs" }')
+  })
+
+  it("ignores nested title and description keys before the page's own", () => {
+    const compiled = compileMdxRouteModule({
+      source: [
+        "---",
+        "related:",
+        "  - title: Other page",
+        "    description: Other summary",
+        "title: Real title",
+        "description: Real summary",
+        "---",
+        "",
+      ].join("\n"),
+      markdownConfig: undefined,
+      format: "mdx",
+      id: `${routesDir}/guide/upgrade.mdx`,
+    }).code
+    const code = metaExportOf(metaOf(compiled)?.code)
+
+    expect(code).toContain('{ title: "Real title | Docs" }')
+    expect(code).toContain('{ name: "description", content: "Real summary" }')
+    expect(code).not.toContain("Other")
+  })
+
+  it("adds no meta for a feature list without a page title", () => {
+    const compiled = compileMdxRouteModule({
+      source: "---\nlayout: bare\nfeatures:\n  - title: Fast builds\n---\n\n# Home\n",
+      markdownConfig: undefined,
+      format: "mdx",
+      id: `${routesDir}/guide/upgrade.mdx`,
+    }).code
+
+    expect(metaOf(compiled)).toBeUndefined()
+  })
+
+  it("does not take a code sample of a frontmatter export or JSX props for the frontmatter", () => {
+    const code = compileRoute(
+      [
+        "Use `export const frontmatter` here.",
+        "",
+        "```ts",
+        'export const frontmatter = { title: "Sample" }',
+        "```",
+        "",
+        '<Card title="Install the plugin" description="Run pnpm add" />',
+        "",
+      ].join("\n")
+    )
+    const result = metaExportOf(metaOf(code)?.code)
+
+    expect(result).toContain('{ title: "Upgrade | Docs" }')
+    expect(result).not.toContain("Install the plugin")
+    expect(result).not.toContain("Run pnpm add")
+  })
+
+  it("reads the top-level values of a page's own frontmatter export", () => {
+    const code = compileRoute(
+      'export const frontmatter = { features: [{ title: "Nested" }], title: "Authored" }\n\n# Hi\n'
+    )
+
+    expect(metaOf(code)?.code).toContain('{ title: "Authored | Docs" }')
   })
 
   it("leaves a page alone that exports its own meta", () => {

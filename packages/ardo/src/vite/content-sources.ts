@@ -4,6 +4,7 @@ import path from "node:path"
 import { stringify } from "yaml"
 
 import { parseNativeFrontmatter } from "../markdown/native-metadata"
+import { formatTitleFromName } from "../shared/title-case"
 
 const GENERATED_SENTINEL_FILE = ".ardo-generated"
 
@@ -218,10 +219,7 @@ function findFilenameOrder(relativePath: string): number | undefined {
 
 function formatTitleFromFileName(relativePath: string): string {
   const baseName = path.basename(relativePath).replace(/\.(?:md|mdx)$/u, "")
-  return baseName
-    .replace(/^\d+[-_. ]*/u, "")
-    .replaceAll(/[_-]/g, " ")
-    .replaceAll(/\b\w/g, (character) => character.toUpperCase())
+  return formatTitleFromName(baseName.replace(/^\d+[-_. ]*/u, ""))
 }
 
 function serializeFrontmatter(frontmatter: Record<string, ContentSourceFrontmatterValue>): string {
