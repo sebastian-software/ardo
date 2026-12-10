@@ -25,8 +25,8 @@ const clientDir = path.join(repoRoot, "docs", "build", "client")
 
 /**
  * All sizes are gzip bytes (what actually goes over the wire).
- * Durations are wall-clock milliseconds with deliberately generous caps:
- * CI machines vary, so time budgets only catch pathological regressions.
+ * Durations are wall-clock milliseconds with roomy caps:
+ * CI machines vary, so time budgets only catch several-fold regressions.
  */
 const budgets = {
   entryClientGzip: {
@@ -98,9 +98,11 @@ const budgets = {
     baseline: "≈8 KB per locale (2026-10, compiled UI and MDX catalog fragments)",
   },
   buildDurationMs: {
+    // 2026-12: lowered from 300 s, which let a 10-20x slowdown pass (#661). 60 s is
+    // about 4x the local baseline and 2x the slowest recent CI run (17-29 s).
     label: "docs build duration",
-    budget: 300_000,
-    baseline: "≈15 s local (2026-10, four-locale static site)",
+    budget: 60_000,
+    baseline: "≈15 s local, 17-29 s CI (2026-12, four-locale static site)",
   },
 }
 

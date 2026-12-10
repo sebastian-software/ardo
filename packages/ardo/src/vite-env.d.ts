@@ -1,16 +1,17 @@
 /// <reference types="vite/client" />
 
+// An ambient module can't import a relative path (TS2439), so these blocks use `import()` types.
+/* oxlint-disable typescript/consistent-type-imports */
+
 declare const __BUILD_TIME__: string
 
 declare module "virtual:ardo/config" {
-  import type { ArdoConfig } from "./config/types"
-
-  const config: ArdoConfig
+  const config: import("./config/types").SerializedClientConfig
   export default config
 }
 
 declare module "virtual:ardo/generated-sidebars" {
-  import type { SidebarItem } from "./config/types"
+  type SidebarItem = import("./config/types").SidebarItem
 
   /**
    * Landing link of every generated section, keyed `section` or `locale:section`: its index page,
@@ -24,49 +25,27 @@ declare module "virtual:ardo/generated-sidebars" {
 }
 
 declare module "virtual:ardo/search-index" {
-  interface SearchDoc {
-    id: string
-    title: string
-    pageTitle: string
-    content: string
-    excerpt: string
-    path: string
-    publicPath: string
-    routePath: string
-    anchor?: string
-    headingHierarchy: string[]
-    localeId?: string
-    routeGroup?: string
-    section?: string
-    versionId?: string
-  }
-  const searchDocs: SearchDoc[]
+  const searchDocs: Array<import("./vite/search-index").SearchDoc>
   export default searchDocs
 }
 
 declare module "virtual:ardo/routes" {
-  import type { ArdoRootModule, ArdoRouteEntry } from "./runtime/routing"
-
   /** `app/root.tsx`. */
-  export const rootModule: ArdoRootModule
+  export const rootModule: import("./runtime/routing").ArdoRootModule
   /** Every page route, loaded lazily so each page gets its own chunk. Server-side only; the client entry imports `virtual:ardo/client-routes`. */
-  export const routes: ArdoRouteEntry[]
+  export const routes: Array<import("./runtime/routing").ArdoRouteEntry>
 }
 
 declare module "virtual:ardo/client-routes" {
-  import type { ArdoRootModule } from "./runtime/routing"
-
   /** `app/root.tsx`. */
-  export const rootModule: ArdoRootModule
+  export const rootModule: import("./runtime/routing").ArdoRootModule
   /** The logical path of every route, in route table order; the client's link data. */
   export const paths: readonly string[]
 }
 
 declare module "virtual:ardo/page-loaders" {
-  import type { ArdoPageLoaders } from "./runtime/routing"
-
   /** Lazy page imports keyed by route id; the client imports this only without a page URL. */
-  const loaders: ArdoPageLoaders
+  const loaders: import("./runtime/routing").ArdoPageLoaders
   export default loaders
 }
 
