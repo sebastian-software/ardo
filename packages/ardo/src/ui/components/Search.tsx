@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react"
+import { useCallback, useEffect, useId, useRef } from "react"
 import { navigateTo, useArdoHrefResolver } from "../../runtime/page-context"
 
 import type { ArdoLabels } from "../labels"
@@ -13,11 +13,11 @@ import {
   isComposingKeyEvent,
 } from "./search-a11y"
 import { useGlobalSearchShortcut, useOutsideClick, useSearchShortcutModifier } from "./search-hooks"
-import { getLoadedSearchIndex, loadSearchIndex } from "./search-index"
+import { loadSearchIndex } from "./search-index"
 import { consumeSearchRecoveryQuery, reloadSearch } from "./search-recovery"
+import { type SearchState, useSearch } from "./search-state"
 import * as styles from "./Search.css"
 import { SearchPopover } from "./SearchPopover"
-import { normalizeSearchResults } from "./search-result-text"
 import { type SearchMatch, SearchResults } from "./SearchResults"
 
 export type ArdoSearchProps = {
@@ -31,61 +31,6 @@ export type ArdoSearchProps = {
    */
   shortcut?: boolean
 }
-
-type SearchIndex = Awaited<ReturnType<typeof loadSearchIndex>>
-
-function useSearch(locale: string) {
-  const sectionLabel = useArdoLabels().search.sectionLabel
-  const latestRequest = useRef(0)
-  const [isOpen, setIsOpen] = useState(false)
-  const [query, setQuery] = useState("")
-  const [results, setResults] = useState<SearchMatch[]>([])
-  const [selectedIndex, setSelectedIndex] = useState(0)
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("ready")
-
-  const showResults = useCallback(
-    (index: SearchIndex, searchQuery: string) => {
-      setResults(normalizeSearchResults(index.search(searchQuery).slice(0, 10), sectionLabel))
-      setStatus("ready")
-    },
-    [sectionLabel]
-  )
-
-  const search = useCallback(
-    (searchQuery: string) => {
-      setQuery(searchQuery)
-      const request = ++latestRequest.current
-      setSelectedIndex(0)
-      if (!searchQuery.trim()) {
-        setResults([])
-        setIsOpen(false)
-        setStatus("ready")
-        return
-      }
-      setIsOpen(true)
-      // A loaded index answers in the same render, so typing never flashes an empty popup.
-      const loaded = getLoadedSearchIndex(locale)
-      if (loaded != null) {
-        showResults(loaded, searchQuery)
-        return
-      }
-      // Only the first load waits. Earlier results stay visible until the new ones arrive.
-      setStatus("loading")
-      void loadSearchIndex(locale)
-        .then((index) => {
-          if (latestRequest.current === request) showResults(index, searchQuery)
-        })
-        .catch(() => {
-          if (latestRequest.current === request) setStatus("error")
-        })
-    },
-    [locale, showResults]
-  )
-
-  return { isOpen, setIsOpen, query, results, selectedIndex, setSelectedIndex, search, status }
-}
-
-type SearchState = ReturnType<typeof useSearch>
 
 function SearchInput({
   inputRef,
@@ -208,6 +153,9 @@ function useSearchRecovery(
   }, [inputRef, search])
 }
 
+/** Keys that act on the results, so a query still waiting for a pause runs first. */
+const RESULT_KEYS = new Set(["ArrowDown", "ArrowUp", "Enter"])
+
 function handleSearchKeyDown(
   e: React.KeyboardEvent,
   {
@@ -217,9 +165,11 @@ function handleSearchKeyDown(
   }: { expanded: boolean; resolveHref: (to: string) => string; state: SearchState }
 ) {
   if (isComposingKeyEvent(e.nativeEvent)) return
+  // Act on the text in the field, even when the reader didn't pause before pressing the key.
+  const results = (RESULT_KEYS.has(e.key) ? state.flush() : undefined) ?? state.results
   const action = getSearchKeyboardAction({
     key: e.key,
-    results: state.results,
+    results,
     selectedIndex: state.selectedIndex,
   })
 
@@ -317,7 +267,7 @@ export function ArdoSearch({ placeholder, autoFocus = false, shortcut = true }: 
             listboxId={searchA11y.listboxId}
             results={state.results}
             selectedIndex={state.selectedIndex}
-            query={state.query}
+            query={state.resultsQuery}
             labels={labels.search}
             status={state.status}
             onRetry={() => reloadSearch(state.query)}
