@@ -4,15 +4,17 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# GitHub keeps only the newest pending run per group. Runs that will skip their
+# jobs (for example a fork PR from a branch named main) get their own group so
+# they cannot cancel a pending main deploy.
 concurrency:
-  group: github-pages
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')) && 'github-pages' || format('github-pages-skipped-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -20,6 +22,9 @@ jobs:
     name: Build docs
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # configure-pages reads the site settings
 
     steps:
       - name: Checkout repository
@@ -62,6 +67,9 @@ jobs:
     name: Deploy docs
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
