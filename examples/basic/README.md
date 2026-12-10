@@ -62,8 +62,8 @@ to `build/client/` and checks its internal links.
 
 ## Optional features
 
-Add [API documentation](https://ardo-docs.dev/v6/guide/api-documentation),
-[external content or collections](https://ardo-docs.dev/v6/guide/content-sources),
-or [deployment settings](https://ardo-docs.dev/v6/guide/deployment) to this same
-setup. The [Agent Instructions](https://ardo-docs.dev/v6/guide/agent-instructions#the-basic-example)
+Add [API documentation](https://ardo-docs.dev/v6/en/guide/api-documentation/),
+[external content or collections](https://ardo-docs.dev/v6/en/guide/content-sources/),
+or [deployment settings](https://ardo-docs.dev/v6/en/guide/deployment/) to this same
+setup. The [Agent Instructions](https://ardo-docs.dev/v6/en/guide/agent-instructions/#the-basic-example)
 explain how to copy this example and keep its package boundary.
