@@ -461,6 +461,16 @@ msgstr ""
 "erst in der Nähe des Viewports und sendet nur den Ursprung als Referrer. Er "
 "hat kein <1/>-Attribut, binde daher nur Inhalte ein, denen du vertraust."
 
+#: docs/app/content/guide/deployment.mdx
+msgid ""
+"<0/> reads the pnpm version from the <1/> field in <2/>, which <3/> writes. "
+"Only a project without that field needs a <4/> input on this step, set to the "
+"pnpm version that created the lockfile."
+msgstr ""
+"<0/> liest die pnpm-Version aus dem Feld <1/> in <2/>, das <3/> anlegt. Nur "
+"ein Projekt ohne dieses Feld braucht in diesem Schritt den Parameter <4/>, "
+"gesetzt auf die pnpm-Version, mit der die Lockdatei erstellt wurde."
+
 #: docs/app/content/guide/configuration.mdx
 msgid "<0/> redirect entries"
 msgstr "Weiterleitungseinträge in<0/>"
@@ -7486,13 +7496,24 @@ msgstr "Mögliche negative Folgen einer Handlung."
 msgid "Netlify"
 msgstr "Netlify"
 
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid ""
+#~ "Netlify automatically detects the Node.js version from your <0/> engines field"
+#~ " or an <1/> file."
+#~ msgstr ""
+#~ "Netlify erkennt die Node.js-Version automatisch aus dem engines-Feld deiner "
+#~ "<0/> oder einer <1/>-Datei."
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
-"Netlify automatically detects the Node.js version from your <0/> engines field"
-" or an <1/> file."
+"Netlify reads the Node.js version from a <0/> environment variable, or from an"
+" <1/> or <2/> file in the base directory. It does not use the <3/> field in "
+"<4/>."
 msgstr ""
-"Netlify erkennt die Node.js-Version automatisch aus dem engines-Feld deiner "
-"<0/> oder einer <1/>-Datei."
+"Netlify liest die Node.js-Version aus der Umgebungsvariable <0/> oder aus "
+"einer <1/>- oder <2/>-Datei im Basisverzeichnis. Das Feld <3/> in <4/> wertet "
+"Netlify nicht aus."
 
 #: docs/app/content/guide/deployment.mdx
 msgid ""
@@ -10285,16 +10306,17 @@ msgstr ""
 "Das Beispiel vergleicht die Hero-Illustration dieser Seite im hellen und im "
 "dunklen Theme."
 
-#: docs/app/content/guide/deployment.mdx
-msgid ""
-"The example pins pnpm explicitly. Match the version used to create your "
-"lockfile. If your <0/> already pins pnpm with <1/>, omit the action's <2/> "
-"input so the action uses that pin."
-msgstr ""
-"Das Beispiel legt pnpm ausdrücklich fest. Verwende die Version, mit der deine"
-" Lockdatei erstellt wurde. Ist pnpm bereits über <1/> in <0/> festgelegt, "
-"lasse den Action-Parameter <2/> weg; die Action verwendet dann diese "
-"Festlegung."
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid ""
+#~ "The example pins pnpm explicitly. Match the version used to create your "
+#~ "lockfile. If your <0/> already pins pnpm with <1/>, omit the action's <2/> "
+#~ "input so the action uses that pin."
+#~ msgstr ""
+#~ "Das Beispiel legt pnpm ausdrücklich fest. Verwende die Version, mit der deine"
+#~ " Lockdatei erstellt wurde. Ist pnpm bereits über <1/> in <0/> festgelegt, "
+#~ "lasse den Action-Parameter <2/> weg; die Action verwendet dann diese "
+#~ "Festlegung."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
