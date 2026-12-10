@@ -37,7 +37,9 @@ An author's `url` is an absolute `http:` or `https:` profile URL. Ardo uses it f
 
 `siteUrl` is required because feeds need absolute article and image URLs. The generated
 `app/routes/news/` directory belongs to Ardo. Choose an unused `to` directory; Ardo refuses
-to replace handwritten routes. Files and directories starting with `_` or `.` in the source
+to replace handwritten routes. Keep the source directory outside the routes directory, the
+public directory, and the build output; Ardo rejects a `from` path inside any of them, because
+those files would be published without the draft and schedule checks. Files and directories starting with `_` or `.` in the source
 directory are excluded from the post inventory, so helpers can live beside posts.
 
 ## Author a post

@@ -38,8 +38,11 @@ const budgets = {
     // 2026-11: coordinated recovery/share/comparison/images checkpoint e8f5ccb measures
     // 12,122 B versus main 10,490 B (+1,632 B, mainly recovery +1,454 B). This is
     // additive existing code and route metadata, without a new shared dependency.
+    // 2026-12: the audit fix batch (#604-#689: new UI labels, active-path matching,
+    // search and drawer keyboard handling) moved main to about 12.6 KB without a new
+    // dependency. Raised to 13,000 B to keep ~3% headroom over that.
     label: "entry-client gzip",
-    budget: 12_500,
+    budget: 13_000,
     baseline:
       "12,122 B (2026-11, coordinated all-four checkpoint e8f5ccb; main 10,490 B, +1,632 B)",
   },
