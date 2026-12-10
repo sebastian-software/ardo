@@ -192,6 +192,21 @@ describe("llms-text", () => {
     expect(text).not.toMatch(/^- \[Unrelated\]/mu)
   })
 
+  it("percent-encodes page paths in links like the sitemap", () => {
+    const pages = [entry({ frontmatter: { title: "My Page" }, routePath: "/guide/my page" })]
+
+    expect(generateLlmsTxt(pages, config)).toContain(
+      "- [My Page](https://example.com/docs/guide/my%20page.md)"
+    )
+    const htmlLinks = {
+      ...config,
+      seo: { ...config.seo, llms: { indexFileName: "llms.txt", pages: false } },
+    }
+    expect(generateLlmsTxt(pages, htmlLinks)).toContain(
+      "- [My Page](https://example.com/docs/guide/my%20page)"
+    )
+  })
+
   it("follows the sidebar, one section per tab, with the API reference as one link", () => {
     const pages = [
       entry({

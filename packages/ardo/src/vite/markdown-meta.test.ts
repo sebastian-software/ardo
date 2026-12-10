@@ -12,7 +12,8 @@ const config = resolveConfig(
     title: "Docs",
     titleSeparator: " | ",
     description: "Site description",
-    siteUrl: "https://example.com/docs",
+    siteUrl: "https://example.com",
+    base: "/docs/",
     metadata: {
       image: "/social.png",
       twitterSite: "@docs",
@@ -105,6 +106,46 @@ describe("transformMarkdownMeta", () => {
     expect(result?.code).toContain(
       '{ tagName: "link", rel: "canonical", href: "https://example.com/docs/guide" }'
     )
+  })
+
+  it("serves root-relative image and canonical values under the deployment base once", () => {
+    const result = transformMarkdownMeta(
+      [
+        'export const frontmatter = { title: "Guide",',
+        'canonical: "/guide/intro",',
+        'ogImage: "/og.png",',
+        'twitterImage: "/docs/twitter.png" }',
+      ].join(" "),
+      `${routesDir}/guide/intro.mdx`,
+      { routesDir, resolvedConfig: config }
+    )
+
+    expect(result?.code).toContain(
+      '{ tagName: "link", rel: "canonical", href: "https://example.com/docs/guide/intro" }'
+    )
+    expect(result?.code).toContain(
+      '{ property: "og:image", content: "https://example.com/docs/og.png" }'
+    )
+    expect(result?.code).toContain(
+      '{ name: "twitter:image", content: "https://example.com/docs/twitter.png" }'
+    )
+  })
+
+  it("percent-encodes the page path in canonical, og:url, and JSON-LD like the sitemap", () => {
+    const result = transformMarkdownMeta(
+      'export const frontmatter = { title: "My page" }\n',
+      `${routesDir}/guide/my page.mdx`,
+      { routesDir, resolvedConfig: config }
+    )
+
+    expect(result?.code).toContain(
+      '{ tagName: "link", rel: "canonical", href: "https://example.com/docs/guide/my%20page" }'
+    )
+    expect(result?.code).toContain(
+      '{ property: "og:url", content: "https://example.com/docs/guide/my%20page" }'
+    )
+    expect(result?.code).toContain('"url":"https://example.com/docs/guide/my%20page"')
+    expect(result?.code).not.toContain("my page")
   })
 
   it("omits relative canonical and social image URLs when siteUrl is not configured", () => {

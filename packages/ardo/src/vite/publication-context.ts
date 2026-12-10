@@ -1,4 +1,5 @@
 import path from "node:path"
+import { absoluteSiteUrl } from "../config/site-url"
 import { resolveImagesConfig } from "../config/images"
 import type { ImageSession } from "./image-session"
 import type { ResolvedConfig } from "../config/types"
@@ -53,8 +54,8 @@ export function createPublicationContext(input: PublicationInput): PublicationCo
     description: options.description,
     path: `/${localizedPrefix}`,
     url: publicationUrl(`/${localizedPrefix}`, input),
-    atomUrl: new URL(`${publicRoot}atom.xml`, config.siteUrl).href,
-    rssUrl: new URL(`${publicRoot}rss.xml`, config.siteUrl).href,
+    atomUrl: absoluteSiteUrl(`${publicRoot}atom.xml`, config.siteUrl),
+    rssUrl: absoluteSiteUrl(`${publicRoot}rss.xml`, config.siteUrl),
     posts: [],
   }
   return {
@@ -81,7 +82,7 @@ export function publicationUrl(routePath: string, { config }: Pick<PublicationIn
     config.trailingSlash ?? true,
     config.deploymentBase
   )
-  return new URL(pathname, config.siteUrl).href
+  return absoluteSiteUrl(pathname, config.siteUrl)
 }
 
 /**
@@ -94,7 +95,7 @@ export function canonicalUrl(routePath: string, { config }: Pick<PublicationInpu
     config.trailingSlash,
     config.deploymentBase
   )
-  return new URL(pathname, config.siteUrl).href
+  return absoluteSiteUrl(pathname, config.siteUrl)
 }
 
 /** Language of the publication's feeds: its locale, or the site language. */

@@ -1,3 +1,4 @@
+import { absoluteSiteUrl } from "./site-url"
 import type { ArdoConfig, SeoConfig } from "./types"
 
 /** Where discovery files live; `.well-known` is read at the origin root. */
@@ -52,5 +53,5 @@ export function resolveAgentDiscoveryUrl(input: {
 }): string | undefined {
   if (input.seo.agentDiscovery === false || input.siteUrl === "") return undefined
   if (input.deploymentBase !== "/") return undefined
-  return `${input.siteUrl.replace(/\/$/u, "")}${AGENT_DISCOVERY_PATH}`
+  return absoluteSiteUrl(AGENT_DISCOVERY_PATH, input.siteUrl)
 }

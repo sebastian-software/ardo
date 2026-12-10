@@ -1,4 +1,5 @@
 import path from "node:path"
+import { absoluteSiteUrl } from "../config/site-url"
 import type { MetadataConfig, ResolvedConfig } from "../config/types"
 
 import { extractFrontmatterValue } from "./markdown-frontmatter"
@@ -19,6 +20,8 @@ type MetaInput = {
   /** A publication post's facts, which make its JSON-LD block a `BlogPosting`. */
   article?: PublicationPostArticle
   canonical?: string
+  /** The deployment base that root-relative URL values are served under, such as `/docs/`. */
+  deploymentBase: string
   /** Locale id of the route, when the project has locales. */
   inLanguage?: string
   jsonLd: boolean
@@ -76,19 +79,20 @@ export function transformMarkdownMeta(
 
   const siteTitle = state.resolvedConfig?.title ?? "Ardo"
   const titleSeparator = state.resolvedConfig?.titleSeparator ?? " | "
-  const siteDescription = state.resolvedConfig?.description ?? ""
-  const description = read("description") ?? siteDescription
+  const description = read("description") ?? state.resolvedConfig?.description ?? ""
   const siteUrl = state.resolvedConfig?.siteUrl ?? ""
+  const deploymentBase = state.resolvedConfig?.deploymentBase ?? "/"
   const route = getSourceRoute(id, state)
   const entries = buildMetaEntries({
     ...(post == null ? {} : { article: post.article }),
     canonical: read("canonical"),
+    deploymentBase,
     inLanguage: route.localeId,
     jsonLd: state.resolvedConfig?.seo.jsonLd !== false,
     pageTitle,
     routePath: route.publicPath,
     siteMetadata: state.resolvedConfig?.metadata ?? {},
-    siteRootUrl: toAbsoluteUrl(state.resolvedConfig?.deploymentBase ?? "/", siteUrl),
+    siteRootUrl: toAbsoluteUrl(deploymentBase, { deploymentBase, siteUrl }),
     siteUrl,
     siteTitle,
     titleSeparator,
@@ -162,8 +166,8 @@ function resolveSocialMeta(input: MetaInput): ResolvedSocialMeta {
   const description = input.description ?? ""
   const ogTitle = input.ogTitle ?? fullTitle
   const ogDescription = input.ogDescription ?? description
-  const ogImage = toAbsoluteUrl(input.ogImage ?? input.siteMetadata.image, input.siteUrl)
-  const canonicalUrl = toAbsoluteUrl(input.canonical ?? input.routePath, input.siteUrl)
+  const ogImage = toAbsoluteUrl(input.ogImage ?? input.siteMetadata.image, input)
+  const canonicalUrl = toAbsoluteUrl(input.canonical ?? input.routePath, input)
 
   return {
     canonicalUrl,
@@ -175,7 +179,7 @@ function resolveSocialMeta(input: MetaInput): ResolvedSocialMeta {
     ogType: input.ogType ?? input.siteMetadata.ogType ?? "article",
     twitterCard: input.twitterCard ?? input.siteMetadata.twitterCard ?? defaultTwitterCard(ogImage),
     twitterDescription: input.twitterDescription ?? ogDescription,
-    twitterImage: toAbsoluteUrl(input.twitterImage ?? ogImage, input.siteUrl),
+    twitterImage: toAbsoluteUrl(input.twitterImage ?? ogImage, input),
     twitterSite: input.siteMetadata.twitterSite,
     twitterTitle: input.twitterTitle ?? ogTitle,
   }
@@ -223,7 +227,7 @@ function buildStructuredDataEntries(input: MetaInput, meta: ResolvedSocialMeta):
       buildBlogPostingEntry({
         ...article,
         mainEntityOfPage: meta.canonicalUrl,
-        image: toAbsoluteUrl(article.image, input.siteUrl),
+        image: toAbsoluteUrl(article.image, input),
         siteName: input.siteTitle,
         siteRootUrl: input.siteRootUrl,
       }),
@@ -274,7 +278,15 @@ function hasMetaExport(code: string): boolean {
   return META_EXPORT.test(code)
 }
 
-function toAbsoluteUrl(value: string | undefined, siteUrl: string): string | undefined {
+/**
+ * An absolute URL as is; a root-relative or relative value, such as `/social.png`, as a URL on
+ * the site under the deployment base, like the public file Vite serves there. A value that
+ * already starts with the base keeps it once.
+ */
+function toAbsoluteUrl(
+  value: string | undefined,
+  { deploymentBase, siteUrl }: { deploymentBase: string; siteUrl: string }
+): string | undefined {
   const trimmedValue = value?.trim()
   if (trimmedValue == null || trimmedValue === "") {
     return
@@ -288,21 +300,20 @@ function toAbsoluteUrl(value: string | undefined, siteUrl: string): string | und
     return trimmedValue
   }
 
-  const normalizedSiteUrl = trimTrailingSlashes(siteUrl.trim())
-  if (normalizedSiteUrl === "") {
+  if (siteUrl.trim() === "") {
     return
   }
 
-  const normalizedPath = trimmedValue.startsWith("/") ? trimmedValue : `/${trimmedValue}`
-  return `${normalizedSiteUrl}${normalizedPath}`
+  return absoluteSiteUrl(withDeploymentBase(trimmedValue, deploymentBase), siteUrl.trim())
 }
 
-function trimTrailingSlashes(value: string): string {
-  let end = value.length
-  while (end > 0 && value[end - 1] === "/") {
-    end -= 1
+function withDeploymentBase(value: string, deploymentBase: string): string {
+  const rootRelative = value.startsWith("/") ? value : `/${value}`
+  const baseRoot = deploymentBase.replace(/\/$/u, "")
+  if (baseRoot === "" || rootRelative === baseRoot || rootRelative.startsWith(`${baseRoot}/`)) {
+    return rootRelative
   }
-  return value.slice(0, end)
+  return `${baseRoot}${rootRelative}`
 }
 
 function defaultTwitterCard(image: string | undefined) {

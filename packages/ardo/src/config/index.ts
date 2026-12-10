@@ -1,5 +1,3 @@
-import { URL } from "node:url"
-
 import type {
   AgentSkillsConfig,
   ArdoConfig,
@@ -37,6 +35,7 @@ import { validateImagesConfig } from "./images"
 
 import { resolveBuildMetadata, validateBuildMetadataConfig } from "./build-time"
 import { resolveI18nConfig } from "./i18n"
+import { siteUrlErrors } from "./site-url"
 import { validateNavigationConfig } from "./navigation"
 import { validateRedirectsConfig } from "./redirects"
 import { validateOpenApiConfig } from "./openapi"
@@ -196,8 +195,7 @@ function validateTrailingSlash(config: ArdoConfig, errors: string[]): void {
 function validateBaseAndSiteUrl(config: ArdoConfig, errors: string[]): void {
   if (config.base !== undefined && !isValidBasePath(config.base))
     errors.push('base must start and end with "/" (for example "/docs/").')
-  if (config.siteUrl !== undefined && config.siteUrl !== "" && !isValidUrl(config.siteUrl))
-    errors.push("siteUrl must be an absolute URL.")
+  errors.push(...siteUrlErrors(config.siteUrl))
 }
 
 function validateI18nConfig(config: ArdoConfig, errors: string[]): void {
@@ -323,13 +321,4 @@ function validateVersionEntry(
 
 function isValidBasePath(value: string): boolean {
   return value === "/" || (value.startsWith("/") && value.endsWith("/"))
-}
-
-function isValidUrl(value: string): boolean {
-  try {
-    const url = new URL(value)
-    return url.protocol === "http:" || url.protocol === "https:"
-  } catch {
-    return false
-  }
 }

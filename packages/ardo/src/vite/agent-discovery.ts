@@ -1,3 +1,4 @@
+import { absoluteSiteUrl } from "../config/site-url"
 import type { ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
 
@@ -37,19 +38,18 @@ export function createAgentDiscoveryManifest(
   config: ResolvedConfig,
   options: { skillsIndexPublished: boolean }
 ): AgentDiscoveryManifest {
-  const siteRoot = config.siteUrl.replace(/\/$/u, "")
   const drafts = [
-    ...llmsDraft(config, siteRoot),
-    ...homeDraft(entries, config, siteRoot),
-    ...skillsDraft(config, siteRoot, options.skillsIndexPublished),
+    ...llmsDraft(config),
+    ...homeDraft(entries, config),
+    ...skillsDraft(config, options.skillsIndexPublished),
   ]
   const publisher = publisherOf(config.siteUrl)
   return {
     specVersion: "1.0",
     host: {
       displayName: config.title,
-      identifier: `${siteRoot}/`,
-      documentationUrl: `${siteRoot}/`,
+      identifier: absoluteSiteUrl("/", config.siteUrl),
+      documentationUrl: absoluteSiteUrl("/", config.siteUrl),
     },
     entries: drafts.map(({ key, ...entry }) => ({
       // The namespace is `docs`: discovery requires the origin root, so there is no base segment.
@@ -59,7 +59,7 @@ export function createAgentDiscoveryManifest(
   }
 }
 
-function llmsDraft(config: ResolvedConfig, siteRoot: string): CatalogDraft[] {
+function llmsDraft(config: ResolvedConfig): CatalogDraft[] {
   if (config.seo.llms === false) return []
   const title = config.title
   return [
@@ -67,18 +67,14 @@ function llmsDraft(config: ResolvedConfig, siteRoot: string): CatalogDraft[] {
       key: "index",
       displayName: `${title} documentation index`,
       type: "text/plain",
-      url: `${siteRoot}/${getLlmsAssetNames(config).indexFileName}`,
+      url: absoluteSiteUrl(`/${getLlmsAssetNames(config).indexFileName}`, config.siteUrl),
       representativeQueries: [`Find the ${title} documentation`, `List topics covered by ${title}`],
     },
   ]
 }
 
 /** Only the homepage's own Markdown twin counts; a TSX homepage has none. */
-function homeDraft(
-  entries: RouteManifestEntry[],
-  config: ResolvedConfig,
-  siteRoot: string
-): CatalogDraft[] {
+function homeDraft(entries: RouteManifestEntry[], config: ResolvedConfig): CatalogDraft[] {
   if (!hasPageMarkdownFiles(config)) return []
   const homePath = createCurrentRouteIdentity("/", config).publicPath
   const home = entries.find(
@@ -92,17 +88,13 @@ function homeDraft(
       key: "home",
       displayName: `${title} overview`,
       type: "text/markdown",
-      url: `${siteRoot}${toPageMarkdownPath(home.publicPath)}`,
+      url: absoluteSiteUrl(toPageMarkdownPath(home.publicPath), config.siteUrl),
       representativeQueries: [`Get started with ${title}`, `Read an overview of ${title}`],
     },
   ]
 }
 
-function skillsDraft(
-  config: ResolvedConfig,
-  siteRoot: string,
-  skillsIndexPublished: boolean
-): CatalogDraft[] {
+function skillsDraft(config: ResolvedConfig, skillsIndexPublished: boolean): CatalogDraft[] {
   if (!skillsIndexPublished) return []
   const title = config.title
   return [
@@ -110,7 +102,7 @@ function skillsDraft(
       key: "skills",
       displayName: `${title} agent skills`,
       type: "application/json",
-      url: `${siteRoot}${AGENT_SKILLS_INDEX_PATH}`,
+      url: absoluteSiteUrl(AGENT_SKILLS_INDEX_PATH, config.siteUrl),
       representativeQueries: [
         `Find agent skills published by ${title}`,
         `Install a skill for working with ${title}`,

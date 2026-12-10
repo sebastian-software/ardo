@@ -675,8 +675,9 @@ describe("publication post structured data", () => {
   it("prefers an authored share image to the cover, and names no image from the site default alone", async () => {
     const p = await project({ metadata: { image: "/social.png" } })
     const plain = await post(p)
-    // og:image falls back to the site-wide image; the post has none of its own.
-    expect(unquote(plain.ogImage)).toBe("https://example.test/social.png")
+    // og:image falls back to the site-wide image, served under the deployment base; the post has
+    // none of its own.
+    expect(unquote(plain.ogImage)).toBe("https://example.test/project/social.png")
     expect(plain.entry).not.toHaveProperty("image")
     const own = await post(p, ["ogImage: https://cdn.example.test/card.png"])
     expect(own.entry.image).toBe("https://cdn.example.test/card.png")

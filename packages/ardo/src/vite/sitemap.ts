@@ -1,3 +1,4 @@
+import { absoluteSiteUrl } from "../config/site-url"
 import type { ResolvedConfig } from "../config/types"
 import { spellPagePath } from "../runtime/trailing-slash"
 import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
@@ -38,9 +39,9 @@ export function generateSitemap(
         )
     )
     .map((entry) => {
-      const loc = toAbsolutePublicUrl(
-        encodeUrlPath(spellPagePath(entry.publicPath, config.trailingSlash, config.deploymentBase)),
-        config
+      const loc = absoluteSiteUrl(
+        spellPagePath(entry.publicPath, config.trailingSlash, config.deploymentBase),
+        config.siteUrl
       )
       return [
         "  <url>",
@@ -65,22 +66,6 @@ function trimTrailingSlashes(prefix: string): string {
   let end = prefix.length
   while (end > 0 && prefix[end - 1] === "/") end--
   return prefix.slice(0, end)
-}
-
-function toAbsolutePublicUrl(publicPath: string, config: ResolvedConfig) {
-  if (config.siteUrl === "") {
-    return publicPath
-  }
-
-  return `${config.siteUrl.replace(/\/$/u, "")}${publicPath}`
-}
-
-/**
- * Percent-encodes a path the way canonical links (`new URL(path, siteUrl)`) do: spaces and
- * non-ASCII characters are encoded, existing `%XX` escapes stay as they are.
- */
-function encodeUrlPath(publicPath: string): string {
-  return new URL(publicPath, "https://ardo.invalid").pathname
 }
 
 function escapeXml(value: string) {
