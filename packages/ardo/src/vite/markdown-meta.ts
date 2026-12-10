@@ -1,7 +1,7 @@
 import path from "node:path"
 import type { MetadataConfig, ResolvedConfig } from "../config/types"
 
-import { extractFrontmatterValue, extractTopLevelFrontmatterValue } from "./markdown-frontmatter"
+import { extractFrontmatterValue } from "./markdown-frontmatter"
 import { buildBlogPostingEntry, buildTechArticleEntry } from "./markdown-structured-data"
 import { isPathInsideDirectory, routeFileStem } from "./path-utils"
 import { createSourceRouteIdentity } from "./route-identity"
@@ -66,10 +66,9 @@ export function transformMarkdownMeta(
   }
 
   const post = state.publicationPost?.(id.split("?", 1)[0])
-  // A post's frontmatter nests the resolved post, whose author profiles carry their own
-  // `description`; only the post's own top-level values describe the page.
-  const read = (key: string) =>
-    post == null ? extractFrontmatterValue(code, key) : extractTopLevelFrontmatterValue(code, key)
+  // Only the page's own top-level frontmatter describes it: nested values such as a feature
+  // list's `title` or a post's author `description` never do.
+  const read = (key: string) => extractFrontmatterValue(code, key)
   const pageTitle = read("title")
   if (pageTitle == null || pageTitle === "") {
     return undefined
