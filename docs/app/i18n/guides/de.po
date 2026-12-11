@@ -1973,6 +1973,14 @@ msgstr ""
 "Eine Website mit eigenem Design kann die generierten Seiten mit eigenen "
 "Routenmodulen rendern. Pfade sind relativ zum Projektstamm:"
 
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"A site without i18n takes its direction from <0/>. A custom <1/> can pass <2/>"
+" to <3/>."
+msgstr ""
+"Eine Website ohne i18n übernimmt die Richtung aus <0/>. Ein eigenes <1/> kann"
+" <2/> an <3/> übergeben."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "A site's own React component with a callback or endpoint covers this today "
@@ -3133,6 +3141,19 @@ msgstr ""
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Ardo requires Node.js 22.22.0 or higher. Check your version:"
 msgstr "Ardo benötigt Node.js ab 22.22.0. Prüfe deine Version:"
+
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"Ardo sets <0/> on <1/> next to <2/>. It reads the direction from <3/>, so "
+"Arabic, Hebrew, Persian, and Urdu render right to left without extra "
+"configuration. The header, sidebar, table of contents, mobile menu, and page "
+"navigation mirror with the text. Code blocks always read left to right."
+msgstr ""
+"Ardo setzt <0/> auf <1/> neben <2/>. Die Richtung kommt aus <3/>, daher "
+"erscheinen Arabisch, Hebräisch, Persisch und Urdu ohne weitere Konfiguration "
+"von rechts nach links. Kopfzeile, Seitenleiste, Inhaltsverzeichnis, mobiles "
+"Menü und Seitennavigation spiegeln sich mit dem Text. Codeblöcke laufen "
+"immer von links nach rechts."
 
 #~ #@ obsolete-since: 2026-11-03
 #~ #: docs/app/content/guide/components.mdx
@@ -5214,6 +5235,15 @@ msgstr ""
 "eines Beitrags, sonst der letzte Git-Commit der Seitendatei, sonst ihre "
 "Dateizeit. Mit <3><4/></3> liegt kein Eintrag nach diesem Zeitpunkt. Mit "
 "<5><6/></5> ist es der Commit der Originaldatei."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Each locale's <0/> sets the <1/> attribute on <2/>. Omit it to use the "
+"direction <3/> reports for the ID. See <4>right-to-left languages</4>."
+msgstr ""
+"<0/> eines Locales setzt das Attribut <1/> auf <2/>. Ohne die Angabe gilt die "
+"Richtung, die <3/> für die ID meldet. Siehe <4>Sprachen von rechts nach "
+"links</4>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -9265,6 +9295,10 @@ msgstr "Lies die Implementierung und trage Änderungen auf GitHub bei."
 msgid "Rewriting components you already have"
 msgstr "vorhandene Komponenten neu schreiben;"
 
+#: docs/app/content/guide/internationalization.mdx
+msgid "Right-to-Left Languages"
+msgstr "Sprachen von rechts nach links"
+
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
 msgid ""
 "Root <0/>, <1/>, <2/>, <3/>, <4/>, search assets, and redirect files are "
@@ -9638,6 +9672,14 @@ msgstr ""
 "Setze <0/> im Frontmatter. Die Seite wird weiterhin gebaut und bleibt per Link"
 " erreichbar."
 
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"Set <0/> on a locale whose ID is not a language code, such as a URL segment of"
+" your own choosing:"
+msgstr ""
+"Setze <0/> bei einem Locale, dessen ID kein Sprachcode ist, etwa ein selbst "
+"gewähltes URL-Segment:"
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Set <0/> to exclude a post from generated pages, JavaScript, feeds, search, "
@@ -9961,8 +10003,17 @@ msgid "Site description for the default meta tags."
 msgstr "Beschreibung der Website für die Standard-Metatags."
 
 #: docs/app/content/guide/configuration.mdx
-msgid "Site language. Sets the <0/> attribute on the <1/> element."
-msgstr "Website-Sprache für das <0/>-Attribut auf <1/>."
+msgid ""
+"Site language. Sets the <0/> attribute on the <1/> element, and <2/> to the "
+"direction of that language."
+msgstr ""
+"Website-Sprache für das <0/>-Attribut auf <1/>; <2/> folgt der "
+"Schreibrichtung dieser Sprache."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Site language. Sets the <0/> attribute on the <1/> element."
+#~ msgstr "Website-Sprache für das <0/>-Attribut auf <1/>."
 
 #~ #@ obsolete-since: 2026-12-10
 #~ #: docs/app/content/guide/configuration.mdx

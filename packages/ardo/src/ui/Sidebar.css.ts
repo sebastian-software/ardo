@@ -23,7 +23,8 @@ export const sidebarPanel = style({
   flexDirection: "column",
   minWidth: 0,
   flex: 1,
-  padding: `${vars.space.md} ${vars.space.md} ${vars.space.md} 1.125rem`,
+  paddingBlock: vars.space.md,
+  paddingInline: `1.125rem ${vars.space.md}`,
 })
 
 export const sidebarHeader = style({
@@ -48,7 +49,7 @@ export const sidebarList0 = style({})
 
 export const sidebarList1 = style({
   marginTop: "2px",
-  paddingLeft: vars.space.md,
+  paddingInlineStart: vars.space.md,
 })
 
 export const sidebarItem = style({})
@@ -83,7 +84,7 @@ export const sidebarNodeTitle = style({
   appearance: "none",
   WebkitAppearance: "none",
   fontFamily: "inherit",
-  textAlign: "left",
+  textAlign: "start",
   cursor: "pointer",
   selectors: {
     [`${sidebarNodeHeader}.active &, ${sidebarNodeHeader}.child-active &`]: {
@@ -172,7 +173,7 @@ export const sidebarTextButton = style({
   WebkitAppearance: "none",
   fontFamily: "inherit",
   lineHeight: "inherit",
-  textAlign: "left",
+  textAlign: "start",
   cursor: "pointer",
   justifyContent: "space-between",
 })
@@ -183,8 +184,12 @@ export const sidebarToggleChevron = style({
   color: vars.color.textLighter,
   transition: `all ${vars.transition.base}`,
   selectors: {
+    // A collapsed group's chevron points toward the inline end.
     "&.collapsed": {
       transform: "rotate(-90deg)",
+    },
+    '[dir="rtl"] &.collapsed': {
+      transform: "rotate(90deg)",
     },
   },
 })
@@ -206,6 +211,9 @@ export const sidebarCollapse = style({
     },
     "&.collapsed": {
       transform: "rotate(-90deg)",
+    },
+    '[dir="rtl"] &.collapsed': {
+      transform: "rotate(90deg)",
     },
   },
 })

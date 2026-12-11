@@ -24,7 +24,9 @@ export const breadcrumbSeparator = style({
   flexShrink: 0,
   display: "inline-flex",
   color: vars.color.textLighter,
+  // The chevron points down; turn it toward the inline end.
   transform: "rotate(-90deg)",
+  selectors: { '[dir="rtl"] &': { transform: "rotate(90deg)" } },
 })
 
 export const breadcrumbCurrent = style({

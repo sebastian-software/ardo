@@ -44,7 +44,8 @@ import { findRemovedOptions } from "./plugin-options"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
 import { resolveSourceRoot, validateSourceRootConfig } from "./source-root"
 import { validateChecksConfig } from "./validation"
-import { normalizeBasePath, resolveVersionedBase, resolveVersioningConfig } from "./versioning"
+import { normalizeBasePath } from "../shared/url"
+import { resolveVersionedBase, resolveVersioningConfig } from "./versioning"
 
 export type * from "../images/public-types"
 
@@ -225,6 +226,9 @@ function validateLocaleEntries(i18n: I18nConfig, errors: string[]): boolean {
     }
     ids.add(locale.id)
     defaultFound ||= locale.id === i18n.defaultLocale
+    if (locale.dir != null && locale.dir !== "ltr" && locale.dir !== "rtl") {
+      errors.push(`i18n.locales["${locale.id}"].dir must be "ltr" or "rtl".`)
+    }
   }
   return defaultFound
 }

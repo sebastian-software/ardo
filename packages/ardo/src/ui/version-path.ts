@@ -1,4 +1,4 @@
-import { normalizeBasePath } from "../config/versioning"
+import { normalizeBasePath } from "../shared/url"
 
 /**
  * Address of the same page in another documentation version. `pagePath` is

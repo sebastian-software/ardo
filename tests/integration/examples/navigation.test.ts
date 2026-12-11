@@ -28,7 +28,7 @@ describe("public CLI document identity and dotted navigation", () => {
       const pages = locales.flatMap((locale) => {
         const prefix = locale === "" ? "" : `${locale}/`
         const identity = [
-          `<html lang="${locale || "de"}">`,
+          `<html lang="${locale || "de"}" dir="ltr">`,
           'href="/project/icon.svg"',
           'href="/project/favicon.ico"',
           'href="/project/apple-touch-icon.png"',
@@ -75,7 +75,7 @@ describe("public CLI document identity and dotted navigation", () => {
               ...pages,
               {
                 pathname: base,
-                contains: ['<html lang="en">', 'name="render-scope" content="/en"'],
+                contains: ['<html lang="en" dir="ltr">', 'name="render-scope" content="/en"'],
               },
               {
                 pathname: `${base}guide/release-6.0?q=1`,

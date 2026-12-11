@@ -107,7 +107,7 @@ export const secondaryAction = style({
 export const details = style({
   marginTop: vars.space.xl,
   width: "100%",
-  textAlign: "left",
+  textAlign: "start",
   fontSize: vars.fontSize.xs,
   color: vars.color.textLight,
 })

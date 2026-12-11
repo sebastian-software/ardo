@@ -42,7 +42,7 @@ export const trigger = style({
   background: "transparent",
   color: vars.color.text,
   cursor: "pointer",
-  textAlign: "left",
+  textAlign: "start",
   font: "inherit",
   selectors: {
     "&:focus-visible": {

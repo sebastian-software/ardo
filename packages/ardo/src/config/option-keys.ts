@@ -85,7 +85,7 @@ const i18nKeys = {
   redirectUnlocalized: true,
   locales: true,
 } satisfies KeyList<I18nConfig>
-const localeKeys = { id: true, label: true } satisfies KeyList<DocumentationLocale>
+const localeKeys = { id: true, label: true, dir: true } satisfies KeyList<DocumentationLocale>
 const validationKeys = {
   frontmatter: true,
   lint: true,

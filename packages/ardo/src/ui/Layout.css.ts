@@ -109,7 +109,7 @@ export const homeMain = style({
 export const skipLink = style({
   position: "absolute",
   top: "-100%",
-  left: vars.space.md,
+  insetInlineStart: vars.space.md,
   zIndex: 200,
   padding: `0.75rem ${vars.space.lg}`,
   background: vars.color.brand,

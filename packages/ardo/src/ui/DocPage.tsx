@@ -7,6 +7,7 @@ import { ChromeIcon } from "./chrome-icons"
 import { ArdoContent, type ArdoContentProps } from "./Content"
 import * as styles from "./DocPage.css"
 import { ArdoLayout } from "./Layout"
+import { resolveEditLink, resolveLastUpdated } from "./page-meta"
 import { ArdoTOC } from "./Toc"
 
 // =============================================================================
@@ -146,8 +147,8 @@ function ArdoPageRail({
   const locale = useArdoLocale()
   const labels = useArdoLabels()
   const pageData = useArdoPageData()
-  const edit = resolveRailEditLink({ pageData, editLink, siteConfig, labels })
-  const updated = resolveRailLastUpdated({ pageData, lastUpdated, siteConfig, locale, labels })
+  const edit = resolveEditLink({ pageData, editLink, siteConfig, labels })
+  const updated = resolveLastUpdated({ pageData, lastUpdated, siteConfig, locale, labels })
   const hasMeta = edit.show || updated.show
 
   if (!hasMeta && hideToc) return null
@@ -184,69 +185,6 @@ function ArdoPageRail({
       )}
     </aside>
   )
-}
-
-type RailMetaInput = {
-  pageData: ReturnType<typeof useArdoPageData>
-  siteConfig: ReturnType<typeof useArdoSiteConfig>
-  locale?: string
-  labels: ReturnType<typeof useArdoLabels>
-}
-
-function resolveRailEditLink({
-  pageData,
-  editLink,
-  siteConfig,
-  labels,
-}: { editLink?: { pattern: string; text?: string } } & RailMetaInput) {
-  const resolved = editLink ?? siteConfig.editLink
-  const pattern = resolved?.pattern ?? ""
-  const relativePath = pageData?.relativePath ?? ""
-  const show = pageData?.frontmatter.editLink !== false && pattern !== "" && relativePath !== ""
-  return {
-    href: show
-      ? pattern.replace(
-          ":path",
-          relativePath
-            .split("/")
-            .map((part) => encodeURIComponent(part))
-            .join("/")
-        )
-      : undefined,
-    text: resolved?.text ?? labels.page.edit,
-    show,
-  }
-}
-
-function resolveRailLastUpdated({
-  pageData,
-  lastUpdated,
-  siteConfig,
-  locale = "en",
-  labels,
-}: {
-  lastUpdated?: { enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }
-} & RailMetaInput) {
-  const resolved = lastUpdated ?? siteConfig.lastUpdated
-  const value = pageData?.lastUpdated
-  const show =
-    pageData?.frontmatter.lastUpdated !== false &&
-    resolved?.enabled === true &&
-    typeof value === "number" &&
-    Number.isFinite(value)
-  const formatOptions = {
-    timeZone: "UTC",
-    ...(resolved?.formatOptions ?? {
-      year: "numeric" as const,
-      month: "long" as const,
-      day: "numeric" as const,
-    }),
-  }
-  return {
-    label: resolved?.text ?? labels.page.lastUpdated,
-    text: show ? new Date(value).toLocaleDateString(locale, formatOptions) : undefined,
-    show,
-  }
 }
 
 // =============================================================================

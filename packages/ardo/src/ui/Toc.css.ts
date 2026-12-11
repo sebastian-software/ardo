@@ -47,31 +47,32 @@ export const tocList = style({
 
 export const tocLink = style({
   display: "block",
-  padding: `${vars.space.xs} 0 ${vars.space.xs} ${vars.space.sm}`,
+  paddingBlock: vars.space.xs,
+  paddingInline: `${vars.space.sm} 0`,
   color: vars.color.textLighter,
   textDecoration: "none",
   fontSize: vars.fontSize.sm,
   lineHeight: 1.5,
   fontWeight: 400,
-  borderLeft: "2px solid transparent",
+  borderInlineStart: "2px solid transparent",
   transition: `all ${vars.transition.fast}`,
   selectors: {
     "&:hover": {
       color: vars.color.text,
-      borderLeftColor: vars.color.border,
+      borderInlineStartColor: vars.color.border,
     },
     "&.active": {
       color: vars.color.accent,
-      borderLeftColor: vars.color.accent,
+      borderInlineStartColor: vars.color.accent,
       fontWeight: 500,
     },
   },
 })
 
 export const tocLink3 = style({
-  paddingLeft: "1.75rem",
+  paddingInlineStart: "1.75rem",
 })
 
 export const tocLink4 = style({
-  paddingLeft: "2.5rem",
+  paddingInlineStart: "2.5rem",
 })

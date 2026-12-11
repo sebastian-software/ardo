@@ -9,7 +9,7 @@ import { resolveSectionLabel } from "../ui/section-kinds"
 import { shiftHeadings } from "./llms-headings"
 import { createLlmsBodyRenderer, toPageMarkdownFileName, toPageMarkdownPath } from "./llms-pages"
 import { type ReadingOrderEntry, sortByReadingOrder } from "./reading-order"
-import { buildPublicPath } from "./route-identity"
+import { toAbsoluteUrl } from "./route-identity"
 import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
 
 type LlmsRouteEntry = { source: "markdown" } & RouteManifestEntry
@@ -339,13 +339,6 @@ function findLastRouteSegment(routePath: string): string {
   }
 
   return "home"
-}
-
-function toAbsoluteUrl(routePath: string, config: ResolvedConfig) {
-  return absoluteSiteUrl(
-    buildPublicPath({ basePath: config.deploymentBase, routePath }),
-    config.siteUrl
-  )
 }
 
 /** The page's HTML URL, spelled by the site's `trailingSlash` setting like the sitemap. */

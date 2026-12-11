@@ -27,11 +27,11 @@ export const list = style({
   maxWidth: "none",
 })
 
-/** Nested folder contents. The left border draws the indentation guide. */
+/** Nested folder contents. The inline-start border draws the indentation guide. */
 export const group = style({
-  marginLeft: vars.space.xs,
-  paddingLeft: vars.space.md,
-  borderLeft: `1px solid ${vars.color.border}`,
+  marginInlineStart: vars.space.xs,
+  paddingInlineStart: vars.space.md,
+  borderInlineStart: `1px solid ${vars.color.border}`,
 })
 
 export const item = style({
@@ -95,7 +95,7 @@ globalStyle(`.ardo-content ${item}`, {
 })
 
 globalStyle(`.ardo-content ${group}`, {
-  marginLeft: vars.space.xs,
-  paddingLeft: vars.space.md,
-  borderLeft: `1px solid ${vars.color.border}`,
+  marginInlineStart: vars.space.xs,
+  paddingInlineStart: vars.space.md,
+  borderInlineStart: `1px solid ${vars.color.border}`,
 })

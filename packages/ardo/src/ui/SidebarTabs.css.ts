@@ -15,7 +15,8 @@ const drawerWidth = compactFrame
 export const sectionTabs = style({
   width: "2.25rem",
   flexShrink: 0,
-  padding: `${vars.space.md} 0 ${vars.space.md} 0.3125rem`,
+  paddingBlock: vars.space.md,
+  paddingInline: "0.3125rem 0",
   background: vars.color.sidebarRailBg,
   overflowY: "auto",
   scrollbarWidth: "none",
@@ -55,7 +56,10 @@ export const sectionTab = style({
   fontWeight: 500,
   letterSpacing: "0.01em",
   textDecoration: "none",
-  borderRadius: `${vars.radius.base} 0 0 ${vars.radius.base}`,
+  // Rounded on the outer side only, attached to the panel on the other.
+  borderRadius: 0,
+  borderStartStartRadius: vars.radius.base,
+  borderEndStartRadius: vars.radius.base,
   transition: `background ${vars.transition.fast}, color ${vars.transition.fast}`,
   selectors: {
     "&:hover": {
