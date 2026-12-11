@@ -57,13 +57,13 @@ function invalidateVirtualModules(
         )),
   ]
 
-  // Each section's generated sidebar is its own module.
+  // Each section's generated sidebar is its own module, which changes with the sidebars.
   const sidebarSections = `${RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]}?`
   for (const environment of Object.values(server.environments)) {
     const { moduleGraph } = environment
-    const sectionIds = [...moduleGraph.idToModuleMap.keys()].filter((id) =>
-      id.startsWith(sidebarSections)
-    )
+    const sectionIds = sidebars
+      ? [...moduleGraph.idToModuleMap.keys()].filter((id) => id.startsWith(sidebarSections))
+      : []
     for (const id of [...virtualIds, ...sectionIds]) {
       const module = moduleGraph.getModuleById(id)
       if (module != null) moduleGraph.invalidateModule(module)
