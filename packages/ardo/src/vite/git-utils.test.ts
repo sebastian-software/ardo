@@ -65,7 +65,8 @@ afterAll(() => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
-  fs.rmSync(directory, { force: true, recursive: true })
+  // Windows keeps the directory busy briefly after the reader stops a git process early.
+  fs.rmSync(directory, { force: true, recursive: true, maxRetries: 5, retryDelay: 100 })
 })
 
 describe("getGitFileTimestamps", () => {

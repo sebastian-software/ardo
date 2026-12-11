@@ -181,7 +181,7 @@ describe("generateSearchIndex", () => {
 
     expect(await generateSearchIndex(routesDir)).toContainEqual(
       expect.objectContaining({
-        id: `${path.join("v1.md", "changelog.md")}#page-0`,
+        id: "v1.md/changelog.md#page-0",
         path: "/v1.md/changelog",
         publicPath: "/v1.md/changelog",
         routePath: "/v1.md/changelog",

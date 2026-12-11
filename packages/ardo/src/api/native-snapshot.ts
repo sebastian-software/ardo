@@ -98,10 +98,11 @@ export async function extractNativeDeclarations(
 ): Promise<NativeApiExtraction> {
   const inputFiles = await program.getSourceFileNames()
   const configFiles = await program.getConfigFileNames()
+  // The compiler names files with forward slashes; watch them by their native paths.
   const watchFiles = [
     ...new Set([
-      ...inputFiles,
-      ...configFiles,
+      ...inputFiles.map((file) => path.resolve(file)),
+      ...configFiles.map((file) => path.resolve(file)),
       path.join(path.dirname(config.tsconfig), "package.json"),
     ]),
   ]
