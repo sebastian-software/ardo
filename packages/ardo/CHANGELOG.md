@@ -1,5 +1,107 @@
 # Changelog
 
+## [6.11.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.10.1...ardo-v6.11.0) (2026-12-11)
+
+
+### Features
+
+* support right-to-left locales ([#774](https://github.com/sebastian-software/ardo/issues/774)) ([163162f](https://github.com/sebastian-software/ardo/commit/163162f8e63344f7356925a35aa0055d7afd4a25))
+
+
+### Bug Fixes
+
+* build absolute URLs from an origin siteUrl through one helper ([#734](https://github.com/sebastian-software/ardo/issues/734)) ([9296bec](https://github.com/sebastian-software/ardo/commit/9296bec5942179aadea2eeedfed627004b7552f4))
+* classify components by signature and name default exports after their declaration ([#709](https://github.com/sebastian-software/ardo/issues/709)) ([e66f0b0](https://github.com/sebastian-software/ardo/commit/e66f0b055e11b01e2b42bf08f4849a94b77a23d3))
+* deprecate the no-op routes option and reject routes.routesDir ([#725](https://github.com/sebastian-software/ardo/issues/725)) ([1c1acf7](https://github.com/sebastian-software/ardo/commit/1c1acf7bd8cf950324bc0907d66f52c015b9b94a)), closes [#612](https://github.com/sebastian-software/ardo/issues/612)
+* escape titles and collapse descriptions in llms.txt ([#735](https://github.com/sebastian-software/ardo/issues/735)) ([6b0ea49](https://github.com/sebastian-software/ardo/commit/6b0ea49dbfe75ef509ec6f836cc85ce9a56af4a1))
+* export the defineArdoConfig option types from ardo/config ([#741](https://github.com/sebastian-software/ardo/issues/741)) ([a6da99c](https://github.com/sebastian-software/ardo/commit/a6da99c1b1fd823c1693cd528970cb19005087a3))
+* expose the site footer and header nav as named landmarks ([#732](https://github.com/sebastian-software/ardo/issues/732)) ([958350e](https://github.com/sebastian-software/ardo/commit/958350e38db0b750fffd2bfa44be530d05e17089))
+* fail API generation when the native compiler exits ([#733](https://github.com/sebastian-software/ardo/issues/733)) ([d000459](https://github.com/sebastian-software/ardo/commit/d0004592f5863853135984c15b8c906ab136952b))
+* follow system and cross-tab theme changes without a theme toggle ([#724](https://github.com/sebastian-software/ardo/issues/724)) ([477f1be](https://github.com/sebastian-software/ardo/commit/477f1be98daa184efa271e79fee5bf077d72c778))
+* invalidate section sidebar modules only with the sidebars ([#778](https://github.com/sebastian-software/ardo/issues/778)) ([c40e6d9](https://github.com/sebastian-software/ardo/commit/c40e6d97f6b31957e5c4c5b70d98bf7d303ae8df))
+* keep focus indicators visible in forced-colors mode ([#699](https://github.com/sebastian-software/ardo/issues/699)) ([6dad095](https://github.com/sebastian-software/ardo/commit/6dad0953a34095dcc9f7ca6dbcd66f6322a67a5d))
+* keep generated titles lowercase after non-ASCII letters ([#706](https://github.com/sebastian-software/ardo/issues/706)) ([67ab0a6](https://github.com/sebastian-software/ardo/commit/67ab0a627aad9f874e8e5f24910ab1c7c18f68c7)), closes [#648](https://github.com/sebastian-software/ardo/issues/648)
+* keep OpenAPI operations named index or home off the tag index route ([#752](https://github.com/sebastian-software/ardo/issues/752)) ([a1a668b](https://github.com/sebastian-software/ardo/commit/a1a668b414b368b3ff6bf5210dad19b672c61f24)), closes [#647](https://github.com/sebastian-software/ardo/issues/647)
+* keep prepared images at the deployment root in versioned builds ([#721](https://github.com/sebastian-software/ardo/issues/721)) ([c9dd0c5](https://github.com/sebastian-software/ardo/commit/c9dd0c5f4e790dfe6089d5cf489569997dabe710))
+* keep search results while typing and keep focus on Escape ([#707](https://github.com/sebastian-software/ardo/issues/707)) ([15267d2](https://github.com/sebastian-software/ardo/commit/15267d23c1a1600042df108f3a027deac7d505e1))
+* make the unit tests pass on Windows ([#776](https://github.com/sebastian-software/ardo/issues/776)) ([1045765](https://github.com/sebastian-software/ardo/commit/1045765eb3cb13baaa0f321e0eabf9525693c9bb))
+* mark header nav sections with aria-current="true" ([#756](https://github.com/sebastian-software/ardo/issues/756)) ([347bec5](https://github.com/sebastian-software/ardo/commit/347bec5154325f543987b1fffdc95ab292bcb903))
+* mark only the exact sidebar page with aria-current="page" ([#695](https://github.com/sebastian-software/ardo/issues/695)) ([c716459](https://github.com/sebastian-software/ardo/commit/c716459110f42fa04577f6187c502184027fd6b5))
+* match the publication index canonical to its sitemap entry ([#742](https://github.com/sebastian-software/ardo/issues/742)) ([f055543](https://github.com/sebastian-software/ardo/commit/f05554373adc7aae84a483abb7fd61bf82ff5b1f))
+* name GPS-tagged images relative to the real project root ([#691](https://github.com/sebastian-software/ardo/issues/691)) ([02c2ef4](https://github.com/sebastian-software/ardo/commit/02c2ef4718fde8e04077fe8edd6af829c407517d))
+* name namespace re-exports instead of reporting them as unresolved ([#764](https://github.com/sebastian-software/ardo/issues/764)) ([f3dde04](https://github.com/sebastian-software/ardo/commit/f3dde04892347bc21ef59ca630403d959de95328)), closes [#672](https://github.com/sebastian-software/ardo/issues/672)
+* navigate version and language selects only on an explicit choice ([#715](https://github.com/sebastian-software/ardo/issues/715)) ([5ea3525](https://github.com/sebastian-software/ardo/commit/5ea35255ffefaf8afe631552e64e04586fd761d1))
+* pass markdown.toc.level to the client config for DOM outlines ([#736](https://github.com/sebastian-software/ardo/issues/736)) ([c00dd81](https://github.com/sebastian-software/ardo/commit/c00dd819e1b9397fd0c8b52881f5e4e77e7dc29b)), closes [#613](https://github.com/sebastian-software/ardo/issues/613)
+* prefetch pages under dotted bases and with dotted slugs ([#729](https://github.com/sebastian-software/ardo/issues/729)) ([ca6debf](https://github.com/sebastian-software/ardo/commit/ca6debfe79fd03ff1e0e65b3afe91ccb32f34ece))
+* print the whole docs page without site chrome ([#713](https://github.com/sebastian-software/ardo/issues/713)) ([fb2f420](https://github.com/sebastian-software/ardo/commit/fb2f4204b33be26ba023df5968d580073ccf531d))
+* re-extract API docs when a later build sees changed sources ([#739](https://github.com/sebastian-software/ardo/issues/739)) ([fd4ba9c](https://github.com/sebastian-software/ardo/commit/fd4ba9c0def4753e9f8e763ae4856de8976fdffe))
+* read JSDoc block tags and file headers like TypeScript ([#743](https://github.com/sebastian-software/ardo/issues/743)) ([f0707c2](https://github.com/sebastian-software/ardo/commit/f0707c2d8ae6d5e658a75b8b33c89d66aba4b912))
+* read page meta only from top-level frontmatter ([#698](https://github.com/sebastian-software/ardo/issues/698)) ([1baa6cb](https://github.com/sebastian-software/ardo/commit/1baa6cb1ab3be30b406e91cfafc01b1d873bfef1))
+* reject a publication source inside the routes directory ([#696](https://github.com/sebastian-software/ardo/issues/696)) ([6f53458](https://github.com/sebastian-software/ardo/commit/6f534584f9df25d84a00e8e09bd78a972d9d481a))
+* reject conflicting redirects and validate their shape ([#751](https://github.com/sebastian-software/ardo/issues/751)) ([e171e49](https://github.com/sebastian-software/ardo/commit/e171e49f40dc4203e64d87463fc21de848f739ad)), closes [#649](https://github.com/sebastian-software/ardo/issues/649)
+* reject openapi on sites with i18n ([#728](https://github.com/sebastian-software/ardo/issues/728)) ([034544c](https://github.com/sebastian-software/ardo/commit/034544ccfe44777e8cc71371c1c33a31e64180f9)), closes [#651](https://github.com/sebastian-software/ardo/issues/651)
+* reject srcDir, head and icon objects with migration links ([#720](https://github.com/sebastian-software/ardo/issues/720)) ([fa87c62](https://github.com/sebastian-software/ardo/commit/fa87c623dde314747f4231350728900ff9c1816b)), closes [#675](https://github.com/sebastian-software/ardo/issues/675) [#683](https://github.com/sebastian-software/ardo/issues/683)
+* render [@see](https://github.com/see), [@throws](https://github.com/throws), [@since](https://github.com/since), and property examples in API pages ([#737](https://github.com/sebastian-software/ardo/issues/737)) ([d38541b](https://github.com/sebastian-software/ardo/commit/d38541bdcb774911b4d0a2b03b21ec07476bef9e))
+* render member modifiers, interface accessors, receivers, and computed keys ([#717](https://github.com/sebastian-software/ardo/issues/717)) ([40da7c7](https://github.com/sebastian-software/ardo/commit/40da7c70f5ed540b6c6dd6ccc59e3f4fb3513dd3))
+* report unknown nested config keys with a did-you-mean hint ([#708](https://github.com/sebastian-software/ardo/issues/708)) ([ebe5f90](https://github.com/sebastian-software/ardo/commit/ebe5f905fb47316d4ea434859de3c9142442a37e)), closes [#616](https://github.com/sebastian-software/ardo/issues/616)
+* resolve API type links by declaration instead of first name ([#730](https://github.com/sebastian-software/ardo/issues/730)) ([37bed0d](https://github.com/sebastian-software/ardo/commit/37bed0d8e59e93d51fac23cce4c433a695c91e1c))
+* resolve local $ref parameters, request bodies, and responses in OpenAPI pages ([#700](https://github.com/sebastian-software/ardo/issues/700)) ([16dfdc6](https://github.com/sebastian-software/ardo/commit/16dfdc68ba1f19a2059b4a09380e430714634a12))
+* share one outdent and the build's frontmatter reader ([#766](https://github.com/sebastian-software/ardo/issues/766)) ([2ebd91a](https://github.com/sebastian-software/ardo/commit/2ebd91a5abe19fef07aa5549a13d23a39a5e7f7a)), closes [#676](https://github.com/sebastian-software/ardo/issues/676)
+* share URL, path, and edit-link helpers ([#773](https://github.com/sebastian-software/ardo/issues/773)) ([4b048e3](https://github.com/sebastian-software/ardo/commit/4b048e3a27584a218557b58b244da78a2ddffe82)), closes [#676](https://github.com/sebastian-software/ardo/issues/676)
+* skip API generation in ardo preview ([#692](https://github.com/sebastian-software/ardo/issues/692)) ([e924b0c](https://github.com/sebastian-software/ardo/commit/e924b0c0933af1b923a646f331af7eb1bd143a63))
+* stop nesting body links inside linked cards ([#753](https://github.com/sebastian-software/ardo/issues/753)) ([9e4f78c](https://github.com/sebastian-software/ardo/commit/9e4f78c5e07e7747c9849db921c8373f8df57809))
+* translate the error page, feature links, and code-group tabs ([#744](https://github.com/sebastian-software/ardo/issues/744)) ([dc31023](https://github.com/sebastian-software/ardo/commit/dc3102307b3845213a129b078e31f26b39e12376))
+* treat index routes under dynamic folders as dynamic ([#702](https://github.com/sebastian-software/ardo/issues/702)) ([cb3ca5a](https://github.com/sebastian-software/ardo/commit/cb3ca5a8c8bad5ddc4d305e13b1599b5fd479080))
+* type Ardo's internal virtual modules instead of falling back to any ([#762](https://github.com/sebastian-software/ardo/issues/762)) ([33a11fc](https://github.com/sebastian-software/ardo/commit/33a11fc79756eea26fc4db90d0d2fa1c97aa04e4)), closes [#614](https://github.com/sebastian-software/ardo/issues/614)
+* type the frontmatter banner as string or object and fill reference gaps ([#738](https://github.com/sebastian-software/ardo/issues/738)) ([2c956eb](https://github.com/sebastian-software/ardo/commit/2c956eb970d890b6b4c324cf2d45c6d908cade33))
+* unblock main CI: entry-client budget and keyboard-scrollable tables ([#757](https://github.com/sebastian-software/ardo/issues/757)) ([47f1011](https://github.com/sebastian-software/ardo/commit/47f10111b2cb2286205b2ebec41fc3e3450d0a76))
+* warn about draft frontmatter on regular pages ([#701](https://github.com/sebastian-software/ardo/issues/701)) ([d5959b8](https://github.com/sebastian-software/ardo/commit/d5959b8fe23222ec525b6c472f965e3a2cb2ea3e))
+* warn about GPS data in passed-through animated images ([#745](https://github.com/sebastian-software/ardo/issues/745)) ([49a87f5](https://github.com/sebastian-software/ardo/commit/49a87f5690aa41caef7cad6878666a0f209c546f))
+* warn about wrapped sidebars and read nested sidebar labels ([#777](https://github.com/sebastian-software/ardo/issues/777)) ([d856b55](https://github.com/sebastian-software/ardo/commit/d856b559a67251d36894575f1f5650e53e0602c2)), closes [#615](https://github.com/sebastian-software/ardo/issues/615)
+
+
+### Performance
+
+* build the search index in slices and debounce typed queries ([#772](https://github.com/sebastian-software/ardo/issues/772)) ([4451abf](https://github.com/sebastian-software/ardo/commit/4451abfc2e1c945da22377e81fd9524937cd7303))
+* cache compiled routes without local images when images are configured ([#740](https://github.com/sebastian-software/ardo/issues/740)) ([bda62fa](https://github.com/sebastian-software/ardo/commit/bda62fa1cdfe9b1cbc9331fe3385da7384c00eb4)), closes [#630](https://github.com/sebastian-software/ardo/issues/630)
+* cap stored search excerpts at 1,000 characters ([#750](https://github.com/sebastian-software/ardo/issues/750)) ([337d4e5](https://github.com/sebastian-software/ardo/commit/337d4e54e3edc6c08d332503fdd5a37e84c7cced)), closes [#658](https://github.com/sebastian-software/ardo/issues/658)
+* load each section's generated sidebar with its pages ([#770](https://github.com/sebastian-software/ardo/issues/770)) ([188791a](https://github.com/sebastian-software/ardo/commit/188791a328bebabe9b2b58c8061b117705dde290))
+* load sharp only when an image is processed ([#714](https://github.com/sebastian-software/ardo/issues/714)) ([e094617](https://github.com/sebastian-software/ardo/commit/e0946174d0836f04ad1f3f0b1f68d6bba6b648ec)), closes [#680](https://github.com/sebastian-software/ardo/issues/680)
+* read Git page dates once per build, asynchronously ([#754](https://github.com/sebastian-software/ardo/issues/754)) ([2998c56](https://github.com/sebastian-software/ardo/commit/2998c567a270474e49af147c75c0d5c848cca088)), closes [#660](https://github.com/sebastian-software/ardo/issues/660)
+* render each llms page body once and build link maps per locale ([#748](https://github.com/sebastian-software/ardo/issues/748)) ([cf846d5](https://github.com/sebastian-software/ardo/commit/cf846d505fbc5a7aa1bee7d560800e7f45d0ba36)), closes [#633](https://github.com/sebastian-software/ardo/issues/633)
+* scan routes once per build and keep search indexes out of the server bundle ([#747](https://github.com/sebastian-software/ardo/issues/747)) ([d784441](https://github.com/sebastian-software/ardo/commit/d7844416781cd046b6e9861eae0315a315372d88)), closes [#629](https://github.com/sebastian-software/ardo/issues/629)
+* update only changed content-source routes and sidebars in dev ([#769](https://github.com/sebastian-software/ardo/issues/769)) ([5da849f](https://github.com/sebastian-software/ardo/commit/5da849f9f5ac47e388a08b495a9df5b95307c602))
+
+
+### Code Refactoring
+
+* keep config and llms-text under the line limit ([#755](https://github.com/sebastian-software/ardo/issues/755)) ([5e6417c](https://github.com/sebastian-software/ardo/commit/5e6417c4178a429e013a3f160bee77ba7163d1e1))
+* remove dead modules, exports, and styles ([#749](https://github.com/sebastian-software/ardo/issues/749)) ([bd14606](https://github.com/sebastian-software/ardo/commit/bd1460651f401be4bc33d8a8c3fa04ec74b0403f)), closes [#677](https://github.com/sebastian-software/ardo/issues/677)
+
+
+### Documentation
+
+* add a CLI reference for every ardo command and option ([#746](https://github.com/sebastian-software/ardo/issues/746)) ([7833b83](https://github.com/sebastian-software/ardo/commit/7833b8392b0cd48994e0e5d804a2b2c0ca95406d))
+* explain that markdown.anchor: false removes heading ids ([#731](https://github.com/sebastian-software/ardo/issues/731)) ([cdcf263](https://github.com/sebastian-software/ardo/commit/cdcf26325a179ed182b689b84348ca6e0c8937c5))
+* link READMEs and the skill to pages that resolve without a redirect ([#711](https://github.com/sebastian-software/ardo/issues/711)) ([92af89b](https://github.com/sebastian-software/ardo/commit/92af89bc648778e60651db4d1e1cd14b83dd5ce7))
+
+
+### CI/CD
+
+* run unit tests on macOS ([#767](https://github.com/sebastian-software/ardo/issues/767)) ([7208850](https://github.com/sebastian-software/ardo/commit/72088509df61c71961f2d8918392659c28d36ccb))
+
+
+### Tests
+
+* raise coverage thresholds and cover the whole package ([#705](https://github.com/sebastian-software/ardo/issues/705)) ([3f74743](https://github.com/sebastian-software/ardo/commit/3f74743f31f3ad3599aafaa7943a64df1ccc17d0)), closes [#662](https://github.com/sebastian-software/ardo/issues/662)
+* retry temp directory cleanup after Vite servers close ([#690](https://github.com/sebastian-software/ardo/issues/690)) ([340cd65](https://github.com/sebastian-software/ardo/commit/340cd6536dfc18d29e1c2bedd9616f5c2a44d689)), closes [#667](https://github.com/sebastian-software/ardo/issues/667)
+* run the sidebar scan-error test as root ([#693](https://github.com/sebastian-software/ardo/issues/693)) ([d212d35](https://github.com/sebastian-software/ardo/commit/d212d35764777cf4d41470198b062adb79502b91)), closes [#664](https://github.com/sebastian-software/ardo/issues/664)
+
+
+### Miscellaneous
+
+* release 6.11.0 ([#760](https://github.com/sebastian-software/ardo/issues/760)) ([f836dff](https://github.com/sebastian-software/ardo/commit/f836dffa08fbd3c4e9b8477fc2cc9a041d99b35c))
+
 ## [6.10.1](https://github.com/sebastian-software/ardo/compare/ardo-v6.10.0...ardo-v6.10.1) (2026-12-09)
 
 
