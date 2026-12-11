@@ -29,6 +29,7 @@ import { type ArdoLabelsInput, resolveArdoLabels } from "./labels"
 import { ArdoLayout, type ArdoScrollMode } from "./Layout"
 import * as layoutStyles from "./Layout.css"
 import { ArdoSidebar, isArdoSidebarElement, resolveArdoSidebarItems } from "./Sidebar"
+import { warnForeignSidebar, warnSidebarLikeChild } from "./sidebar-warnings"
 import { ArdoTheme } from "./Theme"
 import type { ArdoThemeProps } from "./theme/theme-css"
 
@@ -160,6 +161,7 @@ function splitRootChildren(children: ReactNode): RootChrome {
     } else if (isArdoFooterElement(child)) {
       footer = child
     } else {
+      warnSidebarLikeChild(child)
       content.push(child)
     }
   }
@@ -206,7 +208,9 @@ function resolveFooterSlot(footer: false | ReactNode): ReactNode {
 /** A `sidebar` prop wins over an `ArdoSidebar` child; without either, Ardo generates one. */
 function resolveSidebarSlot(sidebar: false | ReactNode): ReactNode {
   if (sidebar === false) return undefined
-  return sidebar ?? <ArdoSidebar />
+  if (sidebar == null) return <ArdoSidebar />
+  if (!isArdoSidebarElement(sidebar)) warnForeignSidebar(sidebar)
+  return sidebar
 }
 
 function resolveRootConfig(config: ArdoConfig | null | undefined): ArdoConfig {
