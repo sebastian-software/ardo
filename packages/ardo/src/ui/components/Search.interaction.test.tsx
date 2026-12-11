@@ -2,6 +2,7 @@
 
 import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import MiniSearch from "minisearch"
 import { describe, expect, it, vi } from "vitest"
 
 import type * as pageContext from "../../runtime/page-context"
@@ -211,8 +212,41 @@ describe("ArdoSearch interactions", () => {
 
     fireEvent.change(input, { target: { value: "install" } })
 
-    // No await: the loaded index answers in the same render.
+    // No await: the earlier results stay on screen while the next query waits for a pause.
     expect(screen.getByRole("option", { name: /Getting Started/ })).toBeTruthy()
     expect(screen.getByRole("status").textContent).not.toBe("Searching…")
+  })
+
+  it("runs one query once the reader pauses typing", async () => {
+    const user = userEvent.setup()
+    renderSearch()
+    const input = screen.getByRole("combobox", { name: "Search" })
+    await user.type(input, "api")
+    expect(await screen.findByRole("option", { name: /API Reference/ })).toBeTruthy()
+    const search = vi.spyOn(MiniSearch.prototype, "search")
+
+    for (const value of ["r", "re", "rel", "rele", "release"]) {
+      fireEvent.change(input, { target: { value } })
+    }
+
+    expect(search).not.toHaveBeenCalled()
+    expect(await screen.findByRole("option", { name: /Release 6.0/ })).toBeTruthy()
+    expect(search).toHaveBeenCalledTimes(1)
+    expect(search).toHaveBeenCalledWith("release", expect.anything())
+    search.mockRestore()
+  })
+
+  it("acts on the typed query when Enter follows the last keystroke at once", async () => {
+    const user = userEvent.setup()
+    renderSearch()
+    const input = screen.getByRole("combobox", { name: "Search" })
+    await user.type(input, "api")
+    expect(await screen.findByRole("option", { name: /API Reference/ })).toBeTruthy()
+    vi.mocked(navigateTo).mockClear()
+
+    fireEvent.change(input, { target: { value: "install" } })
+    fireEvent.keyDown(input, { key: "Enter" })
+
+    expect(vi.mocked(navigateTo)).toHaveBeenCalledWith("/docs/guide/getting-started/")
   })
 })
