@@ -22,6 +22,7 @@ import { ArdoOutlet } from "../runtime/page"
 import { useArdoPage, useArdoPath } from "../runtime/page-context"
 import { ArdoFooter } from "./Footer"
 import { createGeneratedSidebarSections } from "./generated-sections"
+import { ArdoGeneratedSidebarRecorderContext } from "./generated-sidebar-data"
 import { ArdoHeader, type ArdoHeaderProps } from "./Header"
 import type { ArdoLogo } from "./HeaderLogo"
 import { type ArdoLabelsInput, resolveArdoLabels } from "./labels"
@@ -289,10 +290,7 @@ export function ArdoRoot({
       withGeneratedSections(resolveSidebarSlot(sidebarProp ?? chrome.sidebar), config, pathname),
     [sidebarProp, chrome.sidebar, config, pathname]
   )
-  const sidebarItems = useMemo(
-    () => resolveArdoSidebarItems(sidebar, pathname),
-    [sidebar, pathname]
-  )
+  const sidebarItems = useSidebarItems(sidebar, pathname)
   // Search lives in the header now. The sidebar no longer carries it.
   const resolvedSidebar = isBareLayout ? undefined : sidebar
   const resolvedHeader = showChrome
@@ -335,6 +333,16 @@ export function ArdoRoot({
     content
   ) : (
     <ArdoSiteConfigProvider value={siteConfig}>{content}</ArdoSiteConfigProvider>
+  )
+}
+
+/** The active section's items, for prev/next links and breadcrumbs. */
+function useSidebarItems(sidebar: ReactNode, pathname: string) {
+  // Server only: the generated sidebars these come from load before hydration.
+  const record = use(ArdoGeneratedSidebarRecorderContext)
+  return useMemo(
+    () => resolveArdoSidebarItems(sidebar, pathname, record),
+    [sidebar, pathname, record]
   )
 }
 

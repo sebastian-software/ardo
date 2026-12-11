@@ -1,2 +1,3 @@
-export default {}
-export const sectionIndexes = {}
+export const sections = {}
+export const sidebars = {}
+export const loaders = {}

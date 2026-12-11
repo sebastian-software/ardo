@@ -20,8 +20,17 @@ import { resolveArdoLabels } from "./labels"
 import { getSidebarScrollTop } from "./sidebar-scroll"
 
 vi.mock("virtual:ardo/generated-sidebars", () => ({
-  sectionIndexes: { api: "/api-reference" },
-  default: {
+  sections: {
+    "de:guide": "/de/guide/start",
+    "en:guide": "/en/guide/start",
+    adr: "/adr",
+    api: "/api-reference",
+    deep: "/deep/a/b/leaf",
+    flat: "/intro",
+    guide: "/guide/getting-started",
+  },
+  loaders: {},
+  sidebars: {
     "de:guide": [{ text: "Einstieg", link: "/de/guide/start" }],
     "en:guide": [{ text: "Start", link: "/en/guide/start" }],
     adr: [
