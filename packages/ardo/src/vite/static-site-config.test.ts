@@ -1,5 +1,6 @@
 import type { UserConfig } from "vite"
 
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { ardoPlugin } from "./plugin"
@@ -48,8 +49,8 @@ describe("static build output configuration", () => {
     const result = staticConfig(input)
     expect(result.environments?.client?.build?.emptyOutDir).toBe(client)
     expect(result.environments?.ssr?.build?.emptyOutDir).toBe(ssr)
-    expect(result.environments?.client?.build?.outDir).toBe("/project/build/client")
-    expect(result.environments?.ssr?.build?.outDir).toBe("/project/build/server")
+    expect(result.environments?.client?.build?.outDir).toBe(path.resolve("/project/build/client"))
+    expect(result.environments?.ssr?.build?.outDir).toBe(path.resolve("/project/build/server"))
   })
 
   it("resolves one config for both environments unless the project opts out", () => {

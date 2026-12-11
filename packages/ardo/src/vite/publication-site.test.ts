@@ -9,6 +9,7 @@ import type { ArdoConfig } from "../config/types"
 import type { PublicationConfig } from "../publication/types"
 import { transformMarkdownMeta } from "./markdown-meta"
 import { compileMdxRouteModule } from "./mdx-compile"
+import { normalizePath } from "./path-utils"
 import { preparePublication } from "./publication"
 import type { PublicationPostBinding, PublicationRoute } from "./publication-routes"
 
@@ -90,7 +91,7 @@ async function compilePostWithOxc(
 }
 
 function routeAt(routes: PublicationRoute[], relative: string) {
-  const route = routes.find((entry) => entry.filePath.endsWith(relative))
+  const route = routes.find((entry) => normalizePath(entry.filePath).endsWith(relative))
   if (route == null) throw new Error(`No generated route ${relative}`)
   return route
 }

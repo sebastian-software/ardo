@@ -12,6 +12,17 @@ const compiler =
   process.env.ARDO_DECLARATION_TSC ??
   fileURLToPath(new URL("../../../../node_modules/typescript/bin/tsc", import.meta.url))
 
+/** Run the compiler. Windows cannot execute a Node script such as `bin/tsc` directly. */
+function compile(project: string): void {
+  const viaNode = process.platform === "win32" && !compiler.endsWith(".exe")
+  const args = ["--project", project]
+  execFileSync(viaNode ? process.execPath : compiler, viaNode ? [compiler, ...args] : args, {
+    cwd: temporary,
+    encoding: "utf8",
+    timeout: 15_000,
+  })
+}
+
 beforeEach(async () => {
   temporary = await fs.mkdtemp(path.join(os.tmpdir(), "ardo-api-emit-"))
   await fs.writeFile(
@@ -52,11 +63,7 @@ describe("compiler declaration emit to documentation", () => {
         "export const mapped = mapNumbers(1);",
       ].join("\n")
     )
-    execFileSync(compiler, ["--project", path.join(temporary, "tsconfig.json")], {
-      cwd: temporary,
-      encoding: "utf8",
-      timeout: 15_000,
-    })
+    compile(path.join(temporary, "tsconfig.json"))
     const entry = path.join(temporary, "declarations/api.d.ts")
     const emitted = await fs.readFile(entry, "utf8")
     expect(emitted).toContain("mapped: number[]")
@@ -116,11 +123,7 @@ describe("compiler declaration emit to documentation", () => {
         "/** @internal */ export function internalOnly() { return 1; }",
       ].join("\n")
     )
-    execFileSync(compiler, ["--project", path.join(temporary, "tsconfig.json")], {
-      cwd: temporary,
-      encoding: "utf8",
-      timeout: 15_000,
-    })
+    compile(path.join(temporary, "tsconfig.json"))
     const result = await generateDeclarationDocs(
       { entryPoints: [path.join(temporary, "declarations/api.d.ts")] },
       path.join(temporary, "routes")

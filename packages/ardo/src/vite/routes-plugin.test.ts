@@ -6,6 +6,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { normalizePath } from "./path-utils"
 import {
   ardoRoutesPlugin,
   checkRoutesOption,
@@ -55,6 +56,11 @@ function readTablePaths(source: string): unknown[] {
   return [...source.matchAll(/ path: ("[^"]*")/gu)].map(([, value]) => JSON.parse(value ?? ""))
 }
 
+/** The import specifier of a page: its absolute path with forward slashes on every platform. */
+function pageImport(relativePath: string): string {
+  return JSON.stringify(normalizePath(path.join(routesDir, relativePath)))
+}
+
 /** The value a generated module exports as `name`, which is a JSON literal. */
 function readExport(source: string, name: string): unknown {
   const match = new RegExp(String.raw`^export const ${name} = (.*)$`, "mu").exec(source)
@@ -66,7 +72,7 @@ describe("client route modules", () => {
     await fs.writeFile(path.join(root, "app/root.tsx"), "export default function Root() {}")
     const source = createClientRoutesModule({ routesDir })
 
-    const rootImport = `import * as rootModule from ${JSON.stringify(path.join(root, "app/root.tsx"))}`
+    const rootImport = `import * as rootModule from ${JSON.stringify(normalizePath(path.join(root, "app/root.tsx")))}`
     expect(source).toBe(
       `${rootImport}\nimport "ardo/ui/styles.css"\nexport { rootModule }\nexport const paths = ["/","/guide/intro","/guide/release-6.0"]\n`
     )
@@ -98,9 +104,9 @@ describe("client route modules", () => {
     expect(createPageLoadersModule({ root, routesDir })).toBe(
       [
         "export default {",
-        `  "app/routes/home.tsx": () => import(${JSON.stringify(path.join(routesDir, "home.tsx"))}),`,
-        `  "app/routes/guide/intro.mdx": () => import(${JSON.stringify(path.join(routesDir, "guide/intro.mdx"))}),`,
-        `  "app/routes/guide/release-6.0.mdx": () => import(${JSON.stringify(path.join(routesDir, "guide/release-6.0.mdx"))}),`,
+        `  "app/routes/home.tsx": () => import(${pageImport("home.tsx")}),`,
+        `  "app/routes/guide/intro.mdx": () => import(${pageImport("guide/intro.mdx")}),`,
+        `  "app/routes/guide/release-6.0.mdx": () => import(${pageImport("guide/release-6.0.mdx")}),`,
         "}",
         "",
       ].join("\n")

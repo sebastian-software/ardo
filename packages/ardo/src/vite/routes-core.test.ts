@@ -3,6 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
+import { normalizePath } from "./path-utils"
 import { scanRoutesSync } from "./routes-core"
 import { createRoutesModule } from "./routes-plugin"
 
@@ -98,7 +99,7 @@ describe("createRoutesModule", () => {
     const source = createRoutesModule({ root: routesDir, routesDir: pages })
 
     expect(source).toContain(
-      `import * as rootModule from ${JSON.stringify(path.join(appDir, "root.tsx"))}`
+      `import * as rootModule from ${JSON.stringify(normalizePath(path.join(appDir, "root.tsx")))}`
     )
     // Ardo's stylesheet follows the root module, whose CSS can declare layer order.
     expect(source.indexOf('import "ardo/ui/styles.css"')).toBeGreaterThan(

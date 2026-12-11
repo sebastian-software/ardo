@@ -16,7 +16,8 @@ import {
 let temporary: string
 const sessions: NativeApiProject[] = []
 beforeEach(async () => {
-  temporary = await fs.mkdtemp(path.join(os.tmpdir(), "ardo-native-api-"))
+  // The compiler reports canonical paths: Windows expands 8.3 short names such as RUNNER~1.
+  temporary = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "ardo-native-api-")))
 })
 afterEach(async () => {
   vi.restoreAllMocks()

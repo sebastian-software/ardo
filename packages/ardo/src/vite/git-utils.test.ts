@@ -2,7 +2,7 @@ import * as childProcess from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { getGitFileTimestamps, readGitFileTimestamps } from "./git-utils"
 
@@ -18,13 +18,23 @@ const { execFileSync } = childProcess
 
 let directory: string
 
+// An empty global config keeps the user's settings out. Git for Windows cannot open
+// os.devNull as a config file, so this is a real file.
+const globalConfigDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "ardo-git-config-"))
+const globalConfig = path.join(globalConfigDirectory, "gitconfig")
+fs.writeFileSync(globalConfig, "")
+
+// Windows file names cannot hold a tab, a double quote, or a backslash.
+const posixOnlyNames =
+  process.platform === "win32" ? [] : ["tab\there.md", 'quote"d.md', "back\\slash.md"]
+
 const gitEnv = {
   ...process.env,
   GIT_AUTHOR_EMAIL: "test@example.com",
   GIT_AUTHOR_NAME: "Test",
   GIT_COMMITTER_EMAIL: "test@example.com",
   GIT_COMMITTER_NAME: "Test",
-  GIT_CONFIG_GLOBAL: os.devNull,
+  GIT_CONFIG_GLOBAL: globalConfig,
   GIT_CONFIG_NOSYSTEM: "1",
 }
 
@@ -48,6 +58,10 @@ beforeEach(() => {
   directory = fs.mkdtempSync(path.join(os.tmpdir(), "ardo-git-utils-"))
 })
 
+afterAll(() => {
+  fs.rmSync(globalConfigDirectory, { force: true, recursive: true })
+})
+
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
@@ -58,25 +72,18 @@ describe("getGitFileTimestamps", () => {
   it("dates files whose names Git would quote by their last commit", () => {
     git("init", "-q")
     commit(
-      {
-        "a b.md": "a",
-        "über.md": "b",
-        "tab\there.md": "c",
-        'quote"d.md': "d",
-        "back\\slash.md": "e",
-        "guide/start.md": "f",
-      },
+      Object.fromEntries(
+        ["a b.md", "über.md", ...posixOnlyNames, "guide/start.md"].map((name) => [name, name])
+      ),
       1_700_000_000
     )
     commit({ "a b.md": "changed", "guide/start.md": "changed" }, 1_800_000_000)
 
     expect(Object.fromEntries(getGitFileTimestamps(directory))).toStrictEqual({
       "a b.md": 1_800_000_000_000,
-      "back\\slash.md": 1_700_000_000_000,
       "guide/start.md": 1_800_000_000_000,
-      'quote"d.md': 1_700_000_000_000,
-      "tab\there.md": 1_700_000_000_000,
       "über.md": 1_700_000_000_000,
+      ...Object.fromEntries(posixOnlyNames.map((name) => [name, 1_700_000_000_000])),
     })
     expect(Object.fromEntries(getGitFileTimestamps(path.join(directory, "guide")))).toStrictEqual({
       "start.md": 1_800_000_000_000,

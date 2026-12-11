@@ -5,6 +5,7 @@ import sharp from "sharp"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { resolveConfig } from "../config"
 import type { PublicationConfig } from "../publication/types"
+import { normalizePath } from "./path-utils"
 import { calculateImageCrop, preparePostImage } from "./post-images"
 import { readPostFiles } from "./post-metadata"
 import { preparePublication } from "./publication"
@@ -274,7 +275,9 @@ describe("publication lifecycle and portable output", () => {
     expect(result.publication.posts[0].url).toBe("https://example.test/project/de/news/first/")
     expect(result.publication.posts[0].path).toBe("/de/news/first")
     expect(result.feeds[0].fileName).toBe("de/news/atom.xml")
-    expect(result.routes[0].filePath).toContain("/app/routes/de/news/first/index.mdx")
+    expect(normalizePath(result.routes[0].filePath)).toContain(
+      "/app/routes/de/news/first/index.mdx"
+    )
   })
 })
 

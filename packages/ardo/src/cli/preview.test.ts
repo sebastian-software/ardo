@@ -47,7 +47,9 @@ describe("Ardo preview CLI", () => {
   })
 
   it("uses the configured static client directory, base, and preview defaults", async () => {
-    const root = await mkdtemp(path.join(tmpdir(), "ardo-preview-"))
+    // The canonical path: macOS links /var to /private/var, and Windows may name the temporary
+    // directory by its 8.3 short name, such as C:\\Users\\RUNNER~1.
+    const root = await realpath(await mkdtemp(path.join(tmpdir(), "ardo-preview-")))
     const clientDirectory = path.join(root, "release", "website", "client")
     const wrapperPath = path.join(root, ".ardo", "vite.config.mjs")
     const contextPath = path.join(root, "config-context.json")
