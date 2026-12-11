@@ -36,14 +36,16 @@ export function useHiddenUntilFound(
 
 /**
  * Arrow-key navigation of a WAI-ARIA tablist with automatic activation:
- * ArrowLeft/ArrowRight move with wrap-around, Home/End jump to the first/last
- * tab, and the focused tab is selected.
+ * ArrowLeft/ArrowRight move with wrap-around (mirrored in right-to-left text),
+ * Home/End jump to the first/last tab, and the focused tab is selected.
  */
 export function handleTabListKeyDown(event: KeyboardEvent<HTMLElement>) {
   if (!isTabNavigationKey(event.key)) return
   if (!(event.target instanceof HTMLButtonElement)) return
 
   const tabList = event.currentTarget
+  const rtl = tabList.closest("[dir]")?.getAttribute("dir") === "rtl"
+  const key = rtl ? (MIRRORED_KEYS[event.key] ?? event.key) : event.key
   const tabs = [...tabList.querySelectorAll<HTMLButtonElement>('[role="tab"]')].filter(
     (tab) => tab.closest('[role="tablist"]') === tabList
   )
@@ -51,9 +53,14 @@ export function handleTabListKeyDown(event: KeyboardEvent<HTMLElement>) {
   if (currentIndex === -1) return
 
   event.preventDefault()
-  const nextTab = tabs[getNextTabIndex(event.key, currentIndex, tabs.length)]
+  const nextTab = tabs[getNextTabIndex(key, currentIndex, tabs.length)]
   nextTab.focus()
   nextTab.click()
+}
+
+const MIRRORED_KEYS: Partial<Record<string, string>> = {
+  ArrowLeft: "ArrowRight",
+  ArrowRight: "ArrowLeft",
 }
 
 function isTabNavigationKey(key: string) {

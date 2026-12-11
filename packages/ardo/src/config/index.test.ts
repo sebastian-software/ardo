@@ -362,6 +362,19 @@ describe("resolveConfig", () => {
         "/project"
       )
     ).toThrow("i18n.locales entries must be a non-empty locale id without slashes")
+
+    expect(() =>
+      resolveConfig(
+        {
+          title: "Test",
+          i18n: {
+            defaultLocale: "ar",
+            locales: [{ id: "ar", dir: "right" as "rtl" }],
+          },
+        },
+        "/project"
+      )
+    ).toThrow('i18n.locales["ar"].dir must be "ltr" or "rtl"')
   })
 
   it("rejects remote OpenAPI specs and unsafe output paths", () => {

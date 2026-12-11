@@ -12,6 +12,17 @@ const document = {
   iconBasePath: "/project/",
 }
 
+/** The renderer resolved German as left-to-right; explicit props replace that. */
+function renderWithLang(props: { lang: string; dir?: "ltr" | "rtl" }) {
+  return renderToStaticMarkup(
+    <ArdoDocumentProvider value={{ ...document, dir: "ltr" }}>
+      <ArdoRootLayout {...props}>
+        <p>Custom site</p>
+      </ArdoRootLayout>
+    </ArdoDocumentProvider>
+  )
+}
+
 describe("root layout site identity", () => {
   it("inherits language and generated icons outside the app provider", () => {
     const html = renderToStaticMarkup(
@@ -21,7 +32,7 @@ describe("root layout site identity", () => {
         </ArdoRootLayout>
       </ArdoDocumentProvider>
     )
-    expect(html).toContain('<html lang="de">')
+    expect(html).toContain('<html lang="de" dir="ltr">')
     for (const icon of ["icon.svg", "favicon.ico", "apple-touch-icon.png"])
       expect(html).toContain(`href="/project/${icon}"`)
   })
@@ -34,9 +45,25 @@ describe("root layout site identity", () => {
         </ArdoRootLayout>
       </ArdoDocumentProvider>
     )
-    expect(html).toContain('<html lang="fr">')
+    expect(html).toContain('<html lang="fr" dir="ltr">')
     expect(html).not.toContain("/project/")
     expect(html).toContain('href="data:image/svg+xml')
+  })
+
+  it("sets the text direction the renderer resolved for the locale", () => {
+    const html = renderToStaticMarkup(
+      <ArdoDocumentProvider value={{ ...document, lang: "ar", dir: "rtl" }}>
+        <ArdoRootLayout>
+          <p>Arabic site</p>
+        </ArdoRootLayout>
+      </ArdoDocumentProvider>
+    )
+    expect(html).toContain('<html lang="ar" dir="rtl">')
+  })
+
+  it("derives the direction from an explicit lang unless dir is given", () => {
+    expect(renderWithLang({ lang: "he" })).toContain('<html lang="he" dir="rtl">')
+    expect(renderWithLang({ lang: "he", dir: "ltr" })).toContain('<html lang="he" dir="ltr">')
   })
 
   it.each(["/mark-64.png", "/favicon.ico", "/brand.svg", "/mark.png?v=2"])(
@@ -90,7 +117,7 @@ describe("root layout site identity", () => {
         <p>Custom site</p>
       </ArdoRootLayout>
     )
-    expect(view).toContain('<html lang="en" class="site-tokens">')
+    expect(view).toContain('<html lang="en" dir="ltr" class="site-tokens">')
   })
 
   it("preserves the generated icon URLs and their SVG type", () => {

@@ -24,6 +24,15 @@ const sites = [
     port: usePreview ? 4179 : 4178,
     testMatch: "custom-shell.spec.ts",
   },
+  {
+    // English and Arabic route trees in place of Basic's, on Basic's default root.
+    name: "rtl",
+    fixture: "rtl",
+    options: "replace-routes",
+    port: usePreview ? 4181 : 4180,
+    testMatch: "rtl.spec.ts",
+    readyPath: "/en/",
+  },
 ]
 
 export default defineConfig({
@@ -41,10 +50,10 @@ export default defineConfig({
   webServer: sites.map((site) => ({
     command:
       "fixture" in site
-        ? `node tests/e2e/examples/serve-fixture.ts ${site.fixture} ${usePreview ? "preview" : "dev"} ${site.port}`
+        ? `node tests/e2e/examples/serve-fixture.ts ${site.fixture} ${usePreview ? "preview" : "dev"} ${site.port}${"options" in site ? ` ${site.options}` : ""}`
         : `${usePreview ? "pnpm --config.verifyDepsBeforeRun=false exec ardo build && " : ""}pnpm --config.verifyDepsBeforeRun=false exec ardo ${usePreview ? "preview" : "dev"} --host 127.0.0.1 --port ${site.port} --strictPort`,
     cwd: "fixture" in site ? repositoryRoot : path.join(repositoryRoot, site.directory),
-    url: `http://127.0.0.1:${site.port}`,
+    url: `http://127.0.0.1:${site.port}${"readyPath" in site ? site.readyPath : ""}`,
     reuseExistingServer: !isCi,
     timeout: 180_000,
   })),

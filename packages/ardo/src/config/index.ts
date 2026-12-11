@@ -226,6 +226,9 @@ function validateLocaleEntries(i18n: I18nConfig, errors: string[]): boolean {
     }
     ids.add(locale.id)
     defaultFound ||= locale.id === i18n.defaultLocale
+    if (locale.dir != null && locale.dir !== "ltr" && locale.dir !== "rtl") {
+      errors.push(`i18n.locales["${locale.id}"].dir must be "ltr" or "rtl".`)
+    }
   }
   return defaultFound
 }

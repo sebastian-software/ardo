@@ -1950,6 +1950,14 @@ msgstr ""
 "A site with its own design can render the generated pages with its own route "
 "modules. Paths are relative to the project root:"
 
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"A site without i18n takes its direction from <0/>. A custom <1/> can pass <2/>"
+" to <3/>."
+msgstr ""
+"A site without i18n takes its direction from <0/>. A custom <1/> can pass <2/>"
+" to <3/>."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "A site's own React component with a callback or endpoint covers this today "
@@ -3091,6 +3099,18 @@ msgstr ""
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Ardo requires Node.js 22.22.0 or higher. Check your version:"
 msgstr "Ardo requires Node.js 22.22.0 or higher. Check your version:"
+
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"Ardo sets <0/> on <1/> next to <2/>. It reads the direction from <3/>, so "
+"Arabic, Hebrew, Persian, and Urdu render right to left without extra "
+"configuration. The header, sidebar, table of contents, mobile menu, and page "
+"navigation mirror with the text. Code blocks always read left to right."
+msgstr ""
+"Ardo sets <0/> on <1/> next to <2/>. It reads the direction from <3/>, so "
+"Arabic, Hebrew, Persian, and Urdu render right to left without extra "
+"configuration. The header, sidebar, table of contents, mobile menu, and page "
+"navigation mirror with the text. Code blocks always read left to right."
 
 #~ #@ obsolete-since: 2026-11-03
 #~ #: docs/app/content/guide/components.mdx
@@ -5149,6 +5169,14 @@ msgstr ""
 "page file's last Git commit, else its file time. With <3><4/></3>, no entry is"
 " later than that moment. With <5><6/></5>, the commit is that of the original "
 "file."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Each locale's <0/> sets the <1/> attribute on <2/>. Omit it to use the "
+"direction <3/> reports for the ID. See <4>right-to-left languages</4>."
+msgstr ""
+"Each locale's <0/> sets the <1/> attribute on <2/>. Omit it to use the "
+"direction <3/> reports for the ID. See <4>right-to-left languages</4>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -9199,6 +9227,10 @@ msgstr "Review the implementation and contribute changes on GitHub."
 msgid "Rewriting components you already have"
 msgstr "Rewriting components you already have"
 
+#: docs/app/content/guide/internationalization.mdx
+msgid "Right-to-Left Languages"
+msgstr "Right-to-Left Languages"
+
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
 msgid ""
 "Root <0/>, <1/>, <2/>, <3/>, <4/>, search assets, and redirect files are "
@@ -9568,6 +9600,14 @@ msgstr ""
 "Set <0/> in the page's frontmatter. The page still builds and stays reachable "
 "by link."
 
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"Set <0/> on a locale whose ID is not a language code, such as a URL segment of"
+" your own choosing:"
+msgstr ""
+"Set <0/> on a locale whose ID is not a language code, such as a URL segment of"
+" your own choosing:"
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Set <0/> to exclude a post from generated pages, JavaScript, feeds, search, "
@@ -9884,8 +9924,17 @@ msgid "Site description for the default meta tags."
 msgstr "Site description for the default meta tags."
 
 #: docs/app/content/guide/configuration.mdx
-msgid "Site language. Sets the <0/> attribute on the <1/> element."
-msgstr "Site language. Sets the <0/> attribute on the <1/> element."
+msgid ""
+"Site language. Sets the <0/> attribute on the <1/> element, and <2/> to the "
+"direction of that language."
+msgstr ""
+"Site language. Sets the <0/> attribute on the <1/> element, and <2/> to the "
+"direction of that language."
+
+#~ #@ obsolete-since: 2026-12-10
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Site language. Sets the <0/> attribute on the <1/> element."
+#~ msgstr "Site language. Sets the <0/> attribute on the <1/> element."
 
 #~ #@ obsolete-since: 2026-12-10
 #~ #: docs/app/content/guide/configuration.mdx

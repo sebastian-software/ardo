@@ -21,6 +21,7 @@ import {
   resolvePage,
 } from "../runtime/routing"
 import { spellPagePath } from "../runtime/trailing-slash"
+import { resolveTextDirection } from "../shared/text-direction"
 import { ArdoRootLayout } from "../ui/Layout"
 
 /** The full route table, which only the server entry carries; the client gets its logical paths. */
@@ -98,6 +99,7 @@ export async function renderPage(
         modulePreloads: assets.modulePreloads,
         stylesheets: assets.stylesheets,
         lang: locale ?? config.lang,
+        dir: resolveTextDirection(locale ?? config.lang, config.i18n),
         iconBasePath: config.deploymentBase,
         ...(navigation === undefined ? {} : { navigation }),
         ...icons,

@@ -107,8 +107,7 @@ export const heroTagline = style({
   color: vars.color.textLight,
   marginTop: "24px",
   maxWidth: "35rem",
-  marginLeft: "auto",
-  marginRight: "auto",
+  marginInline: "auto",
   lineHeight: 1.65,
   textWrap: "pretty",
 })

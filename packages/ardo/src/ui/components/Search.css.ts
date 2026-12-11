@@ -172,7 +172,7 @@ globalStyle(`${searchFooter} kbd`, {
   background: vars.color.bg,
   border: `1px solid ${vars.color.border}`,
   borderRadius: vars.radius.sm,
-  marginRight: "4px",
+  marginInlineEnd: "4px",
   color: vars.color.textLight,
   fontFamily: vars.font.mono,
 })
@@ -203,7 +203,7 @@ export const searchClear = style({
 export const searchKbd = style({
   display: "flex",
   gap: "3px",
-  marginLeft: vars.space.xs,
+  marginInlineStart: vars.space.xs,
 })
 
 globalStyle(`${searchKbd} kbd`, {

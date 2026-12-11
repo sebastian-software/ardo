@@ -565,7 +565,7 @@ full-content Atom and RSS feeds from repository-authored posts. See
 
 ### i18n
 
-- **Type:** `false | { defaultLocale: string; locales: Array<{ id: string; label?: string }>; redirectUnlocalized?: boolean }`
+- **Type:** `false | { defaultLocale: string; locales: Array<{ id: string; label?: string; dir?: "ltr" | "rtl" }>; redirectUnlocalized?: boolean }`
 - **Default:** `false`
 
 Ardo builds every locale as an explicit static route tree and renders a locale switcher when more
@@ -600,6 +600,8 @@ This produces URLs such as `/v3/en/guide/getting-started`. The root redirect poi
 version plus the default locale, and the version root redirects to the default locale root. The
 default locale is not hidden when i18n is active. The application shell is `app/root.tsx`; it is not a locale document. Set `redirectUnlocalized: true` to redirect existing unprefixed routes to the default locale in development and static builds.
 
+Each locale's `dir` sets the `dir` attribute on `<html>`. Omit it to use the direction `Intl.Locale` reports for the ID. See [right-to-left languages](/en/guide/internationalization#right-to-left-languages).
+
 ### outDir
 
 - **Type:** `string`
@@ -628,7 +630,8 @@ files. An explicit `build.emptyOutDir` in `vite.config.ts` sets the same policy;
 - **Type:** `string`
 - **Default:** `"en"`
 
-Site language. Sets the `lang` attribute on the `<html>` element.
+Site language. Sets the `lang` attribute on the `<html>` element, and `dir` to the direction of
+that language.
 
 ```ts
 defineArdoConfig({

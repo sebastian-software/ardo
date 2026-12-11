@@ -39,7 +39,9 @@ globalStyle(`${codeWrapper}:hover .${copyButton}, ${codeWrapper}:focus-within .$
   opacity: 1,
 })
 
+// Code reads left to right on every page, so the line styles below stay physical.
 globalStyle(`${codeWrapper} pre`, {
+  direction: "ltr",
   margin: 0,
   padding: vars.space.md,
   overflowX: "auto",
@@ -122,6 +124,7 @@ globalStyle(`${s} > [data-lang]`, {
 })
 
 globalStyle(`${s} pre`, {
+  direction: "ltr",
   margin: 0,
   padding: vars.space.md,
   overflowX: "auto",
@@ -170,7 +173,7 @@ globalStyle(`${s} .line[data-ln]::before`, {
 globalStyle(`${s} button[data-code]`, {
   position: "absolute",
   top: vars.space.sm,
-  right: vars.space.sm,
+  insetInlineEnd: vars.space.sm,
   display: "flex",
   alignItems: "center",
   gap: vars.space.xs,

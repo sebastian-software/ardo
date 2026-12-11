@@ -1,5 +1,6 @@
 import { createContext } from "react"
 
+import type { ArdoTextDirection } from "../shared/text-direction"
 import type { ArdoNavigationHead } from "./navigation"
 import type { ArdoMetaDescriptor } from "./page-context"
 
@@ -15,6 +16,8 @@ export type ArdoDocument = {
   entry?: string
   /** Current locale, or the configured site language. */
   lang?: string
+  /** Text direction of `lang`: the locale's configured `dir`, or the one its id implies. */
+  dir?: ArdoTextDirection
   /** Deployment root containing generated icon files. */
   iconBasePath?: string
   /** View transition styles and speculation rules from the `navigation` option. */

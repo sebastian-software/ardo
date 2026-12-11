@@ -33,6 +33,22 @@ Put matching routes under `app/routes/en/`, `app/routes/de/`, `app/routes/fr/`, 
 
 The V6 deployment uses `/v6/en/`, `/v6/de/`, `/v6/fr/`, and `/v6/es/`. Older documentation versions retain their original language and URLs.
 
+## Right-to-Left Languages
+
+Ardo sets `dir` on `<html>` next to `lang`. It reads the direction from `Intl.Locale`, so Arabic, Hebrew, Persian, and Urdu render right to left without extra configuration. The header, sidebar, table of contents, mobile menu, and page navigation mirror with the text. Code blocks always read left to right.
+
+Set `dir` on a locale whose ID is not a language code, such as a URL segment of your own choosing:
+
+```ts
+locales: [
+  { id: "en", label: "English" },
+  { id: "ar", label: "العربية" },
+  { id: "farsi", label: "فارسی", dir: "rtl" },
+]
+```
+
+A site without i18n takes its direction from `lang`. A custom `Layout` can pass `dir` to `ArdoRootLayout`.
+
 ## UI, Search, and Metadata
 
 Use `useArdoLocale()` from `ardo/runtime` for the active locale, including during server rendering. Pass localized labels to `<ArdoRoot labels={...}>` for navigation, search, callouts, copy controls, and page actions. Ardo formats last-updated dates with the route locale.
