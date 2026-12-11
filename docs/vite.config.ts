@@ -46,6 +46,18 @@ function npmFacts(name: string): Plugin {
 
 export default defineConfig({
   server: { fs: { allow: fontPackages } },
+  // The browser imports these only from compiled catalogs, which the dependency scan does not
+  // see. Prebundle them up front so a cold dev server does not re-optimize mid-session and
+  // answer the open page with "Outdated Optimize Dep".
+  optimizeDeps: {
+    include: [
+      "@palamedes/core",
+      "@palamedes/core/compiled",
+      "@palamedes/react/compiled",
+      "@palamedes/runtime",
+      "@palamedes/runtime/internal",
+    ],
+  },
   // The server hook is loaded after route discovery. Prebundle its Palamedes
   // imports up front so the first render keeps one React module graph.
   ssr: {
