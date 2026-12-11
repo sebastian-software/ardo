@@ -10,6 +10,7 @@ import { generateContextSidebars } from "./sidebar-index"
 import { configureVirtualModuleInvalidation } from "./virtual-module-invalidation"
 
 const SIDEBARS = "\0virtual:ardo/generated-sidebars"
+const GUIDE_SIDEBAR = `${SIDEBARS}?section=guide`
 const SEARCH = "\0virtual:ardo/search-index"
 
 type WatchHandler = (changedPath: string) => void
@@ -38,6 +39,7 @@ describe("configureVirtualModuleInvalidation", () => {
       expect(dev.reloads()).toBe(1)
     })
     expect(dev.invalidated()).not.toContain(SIDEBARS)
+    expect(dev.invalidated()).not.toContain(GUIDE_SIDEBAR)
     expect(dev.invalidated()).toContain(SEARCH)
   })
 
@@ -51,6 +53,7 @@ describe("configureVirtualModuleInvalidation", () => {
       expect(dev.reloads()).toBe(1)
     })
     expect(dev.invalidated().filter((id) => id === SIDEBARS)).toHaveLength(1)
+    expect(dev.invalidated().filter((id) => id === GUIDE_SIDEBAR)).toHaveLength(1)
   })
 
   it("invalidates the sidebars when a page is added or removed", () => {
@@ -61,6 +64,7 @@ describe("configureVirtualModuleInvalidation", () => {
 
     expect(dev.reloads()).toBe(2)
     expect(dev.invalidated().filter((id) => id === SIDEBARS)).toHaveLength(2)
+    expect(dev.invalidated().filter((id) => id === GUIDE_SIDEBAR)).toHaveLength(2)
   })
 
   it("ignores files outside the routes or that are not Markdown", async () => {
@@ -87,6 +91,8 @@ function createDevServer(): {
   const invalidated: string[] = []
   const send = vi.fn()
   const moduleGraph = {
+    // A page of the guide loaded its section's sidebar module.
+    idToModuleMap: new Map([[GUIDE_SIDEBAR, { id: GUIDE_SIDEBAR }]]),
     getModuleById(id: string) {
       return { id }
     },
