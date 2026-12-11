@@ -7,6 +7,7 @@ import { buildBlogPostingEntry, buildTechArticleEntry } from "./markdown-structu
 import { isPathInsideDirectory, routeFileStem } from "./path-utils"
 import { createSourceRouteIdentity } from "./route-identity"
 import { spellPagePath } from "../runtime/trailing-slash"
+import { isExternalUrl, isMarkdownFile } from "../shared/url"
 import type { PublicationPostArticle, PublicationPostBinding } from "./publication-routes"
 
 type MarkdownMetaState = {
@@ -92,7 +93,7 @@ export function transformMarkdownMeta(
     pageTitle,
     routePath: route.publicPath,
     siteMetadata: state.resolvedConfig?.metadata ?? {},
-    siteRootUrl: toAbsoluteUrl(deploymentBase, { deploymentBase, siteUrl }),
+    siteRootUrl: toMetaUrl(deploymentBase, { deploymentBase, siteUrl }),
     siteUrl,
     siteTitle,
     titleSeparator,
@@ -166,8 +167,8 @@ function resolveSocialMeta(input: MetaInput): ResolvedSocialMeta {
   const description = input.description ?? ""
   const ogTitle = input.ogTitle ?? fullTitle
   const ogDescription = input.ogDescription ?? description
-  const ogImage = toAbsoluteUrl(input.ogImage ?? input.siteMetadata.image, input)
-  const canonicalUrl = toAbsoluteUrl(input.canonical ?? input.routePath, input)
+  const ogImage = toMetaUrl(input.ogImage ?? input.siteMetadata.image, input)
+  const canonicalUrl = toMetaUrl(input.canonical ?? input.routePath, input)
 
   return {
     canonicalUrl,
@@ -179,7 +180,7 @@ function resolveSocialMeta(input: MetaInput): ResolvedSocialMeta {
     ogType: input.ogType ?? input.siteMetadata.ogType ?? "article",
     twitterCard: input.twitterCard ?? input.siteMetadata.twitterCard ?? defaultTwitterCard(ogImage),
     twitterDescription: input.twitterDescription ?? ogDescription,
-    twitterImage: toAbsoluteUrl(input.twitterImage ?? ogImage, input),
+    twitterImage: toMetaUrl(input.twitterImage ?? ogImage, input),
     twitterSite: input.siteMetadata.twitterSite,
     twitterTitle: input.twitterTitle ?? ogTitle,
   }
@@ -227,7 +228,7 @@ function buildStructuredDataEntries(input: MetaInput, meta: ResolvedSocialMeta):
       buildBlogPostingEntry({
         ...article,
         mainEntityOfPage: meta.canonicalUrl,
-        image: toAbsoluteUrl(article.image, input),
+        image: toMetaUrl(article.image, input),
         siteName: input.siteTitle,
         siteRootUrl: input.siteRootUrl,
       }),
@@ -266,10 +267,6 @@ function optionalCanonicalEntries(canonicalUrl?: string): string[] {
   ]
 }
 
-function isMarkdownFile(id: string): boolean {
-  return id.endsWith(".md") || id.endsWith(".mdx")
-}
-
 // A page's own `meta` export starts a line of the compiled module. Code samples
 // that show such an export end up inside string literals, so they do not match.
 const META_EXPORT = /^export\s+(?:const|let|function|async\s+function)\s+meta\b/mu
@@ -283,7 +280,7 @@ function hasMetaExport(code: string): boolean {
  * the site under the deployment base, like the public file Vite serves there. A value that
  * already starts with the base keeps it once.
  */
-function toAbsoluteUrl(
+function toMetaUrl(
   value: string | undefined,
   { deploymentBase, siteUrl }: { deploymentBase: string; siteUrl: string }
 ): string | undefined {
@@ -292,11 +289,7 @@ function toAbsoluteUrl(
     return
   }
 
-  if (
-    trimmedValue.startsWith("http://") ||
-    trimmedValue.startsWith("https://") ||
-    trimmedValue.startsWith("//")
-  ) {
+  if (isExternalUrl(trimmedValue)) {
     return trimmedValue
   }
 

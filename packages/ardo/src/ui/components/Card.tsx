@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
 import { ArdoLink } from "../../runtime/page"
+import { isExternalUrl } from "../../shared/url"
 
 import * as styles from "./Card.css"
 import { ArdoIcon } from "./Icon"
@@ -29,10 +30,6 @@ export type ArdoCardProps = {
   className?: string
 }
 
-function isExternalHref(href: string): boolean {
-  return href.startsWith("http://") || href.startsWith("https://") || href.startsWith("//")
-}
-
 function CardIcon({ icon }: { icon: ReactNode | string }) {
   return (
     <span className={styles.cardIcon} aria-hidden="true">
@@ -42,7 +39,7 @@ function CardIcon({ icon }: { icon: ReactNode | string }) {
 }
 
 function CardTitleLink({ href, title }: { href: string; title: string }) {
-  if (isExternalHref(href)) {
+  if (isExternalUrl(href)) {
     return (
       <a className={styles.cardTitleLink} href={href} target="_blank" rel="noopener noreferrer">
         {title}

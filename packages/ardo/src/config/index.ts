@@ -44,7 +44,8 @@ import { findRemovedOptions } from "./plugin-options"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
 import { resolveSourceRoot, validateSourceRootConfig } from "./source-root"
 import { validateChecksConfig } from "./validation"
-import { normalizeBasePath, resolveVersionedBase, resolveVersioningConfig } from "./versioning"
+import { normalizeBasePath } from "../shared/url"
+import { resolveVersionedBase, resolveVersioningConfig } from "./versioning"
 
 export type * from "../images/public-types"
 

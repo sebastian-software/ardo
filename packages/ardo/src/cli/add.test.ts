@@ -125,6 +125,19 @@ describe("ardo add", () => {
 
     expect(() => listRecipes(root)).toThrow('must be named after its frontmatter name "different"')
   })
+
+  it("reads recipe frontmatter like the build, with a byte order mark and CRLF line endings", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "ardo-recipes-"))
+    roots.push(root)
+    await writeFile(
+      path.join(root, "bom.md"),
+      "\uFEFF---\r\nname: bom\r\ndescription: Saved on Windows.\r\n---\r\n\r\n# Bom\r\n"
+    )
+
+    expect(listRecipes(root).map(({ name, description }) => [name, description])).toStrictEqual([
+      ["bom", "Saved on Windows."],
+    ])
+  })
 })
 
 function escape(value: string): string {

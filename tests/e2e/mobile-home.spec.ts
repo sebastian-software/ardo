@@ -22,8 +22,8 @@ for (const locale of ["de", "fr", "es"]) {
     await page.goto(`/${locale}/`)
     const spacing = await page.locator("#setup").evaluate((element) => {
       const previous = element.previousElementSibling!
-      const headings = previous.querySelectorAll("h3")
-      const card = headings[headings.length - 1].parentElement!
+      const headings = [...previous.querySelectorAll("h3")]
+      const card = headings.at(-1)!.parentElement!
       const label = element.querySelector("p")!
       return label.getBoundingClientRect().top - card.getBoundingClientRect().bottom
     })

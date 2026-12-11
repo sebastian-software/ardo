@@ -1,6 +1,6 @@
 import type { Plugin } from "vite"
 
-import type { ResolvedConfig } from "../config/types"
+import type { ResolvedConfig, SerializedClientConfig } from "../config/types"
 import type { CollectionsConfig } from "./collections"
 
 import { readCollections } from "./collections"
@@ -104,7 +104,7 @@ export async function loadVirtualModule(
   }
 
   if (id === RESOLVED_IDS[VIRTUAL_MODULE_ID]) {
-    const clientConfig = {
+    const clientConfig: SerializedClientConfig = {
       title: state.resolvedConfig.title,
       description: state.resolvedConfig.description,
       siteUrl: state.resolvedConfig.siteUrl,

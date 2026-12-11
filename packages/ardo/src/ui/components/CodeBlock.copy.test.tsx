@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ArdoSiteConfigProvider } from "../../runtime/hooks"
+import { outdent } from "../../shared/outdent"
 import { resolveArdoLabels } from "../labels"
 import { ArdoCodeBlock } from "./CodeBlock"
 
@@ -99,5 +100,15 @@ describe("code block copying", () => {
     render(<ArdoCodeBlock>{"\n    first\n      second\n"}</ArdoCodeBlock>)
     await user.click(screen.getByRole("button", { name: "Copy code" }))
     expect(writeText).toHaveBeenCalledWith("first\n  second")
+  })
+
+  it("outdents like the build prepass, without a blank first line", async () => {
+    const user = userEvent.setup()
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue()
+    const children = "   \n    const x = 1  \n  "
+    render(<ArdoCodeBlock>{children}</ArdoCodeBlock>)
+    await user.click(screen.getByRole("button", { name: "Copy code" }))
+    expect(writeText).toHaveBeenCalledWith(outdent(children))
+    expect(writeText).toHaveBeenCalledWith("const x = 1  ")
   })
 })

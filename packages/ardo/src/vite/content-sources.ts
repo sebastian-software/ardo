@@ -1,6 +1,7 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 
+import { isMarkdownFile } from "../shared/url"
 import { createMaterializedMarkdown } from "./content-source-markdown"
 
 const GENERATED_SENTINEL_FILE = ".ardo-generated"
@@ -291,8 +292,4 @@ async function readOptionalFile(filePath: string): Promise<string | undefined> {
 function isMissingFileError(error: unknown): boolean {
   const code = typeof error === "object" && error !== null && "code" in error ? error.code : null
   return code === "ENOENT" || code === "ENOTDIR"
-}
-
-function isMarkdownFile(filePath: string): boolean {
-  return filePath.endsWith(".md") || filePath.endsWith(".mdx")
 }

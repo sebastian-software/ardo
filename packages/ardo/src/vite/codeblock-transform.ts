@@ -4,7 +4,8 @@ import type { MarkdownConfig } from "../config/types"
 
 import { getArdoCodeHooks } from "../markdown/code-hooks"
 import { getCodeCompiler } from "../markdown/code-compiler"
-import { outdent, scanArdoCodeBlocks, type ScannedCodeBlock } from "./codeblock-scan"
+import { outdent } from "../shared/outdent"
+import { scanArdoCodeBlocks, type ScannedCodeBlock } from "./codeblock-scan"
 
 export async function transformArdoCodeBlocks(
   source: string,

@@ -3,6 +3,7 @@
 import type { ResolvedConfig } from "../config/types"
 
 import { getDefaultLocaleId } from "../config/i18n"
+import { absoluteSiteUrl } from "../config/site-url"
 import { getCurrentVersion, isVersionedRoute } from "../config/versioning"
 
 export type RouteIdentity = {
@@ -87,6 +88,20 @@ export function buildPublicPath(input: {
 
   const path = `/${segments.join("/")}`
   return routeSegments.length === 0 ? `${path}/` : path
+}
+
+/**
+ * The absolute URL of a route path or file under the deployment base, such as the sitemap's
+ * address in robots.txt. Without `siteUrl`, the public path itself.
+ */
+export function toAbsoluteUrl(
+  routePath: string,
+  config: { deploymentBase: string; siteUrl: string }
+): string {
+  return absoluteSiteUrl(
+    buildPublicPath({ basePath: config.deploymentBase, routePath }),
+    config.siteUrl
+  )
 }
 
 export function normalizeRoutePath(routePath: string): string {

@@ -4,6 +4,7 @@ import path from "node:path"
 import type { ContentSourceMapping } from "./content-sources"
 
 import { readNativeMarkdownFrontmatter } from "../markdown/native-metadata"
+import { isMarkdownFile } from "../shared/url"
 
 export type CollectionEntry<TData = Record<string, unknown>> = {
   data: TData
@@ -88,10 +89,6 @@ async function readMarkdownFiles(directory: string): Promise<string[]> {
     })
   )
   return nested.flat().sort()
-}
-
-function isMarkdownFile(filePath: string): boolean {
-  return filePath.endsWith(".md") || filePath.endsWith(".mdx")
 }
 
 function formatUnknownError(error: unknown): string {

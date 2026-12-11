@@ -194,7 +194,8 @@ verification; do not commit tarball paths or invented registry integrity data.
 
 ### Lint warning budgets
 
-`pnpm lint` runs oxlint with type-aware rules over the package sources and enforces the per-rule
+`pnpm lint` runs oxlint with type-aware rules over the package sources, `scripts/`, and `tests/`
+(except the fixture projects in `tests/fixtures/`) and enforces the per-rule
 ceilings in `scripts/lint-warning-budget.json`. Every lint error fails the check.
 A warning category without a budget also fails, and one category cannot borrow
 unused budget from another. CI uses this same command.
@@ -220,7 +221,7 @@ The docs site build is guarded by performance budgets (`pnpm docs:budgets`, runs
 - **Locale eager JS gzip size** — all JavaScript referenced from one locale's prerendered HTML, so it grows with the amount of documentation; a roomy cap that only catches runaway growth
 - **Total client JS gzip size** — everything emitted including lazy chunks, with a deliberately roomy cap
 - **Search index gzip size** — the serialized `virtual:ardo/search-index` payload
-- **Docs build duration** — a generous cap that only catches pathological slowdowns
+- **Docs build duration** — about 4× the local baseline, so a several-fold slowdown fails
 
 Budget values and measured baselines live at the top of [`scripts/check-budgets.mjs`](./scripts/check-budgets.mjs). If your change intentionally exceeds a budget, update the budget and baseline there and explain the increase in the commit message. To re-check sizes without rebuilding, run `node scripts/check-budgets.mjs --no-build`.
 

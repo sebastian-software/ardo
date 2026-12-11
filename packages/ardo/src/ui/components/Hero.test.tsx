@@ -28,3 +28,13 @@ describe("ArdoHero images", () => {
     expect(html).not.toContain("<img ")
   })
 })
+
+describe("ArdoHero actions", () => {
+  it("opens protocol-relative links in a new tab like Card and SmartLink", () => {
+    const html = renderToStaticMarkup(
+      <ArdoHero actions={[{ text: "CDN", link: "//cdn.example.com/" }]} />
+    )
+    expect(html).toContain('href="//cdn.example.com/"')
+    expect(html).toContain('target="_blank"')
+  })
+})

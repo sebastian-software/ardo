@@ -4,6 +4,7 @@ import path from "node:path"
 
 import type { ContentSourceMapping } from "./content-sources"
 
+import { isMarkdownFile } from "../shared/url"
 import { materializeContentSourceFiles, materializeContentSources } from "./content-sources"
 import { runArdoLifecyclePhase } from "./lifecycle"
 import { resolveRoutesDir } from "./path-utils"
@@ -124,10 +125,6 @@ function isInsideSource(
 function isPathInside(filePath: string, directoryPath: string): boolean {
   const relativePath = path.relative(directoryPath, filePath)
   return relativePath === "" || (!relativePath.startsWith("..") && !path.isAbsolute(relativePath))
-}
-
-function isMarkdownFile(filePath: string): boolean {
-  return filePath.endsWith(".md") || filePath.endsWith(".mdx")
 }
 
 function formatUnknownError(error: unknown): string {

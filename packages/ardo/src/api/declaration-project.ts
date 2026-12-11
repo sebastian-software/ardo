@@ -157,8 +157,10 @@ export class DeclarationReader {
     for (const [name, binding] of module.exports) {
       const symbol = await this.resolveBinding(module, binding, new Set())
       const declaration = symbol?.declaration
-      if (declaration == null) this.report(module, `Could not resolve public export ${name}.`)
-      else result.set(name, declaration)
+      if (declaration != null) result.set(name, declaration)
+      else if (symbol?.namespace != null)
+        this.report(module, `Namespace re-exports aren't documented yet: ${name}.`)
+      else this.report(module, `Could not resolve public export ${name}.`)
     }
     return result
   }
