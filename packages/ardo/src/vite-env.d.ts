@@ -11,10 +11,17 @@ declare module "virtual:ardo/config" {
 }
 
 declare module "virtual:ardo/generated-sidebars" {
-  const sidebars: Record<string, Array<import("./config/types").SidebarItem>>
-  export default sidebars
-  /** Index-page route per section folder that has one, keyed like the sidebars. */
-  export const sectionIndexes: Record<string, string>
+  type SidebarItem = import("./config/types").SidebarItem
+
+  /**
+   * Landing link of every generated section, keyed `section` or `locale:section`: its index page,
+   * or else its first link. The section tabs need only these.
+   */
+  export const sections: Record<string, string>
+  /** Every section's tree on the server; empty in the browser, which loads them per section. */
+  export const sidebars: Record<string, SidebarItem[]>
+  /** Browser: one lazily loaded module per section tree; empty on the server. */
+  export const loaders: Record<string, () => Promise<{ default: SidebarItem[] }>>
 }
 
 declare module "virtual:ardo/search-index" {

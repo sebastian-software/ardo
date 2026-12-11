@@ -1,16 +1,12 @@
 import type { ReactElement } from "react"
 
-import generatedSidebarsModule, { sectionIndexes } from "virtual:ardo/generated-sidebars"
-
-import type { ArdoConfig, SidebarItem } from "../config/types"
+import type { ArdoConfig } from "../config/types"
 
 import { ArdoGeneratedSidebar } from "./GeneratedSidebar"
+import { generatedSections } from "./generated-sidebar-data"
 import { compareSectionIds, resolveSectionLabel } from "./section-kinds"
 import { ArdoSidebarSection, type ArdoSidebarSectionProps } from "./Sidebar"
 import { getLocaleFromPath } from "./version-path"
-
-const generatedSidebars = generatedSidebarsModule as Record<string, SidebarItem[]>
-const generatedSectionIndexes: Partial<Record<string, string>> = sectionIndexes
 
 /**
  * One `ArdoSidebarSection` per top-level route folder, so `<ArdoSidebar />`
@@ -28,13 +24,10 @@ export function createGeneratedSidebarSections(
       : config.i18n.locales.map((locale) => locale.id)
   const localeId = getLocaleFromPath(pathname, localeIds)
   const prefix = localeId == null ? "" : `${localeId}:`
-  const sections = Object.keys(generatedSidebars)
-    .filter((key) => (prefix === "" ? !key.includes(":") : key.startsWith(prefix)))
-    .map((key) => ({
-      id: key.slice(prefix.length),
-      to: generatedSectionIndexes[key] ?? firstLink(generatedSidebars[key]),
-    }))
-    .filter((section): section is { id: string; to: string } => section.to != null)
+  // Only the landing links are eager; each section's tree loads with its pages.
+  const sections = Object.entries(generatedSections)
+    .filter(([key]) => (prefix === "" ? !key.includes(":") : key.startsWith(prefix)))
+    .map(([key, to]) => ({ id: key.slice(prefix.length), to }))
 
   const compare = compareSectionIds(config.sidebar?.sectionOrder)
   sections.sort((left, right) => compare(left.id, right.id))
@@ -50,15 +43,6 @@ export function createGeneratedSidebarSections(
       <ArdoGeneratedSidebar section={id} />
     </ArdoSidebarSection>
   ))
-}
-
-function firstLink(items: SidebarItem[] | undefined): string | undefined {
-  for (const item of items ?? []) {
-    if (item.link != null && item.link !== "") return item.link
-    const nested = firstLink(item.items)
-    if (nested != null) return nested
-  }
-  return undefined
 }
 
 function sectionMatcher(root: string): (pathname: string) => boolean {

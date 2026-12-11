@@ -5,7 +5,7 @@ import path from "node:path"
 import type { ContentSourceMapping } from "./content-sources"
 
 import { isMarkdownFile } from "../shared/url"
-import { materializeContentSources } from "./content-sources"
+import { materializeContentSourceFiles, materializeContentSources } from "./content-sources"
 import { runArdoLifecyclePhase } from "./lifecycle"
 import { resolveRoutesDir } from "./path-utils"
 
@@ -16,7 +16,12 @@ export function createContentSourcePlugin(
   let root = options.root
   let routesDir = resolveRoutesDir(root, options.routesDirOption)
   let didMaterializeDuringConfig = false
+  /** Environments whose first build already uses the materialization from `config`. */
+  const startedEnvironments = new Set<string>()
   let queuedMaterialization: Promise<void> = Promise.resolve()
+  /** Source files changed since the queued run started; one run handles them all. */
+  const pendingFiles = new Set<string>()
+  let pendingFullSync = false
 
   async function materializeAndWriteRoutes(): Promise<void> {
     await runArdoLifecyclePhase("content-sources:materialize", async () =>
@@ -24,14 +29,24 @@ export function createContentSourcePlugin(
     )
   }
 
-  function queueMaterializeAndWriteRoutes(onError: (error: unknown) => void): void {
+  async function materializePending(): Promise<void> {
+    const filePaths = [...pendingFiles]
+    const fullSync = pendingFullSync
+    pendingFiles.clear()
+    pendingFullSync = false
+    if (fullSync) {
+      await materializeAndWriteRoutes()
+    } else if (filePaths.length > 0) {
+      await materializeContentSourceFiles({ filePaths, root, routesDir, sources })
+    }
+  }
+
+  function queueMaterialization(onError: (error: unknown) => void): void {
     queuedMaterialization = queuedMaterialization
       .catch(() => {
         // Keep later watcher events from being pinned behind an earlier failure.
       })
-      .then(async () => {
-        await materializeAndWriteRoutes()
-      })
+      .then(materializePending)
     void queuedMaterialization.catch(onError)
   }
 
@@ -43,14 +58,18 @@ export function createContentSourcePlugin(
       routesDir = resolveRoutesDir(root, options.routesDirOption)
       await materializeAndWriteRoutes()
       didMaterializeDuringConfig = true
+      startedEnvironments.clear()
     },
     configResolved(config) {
       root = config.root
       routesDir = resolveRoutesDir(root, options.routesDirOption)
     },
     async buildStart() {
-      if (didMaterializeDuringConfig) {
-        didMaterializeDuringConfig = false
+      // `config` runs once, and each environment (client, then SSR) starts its own build from it.
+      // Only a later start, such as a watch rebuild, materializes again.
+      const environment = this.environment.name
+      if (didMaterializeDuringConfig && !startedEnvironments.has(environment)) {
+        startedEnvironments.add(environment)
         return
       }
       await materializeAndWriteRoutes()
@@ -60,19 +79,29 @@ export function createContentSourcePlugin(
         server.watcher.add(path.resolve(root, source.from))
       }
 
+      const reportError = (error: unknown) => {
+        server.config.logger.error(
+          `[ardo] Failed to materialize content sources: ${formatUnknownError(error)}`
+        )
+      }
+      // Rewrite only the route of the changed file, and only when it differs, so one source edit
+      // is one route change, one invalidation and one reload.
       const handleChange = (changedPath: string) => {
-        if (shouldHandleSourceChange(changedPath, root, sources)) {
-          queueMaterializeAndWriteRoutes((error) => {
-            server.config.logger.error(
-              `[ardo] Failed to materialize content sources: ${formatUnknownError(error)}`
-            )
-          })
-        }
+        if (!shouldHandleSourceChange(changedPath, root, sources)) return
+        pendingFiles.add(changedPath)
+        queueMaterialization(reportError)
+      }
+      // A removed folder may not report each file inside it; compare the whole target instead.
+      const handleDirectoryRemoval = (changedPath: string) => {
+        if (!isInsideSource(changedPath, root, sources)) return
+        pendingFullSync = true
+        queueMaterialization(reportError)
       }
 
       server.watcher.on("add", handleChange)
       server.watcher.on("change", handleChange)
       server.watcher.on("unlink", handleChange)
+      server.watcher.on("unlinkDir", handleDirectoryRemoval)
     },
   }
 }
@@ -82,10 +111,14 @@ function shouldHandleSourceChange(
   root: string,
   sources: ContentSourceMapping[]
 ): boolean {
-  if (!isMarkdownFile(changedPath)) {
-    return false
-  }
+  return isMarkdownFile(changedPath) && isInsideSource(changedPath, root, sources)
+}
 
+function isInsideSource(
+  changedPath: string,
+  root: string,
+  sources: ContentSourceMapping[]
+): boolean {
   return sources.some((source) => isPathInside(changedPath, path.resolve(root, source.from)))
 }
 

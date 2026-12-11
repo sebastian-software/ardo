@@ -1,11 +1,15 @@
+import { use } from "react"
+
 import { useArdoPath } from "../runtime/page-context"
-import generatedSidebarsModule from "virtual:ardo/generated-sidebars"
 
 import type { SidebarItem as SidebarItemType } from "../config/types"
 
+import {
+  ArdoGeneratedSidebarRecorderContext,
+  type GeneratedSidebarRecorder,
+  readGeneratedSidebar,
+} from "./generated-sidebar-data"
 import { SidebarItems } from "./Sidebar"
-
-const generatedSidebars = generatedSidebarsModule as Record<string, SidebarItemType[]>
 
 export type ArdoGeneratedSidebarProps = {
   /** Top-level generated navigation section, such as "guide" or "api-reference". */
@@ -13,21 +17,23 @@ export type ArdoGeneratedSidebarProps = {
 }
 
 export type ArdoGeneratedSidebarComponent = {
-  ardoGeneratedSidebarItems?: (section: string, pathname?: string) => SidebarItemType[]
+  ardoGeneratedSidebarItems?: (
+    section: string,
+    pathname?: string,
+    record?: GeneratedSidebarRecorder
+  ) => SidebarItemType[]
 } & typeof ArdoGeneratedSidebar
 
 /** The navigation Ardo generates from the route files of one top-level folder, such as `guide`. */
 export function ArdoGeneratedSidebar({ section }: ArdoGeneratedSidebarProps) {
   const pathname = useArdoPath()
-  const items = generatedSidebarItems(section, pathname)
+  const items = readGeneratedSidebar(section, pathname, use(ArdoGeneratedSidebarRecorderContext))
   if (items.length === 0) return null
   return <SidebarItems items={items} depth={0} />
 }
 
-function generatedSidebarItems(section: string, pathname = ""): SidebarItemType[] {
-  const locale = pathname.split("/")[1]
-  return generatedSidebars[`${locale}:${section}`] ?? generatedSidebars[section] ?? []
-}
-
-;(ArdoGeneratedSidebar as ArdoGeneratedSidebarComponent).ardoGeneratedSidebarItems =
-  generatedSidebarItems
+;(ArdoGeneratedSidebar as ArdoGeneratedSidebarComponent).ardoGeneratedSidebarItems = (
+  section: string,
+  pathname = "",
+  record?: GeneratedSidebarRecorder
+) => readGeneratedSidebar(section, pathname, record)

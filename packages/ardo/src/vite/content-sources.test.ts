@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { materializeContentSources } from "./content-sources"
+import { materializeContentSourceFiles, materializeContentSources } from "./content-sources"
 import { scanRouteManifest } from "./route-manifest"
 
 let rootDir: string
@@ -179,6 +179,103 @@ empty: null
         sources: [{ from: "adr", to: "decisions" }],
       })
     ).rejects.toThrow("Refusing to delete")
+  })
+})
+
+describe("content source updates", () => {
+  const sources = [{ from: "adr", to: "decisions" }]
+
+  beforeEach(async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {
+      // Suppress expected generation output in these tests.
+    })
+    await writeSource("adr/0001-one.md", "# One\n")
+    await writeSource("adr/0002-two.md", "# Two\n")
+    await writeSource("adr/nested/0003-three.md", "# Three\n")
+    await materializeContentSources({ root: rootDir, routesDir, sources })
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it("writes nothing and keeps the target when no source changed", async () => {
+    const writes = vi.spyOn(fs, "writeFile")
+    const removals = vi.spyOn(fs, "rm")
+
+    await expect(materializeContentSources({ root: rootDir, routesDir, sources })).resolves.toBe(3)
+
+    expect(writes).not.toHaveBeenCalled()
+    expect(removals).not.toHaveBeenCalled()
+  })
+
+  it("rewrites only the route of an edited file", async () => {
+    await writeSource("adr/0002-two.md", "# Two\n\nEdited body.\n")
+    const writes = vi.spyOn(fs, "writeFile")
+
+    await expect(
+      materializeContentSourceFiles({
+        filePaths: [path.join(rootDir, "adr", "0002-two.md")],
+        root: rootDir,
+        routesDir,
+        sources,
+      })
+    ).resolves.toBe(1)
+
+    expect(writes.mock.calls.map(([filePath]) => filePath)).toStrictEqual([
+      path.join(routesDir, "decisions", "0002-two.md"),
+    ])
+    await expect(
+      fs.readFile(path.join(routesDir, "decisions", "0002-two.md"), "utf8")
+    ).resolves.toContain("Edited body.")
+  })
+
+  it("skips the write when an edit leaves the route unchanged", async () => {
+    const writes = vi.spyOn(fs, "writeFile")
+
+    await expect(
+      materializeContentSourceFiles({
+        filePaths: [path.join(rootDir, "adr", "0001-one.md"), path.join(rootDir, "elsewhere.md")],
+        root: rootDir,
+        routesDir,
+        sources,
+      })
+    ).resolves.toBe(0)
+
+    expect(writes).not.toHaveBeenCalled()
+  })
+
+  it("adds and removes single routes, and the folders they leave empty", async () => {
+    await writeSource("adr/0004-four.md", "# Four\n")
+    await fs.rm(path.join(rootDir, "adr", "nested"), { recursive: true })
+
+    await materializeContentSourceFiles({
+      filePaths: [
+        path.join(rootDir, "adr", "0004-four.md"),
+        path.join(rootDir, "adr", "nested", "0003-three.md"),
+      ],
+      root: rootDir,
+      routesDir,
+      sources,
+    })
+
+    await expect(fs.readdir(path.join(routesDir, "decisions"))).resolves.toStrictEqual(
+      expect.arrayContaining([".ardo-generated", "0001-one.md", "0002-two.md", "0004-four.md"])
+    )
+    await expect(fs.access(path.join(routesDir, "decisions", "nested"))).rejects.toThrow("ENOENT")
+  })
+
+  it("removes routes of deleted sources on a full run", async () => {
+    await fs.rm(path.join(rootDir, "adr", "nested"), { recursive: true })
+    await fs.writeFile(path.join(routesDir, "decisions", "stale.md"), "# Stale\n")
+
+    await expect(materializeContentSources({ root: rootDir, routesDir, sources })).resolves.toBe(2)
+
+    await expect(fs.readdir(path.join(routesDir, "decisions"))).resolves.toStrictEqual([
+      ".ardo-generated",
+      "0001-one.md",
+      "0002-two.md",
+    ])
   })
 })
 

@@ -50,9 +50,11 @@ const budgets = {
     // and that page's own content chunk. New pages don't move it; a library that lands in
     // a shared chunk, or one page that grows very large, does. Keep this one tight.
     // 2026-11: lowered from 225 KB by the ≈36 KB the entry lost with the route table.
+    // 2026-12: lowered from 189,000 B by the ≈17 KB the shared UI chunk lost when the generated
+    // sidebars split per locale and section (#631); a page preloads only its own section's tree.
     label: "largest page eager JS gzip",
-    budget: 189_000,
-    baseline: "≈168 KB largest page, ≈149 KB median (2026-11, de/guide/layout-and-navigation)",
+    budget: 172_000,
+    baseline: "≈161 KB largest page, ≈141 KB median (2026-12, v6/de/guide/configuration)",
   },
   eagerJsGzip: {
     // Largest union of HTML-referenced JS for one locale. Catalogs are

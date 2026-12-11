@@ -64,6 +64,38 @@ test("a built page hydrates from its own preloaded chunk without the loader tabl
   expect(requests).not.toContain(loaderChunk)
 })
 
+test("a built page loads only its section's sidebar and hydrates it unchanged", async ({
+  page,
+}) => {
+  const requests: string[] = []
+  const consoleErrors: string[] = []
+  page.on("request", (request) => requests.push(new URL(request.url()).pathname))
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text())
+  })
+  await page.emulateMedia({ colorScheme: "light" })
+  await page.goto(gettingStartedPath)
+
+  const data = await page.locator("#ardo-app").getAttribute("data-ardo-page")
+  expect((JSON.parse(data ?? "{}") as { sidebars?: string[] }).sidebars).toEqual(["en:guide"])
+  const preload = page.locator('link[rel="modulepreload"][href*="generated-sidebars"]')
+  await expect(preload).toHaveCount(1)
+  const sidebarChunk = (await preload.getAttribute("href")) ?? ""
+  const navigation = page.getByRole("navigation", { name: "Main navigation" }).first()
+  const serverRendered = await navigation.innerHTML()
+  expect(serverRendered).toContain("Getting Started")
+
+  // The theme toggle responds only once the page has hydrated.
+  await page.getByRole("button", { name: "Switch to light theme", exact: true }).click()
+  await page.getByRole("button", { name: "Switch to dark theme", exact: true }).click()
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  expect(await navigation.innerHTML()).toBe(serverRendered)
+  expect(requests.filter((pathname) => pathname.includes("generated-sidebars"))).toEqual([
+    sidebarChunk,
+  ])
+  expect(consoleErrors.filter((message) => !message.includes("favicon"))).toEqual([])
+})
+
 test("built docs persist the selected theme and navigate search by keyboard", async ({ page }) => {
   const consoleErrors: string[] = []
   page.on("console", (message) => {

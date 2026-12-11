@@ -4,15 +4,18 @@ import fs from "node:fs/promises"
 import path from "node:path"
 
 import type { MarkdownConfig, SidebarConfig, SidebarItem } from "../config/types"
-import type { PageFrontmatterMetadata } from "./page-metadata"
 import { createManifestRouteIdentity, type RouteManifestOptions } from "./route-manifest"
 
-import { readNativeMarkdownFrontmatter } from "../markdown/native-metadata"
 import { formatTitleFromName } from "../shared/title-case"
-import { parsePageFrontmatterMetadata, toFrontmatterRecord } from "./page-metadata"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
 import type { RouteIdentity } from "./route-identity"
 import { isIgnoredRouteFile, isIndexRoute } from "./routes-core"
+import {
+  isFileNotFoundError,
+  readSidebarIndexFrontmatter,
+  readSidebarPageFrontmatter,
+  type SidebarFrontmatter,
+} from "./sidebar-frontmatter"
 import { sortNodesBySectionOrder } from "./sidebar-order"
 
 type SidebarNode = {
@@ -31,8 +34,6 @@ type SidebarScanContext = {
   options: RouteManifestOptions
   rootDir: string
 }
-
-type SidebarFrontmatter = Pick<PageFrontmatterMetadata, "collapsed" | "order" | "sidebar" | "title">
 
 export async function generateSidebar(
   routesDir: string,
@@ -194,7 +195,7 @@ async function createMarkdownNode(
   }
 
   const extension = entry.name.endsWith(".mdx") ? ".mdx" : ".md"
-  const frontmatter = await readPageFrontmatter(fullPath, context.options.markdown)
+  const frontmatter = await readSidebarPageFrontmatter(fullPath, context.options.markdown)
   if (frontmatter == null || frontmatter.sidebar === false) {
     return null
   }
@@ -211,21 +212,6 @@ async function createMarkdownNode(
     order: frontmatter.order,
     sectionId: stripTrailingExtension(entry.name, extension),
   }
-}
-
-/** An unreadable page, such as a dangling link or one removed mid-scan, only loses its own entry. */
-async function readPageFrontmatter(
-  filePath: string,
-  markdown: MarkdownConfig | undefined
-): Promise<null | SidebarFrontmatter> {
-  let fileContent: string
-  try {
-    fileContent = await fs.readFile(filePath, "utf8")
-  } catch (error) {
-    warnFrontmatterReadFailure(filePath, error)
-    return null
-  }
-  return readFrontmatterSafely(filePath, fileContent, markdown)
 }
 
 export function createSidebarRouteIdentity(
@@ -250,71 +236,16 @@ export function toSidebarRouteFields(
 
 export async function readDirectoryIndexMetadata(
   fullPath: string,
-  markdown: MarkdownConfig = {}
+  markdown?: MarkdownConfig
 ): Promise<null | SidebarFrontmatter> {
   for (const indexFileName of ["index.mdx", "index.md", "home.mdx", "home.md"]) {
-    const metadata = await readFrontmatterFile(path.join(fullPath, indexFileName), markdown)
+    const metadata = await readSidebarIndexFrontmatter(path.join(fullPath, indexFileName), markdown)
     if (metadata != null) {
       return metadata
     }
   }
 
   return null
-}
-
-async function readFrontmatterFile(
-  filePath: string,
-  markdown: MarkdownConfig
-): Promise<null | SidebarFrontmatter> {
-  try {
-    const fileContent = await fs.readFile(filePath, "utf8")
-    // An existing index still identifies the directory route when its metadata
-    // is malformed; only the metadata falls back, and child pages remain visible.
-    return readFrontmatterSafely(filePath, fileContent, markdown) ?? {}
-  } catch (error) {
-    if (!isFileNotFoundError(error)) {
-      warnFrontmatterReadFailure(filePath, error)
-    }
-    return null
-  }
-}
-
-function readFrontmatterSafely(
-  filePath: string,
-  fileContent: string,
-  markdown: MarkdownConfig = {}
-): null | SidebarFrontmatter {
-  try {
-    return parsePageFrontmatterMetadata(
-      toFrontmatterRecord(
-        readNativeMarkdownFrontmatter(
-          fileContent,
-          filePath.endsWith(".mdx") ? "mdx" : "md",
-          markdown
-        )
-      )
-    )
-  } catch (error) {
-    warnFrontmatterReadFailure(filePath, error)
-    return null
-  }
-}
-
-function warnFrontmatterReadFailure(filePath: string, error: unknown): void {
-  console.warn(`[ardo] Skipping sidebar metadata for ${filePath}: ${formatErrorMessage(error)}`)
-}
-
-function formatErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
-function isFileNotFoundError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "ENOENT"
-  )
 }
 
 function sortNodes(nodes: SidebarNode[]): void {
