@@ -18,8 +18,10 @@ import {
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 
-import type { ArdoRenderAssets, ArdoRenderOptions, ArdoRenderResult } from "../entries/server"
+import type { ArdoRenderOptions, ArdoRenderResult } from "../entries/server"
 import type { DocumentationVersioningConfig, LinkCheckConfig } from "../config/types"
+
+import { readGeneratedSidebarSectionKey } from "./generated-sidebar-modules"
 
 type ManifestChunk = {
   css?: string[]
@@ -38,13 +40,14 @@ const MANIFEST_FILE = ".vite/manifest.json"
 const RENDER_CONCURRENCY = 8
 
 /**
- * Map a route to the client entry, stylesheets, and chunks its page needs. When the build emits
- * the page as its own dynamic-entry chunk, the result also names it as `page`.
+ * Map a route to the client entry, stylesheets, and chunks its page needs, including the chunks of
+ * the generated sidebars it rendered. When the build emits the page as its own dynamic-entry
+ * chunk, the result also names it as `page`.
  */
 export function createAssetResolver(
   manifest: Record<string, ManifestChunk>,
   base: string
-): (routeId: string | undefined) => ArdoRenderAssets {
+): ArdoRenderOptions["assets"] {
   const entryKey = Object.keys(manifest).find((key) => manifest[key]?.isEntry === true)
   const entryChunk = entryKey == null ? undefined : manifest[entryKey]
   if (entryKey == null || entryChunk == null) {
@@ -52,9 +55,19 @@ export function createAssetResolver(
   }
   const shared = collectChunks(manifest, [entryKey])
   const url = (file: string) => `${base}${file}`
+  // Each section's generated sidebar is a dynamic entry of its own.
+  const sidebarChunks = new Map<string, string>()
+  for (const key of Object.keys(manifest)) {
+    const section = readGeneratedSidebarSectionKey(key)
+    if (section != null) sidebarChunks.set(section, key)
+  }
 
-  return (routeId) => {
-    const page = collectChunks(manifest, routeId == null ? [] : [routeId], shared.visited)
+  return (routeId, sidebars = []) => {
+    const keys = [
+      ...(routeId == null ? [] : [routeId]),
+      ...sidebars.flatMap((section) => sidebarChunks.get(section) ?? []),
+    ]
+    const page = collectChunks(manifest, keys, shared.visited)
     // Only a dynamic entry's chunk is the page's own, with its original export
     // names. Any other route is loaded through the client's loader table.
     const pageChunk = routeId == null ? undefined : manifest[routeId]

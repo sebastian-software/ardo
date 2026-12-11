@@ -48,10 +48,16 @@ function invalidateVirtualModules(server: ViteDevServer, config: ResolvedConfig 
         )),
   ]
 
+  // Each section's generated sidebar is its own module.
+  const sidebarSections = `${RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]}?`
   for (const environment of Object.values(server.environments)) {
-    for (const id of virtualIds) {
-      const module = environment.moduleGraph.getModuleById(id)
-      if (module != null) environment.moduleGraph.invalidateModule(module)
+    const { moduleGraph } = environment
+    const sectionIds = [...moduleGraph.idToModuleMap.keys()].filter((id) =>
+      id.startsWith(sidebarSections)
+    )
+    for (const id of [...virtualIds, ...sectionIds]) {
+      const module = moduleGraph.getModuleById(id)
+      if (module != null) moduleGraph.invalidateModule(module)
     }
   }
 }
