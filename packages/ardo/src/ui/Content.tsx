@@ -11,6 +11,7 @@ import { ChromeIcon } from "./chrome-icons"
 import { ardoContent } from "./content.css"
 import * as docStyles from "./DocPage.css"
 import * as footerStyles from "./Footer.css"
+import { resolveEditLink, resolveLastUpdated, type PageMetaInput } from "./page-meta"
 import { ArdoPageActions } from "./PageActions"
 import { ArdoPageBanner } from "./components/Banner"
 import { getNodeText } from "./text-content"
@@ -32,59 +33,6 @@ export type ArdoContentProps = {
   footer?: ReactNode
   /** Copy page and View as Markdown in the heading; false hides them. Defaults to ArdoRoot's setting. */
   pageActions?: boolean
-}
-
-type ContentMetaInput = {
-  pageData: ReturnType<typeof useArdoPageData>
-  editLink: ArdoContentProps["editLink"]
-  lastUpdated: ArdoContentProps["lastUpdated"]
-  siteConfig: ReturnType<typeof useArdoSiteConfig>
-  locale: string
-  labels: ReturnType<typeof useArdoLabels>
-}
-
-function resolveEditLink(input: ContentMetaInput) {
-  const resolved = input.editLink ?? input.siteConfig.editLink
-  const pattern = resolved?.pattern ?? ""
-  const relativePath = input.pageData?.relativePath ?? ""
-  const show =
-    input.pageData?.frontmatter.editLink !== false && pattern !== "" && relativePath !== ""
-  return {
-    href: show
-      ? pattern.replace(
-          ":path",
-          relativePath
-            .split("/")
-            .map((part) => encodeURIComponent(part))
-            .join("/")
-        )
-      : undefined,
-    text: resolved?.text ?? input.labels.page.edit,
-    show,
-  }
-}
-
-function resolveLastUpdated(input: ContentMetaInput) {
-  const resolved = input.lastUpdated ?? input.siteConfig.lastUpdated
-  const value = input.pageData?.lastUpdated
-  const show =
-    input.pageData?.frontmatter.lastUpdated !== false &&
-    resolved?.enabled === true &&
-    typeof value === "number" &&
-    Number.isFinite(value)
-  const formatOptions = {
-    timeZone: "UTC",
-    ...(resolved?.formatOptions ?? {
-      year: "numeric" as const,
-      month: "long" as const,
-      day: "numeric" as const,
-    }),
-  }
-  return {
-    label: resolved?.text ?? input.labels.page.lastUpdated,
-    text: show ? new Date(value).toLocaleDateString(input.locale, formatOptions) : undefined,
-    show,
-  }
 }
 
 /**
@@ -120,7 +68,7 @@ export function ArdoContent({
     )
   }
 
-  const input: ContentMetaInput = { pageData, editLink, lastUpdated, siteConfig, locale, labels }
+  const input: PageMetaInput = { pageData, editLink, lastUpdated, siteConfig, locale, labels }
   const edit = resolveEditLink(input)
   const updated = resolveLastUpdated(input)
   const { prev, next } = getPrevNextLinks(sidebar, pathname, pageData?.frontmatter)

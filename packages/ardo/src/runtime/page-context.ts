@@ -5,6 +5,7 @@ import {
   ArdoRoutePathsContext,
   ArdoTrailingSlashContext,
 } from "./route-paths"
+import { isAbsoluteUrl } from "../shared/url"
 import { spellPagePath } from "./trailing-slash"
 
 /**
@@ -125,7 +126,7 @@ export function resolveArdoHref(
   },
   routePaths?: ReadonlySet<string>
 ): string {
-  if (to === "" || isExternal(to) || to.startsWith("#") || to.startsWith("?")) return to
+  if (to === "" || isAbsoluteUrl(to) || to.startsWith("#") || to.startsWith("?")) return to
   const target = toInternalPath(to, page)
   if (target == null) return to
   const mapped = resolveMappedHref(to, target, page)
@@ -200,16 +201,12 @@ function isKnownRoute(pathname: string, routePaths?: ReadonlySet<string>): boole
  * `undefined` for external URLs. A trailing slash in the target is kept.
  */
 function toInternalPath(to: string, page: { base: string; path: string }): string | undefined {
-  if (isExternal(to)) return undefined
+  if (isAbsoluteUrl(to)) return undefined
   const pathPart = to.slice(0, firstIndexOf(to, ["?", "#"]))
   if (pathPart === "") return page.path
   if (pathPart.startsWith("/")) return normalizeDots(pathPart)
   const directory = page.path.endsWith("/") ? page.path : page.path.replace(/[^/]*$/u, "")
   return normalizeDots(`${directory}${pathPart}`)
-}
-
-function isExternal(to: string): boolean {
-  return /^[a-z][\d+.a-z-]*:/iu.test(to) || to.startsWith("//")
 }
 
 function firstIndexOf(value: string, characters: string[]): number {

@@ -5,6 +5,7 @@ import type { CliOutcome } from "./run"
 import type { DiagnosticFinding, DiagnosticRuntime, ProjectSnapshot } from "./diagnostics"
 
 import { lintPage } from "../lint/page-lint"
+import { isMarkdownFile } from "../shared/url"
 import {
   createFinding,
   errorMessage,
@@ -56,7 +57,7 @@ async function lintFindings(snapshot: ProjectSnapshot): Promise<DiagnosticFindin
   const findings: DiagnosticFinding[] = []
 
   for (const filePath of await listRouteFiles(snapshot.routesDir)) {
-    if (!/\.mdx?$/u.test(filePath)) continue
+    if (!isMarkdownFile(filePath)) continue
     if (await isGeneratedPage(filePath, snapshot.routesDir)) continue
 
     const file = toProjectPath(snapshot.root, filePath)

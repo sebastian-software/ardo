@@ -1,10 +1,9 @@
 import type { ContentSignalsConfig, ResolvedConfig } from "../config/types"
-import { absoluteSiteUrl } from "../config/site-url"
 import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
 
 import { createVersioningBuildOutputAssets, getVersioningRedirects } from "./build-versioning"
 import { createLlmsTextAssets, type LlmsTextOptions } from "./llms-text"
-import { createCurrentRouteIdentity } from "./route-identity"
+import { createCurrentRouteIdentity, toAbsoluteUrl } from "./route-identity"
 import { generateSitemap } from "./sitemap"
 import { serializeJsonLd } from "../runtime/json-ld"
 import { spellPagePath } from "../runtime/trailing-slash"
@@ -285,17 +284,6 @@ function dedupeRedirects(redirects: Array<{ from: string; to: string }>) {
   }
 
   return deduped
-}
-
-function toAbsoluteUrl(routePath: string, config: ResolvedConfig) {
-  const basePath = joinUrlPath(config.deploymentBase, routePath)
-  return absoluteSiteUrl(basePath, config.siteUrl)
-}
-
-function joinUrlPath(basePath: string, routePath: string) {
-  const normalizedBase = basePath === "/" ? "" : `/${basePath.replaceAll(/^\/|\/$/gu, "")}`
-  const normalizedRoute = routePath === "/" ? "/" : `/${routePath.replaceAll(/^\/|\/$/gu, "")}`
-  return `${normalizedBase}${normalizedRoute}` || "/"
 }
 
 function escapeHtml(value: string) {

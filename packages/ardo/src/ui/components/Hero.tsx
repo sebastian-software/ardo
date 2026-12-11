@@ -1,5 +1,6 @@
 import { isValidElement, type ReactElement, type ReactNode } from "react"
 import { ArdoLink } from "../../runtime/page"
+import { isExternalUrl } from "../../shared/url"
 
 import * as styles from "./Hero.css"
 
@@ -49,8 +50,7 @@ export type ArdoHeroProps = {
 
 function HeroActionButton({ action }: { action: ArdoHeroAction }) {
   const link = action.link
-  const isExternal =
-    typeof link === "string" && (link.startsWith("http://") || link.startsWith("https://"))
+  const isExternal = typeof link === "string" && isExternalUrl(link)
   const cls = `${styles.heroAction} ${action.theme === "alt" ? styles.heroActionAlt : styles.heroActionBrand}`
   const content = (
     <>

@@ -3,7 +3,7 @@ import { prepareDocument } from "ferromark"
 import type { ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
 
-import { normalizeBasePath } from "../config/versioning"
+import { isAbsoluteUrl, normalizeBasePath } from "../shared/url"
 import { resolveArdoHref } from "../runtime/page-context"
 
 const localOrigin = "https://ardo.invalid"
@@ -48,7 +48,7 @@ export function resolveLlmsContentLinks(
 }
 
 function resolveDestination(destination: string, entry: LinkContext, config: LinkConfig) {
-  if (/^[a-z][\d+.a-z-]*:/iu.test(destination) || destination.startsWith("//")) return
+  if (isAbsoluteUrl(destination)) return
   const scoped = config.versioning !== false && config.versioning.directories != null
   const base = scoped
     ? config.deploymentBase

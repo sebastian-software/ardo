@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes } from "react"
 
 import { ArdoLink } from "../runtime/page"
+import { isExternalUrl } from "../shared/url"
 
 /**
  * Apply Ardo's deployment base to internal links and use regular anchors
@@ -14,7 +15,7 @@ export function SmartLink({
 }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   const hrefValue = href ?? ""
   const hasHref = hrefValue !== ""
-  const isExternal = /^https?:\/\//i.test(hrefValue) || hrefValue.startsWith("//")
+  const isExternal = isExternalUrl(hrefValue)
   const isAnchor = hrefValue.startsWith("#")
 
   if (isExternal) {
