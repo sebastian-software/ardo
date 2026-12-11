@@ -25,6 +25,7 @@ import { joinClassNames } from "./classnames"
 import { resolveSectionIcon } from "./section-catalog"
 import * as styles from "./Sidebar.css"
 import { getSidebarScrollTop } from "./sidebar-scroll"
+import { getNodeText } from "./text-content"
 import { ArdoVersionControl } from "./site-controls"
 import { type SidebarTabItem, SidebarTabs } from "./SidebarTabs"
 
@@ -751,11 +752,9 @@ function flattenSidebarChildren(children: ReactNode): ReactNode[] {
   return result
 }
 
+/** A link's label for prev/next and breadcrumbs, including text inside `<code>` or other markup. */
 function textFromNode(node: ReactNode): string {
-  const text = Children.toArray(node)
-    .map((child) => (typeof child === "string" || typeof child === "number" ? String(child) : ""))
-    .join("")
-    .trim()
+  const text = getNodeText(node).replaceAll(/\s+/gu, " ").trim()
   return text === "" ? "Untitled" : text
 }
 

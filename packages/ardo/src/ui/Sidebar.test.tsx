@@ -353,6 +353,31 @@ describe("getSidebarScrollTop", () => {
   })
 })
 
+it("reads prev/next and breadcrumb labels from markup inside a sidebar link", () => {
+  const items = resolveArdoSidebarItems(
+    <ArdoSidebar>
+      <ArdoSidebarLink to="/guide/config">
+        <code>ardo()</code> options
+      </ArdoSidebarLink>
+      <ArdoSidebarLink to="/guide/intro">
+        <span>
+          Getting <em>started</em>
+        </span>
+      </ArdoSidebarLink>
+      <ArdoSidebarLink to="/guide/empty">
+        <span />
+      </ArdoSidebarLink>
+    </ArdoSidebar>,
+    "/guide/intro"
+  )
+
+  expect(items.map((item) => item.text)).toStrictEqual([
+    "ardo() options",
+    "Getting started",
+    "Untitled",
+  ])
+})
+
 it("uses the same localized generated items for the visible sidebar and page navigation", () => {
   const children = (
     <ArdoSidebarGroup title="Guide">
