@@ -38,7 +38,7 @@ describe("sidebar frontmatter cache", () => {
     await generateContextSidebars(routesDir)
     await writeRoute("guide/one.md", "---\ntitle: One\norder: 1\n---\n\nA new body\n")
 
-    await expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).resolves.toBe(false)
+    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(false)
   })
 
   it.each([
@@ -50,14 +50,14 @@ describe("sidebar frontmatter cache", () => {
     await generateContextSidebars(routesDir)
     await writeRoute("guide/one.md", content)
 
-    await expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).resolves.toBe(true)
+    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(true)
   })
 
   it("reports a file it has not read, or one that is gone, as a change", async () => {
     await writeRoute("guide/three.md", "---\ntitle: Three\n---\n")
 
-    await expect(refreshSidebarFrontmatter(page("guide/three.md"), undefined)).resolves.toBe(true)
-    await expect(refreshSidebarFrontmatter(page("guide/missing.md"), undefined)).resolves.toBe(true)
+    expect(refreshSidebarFrontmatter(page("guide/three.md"), undefined)).toBe(true)
+    expect(refreshSidebarFrontmatter(page("guide/missing.md"), undefined)).toBe(true)
   })
 })
 

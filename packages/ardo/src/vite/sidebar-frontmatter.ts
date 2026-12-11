@@ -1,3 +1,4 @@
+import { readFileSync, statSync } from "node:fs"
 import fs from "node:fs/promises"
 
 import type { MarkdownConfig } from "../config/types"
@@ -59,16 +60,26 @@ export async function readSidebarIndexFrontmatter(
 
 /**
  * Re-read one changed file and report whether its sidebar fields differ from what the sidebars
- * were last generated from. A file the cache has not seen counts as changed.
+ * were last generated from. A file the cache has not seen counts as changed. It reads
+ * synchronously, so the watcher can invalidate and reload in the same tick as before.
  */
-export async function refreshSidebarFrontmatter(
+export function refreshSidebarFrontmatter(
   filePath: string,
   markdown: MarkdownConfig | undefined
-): Promise<boolean> {
+): boolean {
   const previous = cachedFrontmatter.get(filePath)
+  cachedFrontmatter.delete(filePath)
   let next: null | SidebarFrontmatter
   try {
-    next = await readCachedFrontmatter(filePath, markdown, { force: true })
+    const stat = statSync(filePath)
+    const content = readFileSync(filePath, "utf8")
+    next = parseSidebarFrontmatter(filePath, content, markdown)
+    cachedFrontmatter.set(filePath, {
+      markdown,
+      mtimeMs: stat.mtimeMs,
+      size: stat.size,
+      value: next,
+    })
   } catch {
     return true
   }
@@ -78,8 +89,7 @@ export async function refreshSidebarFrontmatter(
 
 async function readCachedFrontmatter(
   filePath: string,
-  markdown: MarkdownConfig | undefined,
-  { force = false }: { force?: boolean } = {}
+  markdown: MarkdownConfig | undefined
 ): Promise<null | SidebarFrontmatter> {
   let stat
   try {
@@ -90,7 +100,6 @@ async function readCachedFrontmatter(
   }
   const cached = cachedFrontmatter.get(filePath)
   if (
-    !force &&
     cached != null &&
     cached.markdown === markdown &&
     cached.mtimeMs === stat.mtimeMs &&

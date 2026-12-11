@@ -23,10 +23,9 @@ export function configureVirtualModuleInvalidation(
   }
   const handleEdit = (changedPath: string) => {
     if (!shouldInvalidateRouteVirtualModules(changedPath, state.routesDir)) return
-    void refreshSidebarFrontmatter(changedPath, state.resolvedConfig?.markdown).then((sidebars) => {
-      invalidateVirtualModules(server, state.resolvedConfig, { sidebars })
-      server.ws.send({ type: "full-reload" })
-    })
+    const sidebars = refreshSidebarFrontmatter(changedPath, state.resolvedConfig?.markdown)
+    invalidateVirtualModules(server, state.resolvedConfig, { sidebars })
+    server.ws.send({ type: "full-reload" })
   }
 
   server.watcher.on("add", handleFileSetChange)
