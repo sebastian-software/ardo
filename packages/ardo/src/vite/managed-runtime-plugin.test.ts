@@ -23,6 +23,7 @@ import {
   MANAGED_RUNTIME_SOURCE_META_KEY,
 } from "./managed-runtime"
 import { createManagedRuntimePlugin } from "./managed-runtime-plugin"
+import { normalizePath } from "./path-utils"
 import { createProjectBoundaryPlugin } from "./project-boundary-plugin"
 
 const ardoRoot = findArdoPackageRoot()
@@ -32,7 +33,8 @@ const servers: ViteDevServer[] = []
 let appReactRoot: string
 
 beforeEach(() => {
-  parent = mkdtempSync(path.join(os.tmpdir(), "ardo-managed-runtime-plugin-"))
+  // Vite canonicalizes its root, which on Windows expands 8.3 short names such as RUNNER~1.
+  parent = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), "ardo-managed-runtime-plugin-")))
   root = writePackage("docs", { name: "docs", type: "module" })
   appReactRoot = writePackage("docs/node_modules/react", {
     name: "react",
@@ -148,7 +150,7 @@ describe("Ardo managed runtime resolution", () => {
       'import React from "react"; import { jsx } from "react/jsx-runtime"; export default jsx("div", { children: React.version });'
     )
     const server = await startManagedServer(
-      { optimizeDeps: { entries: [route], force: true } },
+      { optimizeDeps: { entries: [normalizePath(route)], force: true } },
       false
     )
 
@@ -179,7 +181,7 @@ describe("Ardo managed runtime resolution", () => {
     mkdirSync(path.dirname(route), { recursive: true })
     writeFileSync(route, 'import { jsx } from "react/jsx-runtime"; export default jsx("div", {});')
     const server = await startManagedServer(
-      { optimizeDeps: { entries: [route], force: true } },
+      { optimizeDeps: { entries: [normalizePath(route)], force: true } },
       false
     )
     type ResolveOptions = NonNullable<
@@ -193,7 +195,10 @@ describe("Ardo managed runtime resolution", () => {
     )
     const expectedRoot = findManagedRuntimePackageRoot(ardoRoot, "react")
 
-    expect(resolved?.id).toBe(realpathSync(path.join(expectedRoot ?? "", "jsx-runtime.js")))
+    // Vite ids use forward slashes on every platform.
+    expect(resolved?.id).toBe(
+      normalizePath(realpathSync(path.join(expectedRoot ?? "", "jsx-runtime.js")))
+    )
   })
 
   it("resolves manual client and SSR optimizer includes from Ardo's installation", async () => {

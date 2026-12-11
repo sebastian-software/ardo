@@ -1,4 +1,4 @@
-import { routeFileStem } from "./path-utils"
+import { normalizePath, routeFileStem } from "./path-utils"
 import type { JsxHeading, TextExtraction } from "ferromark"
 import type { Dirent } from "node:fs"
 
@@ -210,7 +210,8 @@ export function resolveRouteFileIdentity(input: {
   routesDir: string
 }): { identity: RouteIdentity; localeId: string | undefined; relativePath: string } {
   const { extension, filePath, options, routesDir } = input
-  const relativePath = path.relative(routesDir, filePath)
+  // Forward slashes on every platform: the source path feeds edit links and search ids.
+  const relativePath = normalizePath(path.relative(routesDir, filePath))
   routeFileStem(relativePath, extension)
   const localizedRoute = splitLocaleRoute(relativePath, options.localeIds)
   const routePath = toRoutePath(localizedRoute.relativePath, extension)

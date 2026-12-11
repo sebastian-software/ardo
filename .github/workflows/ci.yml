@@ -123,7 +123,6 @@ jobs:
 
   # Getting Started lists macOS and Windows as supported, so build and run the
   # unit tests there too. Lean on purpose: no container, browsers or coverage.
-  # Windows joins the matrix once its unit tests pass (#771).
   unit-cross-platform:
     name: Unit tests (${{ matrix.label }})
     runs-on: ${{ matrix.os }}
@@ -134,8 +133,15 @@ jobs:
         include:
           - os: macos-latest
             label: macOS
+          - os: windows-latest
+            label: Windows
 
     steps:
+      # Keep LF line endings so content hashes and snapshots match the other platforms.
+      - name: Keep LF line endings
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

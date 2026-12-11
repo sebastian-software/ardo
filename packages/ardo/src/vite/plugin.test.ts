@@ -97,7 +97,8 @@ describe("ardoPlugin", () => {
       root: "/project",
     })
     const compile = findPlugin(plugins, "ardo:ferromark", hasTransformHook).transform
-    const id = "/project/app/routes/guide/start.mdx"
+    // Vite ids are absolute paths with forward slashes, such as C:/project/… on Windows.
+    const id = path.resolve("/project/app/routes/guide/start.mdx").replaceAll("\\", "/")
     const source = "---\ntitle: Start\ndescription: Set up Docs.\n---\n\n# Start\n"
     const compiled = await compile(source, id)
     const result = await meta.handler(String(compiled?.code), id)
@@ -151,9 +152,13 @@ describe("ardoPlugin", () => {
     ]) as UserConfig
 
     expect(config.appType).toBe("custom")
-    expect(config.environments?.client?.build?.outDir).toBe("/project/custom-build/client")
+    expect(config.environments?.client?.build?.outDir).toBe(
+      path.resolve("/project/custom-build/client")
+    )
     expect(config.environments?.server?.build?.outDir).toBeUndefined()
-    expect(config.environments?.ssr?.build?.outDir).toBe("/project/custom-build/server")
+    expect(config.environments?.ssr?.build?.outDir).toBe(
+      path.resolve("/project/custom-build/server")
+    )
   })
 
   it("sets Vite base to the current major version for versioned docs", () => {
@@ -506,6 +511,8 @@ describe("ardoPlugin buildHash", () => {
     plugin.config({ root: "/project" }, BUILD)
     expect(() =>
       plugin.configResolved({ base: "/", build: { ssr: false }, root: "/project" })
-    ).toThrow("[ardo] sourceRoot must name an existing directory: /project/missing-source")
+    ).toThrow(
+      `[ardo] sourceRoot must name an existing directory: ${path.resolve("/project/missing-source")}`
+    )
   })
 })

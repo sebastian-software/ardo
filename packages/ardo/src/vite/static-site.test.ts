@@ -100,7 +100,7 @@ describe("output layout", () => {
   it("places versioned pages below the deployment root", () => {
     expect(resolvePageDirectory("/out", "/v6/", "/")).toBe(path.join("/out", "v6"))
     expect(resolvePageDirectory("/out", "/repo/v6/", "/repo/")).toBe(path.join("/out", "v6"))
-    expect(resolvePageDirectory("/out", "/repo/", "/repo/")).toBe("/out")
+    expect(resolvePageDirectory("/out", "/repo/", "/repo/")).toBe(path.join("/out"))
   })
 
   it("writes each page as a folder index", () => {

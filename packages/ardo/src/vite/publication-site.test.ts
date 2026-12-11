@@ -9,6 +9,7 @@ import type { ArdoConfig } from "../config/types"
 import type { PublicationConfig } from "../publication/types"
 import { transformMarkdownMeta } from "./markdown-meta"
 import { compileMdxRouteModule } from "./mdx-compile"
+import { normalizePath } from "./path-utils"
 import { preparePublication } from "./publication"
 import type { PublicationPostBinding, PublicationRoute } from "./publication-routes"
 
@@ -90,7 +91,7 @@ async function compilePostWithOxc(
 }
 
 function routeAt(routes: PublicationRoute[], relative: string) {
-  const route = routes.find((entry) => entry.filePath.endsWith(relative))
+  const route = routes.find((entry) => normalizePath(entry.filePath).endsWith(relative))
   if (route == null) throw new Error(`No generated route ${relative}`)
   return route
 }
@@ -141,13 +142,13 @@ describe("publication route modules", () => {
     const route = routeAt(result.routes, "app/routes/news/first/index.md")
     expect(route.post).toMatchObject({
       publication: "default",
-      view: `${p.root}/app/blog/Post.tsx`,
+      view: `${normalizePath(p.root)}/app/blog/Post.tsx`,
       sourceFile: "posts/first.md",
     })
     expect(route.content).not.toContain("_ardoMeta")
     const { code } = compilePost(route, p.config, p.routesDir)
     expect(code).toContain(
-      `import * as _ardoPostView from ${JSON.stringify(`${p.root}/app/blog/Post.tsx`)};`
+      `import * as _ardoPostView from ${JSON.stringify(`${normalizePath(p.root)}/app/blog/Post.tsx`)};`
     )
     expect(code).toContain("const _ArdoPostFrame = _ardoPostView.default;")
     expect(code).toContain("<_ArdoPostFrame post={_ardoFrontmatter._ardoPost}>")
@@ -399,12 +400,12 @@ describe("tag archives", () => {
     const route = routeAt(result.routes, "app/routes/news/first/index.md")
     expect(route.post).toMatchObject({
       publication: "default",
-      tagLabel: `${p.root}/app/blog/tag-label.ts`,
+      tagLabel: `${normalizePath(p.root)}/app/blog/tag-label.ts`,
       tagArchive: "/news/tags/",
     })
     const { code } = compilePost(route, p.config, p.routesDir)
     expect(code).toContain(
-      `import _ardoTagLabel from ${JSON.stringify(`${p.root}/app/blog/tag-label.ts`)};`
+      `import _ardoTagLabel from ${JSON.stringify(`${normalizePath(p.root)}/app/blog/tag-label.ts`)};`
     )
     expect(code).toContain('const _ardoTagArchive = "/news/tags/";')
   })

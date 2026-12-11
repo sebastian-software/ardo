@@ -291,7 +291,7 @@ describe("Ardo CLI", () => {
     expect(
       parseViteArguments("build", ["-c", "vite.custom.ts", "--no-minify", "-l", "warn"], "/work")
     ).toStrictEqual({
-      root: "/work",
+      root: path.resolve("/work"),
       config: "vite.custom.ts",
       help: false,
       inline: { logLevel: "warn", build: { minify: false } },

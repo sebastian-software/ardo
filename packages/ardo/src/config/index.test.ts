@@ -1,3 +1,4 @@
+import path from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { resolveConfig } from "./index"
@@ -437,11 +438,11 @@ describe("resolveConfig", () => {
   it("resolves sourceRoot against the project root and leaves it absent otherwise", () => {
     const staged = "/repo/apps/site/.variant-build/en"
     expect(resolveConfig({ title: "Test", sourceRoot: "../.." }, staged).sourceRoot).toBe(
-      "/repo/apps/site"
+      path.resolve("/repo/apps/site")
     )
     expect(
       resolveConfig({ title: "Test", sourceRoot: "/repo/apps/site/" }, staged).sourceRoot
-    ).toBe("/repo/apps/site")
+    ).toBe(path.resolve("/repo/apps/site"))
     expect("sourceRoot" in resolveConfig({ title: "Test" }, "/project")).toBe(false)
   })
 

@@ -138,7 +138,7 @@ export function createPostRoute(
     post: {
       publication: publicationKey(context),
       feeds: feedDiscoveryMeta(context.publication),
-      sourceFile: path.relative(context.config.root, input.sourceFile),
+      sourceFile: normalizePath(path.relative(context.config.root, input.sourceFile)),
       article,
       ...(modules.post == null ? {} : { view: normalizePath(modules.post) }),
       ...(modules.tagLabel == null ? {} : { tagLabel: normalizePath(modules.tagLabel) }),

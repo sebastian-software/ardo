@@ -1,5 +1,6 @@
 import type { ConfigEnv, PluginOption, UserConfig, UserConfigExport } from "vite"
 
+import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { resolveConfig as resolveViteConfig } from "vite"
 import { describe, expect, it } from "vitest"
@@ -138,7 +139,7 @@ describe("createArdoProjectViteConfig", () => {
       },
     })(environment)
 
-    expect(config.root).toBe("/project")
+    expect(config.root).toBe(path.resolve("/project"))
     expect(config.base).toBe("/docs/")
     expect(config.plugins).toContain(appPlugin)
     expect(config.plugins?.some((option) => isArdoPlugin(option))).toBe(true)
