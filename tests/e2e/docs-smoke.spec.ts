@@ -345,3 +345,29 @@ test("consumer CSS overrides Ardo even before its stylesheet, on every page", as
   await expect(page).toHaveURL(new RegExp(`${docsBasePath}/guide/markdown/$`))
   await expect(page.locator(".ardo-footer")).toHaveCSS("background-color", "rgb(12, 34, 56)")
 })
+
+test("package manager selection syncs across Getting Started, Components, and reload", async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.goto(`${gettingStartedPath}/`)
+  const guideTabs = page.getByRole("article").getByRole("tablist")
+  const first = guideTabs.first()
+  await first.getByRole("tab", { name: "pnpm", exact: true }).click()
+  await expect(guideTabs.getByRole("tab", { name: "pnpm", selected: true })).toHaveCount(6)
+  await page.reload()
+  await expect(guideTabs.getByRole("tab", { name: "pnpm", selected: true })).toHaveCount(6)
+
+  await page.goto(`${docsBasePath}/guide/components/`)
+  const tabsExample = page.locator("#gallery-tabs")
+  const packageManagersExample = page.locator("#gallery-package-managers")
+  await expect(tabsExample.getByRole("tab", { name: "pnpm", selected: true })).toBeVisible()
+  await packageManagersExample.getByRole("tab", { name: "npm", exact: true }).click()
+  await expect(tabsExample.getByRole("tabpanel", { name: "npm", exact: true })).toContainText(
+    "npm install ardo"
+  )
+  await page.goto(`${gettingStartedPath}/`)
+  await expect(guideTabs.getByRole("tab", { name: "npm", selected: true })).toHaveCount(6)
+  expect(errors).toStrictEqual([])
+})

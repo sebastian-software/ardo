@@ -1318,6 +1318,10 @@ msgstr "<0>Build command:</0> <1/>"
 msgid "<0>Build the site and resolve broken internal links.</0>"
 msgstr "<0>Build the site and resolve broken internal links.</0>"
 
+#: docs/app/content/guide/components.mdx
+msgid "<0>bun</0>"
+msgstr "<0>bun</0>"
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "<0>Content Sources</0>"
 msgstr "<0>Content Sources</0>"
@@ -1644,9 +1648,10 @@ msgstr "<0>pnpm</0>"
 #~ msgid "<0>pnpm</0> (recommended) or npm/yarn"
 #~ msgstr "<0>pnpm</0> (recommended) or npm/yarn"
 
-#: docs/app/content/guide/getting-started.mdx
-msgid "<0>pnpm</0> 12 for the steps below"
-msgstr "<0>pnpm</0> 12 for the steps below"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid "<0>pnpm</0> 12 for the steps below"
+#~ msgstr "<0>pnpm</0> 12 for the steps below"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Publish directory:</0> <1/>"
@@ -2037,6 +2042,10 @@ msgid ""
 msgstr ""
 "A nested Markdown list. Names may use bold, and an em dash (—) starts a "
 "comment."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "A package manager such as npm, pnpm, Yarn, or Bun"
+msgstr "A package manager such as npm, pnpm, Yarn, or Bun"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "A Polished Default Theme"
@@ -2504,6 +2513,14 @@ msgstr ""
 "instructions and keeps no setup template of its own. The documentation is also"
 " available as Markdown for agents: <1/> is a concise index, and <2/> contains "
 "the English documentation. The unversioned <3/> follows the current major."
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"All <0/> examples use the <1/> sync key. Use that key and the values <2/>, "
+"<3/>, <4/>, and <5/> to share the choice with your own tabs or code groups."
+msgstr ""
+"All <0/> examples use the <1/> sync key. Use that key and the values <2/>, "
+"<3/>, <4/>, and <5/> to share the choice with your own tabs or code groups."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -5265,13 +5282,14 @@ msgstr ""
 "License for use as part of Ardo. They are not covered by Ardo's MIT license. "
 "See <0>ICONS-LICENSE.md</0> for redistribution terms and attribution."
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"Create <0/> before installing dependencies so pnpm can run esbuild's build "
-"script. In a pnpm workspace, add the <1/> entry to the existing root policy."
-msgstr ""
-"Create <0/> before installing dependencies so pnpm can run esbuild's build "
-"script. In a pnpm workspace, add the <1/> entry to the existing root policy."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Create <0/> before installing dependencies so pnpm can run esbuild's build "
+#~ "script. In a pnpm workspace, add the <1/> entry to the existing root policy."
+#~ msgstr ""
+#~ "Create <0/> before installing dependencies so pnpm can run esbuild's build "
+#~ "script. In a pnpm workspace, add the <1/> entry to the existing root policy."
 
 #: docs/app/content/guide/deployment.mdx
 msgid "Create <0/> in your repository:"
@@ -7270,6 +7288,16 @@ msgstr ""
 "domain in the repository settings; a <0/> file in the build output is not "
 "required."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"If you use pnpm, create <0/> before installing dependencies to allow esbuild's"
+" build script. In a pnpm workspace, add the <1/> entry to the existing root "
+"policy."
+msgstr ""
+"If you use pnpm, create <0/> before installing dependencies to allow esbuild's"
+" build script. In a pnpm workspace, add the <1/> entry to the existing root "
+"policy."
+
 #: docs/app/content/guide/theming.mdx
 msgid ""
 "If you're building a heavily custom site where you control all styling, you "
@@ -8933,6 +8961,10 @@ msgstr "Optional deployment details"
 msgid "Optional internal or external destination. Makes the card clickable."
 msgstr "Optional internal or external destination. Makes the card clickable."
 
+#: docs/app/content/guide/components.mdx
+msgid "Optional key for sharing and saving the selected value."
+msgstr "Optional key for sharing and saving the selected value."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Optional providers and shared local image preparation for publications and "
@@ -10135,13 +10167,14 @@ msgstr ""
 "Run <0/> and <1/>. Follow links from the index to the Markdown, locale, and "
 "section files you enabled."
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"Run <0/> and open <1/>. You should see your home page; choose <2>Get "
-"started</2> to open the guide."
-msgstr ""
-"Run <0/> and open <1/>. You should see your home page; choose <2>Get "
-"started</2> to open the guide."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Run <0/> and open <1/>. You should see your home page; choose <2>Get "
+#~ "started</2> to open the guide."
+#~ msgstr ""
+#~ "Run <0/> and open <1/>. You should see your home page; choose <2>Get "
+#~ "started</2> to open the guide."
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid ""
@@ -10736,6 +10769,31 @@ msgstr "Set <0/> when <1/> should be metadata-only."
 #~ "replaces the default class, provide any root display or width rules your "
 #~ "custom layout needs."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/components.mdx
+#~ msgid ""
+#~ "Set the same <0/> on multiple tab groups to share their selection across pages"
+#~ " and reloads in the same browser. Use matching <1/> props across the groups so"
+#~ " the tabs can have different labels or orders. A group keeps its own selection"
+#~ " when it lacks the saved value."
+#~ msgstr ""
+#~ "Set the same <0/> on multiple tab groups to share their selection across pages"
+#~ " and reloads in the same browser. Use matching <1/> props across the groups so"
+#~ " the tabs can have different labels or orders. A group keeps its own selection"
+#~ " when it lacks the saved value."
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"Set the same <0/> on multiple tab groups to share their selection across pages"
+" and reloads in the same browser. Use matching <1/> props across the groups so"
+" the tabs can have different labels or orders. A group uses its own selection "
+"when it lacks the saved value."
+msgstr ""
+"Set the same <0/> on multiple tab groups to share their selection across pages"
+" and reloads in the same browser. Use matching <1/> props across the groups so"
+" the tabs can have different labels or orders. A group uses its own selection "
+"when it lacks the saved value."
+
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
 msgid "Set the same basename in <0/>:"
 msgstr "Set the same basename in <0/>:"
@@ -11101,6 +11159,14 @@ msgid ""
 msgstr ""
 "Start position of the divider, in percent of the width from the left. Defaults"
 " to <0/>."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Start the <0>development server</0> and open <1/>. You should see your home "
+"page. Choose <2>Get started</2> to open the guide."
+msgstr ""
+"Start the <0>development server</0> and open <1/>. You should see your home "
+"page. Choose <2>Get started</2> to open the guide."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "Start the development server:"
@@ -12698,6 +12764,16 @@ msgid ""
 msgstr ""
 "To replace the header, sidebar, or footer with your own React components, see "
 "<0>Layout & Navigation</0>."
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"To synchronize a <0/>, pass <1/>. Matching tab labels share the same "
+"selection. For code snippets with translated or different labels, set a stable"
+" <2/> on each <3/>. To sync with <4/>, match those values to its <5/> values."
+msgstr ""
+"To synchronize a <0/>, pass <1/>. Matching tab labels share the same "
+"selection. For code snippets with translated or different labels, set a stable"
+" <2/> on each <3/>. To sync with <4/>, match those values to its <5/> values."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "To write sections by hand instead, see <0>Sidebar Sections</0>."

@@ -15,6 +15,7 @@ import { shikiContainerClassName } from "./code-block-classes"
 import * as styles from "./CodeBlock.css"
 import { ArdoCopyButton } from "./CopyButton"
 import { handleTabListKeyDown, useHiddenUntilFound } from "./disclosure"
+import { useTabSync } from "./tab-sync"
 
 const EMPTY_HIGHLIGHT_LINES: number[] = []
 
@@ -27,6 +28,8 @@ export type ArdoCodeBlockProps = {
   title?: string
   /** Label used by CodeGroup tabs */
   "data-label"?: string
+  /** Stable value for a synchronized CodeGroup tab. Defaults to its label. */
+  "data-value"?: string
   /** Show line numbers */
   lineNumbers?: boolean
   /**
@@ -162,6 +165,8 @@ export type ArdoCodeGroupProps = {
   children: React.ReactNode
   /** Comma-separated tab labels */
   labels?: string
+  /** Persist and synchronize selection with tab sets sharing this key. */
+  syncKey?: string
 }
 
 /**
@@ -169,30 +174,20 @@ export type ArdoCodeGroupProps = {
  * Labels come from the `labels` prop or fall back to
  * data-label / title / language props on children.
  */
-export function ArdoCodeGroup({ children, labels: labelsStr }: ArdoCodeGroupProps) {
+export function ArdoCodeGroup({ children, labels, syncKey }: ArdoCodeGroupProps) {
   const groupId = useId()
   const codeGroupLabels = useArdoLabels().codeGroup
   const [selectedTab, setSelectedTab] = useState(0)
-  const hasLabels = (labelsStr ?? "") !== ""
+  const { selection, select } = useTabSync(syncKey)
 
-  // Filter to only valid React elements (skip whitespace text nodes).
-  // Children.toArray keys each child by position; labels can repeat.
+  // Filter whitespace text nodes. Children.toArray keys elements by position.
   const childArray = Children.toArray(children).filter((child) => isValidElement(child))
-  const labelArray = hasLabels ? (labelsStr ?? "").split(",").map((label) => label.trim()) : []
-  const tabs = childArray.map((child, index) => {
-    if (index < labelArray.length) {
-      const explicitLabel = labelArray[index]
-      if (explicitLabel !== "") return explicitLabel
-    }
-
-    return (
-      readStringProp(child.props, "data-label") ??
-      readStringProp(child.props, "title") ??
-      readStringProp(child.props, "language") ??
-      codeGroupLabels.tab(index + 1)
-    )
-  })
-  const activeTab = selectedTab < childArray.length ? selectedTab : 0
+  const tabs = codeGroupTabs(childArray, labels, codeGroupLabels.tab)
+  const activeTab = resolveCodeTab(tabs, selection, selectedTab)
+  const selectTab = (index: number) => {
+    setSelectedTab(index)
+    select(tabs[index].value)
+  }
   const tabId = (index: number) => `${groupId}-tab-${index}`
   const panelId = (index: number) => `${groupId}-panel-${index}`
 
@@ -212,10 +207,10 @@ export function ArdoCodeGroup({ children, labels: labelsStr }: ArdoCodeGroupProp
               .filter(Boolean)
               .join(" ")}
             onClick={() => {
-              setSelectedTab(index)
+              selectTab(index)
             }}
           >
-            {tab}
+            {tab.label}
           </button>
         ))}
       </div>
@@ -227,7 +222,7 @@ export function ArdoCodeGroup({ children, labels: labelsStr }: ArdoCodeGroupProp
             tabId={tabId(index)}
             active={index === activeTab}
             onReveal={() => {
-              setSelectedTab(index)
+              selectTab(index)
             }}
           >
             {child}
@@ -236,6 +231,32 @@ export function ArdoCodeGroup({ children, labels: labelsStr }: ArdoCodeGroupProp
       </div>
     </div>
   )
+}
+
+function codeGroupTabs(
+  children: Array<{ props: unknown }>,
+  labels: string | undefined,
+  defaultLabel: (index: number) => string
+) {
+  const authoredLabels = labels?.split(",").map((label) => label.trim()) ?? []
+  return children.map(({ props }, index) => {
+    const label =
+      (authoredLabels[index] || readStringProp(props, "data-label")) ??
+      readStringProp(props, "title") ??
+      readStringProp(props, "language") ??
+      defaultLabel(index + 1)
+    return { label, value: readStringProp(props, "data-value") ?? label }
+  })
+}
+
+function resolveCodeTab(
+  tabs: Array<{ value: string }>,
+  selection: string | undefined,
+  local: number
+) {
+  const index = tabs.findIndex(({ value }) => selection === value)
+  if (index !== -1 && !tabs.slice(index + 1).some(({ value }) => selection === value)) return index
+  return local < tabs.length ? local : 0
 }
 
 function CodeGroupPanel({

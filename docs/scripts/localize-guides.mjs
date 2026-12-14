@@ -323,7 +323,14 @@ export function localizeGuide(source, { filename, destination, locale, i18n, sou
     const attributes = node.openingElement.attributes.map((item) => rewrite(item)).join(" ")
     const opening = `<${tag}${attributes ? ` ${attributes}` : ""}`
     if (node.openingElement.selfClosing && translatedChildren === undefined)
-      return ["CodeBlock", "GalleryIcons", "Welcome", "SetupPrompt", "Hero"].includes(tag)
+      return [
+        "CodeBlock",
+        "PackageManagers",
+        "GalleryIcons",
+        "Welcome",
+        "SetupPrompt",
+        "Hero",
+      ].includes(tag)
         ? `\n\n${opening} />\n\n`
         : `${opening} />`
     const body = children()

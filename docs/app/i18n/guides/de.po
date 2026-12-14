@@ -1331,6 +1331,10 @@ msgstr "<0>Build command:</0> <1/>"
 msgid "<0>Build the site and resolve broken internal links.</0>"
 msgstr "<0>Baue die Website und behebe defekte interne Links.</0>"
 
+#: docs/app/content/guide/components.mdx
+msgid "<0>bun</0>"
+msgstr "<0>bun</0>"
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "<0>Content Sources</0>"
 msgstr "<0>Inhaltsquellen</0>"
@@ -1655,9 +1659,10 @@ msgstr "<0>pnpm</0>"
 #~ msgid "<0>pnpm</0> (recommended) or npm/yarn"
 #~ msgstr "<0>pnpm</0> (empfohlen) oder npm/yarn"
 
-#: docs/app/content/guide/getting-started.mdx
-msgid "<0>pnpm</0> 12 for the steps below"
-msgstr "<0>pnpm</0> 12 für die folgenden Schritte"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid "<0>pnpm</0> 12 for the steps below"
+#~ msgstr "<0>pnpm</0> 12 für die folgenden Schritte"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Publish directory:</0> <1/>"
@@ -2058,6 +2063,10 @@ msgid ""
 msgstr ""
 "Eine verschachtelte Markdown-Liste. Namen dürfen fett sein, und ein "
 "Gedankenstrich (—) leitet einen Kommentar ein."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "A package manager such as npm, pnpm, Yarn, or Bun"
+msgstr "Einen Paketmanager wie npm, pnpm, Yarn oder Bun"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "A Polished Default Theme"
@@ -2543,6 +2552,15 @@ msgstr ""
 "Dokumentation steht auch als Markdown zur Verfügung: <1/> ist der kompakte "
 "Index, <2/> enthält die englische Dokumentation. Das versionslose <3/> folgt "
 "der aktuellen Hauptversion."
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"All <0/> examples use the <1/> sync key. Use that key and the values <2/>, "
+"<3/>, <4/>, and <5/> to share the choice with your own tabs or code groups."
+msgstr ""
+"Alle Beispiele mit <0/> verwenden den Schlüssel <1/>. Verwende denselben "
+"Schlüssel mit den Werten <2/>, <3/>, <4/> und <5/>, um die Auswahl mit deinen"
+" eigenen Tabs oder Codegruppen zu teilen."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -5339,15 +5357,16 @@ msgstr ""
 "Premium License als Teil von Ardo genutzt. Ardos MIT-Lizenz gilt dafür nicht."
 " Bedingungen und Namensnennung stehen in <0>ICONS-LICENSE.md</0>."
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"Create <0/> before installing dependencies so pnpm can run esbuild's build "
-"script. In a pnpm workspace, add the <1/> entry to the existing root policy."
-msgstr ""
-"Erstelle <0/> vor der Installation der Abhängigkeiten, damit pnpm das "
-"Build-Skript von esbuild ausführen kann. Ergänze in einem bestehenden "
-"pnpm-Workspace den Eintrag <1/> in der Konfiguration im "
-"Workspace-Stammverzeichnis."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Create <0/> before installing dependencies so pnpm can run esbuild's build "
+#~ "script. In a pnpm workspace, add the <1/> entry to the existing root policy."
+#~ msgstr ""
+#~ "Erstelle <0/> vor der Installation der Abhängigkeiten, damit pnpm das "
+#~ "Build-Skript von esbuild ausführen kann. Ergänze in einem bestehenden "
+#~ "pnpm-Workspace den Eintrag <1/> in der Konfiguration im "
+#~ "Workspace-Stammverzeichnis."
 
 #: docs/app/content/guide/deployment.mdx
 msgid "Create <0/> in your repository:"
@@ -7360,6 +7379,17 @@ msgstr ""
 "Domain in den Repository-Einstellungen. Eine <0/>-Datei in der Build-Ausgabe "
 "ist nicht erforderlich."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"If you use pnpm, create <0/> before installing dependencies to allow esbuild's"
+" build script. In a pnpm workspace, add the <1/> entry to the existing root "
+"policy."
+msgstr ""
+"Wenn du pnpm verwendest, erstelle vor der Installation der Abhängigkeiten die"
+" Datei <0/>, um das Build-Skript von esbuild zuzulassen. Füge in einem "
+"pnpm-Workspace den Eintrag <1/> zur vorhandenen Richtlinie im Stammverzeichnis"
+" hinzu."
+
 #: docs/app/content/guide/theming.mdx
 msgid ""
 "If you're building a heavily custom site where you control all styling, you "
@@ -9018,6 +9048,11 @@ msgstr "Optionale Deployment-Details"
 msgid "Optional internal or external destination. Makes the card clickable."
 msgstr "Optionales internes oder externes Ziel. Macht die Karte klickbar."
 
+#: docs/app/content/guide/components.mdx
+msgid "Optional key for sharing and saving the selected value."
+msgstr ""
+"Optionaler Schlüssel, um den ausgewählten Wert zu teilen und zu speichern."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Optional providers and shared local image preparation for publications and "
@@ -10235,13 +10270,14 @@ msgstr ""
 "Führe <0/> und <1/> aus. Folge den Links aus dem Index zu den Markdown-, "
 "Sprach- und Abschnittsdateien, die du aktiviert hast."
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"Run <0/> and open <1/>. You should see your home page; choose <2>Get "
-"started</2> to open the guide."
-msgstr ""
-"Führe <0/> aus und öffne <1/>. Deine Startseite sollte erscheinen. Wähle "
-"<2>Get started</2>, um die Anleitung zu öffnen."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Run <0/> and open <1/>. You should see your home page; choose <2>Get "
+#~ "started</2> to open the guide."
+#~ msgstr ""
+#~ "Führe <0/> aus und öffne <1/>. Deine Startseite sollte erscheinen. Wähle "
+#~ "<2>Get started</2>, um die Anleitung zu öffnen."
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid ""
@@ -10851,6 +10887,28 @@ msgstr "Setze <0/>, wenn <1/> nur in den Metadaten stehen soll."
 #~ " eine externe Fußzeile bleibt erreichbar. Auch mit eigener <1/> gilt der "
 #~ "Modus, aber du musst benötigte Display- und Breitenregeln selbst liefern."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/components.mdx
+#~ msgid ""
+#~ "Set the same <0/> on multiple tab groups to share their selection across pages"
+#~ " and reloads in the same browser. Use matching <1/> props across the groups so"
+#~ " the tabs can have different labels or orders. A group keeps its own selection"
+#~ " when it lacks the saved value."
+#~ msgstr ""
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"Set the same <0/> on multiple tab groups to share their selection across pages"
+" and reloads in the same browser. Use matching <1/> props across the groups so"
+" the tabs can have different labels or orders. A group uses its own selection "
+"when it lacks the saved value."
+msgstr ""
+"Setze denselben <0/> für mehrere Tab-Gruppen, um ihre Auswahl im selben "
+"Browser über Seitenwechsel und Neuladen hinweg zu teilen. Verwende "
+"gruppenübergreifend dieselben <1/>-Werte. Die Tabs können dabei "
+"unterschiedliche Beschriftungen oder Reihenfolgen haben. Wenn eine Gruppe den "
+"gespeicherten Wert nicht enthält, verwendet sie ihre eigene Auswahl."
+
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
 msgid "Set the same basename in <0/>:"
 msgstr "Setze denselben Basispfad in <0/>:"
@@ -11219,6 +11277,14 @@ msgid ""
 " to <0/>."
 msgstr ""
 "Startposition des Trenners in Prozent der Breite von links. Standard ist <0/>."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Start the <0>development server</0> and open <1/>. You should see your home "
+"page. Choose <2>Get started</2> to open the guide."
+msgstr ""
+"Starte den <0>Entwicklungsserver</0> und öffne <1/>. Jetzt sollte deine "
+"Startseite erscheinen. Wähle <2>Get started</2>, um den Guide zu öffnen."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "Start the development server:"
@@ -12837,6 +12903,18 @@ msgid ""
 msgstr ""
 "Eigene React-Komponenten für Kopfzeile, Seitenleiste und Fußzeile behandelt "
 "<0>Layout und Navigation</0>."
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"To synchronize a <0/>, pass <1/>. Matching tab labels share the same "
+"selection. For code snippets with translated or different labels, set a stable"
+" <2/> on each <3/>. To sync with <4/>, match those values to its <5/> values."
+msgstr ""
+"Gib <1/> an, um eine <0/> zu synchronisieren. Tabs mit derselben Beschriftung "
+"teilen ihre Auswahl. Lege für Codebeispiele mit übersetzten oder "
+"unterschiedlichen Beschriftungen für jeden <3/> einen stabilen Wert für <2/>"
+" fest. Gib in <4/> dieselben Werte für seine <5/>-Elemente an, um beide zu "
+"synchronisieren."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "To write sections by hand instead, see <0>Sidebar Sections</0>."

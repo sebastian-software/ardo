@@ -1314,6 +1314,10 @@ msgstr "<0>Build command:</0> <1/>"
 msgid "<0>Build the site and resolve broken internal links.</0>"
 msgstr "<0>Construye el sitio y corrige los enlaces internos rotos.</0>"
 
+#: docs/app/content/guide/components.mdx
+msgid "<0>bun</0>"
+msgstr "<0>bun</0>"
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "<0>Content Sources</0>"
 msgstr "<0>Fuentes de contenido</0>"
@@ -1636,9 +1640,10 @@ msgstr "<0>pnpm</0>"
 #~ msgid "<0>pnpm</0> (recommended) or npm/yarn"
 #~ msgstr "<0>pnpm</0> (recomendado), npm o yarn"
 
-#: docs/app/content/guide/getting-started.mdx
-msgid "<0>pnpm</0> 12 for the steps below"
-msgstr "<0>pnpm</0> 12 para seguir los pasos de abajo"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid "<0>pnpm</0> 12 for the steps below"
+#~ msgstr "<0>pnpm</0> 12 para seguir los pasos de abajo"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Publish directory:</0> <1/>"
@@ -2030,6 +2035,10 @@ msgid ""
 msgstr ""
 "Una lista Markdown anidada. Los nombres pueden ir en negrita, y un guion largo"
 " (—) inicia un comentario."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "A package manager such as npm, pnpm, Yarn, or Bun"
+msgstr "Un gestor de paquetes como npm, pnpm, Yarn o Bun"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "A Polished Default Theme"
@@ -2509,6 +2518,15 @@ msgstr ""
 "propia. La documentación también está disponible en Markdown para agentes: "
 "<1/> es un índice breve y <2/> contiene la documentación en inglés. La URL "
 "sin versión <3/> sigue la versión principal actual."
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"All <0/> examples use the <1/> sync key. Use that key and the values <2/>, "
+"<3/>, <4/>, and <5/> to share the choice with your own tabs or code groups."
+msgstr ""
+"Todos los ejemplos de <0/> usan la clave de sincronización <1/>. Usa esa "
+"clave y los valores <2/>, <3/>, <4/> y <5/> para compartir la elección con "
+"tus propias pestañas o grupos de código."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -5273,14 +5291,15 @@ msgstr ""
 "License como parte de Ardo. No los cubre la licencia MIT de Ardo. Consulta "
 "<0>ICONS-LICENSE.md</0> para redistribución y atribución."
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"Create <0/> before installing dependencies so pnpm can run esbuild's build "
-"script. In a pnpm workspace, add the <1/> entry to the existing root policy."
-msgstr ""
-"Crea <0/> antes de instalar las dependencias para que pnpm pueda ejecutar el "
-"script de compilación de esbuild. Si ya hay un workspace de pnpm, añade la "
-"entrada <1/> a su configuración raíz."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Create <0/> before installing dependencies so pnpm can run esbuild's build "
+#~ "script. In a pnpm workspace, add the <1/> entry to the existing root policy."
+#~ msgstr ""
+#~ "Crea <0/> antes de instalar las dependencias para que pnpm pueda ejecutar el "
+#~ "script de compilación de esbuild. Si ya hay un workspace de pnpm, añade la "
+#~ "entrada <1/> a su configuración raíz."
 
 #: docs/app/content/guide/deployment.mdx
 msgid "Create <0/> in your repository:"
@@ -7270,6 +7289,16 @@ msgstr ""
 "dominio en la configuración del repositorio; no hace falta un archivo <0/> en"
 " la salida."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"If you use pnpm, create <0/> before installing dependencies to allow esbuild's"
+" build script. In a pnpm workspace, add the <1/> entry to the existing root "
+"policy."
+msgstr ""
+"Si usas pnpm, crea <0/> antes de instalar las dependencias para permitir la "
+"ejecución del script de compilación de esbuild. En un espacio de trabajo de "
+"pnpm, agrega la entrada <1/> a la política existente en la raíz."
+
 #: docs/app/content/guide/theming.mdx
 msgid ""
 "If you're building a heavily custom site where you control all styling, you "
@@ -8920,6 +8949,10 @@ msgstr "Detalles opcionales de despliegue"
 msgid "Optional internal or external destination. Makes the card clickable."
 msgstr "Destino interno o externo opcional. Hace clicable la tarjeta."
 
+#: docs/app/content/guide/components.mdx
+msgid "Optional key for sharing and saving the selected value."
+msgstr "Clave opcional para compartir y guardar el valor seleccionado."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Optional providers and shared local image preparation for publications and "
@@ -10136,13 +10169,14 @@ msgstr ""
 "Ejecuta <0/> y <1/>. Sigue los enlaces del índice a los archivos Markdown, de"
 " idioma y de sección que hayas activado."
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"Run <0/> and open <1/>. You should see your home page; choose <2>Get "
-"started</2> to open the guide."
-msgstr ""
-"Ejecuta <0/> y abre <1/>. Deberías ver la portada; elige <2>Get started</2> "
-"para abrir la guía."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Run <0/> and open <1/>. You should see your home page; choose <2>Get "
+#~ "started</2> to open the guide."
+#~ msgstr ""
+#~ "Ejecuta <0/> y abre <1/>. Deberías ver la portada; elige <2>Get started</2> "
+#~ "para abrir la guía."
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid ""
@@ -10750,6 +10784,28 @@ msgstr "Define <0/> si <1/> solo debe aparecer en los metadatos."
 #~ "accesible. También funciona con <1/> propia, que debe aportar las reglas de "
 #~ "visualización y anchura."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/components.mdx
+#~ msgid ""
+#~ "Set the same <0/> on multiple tab groups to share their selection across pages"
+#~ " and reloads in the same browser. Use matching <1/> props across the groups so"
+#~ " the tabs can have different labels or orders. A group keeps its own selection"
+#~ " when it lacks the saved value."
+#~ msgstr ""
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"Set the same <0/> on multiple tab groups to share their selection across pages"
+" and reloads in the same browser. Use matching <1/> props across the groups so"
+" the tabs can have different labels or orders. A group uses its own selection "
+"when it lacks the saved value."
+msgstr ""
+"Usa la misma clave <0/> en varios grupos de pestañas para compartir la "
+"selección entre páginas y recargas en el mismo navegador. Usa los mismos "
+"valores de <1/> en todos los grupos. Así, las pestañas pueden tener "
+"etiquetas u órdenes distintos. Si un grupo carece del valor guardado, usa su "
+"propia selección."
+
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
 msgid "Set the same basename in <0/>:"
 msgstr "Define la misma ruta base en <0/>:"
@@ -11119,6 +11175,14 @@ msgid ""
 msgstr ""
 "Posición inicial del divisor, en porcentaje del ancho desde la izquierda. Por"
 " defecto <0/>."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Start the <0>development server</0> and open <1/>. You should see your home "
+"page. Choose <2>Get started</2> to open the guide."
+msgstr ""
+"Inicia el <0>servidor de desarrollo</0> y abre <1/>. Deberías ver la página "
+"de inicio. Elige <2>Get started</2> para abrir la guía."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "Start the development server:"
@@ -12716,6 +12780,17 @@ msgid ""
 msgstr ""
 "Para sustituir cabecera, barra lateral o pie, consulta <0>Diseño y "
 "navegación</0>."
+
+#: docs/app/content/guide/components.mdx
+msgid ""
+"To synchronize a <0/>, pass <1/>. Matching tab labels share the same "
+"selection. For code snippets with translated or different labels, set a stable"
+" <2/> on each <3/>. To sync with <4/>, match those values to its <5/> values."
+msgstr ""
+"Para sincronizar un <0/>, pasa <1/>. Las pestañas con la misma etiqueta "
+"comparten la selección. Si las etiquetas son distintas o están traducidas, "
+"define un <2/> estable en cada <3/>. Para sincronizar con <4/>, usa esos "
+"mismos valores en sus elementos <5/>."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "To write sections by hand instead, see <0>Sidebar Sections</0>."

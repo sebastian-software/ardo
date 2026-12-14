@@ -136,38 +136,44 @@ Use linked cards for navigation and static cards for a short summary. The grid c
 Use tabs for equivalent choices, such as package managers. Select a tab or focus it and use Left, Right, Home, and End to move through the choices.
 
 <GalleryPreview id="gallery-tabs" label="Tabs example">
-  <Tabs defaultValue="pnpm">
+  <Tabs syncKey="package-manager">
     <TabList>
-      <Tab value="pnpm">pnpm</Tab>
       <Tab value="npm">npm</Tab>
+      <Tab value="pnpm">pnpm</Tab>
       <Tab value="yarn">yarn</Tab>
+      <Tab value="bun">bun</Tab>
     </TabList>
     <TabPanels>
-      <TabPanel value="pnpm">
-        <CodeBlock language="bash" code="pnpm add ardo" />
-      </TabPanel>
       <TabPanel value="npm">
         <CodeBlock language="bash" code="npm install ardo" />
       </TabPanel>
+      <TabPanel value="pnpm">
+        <CodeBlock language="bash" code="pnpm add ardo" />
+      </TabPanel>
       <TabPanel value="yarn">
         <CodeBlock language="bash" code="yarn add ardo" />
+      </TabPanel>
+      <TabPanel value="bun">
+        <CodeBlock language="bash" code="bun add ardo" />
       </TabPanel>
     </TabPanels>
   </Tabs>
 </GalleryPreview>
 
 ```mdx
-<Tabs defaultValue="pnpm">
+<Tabs syncKey="package-manager">
   <TabList>
-    <Tab value="pnpm">pnpm</Tab>
     <Tab value="npm">npm</Tab>
+    <Tab value="pnpm">pnpm</Tab>
   </TabList>
   <TabPanels>
-    <TabPanel value="pnpm">pnpm add ardo</TabPanel>
     <TabPanel value="npm">npm install ardo</TabPanel>
+    <TabPanel value="pnpm">pnpm add ardo</TabPanel>
   </TabPanels>
 </Tabs>
 ```
+
+Set the same `syncKey` on multiple tab groups to share their selection across pages and reloads in the same browser. Use matching `value` props across the groups so the tabs can have different labels or orders. A group uses its own selection when it lacks the saved value.
 
 For custom components that create tabs or panels internally, set `defaultValue` on `Tabs`
 and give each tab/panel pair matching explicit `value` props.
@@ -175,6 +181,7 @@ and give each tab/panel pair matching explicit `value` props.
 | Component  | Prop           | Type        | Purpose                                                                |
 | ---------- | -------------- | ----------- | ---------------------------------------------------------------------- |
 | `Tabs`     | `defaultValue` | `string`    | Initial active tab value. Defaults to the first tab.                   |
+| `Tabs`     | `syncKey`      | `string`    | Optional key for sharing and saving the selected value.                |
 | `Tabs`     | `children`     | `ReactNode` | A `TabList` and matching `TabPanels`.                                  |
 | `Tab`      | `value`        | `string`    | Stable value that matches a `TabPanel`. Optional when order is stable. |
 | `Tab`      | `children`     | `ReactNode` | Tab label.                                                             |
@@ -269,6 +276,8 @@ Use `CodeGroup` for related snippets with their own file names:
   </CodeGroup>
 </GalleryPreview>
 
+To synchronize a `CodeGroup`, pass `syncKey`. Matching tab labels share the same selection. For code snippets with translated or different labels, set a stable `data-value` on each `CodeBlock`. To sync with `Tabs`, match those values to its `Tab` values.
+
 Markdown fences support titles, highlighted lines, line numbers, and wrapped agent prompts; see [Syntax Highlighting](/en/guide/markdown#syntax-highlighting).
 
 ### In TSX Routes
@@ -302,6 +311,8 @@ If the `language` prop is dynamic (from a variable), build-time highlighting is 
 ## Package Managers
 
 `PackageManagers` shows one install or run command in tabs for npm, pnpm, Yarn, and Bun. Pass a package name, or several names separated by spaces. Set `dev` to install a development dependency, and use `type="exec"` to run a package once without installing it. Each tab has the same copy button as a code group.
+
+All `PackageManagers` examples use the `package-manager` sync key. Use that key and the values `npm`, `pnpm`, `yarn`, and `bun` to share the choice with your own tabs or code groups.
 
 <GalleryPreview id="gallery-package-managers" label="Package managers example" framed={false}>
   <PackageManagers pkg="ardo" />

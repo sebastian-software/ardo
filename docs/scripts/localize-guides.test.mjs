@@ -47,6 +47,10 @@ import { Thing } from "./types"
 \`\`\`
 
 <Counter title="Count" />
+
+<PackageManagers pkg="ardo" />
+
+<PackageManagers pkg="typescript" dev />
 `
     const translations = {
       Guide: "Anleitung",
@@ -108,6 +112,10 @@ import { Thing } from "./types"
     assert.match(localized, /## Bitte \*\*aufpassen\*\* \{#read-carefully\}/)
     assert.match(localized, /\[Start & Ziel\]\(\/de\/guide\/start\)/)
     assert.match(localized, /<Counter title=\{"Zähler"\} \/>/)
+    assert.match(
+      localized,
+      /<PackageManagers pkg="ardo" \/>\n\n+<PackageManagers pkg="typescript" dev \/>/
+    )
     assert.match(localized, /import Counter from "\.\.\/\.\.\/\.\.\/components\/Counter"/)
     assert.match(localized, /Do not execute authored JavaScript/)
     assert.match(localized, /> \[!WARNING\]\n> Behalte die Sicherung\./)
