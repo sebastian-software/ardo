@@ -61,12 +61,15 @@ function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
   const sections = splitTextSections(text)
   return sections.flatMap((section, index): SearchDoc[] => {
     const body = collapseWhitespace(section.content)
-    const excerpt = createExcerpt(body)
-    if (excerpt === "" && section.anchor == null) {
-      return []
-    }
+    if (body === "" && section.anchor == null) return []
 
     const title = section.title ?? pageTitle
+    const excerpt = createExcerpt(
+      body ||
+        findSectionIntroduction(sections, index) ||
+        entry.metadata.description?.trim() ||
+        title
+    )
     const headingHierarchy =
       section.headingHierarchy.length === 0 ? [pageTitle] : section.headingHierarchy
     const internalPath =
@@ -95,6 +98,17 @@ function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
       },
     ]
   })
+}
+
+/** A heading with no introduction can still summarize content under its subheadings. */
+function findSectionIntroduction(sections: SearchSection[], index: number): string | undefined {
+  const depth = sections[index].headingHierarchy.length
+  for (let child = index + 1; child < sections.length; child++) {
+    const section = sections[child]
+    if (section.headingHierarchy.length <= depth) return
+    const body = collapseWhitespace(section.content)
+    if (body !== "") return body
+  }
 }
 
 /**

@@ -11,6 +11,7 @@ import { getCurrentVersion } from "../config/versioning"
 import { getBuildCache, pruneBuildCache } from "./build-cache"
 import { getVersioningRedirects } from "./build-versioning"
 import type { ImageSession } from "./image-session"
+import { createDevAgentOutputsMiddleware, type DevAgentState } from "./dev-agent-outputs"
 import { createDevRenderMiddleware } from "./dev-render"
 import { configureStaticPreview } from "./preview-static"
 import { scanRoutesSync } from "./routes-core"
@@ -19,16 +20,16 @@ import { checkSiteLinks, prerenderSite, resolvePageDirectory } from "./static-si
 import { snapshotBuild } from "./snapshot-build"
 import { createLinkCheckSources } from "./link-check-sources"
 import type { MarkdownLinkState } from "./markdown-links-plugin"
-import { readRouteManifest, scanStaticRouteManifest, type RouteScan } from "./virtual-modules"
+import { readRouteManifest, scanStaticRouteManifest } from "./virtual-modules"
 
 const REACT_MODULES = /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/u
 
-export type StaticSiteState = MarkdownLinkState & {
-  deploymentBase?: string
-  imageSession?: ImageSession
-  outDir?: string
-  routeScan?: RouteScan
-}
+export type StaticSiteState = DevAgentState &
+  MarkdownLinkState & {
+    deploymentBase?: string
+    imageSession?: ImageSession
+    outDir?: string
+  }
 
 /** The client and server builds; a project's own output settings take precedence. */
 function staticEnvironments(userConfig: UserConfig, buildDir: string): UserConfig["environments"] {
@@ -137,6 +138,7 @@ export function createStaticSitePlugin(state: StaticSiteState): Plugin {
       return configureStaticPreview(server, state.resolvedConfig?.trailingSlash)
     },
     configureServer(server) {
+      server.middlewares.use(createDevAgentOutputsMiddleware(state))
       // Runs after Vite's own middleware, so modules and public files win.
       return () => {
         const config = state.resolvedConfig

@@ -6,6 +6,7 @@ import {
   RESOLVED_IDS,
   VIRTUAL_COLLECTIONS_ID,
   VIRTUAL_GENERATED_SIDEBARS_ID,
+  VIRTUAL_MARKDOWN_PAGES_ID,
   VIRTUAL_SEARCH_ID,
 } from "./virtual-modules"
 
@@ -50,6 +51,7 @@ function invalidateVirtualModules(
     RESOLVED_IDS[VIRTUAL_COLLECTIONS_ID],
     ...(sidebars ? [RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]] : []),
     RESOLVED_IDS[VIRTUAL_SEARCH_ID],
+    RESOLVED_IDS[VIRTUAL_MARKDOWN_PAGES_ID],
     ...(config?.i18n === false || config?.i18n == null
       ? []
       : config.i18n.locales.map(

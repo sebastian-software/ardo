@@ -8,7 +8,7 @@ import { trimSlashes } from "../shared/url"
 import { scopedFile } from "./llms-output-links"
 import { createLlmsBodyRenderer, hasPageMarkdownFiles, isLlmsPage } from "./llms-pages"
 import { sharedReferenceLookup } from "./llms-reference"
-import { createLlmsPageAssets, renderFull, renderIndex } from "./llms-render"
+import { createLlmsPageAssetRenderers, renderFull, renderIndex } from "./llms-render"
 import { type ReadingOrderEntry, sortByReadingOrder } from "./reading-order"
 import type { RouteManifestEntry } from "./route-manifest"
 
@@ -25,12 +25,15 @@ export type LlmsTextOptions = {
   skillsIndexPublished?: boolean
   /** URL of the published OpenAPI spec at the deployment root. */
   openApiSpecUrl?: string
+  /** In dev, render only the file named by the request. */
+  requestedFileName?: string
 }
 
 export type ResolvedLlmsConfig = LlmsConfig &
   Required<Pick<LlmsConfig, "fullFileName" | "includeFull" | "indexFileName" | "pages">>
 
 export type LlmsTextAsset = { fileName: string; source: string }
+export type LlmsTextAssetRenderer = { fileName: string; render: () => string }
 export type OrderedPage = ReadingOrderEntry<LlmsRouteEntry>
 
 export type LlmsScope = {
@@ -97,19 +100,23 @@ export function createLlmsTextAssets(
 
   // Page files sit at their own URLs, so versioned indexes link to the same files.
   if (hasPageMarkdownFiles(config)) {
-    assets.push(...createLlmsPageAssets(pages, exporter, renderBody))
+    assets.push(...createLlmsPageAssetRenderers(pages, exporter, renderBody))
   }
 
   assets.push(...createVersionedAssets(scopes, exporter, { entries, stripped }))
   assertUniqueLlmsAssets(assets)
-  return assets
+  return assets.flatMap(({ fileName, render }) =>
+    options.requestedFileName == null || options.requestedFileName === fileName
+      ? [{ fileName, source: render() }]
+      : []
+  )
 }
 
 function createVersionedAssets(
   scopes: LlmsScope[],
   { config, ...exporter }: LlmsExporter,
   { entries, stripped }: { entries: RouteManifestEntry[]; stripped: LlmsStrippedPages }
-): LlmsTextAsset[] {
+): LlmsTextAssetRenderer[] {
   const version = config.versioning === false ? undefined : getCurrentVersion(config.versioning)
   const versionFolder = version?.path.slice(config.deploymentBase.length, -1)
   if (!version || !versionFolder) return []
@@ -120,13 +127,13 @@ function createVersionedAssets(
     { ...exporter, config: versionedConfig },
     createLlmsBodyRenderer(entries, versionedConfig, { ...exporter.options, stripped })
   )
-  return assets.map(({ fileName, source }) => ({
+  return assets.map(({ fileName, render }) => ({
     fileName: `${versionFolder}/${fileName}`,
-    source,
+    render,
   }))
 }
 
-function assertUniqueLlmsAssets(assets: LlmsTextAsset[]) {
+function assertUniqueLlmsAssets(assets: LlmsTextAssetRenderer[]) {
   const written = new Set<string>()
   for (const { fileName } of assets) {
     if (written.has(fileName)) {
@@ -142,23 +149,23 @@ function createScopedLlmsAssets(
   scopes: LlmsScope[],
   exporter: LlmsExporter,
   renderBody: LlmsBodyRenderer
-): LlmsTextAsset[] {
+): LlmsTextAssetRenderer[] {
   const { llms } = exporter
-  const assets: LlmsTextAsset[] = []
+  const assets: LlmsTextAssetRenderer[] = []
   for (const scope of scopes) {
     assets.push({
       fileName: scopedFile(scope.folder, llms.indexFileName),
-      source: renderIndex(scope, exporter),
+      render: () => renderIndex(scope, exporter),
     })
     if (!llms.includeFull) continue
     assets.push({
       fileName: scopedFile(scope.folder, llms.fullFileName),
-      source: renderFull(scope, exporter, renderBody),
+      render: () => renderFull(scope, exporter, renderBody),
     })
     for (const [section, pages] of scope.sections ?? []) {
       assets.push({
         fileName: scopedFile(scopedFile(scope.folder, section), llms.fullFileName),
-        source: renderFull({ ...scope, pages, section }, exporter, renderBody),
+        render: () => renderFull({ ...scope, pages, section }, exporter, renderBody),
       })
     }
   }

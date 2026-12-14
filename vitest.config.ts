@@ -13,6 +13,9 @@ export default defineConfig({
       "virtual:ardo/search-loaders": fileURLToPath(
         new URL("./tests/mocks/search-loaders.ts", import.meta.url)
       ),
+      "virtual:ardo/markdown-pages": fileURLToPath(
+        new URL("./tests/mocks/markdown-pages.ts", import.meta.url)
+      ),
       "virtual:ardo/search-index": fileURLToPath(
         new URL("./tests/mocks/search-index.ts", import.meta.url)
       ),

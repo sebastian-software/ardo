@@ -49,6 +49,12 @@ declare module "virtual:ardo/page-loaders" {
   export default loaders
 }
 
+declare module "virtual:ardo/markdown-pages" {
+  /** Pairs of public HTML and Markdown paths for generated documentation pages. */
+  const markdownPages: ReadonlyArray<readonly [string, string]>
+  export default markdownPages
+}
+
 declare module "virtual:ardo/search-loaders" {
   import type searchDocs from "virtual:ardo/search-index"
   const loaders: Record<string, () => Promise<{ default: typeof searchDocs }>>

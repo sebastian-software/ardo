@@ -5,6 +5,7 @@ import type { CollectionsConfig } from "../config/collections"
 
 import { readCollections } from "./collections"
 import { detectGitHash } from "./git-utils"
+import { hasPageMarkdownFiles, isLlmsPage, toPageMarkdownPath } from "./llms-pages"
 import {
   createRouteManifestOptions,
   type RouteManifestEntry,
@@ -24,6 +25,7 @@ export { VIRTUAL_GENERATED_SIDEBARS_ID }
 export const VIRTUAL_MODULE_ID = "virtual:ardo/config"
 export const VIRTUAL_SEARCH_LOADERS_ID = "virtual:ardo/search-loaders"
 export const VIRTUAL_SEARCH_ID = "virtual:ardo/search-index"
+export const VIRTUAL_MARKDOWN_PAGES_ID = "virtual:ardo/markdown-pages"
 export const VIRTUAL_COLLECTIONS_ID = "virtual:ardo/collections"
 
 export const RESOLVED_IDS: Record<string, string> = {
@@ -31,6 +33,7 @@ export const RESOLVED_IDS: Record<string, string> = {
   [VIRTUAL_GENERATED_SIDEBARS_ID]: `\0${VIRTUAL_GENERATED_SIDEBARS_ID}`,
   [VIRTUAL_SEARCH_LOADERS_ID]: `\0${VIRTUAL_SEARCH_LOADERS_ID}`,
   [VIRTUAL_SEARCH_ID]: `\0${VIRTUAL_SEARCH_ID}`,
+  [VIRTUAL_MARKDOWN_PAGES_ID]: `\0${VIRTUAL_MARKDOWN_PAGES_ID}`,
   [VIRTUAL_COLLECTIONS_ID]: `\0${VIRTUAL_COLLECTIONS_ID}`,
 }
 
@@ -66,6 +69,9 @@ export function createVirtualModuleHooks(
       return resolveVirtualModuleId(id)
     },
     async load(id) {
+      if (id === RESOLVED_IDS[VIRTUAL_MARKDOWN_PAGES_ID]) {
+        return markdownPagesModule(state, this.environment.config.consumer)
+      }
       const byConsumer =
         id === RESOLVED_IDS[VIRTUAL_SEARCH_LOADERS_ID] ||
         id === RESOLVED_IDS[VIRTUAL_GENERATED_SIDEBARS_ID]
@@ -144,7 +150,7 @@ export async function loadVirtualModule(
   id: string,
   state: ArdoVirtualModuleState,
   /**
-   * The environment's consumer. The server render never loads search indexes, and reads every
+   * The environment's consumer. The server render needs no search or Markdown index, and reads every
    * generated sidebar synchronously, while the browser loads them per section.
    */
   consumer?: "client" | "server"
@@ -213,6 +219,21 @@ export async function loadVirtualModule(
   }
 
   return undefined
+}
+
+async function markdownPagesModule(
+  state: ArdoVirtualModuleState,
+  consumer: "client" | "server"
+): Promise<string> {
+  const config = state.resolvedConfig
+  if (consumer === "server" || config == null || !hasPageMarkdownFiles(config)) {
+    return "export default []"
+  }
+  const entries = await readRouteManifest(state, config)
+  const paths = entries
+    .filter((entry) => isLlmsPage(entry))
+    .map(({ publicPath }) => [publicPath, toPageMarkdownPath(publicPath)])
+  return `export default ${JSON.stringify(paths)}`
 }
 
 function searchIndexModule(moduleId: string, searchIndex: SearchDoc[]): string {
