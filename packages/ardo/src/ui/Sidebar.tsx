@@ -30,6 +30,7 @@ import { getSidebarScrollTop } from "./sidebar-scroll"
 import { warnEmptySidebar } from "./sidebar-warnings"
 import { getNodeText } from "./text-content"
 import { ArdoVersionControl } from "./site-controls"
+import { ArdoMobilePanelContext } from "./site-controls-state"
 import { type SidebarTabItem, SidebarTabs } from "./SidebarTabs"
 
 /** Internal page path such as `/guide`. */
@@ -140,20 +141,22 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
   const tabItems = sections.map((section) => sectionToTabItem(section, section === activeSection))
   const contextValue = useMemo(() => ({ currentPath: pathname }), [pathname])
   const navRef = useRef<HTMLElement>(null)
+  const inMobilePanel = use(ArdoMobilePanelContext)
 
   // Deep pages sit far down long trees, so bring the current link into view.
   // Only the nav scrolls; scrollIntoView would move the page as well.
   useEffect(() => {
+    if (inMobilePanel) return
     const nav = navRef.current
     const link = nav?.querySelector('a[aria-current="page"]')
     if (nav == null || link == null) return
     const scrollTop = getSidebarScrollTop(
       nav.getBoundingClientRect(),
       link.getBoundingClientRect(),
-      nav.scrollTop
+      { scrollTop: nav.scrollTop }
     )
     if (scrollTop !== undefined) nav.scrollTop = scrollTop
-  }, [pathname])
+  }, [inMobilePanel, pathname])
 
   return (
     <SidebarContext value={contextValue}>

@@ -91,6 +91,13 @@ export const sidebarNodeTitle = style({
       color: vars.color.brand,
     },
   },
+  "@media": {
+    "(pointer: coarse)": {
+      selectors: {
+        "&:is(a, button)": { display: "flex", alignItems: "center", minHeight: 40 },
+      },
+    },
+  },
 })
 
 /**
@@ -138,6 +145,9 @@ export const sidebarLink = style({
       fontWeight: 500,
     },
   },
+  "@media": {
+    "(pointer: coarse)": { display: "flex", alignItems: "center", minHeight: 40 },
+  },
 })
 
 // Section title (top-level group heading like "Get started", "Organize")
@@ -161,6 +171,13 @@ export const sidebarText = style({
     },
     "&.child-active": {
       color: vars.color.text,
+    },
+  },
+  "@media": {
+    "(pointer: coarse)": {
+      selectors: {
+        "&:is(a, button)": { minHeight: 40 },
+      },
     },
   },
 })
@@ -215,6 +232,9 @@ export const sidebarCollapse = style({
     '[dir="rtl"] &.collapsed': {
       transform: "rotate(90deg)",
     },
+  },
+  "@media": {
+    "(pointer: coarse)": { minWidth: 32, minHeight: 32, justifyContent: "center" },
   },
 })
 

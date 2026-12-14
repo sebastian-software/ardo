@@ -6,9 +6,11 @@ import { useArdoHomePath } from "../runtime/locale"
 import { ChromeIcon } from "./chrome-icons"
 import { joinClassNames } from "./classnames"
 import { ArdoThemeToggle } from "./components/ThemeToggle"
-import * as styles from "./Header.css"
+import { logoLink, siteTitle } from "./Header.css"
 import { type ArdoLogo, HeaderLogo } from "./HeaderLogo"
+import * as styles from "./MobileSlidePanel.css"
 import { handleModalKeyDown, openModal } from "./modal-focus"
+import { getSidebarScrollTop } from "./sidebar-scroll"
 import { ArdoLocaleSwitcher, ArdoVersionSwitcher } from "./site-controls"
 import {
   ArdoMobilePanelContext,
@@ -41,18 +43,7 @@ export function MobileSlidePanel({
 }) {
   const labels = useArdoLabels()
   const homePath = useArdoHomePath()
-  const panelRef = useRef<HTMLDialogElement>(null)
-
-  useLayoutEffect(() => {
-    const panel = panelRef.current
-    if (panel == null) return
-    const trigger = triggerRef.current
-    const closeModal = openModal(panel)
-    return () => {
-      closeModal()
-      trigger?.focus()
-    }
-  }, [triggerRef])
+  const { panelRef, navRef } = useMobilePanel(triggerRef)
 
   return (
     <dialog
@@ -78,14 +69,14 @@ export function MobileSlidePanel({
       <div className={styles.mobilePanelHeader}>
         <ArdoLink
           to={homePath}
-          className={styles.logoLink}
+          className={logoLink}
           onClick={onClose}
           aria-label={title || labels.mobilePanel.home}
         >
           {logo != null ? (
             <HeaderLogo logo={logo} alt={title} />
           ) : (
-            <span className={styles.siteTitle}>{title || labels.mobilePanel.home}</span>
+            <span className={siteTitle}>{title || labels.mobilePanel.home}</span>
           )}
         </ArdoLink>
         <button
@@ -99,7 +90,11 @@ export function MobileSlidePanel({
       </div>
 
       {nav != null && (
-        <div className={styles.mobilePanelNav} onClickCapture={handleLinkClick(onClose)}>
+        <div
+          ref={navRef}
+          className={styles.mobilePanelNav}
+          onClickCapture={handleLinkClick(onClose)}
+        >
           {nav}
         </div>
       )}
@@ -116,6 +111,58 @@ export function MobileSlidePanel({
       <PanelSettings actions={actions} themeToggle={themeToggle} />
     </dialog>
   )
+}
+
+function useMobilePanel(triggerRef: RefObject<HTMLButtonElement | null>) {
+  const panelRef = useRef<HTMLDialogElement>(null)
+  const navRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    if (panel == null) return
+    const trigger = triggerRef.current
+    hideRepeatedSectionLinks(panel, navRef.current)
+    const closeModal = openModal(panel)
+    focusActiveSidebarLink(panel)
+    return () => {
+      closeModal()
+      trigger?.focus()
+    }
+  }, [triggerRef])
+  return { panelRef, navRef }
+}
+
+function focusActiveSidebarLink(panel: HTMLDialogElement): void {
+  const link = panel.querySelector<HTMLAnchorElement>('.ardo-sidebar-nav a[aria-current="page"]')
+  if (link == null) return
+  link.focus({ preventScroll: true })
+  const scrollTop = getSidebarScrollTop(
+    panel.getBoundingClientRect(),
+    link.getBoundingClientRect(),
+    {
+      scrollTop: panel.scrollTop,
+      alignIfVisible: true,
+    }
+  )
+  if (scrollTop !== undefined) panel.scrollTop = scrollTop
+}
+
+function hideRepeatedSectionLinks(panel: HTMLElement, nav: HTMLElement | null): void {
+  if (nav == null) return
+  const sections = panel.querySelectorAll<HTMLAnchorElement>(".ardo-sidebar-tabs a[href]")
+  const targets = new Set(Array.from(sections, (link) => link.href))
+  if (targets.size === 0) return
+  for (const link of nav.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+    if (targets.has(link.href)) link.hidden = true
+  }
+  const siteNav = nav.querySelector(":scope > .ardo-nav:only-child")
+  // Keep the entire header slot when it contains a custom control or a unique link.
+  if (
+    siteNav != null &&
+    siteNav.childElementCount > 0 &&
+    [...siteNav.children].every((item) => item.matches("a[hidden]"))
+  ) {
+    nav.hidden = true
+  }
 }
 
 /** Version, language, appearance and links, which the narrow header leaves out. */

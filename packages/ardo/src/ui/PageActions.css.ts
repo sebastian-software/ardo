@@ -27,6 +27,9 @@ export const action = style({
     "&:hover": { color: vars.color.accent },
     "&:focus-visible": { outline: `2px solid ${vars.color.focusRing}`, outlineOffset: "2px" },
   },
+  "@media": {
+    "(pointer: coarse)": { minHeight: 40, paddingBlock: vars.space.sm },
+  },
 })
 
 // Visually hidden until a copy fails, so the live region is in the DOM when it changes.
