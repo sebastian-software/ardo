@@ -25,12 +25,12 @@ Ardo removes MDX imports and exports, converts supported components to Markdown,
 
 ## Page actions and WebMCP
 
-| Output                         | Default                                                                                                       | Control and preview                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Copy page and View as Markdown | Show under the title of built documentation pages with an individual Markdown file. Both use that file's URL. | Set `pageActions={false}` on `ArdoRoot` or `pageActions: false` in frontmatter. Try both actions in `ardo preview`. |
-| WebMCP                         | A read-only `search_documentation` tool on pages with header search in WebMCP-enabled browsers.               | Set `search={false}` on `ArdoHeader`. Inspect the tool in a WebMCP-enabled browser. It has no HTTP endpoint.        |
+| Output                         | Default                                                                                                                      | Control and preview                                                                                             |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Copy page and View as Markdown | Show under the title of documentation pages with an individual Markdown file. Both use that file’s URL.                      | Set `pageActions={false}` on `ArdoRoot` or `pageActions: false` in frontmatter. Try both actions in `ardo dev`. |
+| WebMCP                         | Read-only `search_documentation` and `read_documentation_page` tools on pages with header search in WebMCP-enabled browsers. | Set `search={false}` on `ArdoHeader`. Inspect the tools in a WebMCP-enabled browser.                            |
 
-See [Layout and Navigation](/en/guide/layout-and-navigation#webmcp-experimental) for the tool's arguments and results.
+See [Layout and Navigation](/en/guide/layout-and-navigation#webmcp-experimental) for the tools’ arguments and results.
 
 ## Discovery and crawler policy
 
@@ -42,6 +42,6 @@ See [Layout and Navigation](/en/guide/layout-and-navigation#webmcp-experimental)
 
 ## Check a deployment
 
-1. Run `ardo build` and `ardo preview`. Follow links from the index to the Markdown, locale, and section files you enabled.
+1. Run `ardo dev` and open `/llms.txt`. Follow links from the index to the Markdown, locale, and section files you enabled.
 2. Request the same URLs on your host. Check that they return text instead of a catch-all HTML page. Archive these files with each version.
 3. Check the discovery manifests, skills, and `robots.txt` at the origin root. Include hidden `.well-known/` files in your upload. See the [GitHub Pages workflow](/en/guide/deployment#github-pages) for the upload setting.

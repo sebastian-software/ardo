@@ -11,13 +11,22 @@ type RegisterTool = ModelContext["registerTool"]
 type RegisteredTool = Parameters<RegisterTool>[0]
 type FakeContext = ModelContext & { registerTool: ReturnType<typeof vi.fn<RegisterTool>> }
 type SearchResponse = {
-  results?: Array<{ title: string; section?: string; url: string; excerpt: string }>
+  results?: Array<{
+    title: string
+    section?: string
+    url: string
+    markdownUrl?: string
+    excerpt: string
+  }>
   error?: { code: string; message: string }
 }
 
 const options = {
   locale: "en",
   loadIndex: loadSearchIndex,
+  loadMarkdownPages: vi.fn(
+    async () => [["/docs/guide/routing", "/docs/guide/routing.md"]] as const
+  ),
   resolveHref: (to: string) => `/docs${to}`,
 }
 
@@ -25,8 +34,8 @@ function fakeContext(): FakeContext {
   return { registerTool: vi.fn<RegisterTool>() }
 }
 
-function toolFrom(context: FakeContext): RegisteredTool {
-  const tool = context.registerTool.mock.calls[0]?.[0]
+function toolFrom(context: FakeContext, name = "search_documentation"): RegisteredTool {
+  const tool = context.registerTool.mock.calls.find(([candidate]) => candidate.name === name)?.[0]
   if (tool === undefined) throw new Error("tool was not registered")
   return tool
 }
@@ -49,6 +58,7 @@ function mockIndex(hits: Array<Record<string, unknown>>) {
 beforeEach(() => {
   vi.stubGlobal("location", { origin: "https://docs.example.com" })
   vi.mocked(loadSearchIndex).mockReset()
+  options.loadMarkdownPages.mockClear()
 })
 
 afterEach(() => {
@@ -56,14 +66,18 @@ afterEach(() => {
 })
 
 describe("registerSearchWebMcp", () => {
-  it("registers search_documentation once per context", () => {
+  it("registers both read-only tools once per context", () => {
     const context = fakeContext()
     const lifetime = new AbortController()
 
     registerSearchWebMcp(context, options, lifetime.signal)
     registerSearchWebMcp(context, options, lifetime.signal)
 
-    expect(context.registerTool).toHaveBeenCalledTimes(1)
+    expect(context.registerTool).toHaveBeenCalledTimes(2)
+    expect(toolFrom(context, "read_documentation_page").annotations).toStrictEqual({
+      readOnlyHint: true,
+      untrustedContentHint: true,
+    })
     const tool = toolFrom(context)
     expect(tool).toMatchObject({
       name: "search_documentation",
@@ -99,7 +113,7 @@ describe("registerSearchWebMcp", () => {
     const second = new AbortController()
     registerSearchWebMcp(context, options, second.signal)
 
-    expect(context.registerTool).toHaveBeenCalledTimes(2)
+    expect(context.registerTool).toHaveBeenCalledTimes(4)
   })
 
   it("allows a retry when registerTool rejects", async () => {
@@ -112,13 +126,18 @@ describe("registerSearchWebMcp", () => {
     await Promise.resolve()
 
     registerSearchWebMcp(context, options, lifetime.signal)
-    expect(context.registerTool).toHaveBeenCalledTimes(2)
+    expect(context.registerTool.mock.calls.map(([tool]) => tool.name)).toStrictEqual([
+      "search_documentation",
+      "read_documentation_page",
+      "search_documentation",
+    ])
   })
 
   it("does not load the index at registration time", () => {
     registerSearchWebMcp(fakeContext(), options, new AbortController().signal)
 
     expect(loadSearchIndex).not.toHaveBeenCalled()
+    expect(options.loadMarkdownPages).not.toHaveBeenCalled()
   })
 })
 
@@ -172,11 +191,13 @@ describe("search_documentation results", () => {
           title: "Routing",
           section: "Parameters",
           url: "https://docs.example.com/docs/guide/routing#parameters",
+          markdownUrl: "https://docs.example.com/docs/guide/routing.md",
           excerpt: "Use dynamic segments.",
         },
         {
           title: "Routing",
           url: "https://docs.example.com/docs/guide/routing",
+          markdownUrl: "https://docs.example.com/docs/guide/routing.md",
           excerpt: "Pages map to files.",
         },
       ],
@@ -235,5 +256,88 @@ describe("search_documentation results", () => {
 
     expect(result.error?.code).toBe("index_unavailable")
     expect(result.results).toBeUndefined()
+  })
+})
+
+function registerTools() {
+  const context = fakeContext()
+  const { signal } = new AbortController()
+  registerSearchWebMcp(context, options, signal)
+  return {
+    search: (input: unknown) => toolFrom(context).execute(input, { signal }),
+    read: (input: unknown) =>
+      toolFrom(context, "read_documentation_page").execute(input, { signal }),
+  }
+}
+
+describe("read_documentation_page", () => {
+  it("reads either URL returned by search and passes an excerpt for section-only hits", async () => {
+    mockIndex([
+      {
+        title: "Parameters",
+        pageTitle: "Routing",
+        excerpt: "",
+        path: "/guide/routing/#parameters",
+      },
+    ])
+    const fetch = vi.fn(
+      async () =>
+        new Response("# Routing", {
+          headers: { "Content-Type": "text/markdown; charset=utf-8" },
+        })
+    )
+    vi.stubGlobal("fetch", fetch)
+    const tools = registerTools()
+    const { results } = (await tools.search({ query: "parameters" })) as SearchResponse
+    const hit = results?.[0]
+    expect(hit).toMatchObject({
+      excerpt: "Parameters",
+      markdownUrl: "https://docs.example.com/docs/guide/routing.md",
+    })
+    for (const url of [hit?.url, hit?.markdownUrl]) {
+      await expect(tools.read({ url })).resolves.toStrictEqual({
+        url: "https://docs.example.com/docs/guide/routing.md",
+        markdown: "# Routing",
+      })
+    }
+    expect(fetch).toHaveBeenCalledWith("https://docs.example.com/docs/guide/routing.md", {
+      mode: "same-origin",
+      redirect: "error",
+      signal: expect.any(AbortSignal),
+    })
+    expect(options.loadMarkdownPages).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    [{ url: "https://other.example.com/docs/guide/routing.md" }, "invalid_input"],
+    [{ url: "//other.example.com/docs/guide/routing.md" }, "invalid_input"],
+    [{ url: "https://x@docs.example.com/docs/guide/routing.md" }, "invalid_input"],
+    [{ url: "blob:https://docs.example.com/docs/guide/routing.md" }, "invalid_input"],
+    [{ url: "/.well-known/agent-skills/guide/SKILL.md" }, "page_unavailable"],
+    [{ url: "/docs/v5/guide/routing.md" }, "page_unavailable"],
+    [{ url: "/api/account" }, "page_unavailable"],
+    [{ url: "/docs/old-routing.md" }, "page_unavailable"],
+    [{}, "invalid_input"],
+  ])("rejects %o without fetching it", async (input, code) => {
+    const fetch = vi.fn()
+    vi.stubGlobal("fetch", fetch)
+    const { read } = registerTools()
+    await expect(read(input)).resolves.toMatchObject({ error: { code } })
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it("rejects an HTML response even if the request succeeds", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        async () =>
+          new Response("<html>", {
+            headers: { "Content-Type": "text/html" },
+          })
+      )
+    )
+    await expect(registerTools().read({ url: "/docs/guide/routing/" })).resolves.toMatchObject({
+      error: { code: "page_unavailable" },
+    })
   })
 })

@@ -10,10 +10,9 @@ import {
 } from "./route-manifest"
 
 /**
- * The URL path of the Markdown file the build writes for a route file, such as
+ * The URL path of the Markdown file Ardo exports for a route file, such as
  * `/guide/start.md`, or `undefined` when no such file exists. The page module carries this
  * path so its header can link to the file; the identity comes from the route manifest.
- * The dev server writes no Markdown files, so it names none.
  */
 export function resolvePageMarkdownPath(input: {
   command: "build" | "serve" | undefined
@@ -22,7 +21,7 @@ export function resolvePageMarkdownPath(input: {
   routesDir: string
 }): string | undefined {
   const { command, config, filePath, routesDir } = input
-  if (command !== "build" || config == null || !hasPageMarkdownFiles(config)) return undefined
+  if (command == null || config == null || !hasPageMarkdownFiles(config)) return undefined
   const extension = filePath.endsWith(".mdx") ? ".mdx" : filePath.endsWith(".md") ? ".md" : null
   if (extension == null) return undefined
   const relativePath = path.relative(routesDir, filePath)

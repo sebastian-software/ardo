@@ -73,6 +73,20 @@ describe("generateSearchIndex", () => {
     expect(guide.table).toBeUndefined()
   })
 
+  it("gives a heading without an introduction an excerpt from its first populated subheading", async () => {
+    await writeRoute(
+      "deploy.md",
+      "## GitHub Pages\n\n### Setup\n\nPublish the site from a workflow.\n\n## Next steps"
+    )
+    const docs = await generateSearchIndex(routesDir)
+
+    expect(docs.map(({ anchor, excerpt }) => ({ anchor, excerpt }))).toStrictEqual([
+      { anchor: "github-pages", excerpt: "Publish the site from a workflow." },
+      { anchor: "setup", excerpt: "Publish the site from a workflow." },
+      { anchor: "next-steps", excerpt: "Next steps" },
+    ])
+  })
+
   it("keeps the full text in content and caps the excerpt at 1,000 characters", async () => {
     const words = Array.from({ length: 400 }, (_, index) => `word${index} 🚀`).join(" ")
     await writeRoute("long.md", `---\ntitle: Long\n---\n\n${words}`)

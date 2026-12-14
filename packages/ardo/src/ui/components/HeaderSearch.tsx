@@ -119,8 +119,8 @@ export function ArdoHeaderSearch({
 }
 
 /**
- * Expose site search to in-browser agents through WebMCP. The tool module is imported only where
- * the API exists, and effects never run during SSR. Unmount removes the tool.
+ * Expose documentation to in-browser agents through WebMCP. The tool module is imported only
+ * where the API exists, and effects never run during SSR. Unmount removes the tools.
  */
 function useSearchWebMcp() {
   const locale = useArdoLocale()
@@ -137,7 +137,15 @@ function useSearchWebMcp() {
       .then(({ registerSearchWebMcp }) =>
         registerSearchWebMcp(
           context,
-          { locale, loadIndex: loadSearchIndex, resolveHref: (to) => resolveRef.current(to) },
+          {
+            locale,
+            loadIndex: loadSearchIndex,
+            async loadMarkdownPages() {
+              const { default: pages } = await import("virtual:ardo/markdown-pages")
+              return pages
+            },
+            resolveHref: (to) => resolveRef.current(to),
+          },
           lifetime.signal
         )
       )

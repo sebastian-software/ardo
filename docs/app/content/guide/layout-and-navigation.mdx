@@ -268,7 +268,7 @@ collapses to the icon when the page frame is below `64rem` (1024px at the defaul
 
 ### WebMCP (experimental)
 
-Where the browser supports the experimental [WebMCP](https://webmachinelearning.github.io/webmcp/) API, the header search registers a read-only `search_documentation` tool on `document.modelContext`. It uses the same index as the search field, takes a required `query` string and an optional `limit` from 1 to 20 (default 5), and returns page titles, section headings, absolute URLs, and excerpts. Nothing loads until an agent calls the tool.
+With [WebMCP](https://webmachinelearning.github.io/webmcp/), header search registers read-only tools on `document.modelContext`. `search_documentation` takes `query` and an optional `limit` (1–20, default 5). Results include titles, headings, excerpts, `url`, and `markdownUrl` where available. Pass either URL to `read_documentation_page` as `url` to get the page’s Markdown.
 
 ### Narrow screens
 

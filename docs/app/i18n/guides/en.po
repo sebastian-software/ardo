@@ -2126,11 +2126,12 @@ msgstr ""
 #~ "it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
 #~ "<8/> unless the project needs a custom HTML shell."
 
-#: docs/app/content/guide/agent-ready.mdx
-msgid ""
-"A read-only <0/> tool on pages with header search in WebMCP-enabled browsers."
-msgstr ""
-"A read-only <0/> tool on pages with header search in WebMCP-enabled browsers."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-ready.mdx
+#~ msgid ""
+#~ "A read-only <0/> tool on pages with header search in WebMCP-enabled browsers."
+#~ msgstr ""
+#~ "A read-only <0/> tool on pages with header search in WebMCP-enabled browsers."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -9973,6 +9974,14 @@ msgstr ""
 " These instructions apply when that selected major is Ardo 6. For an existing "
 "site, retain the installed major unless the task includes an upgrade."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Read-only <0/> and <1/> tools on pages with header search in WebMCP-enabled "
+"browsers."
+msgstr ""
+"Read-only <0/> and <1/> tools on pages with header search in WebMCP-enabled "
+"browsers."
+
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid ""
 "Ready to try it? <0>Getting Started</0> has the one-sentence prompt for your "
@@ -10402,13 +10411,22 @@ msgstr "routes/"
 msgid "routesDir"
 msgstr "routesDir"
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-ready.mdx
+#~ msgid ""
+#~ "Run <0/> and <1/>. Follow links from the index to the Markdown, locale, and "
+#~ "section files you enabled."
+#~ msgstr ""
+#~ "Run <0/> and <1/>. Follow links from the index to the Markdown, locale, and "
+#~ "section files you enabled."
+
 #: docs/app/content/guide/agent-ready.mdx
 msgid ""
-"Run <0/> and <1/>. Follow links from the index to the Markdown, locale, and "
-"section files you enabled."
+"Run <0/> and open <1/>. Follow links from the index to the Markdown, locale, "
+"and section files you enabled."
 msgstr ""
-"Run <0/> and <1/>. Follow links from the index to the Markdown, locale, and "
-"section files you enabled."
+"Run <0/> and open <1/>. Follow links from the index to the Markdown, locale, "
+"and section files you enabled."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/getting-started.mdx
@@ -10608,9 +10626,15 @@ msgid ""
 msgstr ""
 "See <0>Layout & Navigation</0> for the header, sidebar, and footer slots."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-ready.mdx
+#~ msgid "See <0>Layout and Navigation</0> for the tool's arguments and results."
+#~ msgstr "See <0>Layout and Navigation</0> for the tool's arguments and results."
+
 #: docs/app/content/guide/agent-ready.mdx
-msgid "See <0>Layout and Navigation</0> for the tool's arguments and results."
-msgstr "See <0>Layout and Navigation</0> for the tool's arguments and results."
+msgid "See <0>Layout and Navigation</0> for the tools’ arguments and results."
+msgstr ""
+"See <0>Layout and Navigation</0> for the tools’ arguments and results."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -10797,13 +10821,18 @@ msgstr ""
 msgid "Set <0/> on <1/> or <2/> in frontmatter. Try both actions in <3/>."
 msgstr "Set <0/> on <1/> or <2/> in frontmatter. Try both actions in <3/>."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-ready.mdx
+#~ msgid ""
+#~ "Set <0/> on <1/>. Inspect the tool in a WebMCP-enabled browser. It has no HTTP"
+#~ " endpoint."
+#~ msgstr ""
+#~ "Set <0/> on <1/>. Inspect the tool in a WebMCP-enabled browser. It has no HTTP"
+#~ " endpoint."
+
 #: docs/app/content/guide/agent-ready.mdx
-msgid ""
-"Set <0/> on <1/>. Inspect the tool in a WebMCP-enabled browser. It has no HTTP"
-" endpoint."
-msgstr ""
-"Set <0/> on <1/>. Inspect the tool in a WebMCP-enabled browser. It has no HTTP"
-" endpoint."
+msgid "Set <0/> on <1/>. Inspect the tools in a WebMCP-enabled browser."
+msgstr "Set <0/> on <1/>. Inspect the tools in a WebMCP-enabled browser."
 
 #: docs/app/content/guide/internationalization.mdx
 msgid ""
@@ -11186,13 +11215,22 @@ msgstr "Shipped"
 msgid "Show line numbers in code blocks."
 msgstr "Show line numbers in code blocks."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-ready.mdx
+#~ msgid ""
+#~ "Show under the title of built documentation pages with an individual Markdown "
+#~ "file. Both use that file's URL."
+#~ msgstr ""
+#~ "Show under the title of built documentation pages with an individual Markdown "
+#~ "file. Both use that file's URL."
+
 #: docs/app/content/guide/agent-ready.mdx
 msgid ""
-"Show under the title of built documentation pages with an individual Markdown "
-"file. Both use that file's URL."
+"Show under the title of documentation pages with an individual Markdown file. "
+"Both use that file’s URL."
 msgstr ""
-"Show under the title of built documentation pages with an individual Markdown "
-"file. Both use that file's URL."
+"Show under the title of documentation pages with an individual Markdown file. "
+"Both use that file’s URL."
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
@@ -14197,19 +14235,20 @@ msgstr ""
 "point. Every page then shows how to import the declaration, and the index "
 "groups the pages by import path:"
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid ""
-"Where the browser supports the experimental <0>WebMCP</0> API, the header "
-"search registers a read-only <1/> tool on <2/>. It uses the same index as the "
-"search field, takes a required <3/> string and an optional <4/> from 1 to 20 "
-"(default 5), and returns page titles, section headings, absolute URLs, and "
-"excerpts. Nothing loads until an agent calls the tool."
-msgstr ""
-"Where the browser supports the experimental <0>WebMCP</0> API, the header "
-"search registers a read-only <1/> tool on <2/>. It uses the same index as the "
-"search field, takes a required <3/> string and an optional <4/> from 1 to 20 "
-"(default 5), and returns page titles, section headings, absolute URLs, and "
-"excerpts. Nothing loads until an agent calls the tool."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "Where the browser supports the experimental <0>WebMCP</0> API, the header "
+#~ "search registers a read-only <1/> tool on <2/>. It uses the same index as the "
+#~ "search field, takes a required <3/> string and an optional <4/> from 1 to 20 "
+#~ "(default 5), and returns page titles, section headings, absolute URLs, and "
+#~ "excerpts. Nothing loads until an agent calls the tool."
+#~ msgstr ""
+#~ "Where the browser supports the experimental <0>WebMCP</0> API, the header "
+#~ "search registers a read-only <1/> tool on <2/>. It uses the same index as the "
+#~ "search field, takes a required <3/> string and an optional <4/> from 1 to 20 "
+#~ "(default 5), and returns page titles, section headings, absolute URLs, and "
+#~ "excerpts. Nothing loads until an agent calls the tool."
 
 #~ #@ obsolete-since: 2026-11-03
 #~ #: docs/app/content/guide/frontmatter.mdx
@@ -14299,6 +14338,18 @@ msgstr ""
 #~ "sidebar instead of the header. Bare pages show it in the footer. Pages of an "
 #~ "older version start with a banner that links to the same page in the latest "
 #~ "version."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"With <0>WebMCP</0>, header search registers read-only tools on <1/>. <2/> "
+"takes <3/> and an optional <4/> (1–20, default 5). Results include titles, "
+"headings, excerpts, <5/>, and <6/> where available. Pass either URL to <7/> as"
+" <8/> to get the page’s Markdown."
+msgstr ""
+"With <0>WebMCP</0>, header search registers read-only tools on <1/>. <2/> "
+"takes <3/> and an optional <4/> (1–20, default 5). Results include titles, "
+"headings, excerpts, <5/>, and <6/> where available. Pass either URL to <7/> as"
+" <8/> to get the page’s Markdown."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/configuration.mdx

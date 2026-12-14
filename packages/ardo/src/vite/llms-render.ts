@@ -19,7 +19,7 @@ import type {
   LlmsExporter,
   LlmsRouteEntry,
   LlmsScope,
-  LlmsTextAsset,
+  LlmsTextAssetRenderer,
   OrderedPage,
   ResolvedLlmsConfig,
 } from "./llms-text"
@@ -77,11 +77,11 @@ function fullPageLines(
  * One Markdown file per page: a `#` title, the description, the source URL, then the same body
  * as the page's `llms-full.txt` section. The page's own headings keep their authored levels.
  */
-export function createLlmsPageAssets(
+export function createLlmsPageAssetRenderers(
   pages: OrderedPage[],
   { config, llms, locales }: LlmsExporter,
   renderBody: LlmsBodyRenderer
-): LlmsTextAsset[] {
+): LlmsTextAssetRenderer[] {
   const exportedLocales = new Set(locales.map(({ id }) => id))
   return pages.map(({ entry, localeId }) => {
     const folder =
@@ -91,20 +91,22 @@ export function createLlmsPageAssets(
         ? localeId
         : ""
     const index = toAbsoluteUrl(scopedFile(folder, llms.indexFileName), config)
-    const title = getEntryTitle(entry)
-    const description = entry.metadata.description
-    const lines = [`# ${title}`, ""]
-    if (description != null) {
-      lines.push(description, "")
-    }
-    lines.push(`Source: ${toAbsolutePageUrl(entry.publicPath, config)}`, `Index: ${index}`, "")
-    const content = renderBody(entry, title)
-    if (content.trim() !== "") {
-      lines.push(content, "")
-    }
     return {
       fileName: toPageMarkdownFileName(entry.publicPath, config.deploymentBase),
-      source: `${lines.join("\n").trimEnd()}\n`,
+      render() {
+        const title = getEntryTitle(entry)
+        const description = entry.metadata.description
+        const lines = [`# ${title}`, ""]
+        if (description != null) {
+          lines.push(description, "")
+        }
+        lines.push(`Source: ${toAbsolutePageUrl(entry.publicPath, config)}`, `Index: ${index}`, "")
+        const content = renderBody(entry, title)
+        if (content.trim() !== "") {
+          lines.push(content, "")
+        }
+        return `${lines.join("\n").trimEnd()}\n`
+      },
     }
   })
 }

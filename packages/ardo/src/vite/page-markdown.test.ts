@@ -56,7 +56,7 @@ describe("resolvePageMarkdownPath", () => {
     ).toBe("/docs/index.md")
   })
 
-  it("names nothing in the dev server, which writes no Markdown files", () => {
+  it("names the same Markdown file in the dev server", () => {
     expect(
       resolvePageMarkdownPath({
         command: "serve",
@@ -64,7 +64,7 @@ describe("resolvePageMarkdownPath", () => {
         filePath: `${routesDir}/guide/start.mdx`,
         routesDir,
       })
-    ).toBeUndefined()
+    ).toBe("/docs/guide/start.md")
   })
 
   it("names nothing when the build writes no Markdown files", () => {
