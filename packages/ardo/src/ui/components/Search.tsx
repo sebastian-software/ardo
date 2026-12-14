@@ -15,10 +15,10 @@ import {
 import { useGlobalSearchShortcut, useOutsideClick, useSearchShortcutModifier } from "./search-hooks"
 import { loadSearchIndex } from "./search-index"
 import { consumeSearchRecoveryQuery, reloadSearch } from "./search-recovery"
-import { type SearchState, useSearch } from "./search-state"
+import { type SearchOption, type SearchState, useSearch } from "./search-state"
 import * as styles from "./Search.css"
 import { SearchPopover } from "./SearchPopover"
-import { type SearchMatch, SearchResults } from "./SearchResults"
+import { SearchEscapeHint, SearchResults } from "./SearchResults"
 
 export type ArdoSearchProps = {
   /** Placeholder text for the search input (default: "Search...") */
@@ -44,6 +44,7 @@ function SearchInput({
   activeOptionId,
   expanded,
   listboxId,
+  escapeHintId,
   labels,
 }: {
   inputRef: React.RefObject<HTMLInputElement | null>
@@ -57,6 +58,7 @@ function SearchInput({
   activeOptionId?: string
   expanded: boolean
   listboxId: string
+  escapeHintId?: string
   labels: ArdoLabels["search"]
 }) {
   const shortcutModifier = useSearchShortcutModifier()
@@ -79,6 +81,7 @@ function SearchInput({
         aria-autocomplete="list"
         aria-expanded={expanded}
         aria-controls={listboxId}
+        aria-describedby={escapeHintId}
         aria-activedescendant={activeOptionId}
         aria-haspopup="listbox"
       />
@@ -110,7 +113,7 @@ function useSearchA11y({
   selectedIndex,
 }: {
   expanded: boolean
-  results: SearchMatch[]
+  results: SearchOption[]
   selectedIndex: number
 }) {
   const searchId = useId()
@@ -124,7 +127,7 @@ function useSearchA11y({
     selectedIndex,
   })
 
-  return { activeOptionId, getOptionId, listboxId }
+  return { activeOptionId, getOptionId, listboxId, escapeHintId: `${searchId}-escape` }
 }
 
 function useSearchInputRef(autoFocus: boolean) {
@@ -166,7 +169,7 @@ function handleSearchKeyDown(
 ) {
   if (isComposingKeyEvent(e.nativeEvent)) return
   // Act on the text in the field, even when the reader didn't pause before pressing the key.
-  const results = (RESULT_KEYS.has(e.key) ? state.flush() : undefined) ?? state.results
+  const results = (RESULT_KEYS.has(e.key) ? state.flush() : undefined) ?? state.options
   const action = getSearchKeyboardAction({
     key: e.key,
     results,
@@ -184,6 +187,10 @@ function handleSearchKeyDown(
       e.preventDefault()
       navigateTo(resolveHref(action.path))
       state.setIsOpen(false)
+      break
+    case "show-more":
+      e.preventDefault()
+      state.showMore()
       break
     // Escape closes the popup first, then clears the field. Focus stays in the input, and a
     // handled Escape is marked so a surrounding overlay doesn't close as well.
@@ -205,7 +212,16 @@ function handleSearchKeyDown(
  * A search field with live results from the site's search index. The header renders it; use it
  * directly in a custom header.
  */
-export function ArdoSearch({ placeholder, autoFocus = false, shortcut = true }: ArdoSearchProps) {
+export function ArdoSearch(props: ArdoSearchProps) {
+  return <SearchField {...props} />
+}
+
+export function SearchField({
+  placeholder,
+  autoFocus = false,
+  shortcut = true,
+  inDialog = false,
+}: ArdoSearchProps & { inDialog?: boolean }) {
   const resolveHref = useArdoHrefResolver()
   const labels = useArdoLabels()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -217,7 +233,7 @@ export function ArdoSearch({ placeholder, autoFocus = false, shortcut = true }: 
   const expanded = state.isOpen && hasQuery
   const searchA11y = useSearchA11y({
     expanded,
-    results: state.results,
+    results: state.options,
     selectedIndex: state.selectedIndex,
   })
 
@@ -258,19 +274,34 @@ export function ArdoSearch({ placeholder, autoFocus = false, shortcut = true }: 
         activeOptionId={searchA11y.activeOptionId}
         expanded={expanded}
         listboxId={searchA11y.listboxId}
+        escapeHintId={expanded || inDialog ? searchA11y.escapeHintId : undefined}
         labels={labels.search}
       />
+      {inDialog && !expanded && (
+        <div className={styles.searchDialogHint}>
+          <SearchEscapeHint
+            id={searchA11y.escapeHintId}
+            label={state.query === "" ? labels.search.escapeCloseSearch : labels.search.escapeClear}
+          />
+        </div>
+      )}
       {expanded && (
         <SearchPopover anchorRef={containerRef}>
           <SearchResults
             getOptionId={searchA11y.getOptionId}
             listboxId={searchA11y.listboxId}
             results={state.results}
+            total={state.totalResults}
+            escapeHintId={searchA11y.escapeHintId}
             selectedIndex={state.selectedIndex}
             query={state.resultsQuery}
             labels={labels.search}
             status={state.status}
             onRetry={() => reloadSearch(state.query)}
+            onShowMore={() => {
+              inputRef.current?.focus()
+              state.showMore()
+            }}
             onClose={() => {
               state.setIsOpen(false)
             }}

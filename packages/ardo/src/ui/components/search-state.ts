@@ -1,9 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import { useArdoLabels } from "../../runtime/hooks"
-import { getLoadedSearchIndex, loadSearchIndex, typedSearchOptions } from "./search-index"
-import { normalizeSearchResults } from "./search-result-text"
-import type { SearchMatch } from "./SearchResults"
+import { getLoadedSearchIndex, loadSearchIndex, searchDocumentation } from "./search-index"
+import { groupSearchMatches, type SearchMatch } from "./search-result-text"
 
 /** Quiet time after a keystroke before the query runs, so typing a word runs one search. */
 export const SEARCH_DEBOUNCE_MS = 120
@@ -12,6 +10,17 @@ type SearchStatus = "loading" | "ready" | "error"
 type SearchIndex = Awaited<ReturnType<typeof loadSearchIndex>>
 /** Results on screen and the query they answer. */
 type ShownResults = { matches: SearchMatch[]; query: string }
+
+const SEARCH_PAGE_SIZE = 10
+export const SHOW_MORE_OPTION = { id: "show-more", path: undefined }
+export type SearchOption = SearchMatch | typeof SHOW_MORE_OPTION
+
+function getVisibleResults(matches: SearchMatch[], limit: number) {
+  const visible = matches.slice(0, limit)
+  const hasMore = visible.length < matches.length
+  const options = hasMore ? [...visible, SHOW_MORE_OPTION] : visible
+  return { visible, hasMore, options }
+}
 
 const NO_RESULTS: ShownResults = { matches: [], query: "" }
 
@@ -49,7 +58,6 @@ function usePendingQuery() {
  * waiting query now, so Enter and the arrow keys act on the text in the field.
  */
 export function useSearch(locale: string) {
-  const sectionLabel = useArdoLabels().search.sectionLabel
   const latestRequest = useRef(0)
   const hasShownResults = useRef(false)
   const { cancel: cancelPending, schedule, take } = usePendingQuery()
@@ -57,22 +65,20 @@ export function useSearch(locale: string) {
   const [query, setQuery] = useState("")
   const [shown, setShown] = useState(NO_RESULTS)
   const [selectedIndex, setSelectedIndex] = useState(0)
+  const [limit, setLimit] = useState(SEARCH_PAGE_SIZE)
   const [status, setStatus] = useState<SearchStatus>("ready")
 
-  const showResults = useCallback(
-    (index: SearchIndex, searchQuery: string) => {
-      const matches = index.search(searchQuery, typedSearchOptions).slice(0, 10)
-      const normalized = normalizeSearchResults(matches, sectionLabel)
-      hasShownResults.current = true
-      setShown({ matches: normalized, query: searchQuery })
-      setStatus("ready")
-      return normalized
-    },
-    [sectionLabel]
-  )
+  const showResults = useCallback((index: SearchIndex, searchQuery: string) => {
+    const matches = groupSearchMatches(searchDocumentation(index, searchQuery))
+    hasShownResults.current = true
+    setShown({ matches, query: searchQuery })
+    setLimit(SEARCH_PAGE_SIZE)
+    setStatus("ready")
+    return getVisibleResults(matches, SEARCH_PAGE_SIZE).options
+  }, [])
 
   const runSearch = useCallback(
-    (searchQuery: string): SearchMatch[] | undefined => {
+    (searchQuery: string): SearchOption[] | undefined => {
       const request = latestRequest.current
       const loaded = getLoadedSearchIndex(locale)
       if (loaded != null) return showResults(loaded, searchQuery)
@@ -110,16 +116,25 @@ export function useSearch(locale: string) {
   )
 
   /** Run a waiting query now. Returns its results when the index could answer at once. */
-  const flush = useCallback((): SearchMatch[] | undefined => {
+  const flush = useCallback((): SearchOption[] | undefined => {
     const waiting = take()
     return waiting == null ? undefined : runSearch(waiting)
   }, [runSearch, take])
 
+  const page = useMemo(() => getVisibleResults(shown.matches, limit), [shown, limit])
   return {
     isOpen,
     setIsOpen,
     query,
-    results: shown.matches,
+    results: page.visible,
+    totalResults: shown.matches.length,
+    options: page.options,
+    showMore() {
+      if (!page.hasMore) return
+      // The row's index becomes the first newly revealed result.
+      setSelectedIndex(page.visible.length)
+      setLimit(limit + SEARCH_PAGE_SIZE)
+    },
     resultsQuery: shown.query,
     selectedIndex,
     setSelectedIndex,

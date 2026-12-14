@@ -221,16 +221,29 @@ function searchIndexModule(moduleId: string, searchIndex: SearchDoc[]): string {
     : undefined
   const docs = locale == null ? searchIndex : searchIndex.filter((doc) => doc.localeId === locale)
   // Group page-level fields before section text so repeated prefixes compress together.
-  const records = docs.map(({ path, section, pageTitle, id, title, content, excerpt }) => ({
+  const records = docs.map(({ path, section, pageTitle, id, title, content, excerpt, table }) => ({
     path,
     section,
     pageTitle,
     id,
     title,
     content,
-    excerpt,
+    excerpt: packExcerpt(content, excerpt),
+    table,
   }))
-  return `export default ${JSON.stringify(records)}`
+  // Restore the public shape once, when this locale's lazy module loads.
+  return `const docs = ${JSON.stringify(records)};
+for (const doc of docs) {
+  if (Array.isArray(doc.excerpt)) doc.excerpt = doc.content.slice(...doc.excerpt);
+}
+export default docs;`
+}
+
+/** The excerpt usually occurs verbatim in the indexed text. Use UTF-16 offsets for slice. */
+function packExcerpt(content: string, excerpt: string): string | [number, number] {
+  if (excerpt.length < 12) return excerpt
+  const start = content.indexOf(excerpt)
+  return start === -1 ? excerpt : [start, start + excerpt.length]
 }
 
 function searchLoadersModule(config: ResolvedConfig): string {

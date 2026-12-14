@@ -1,5 +1,5 @@
 import type MiniSearch from "minisearch"
-import type { Options, SearchOptions } from "minisearch"
+import type { Options, SearchOptions, SearchResult } from "minisearch"
 
 export type SearchDoc = {
   id: string
@@ -9,6 +9,7 @@ export type SearchDoc = {
   excerpt: string
   path: string
   section?: string
+  table?: true
 }
 
 /** Typo tolerance as a share of the term length. */
@@ -16,7 +17,7 @@ const SEARCH_FUZZINESS = 0.2
 
 export const searchIndexOptions: Options<SearchDoc> = {
   fields: ["title", "content", "section"],
-  storeFields: ["title", "pageTitle", "excerpt", "path", "section"],
+  storeFields: ["title", "pageTitle", "excerpt", "path", "section", "table"],
   searchOptions: { boost: { title: 2 }, fuzzy: SEARCH_FUZZINESS, prefix: true },
 }
 
@@ -35,10 +36,53 @@ function isExpandedTerm(term: string): boolean {
   return [...term].length >= MIN_EXPANDED_TERM_LENGTH || IDEOGRAPHIC_TERM.test(term)
 }
 
+// Match MiniSearch's token boundaries so highlights also work on punctuated titles and code.
+export const SEARCH_WORD = /[^\n\r\p{Z}\p{P}]+/gu
+
+const SEARCH_SYNONYMS = new Map([
+  ["admonition", "callout"],
+  ["admonitions", "callouts"],
+  ["aside", "callout"],
+  ["asides", "callouts"],
+])
+
+function expandSynonym(term: string): string | string[] {
+  const word = term.toLowerCase()
+  const synonym = SEARCH_SYNONYMS.get(word)
+  return synonym == null ? word : [word, synonym]
+}
+
+function getFuzziness(term: string): number | false {
+  return isExpandedTerm(term) && !SEARCH_SYNONYMS.has(term) ? SEARCH_FUZZINESS : false
+}
+
 /** Options for queries typed into the search field. */
 export const typedSearchOptions: SearchOptions = {
   prefix: (term) => isExpandedTerm(term),
-  fuzzy: (term) => (isExpandedTerm(term) ? SEARCH_FUZZINESS : false),
+  fuzzy: getFuzziness,
+  processTerm: expandSynonym,
+  // Table cells repeat the same terms in labels and descriptions, inflating their scores.
+  boostDocument: (_id, _term, fields) => (fields?.table === true ? 0.8 : 1),
+}
+
+// MiniSearch needs two edits for an adjacent swap. It already allows two from eight letters on.
+function canRetryTerm(term: string): boolean {
+  const length = term.length
+  return length >= 5 && length <= 7 && !SEARCH_SYNONYMS.has(term)
+}
+
+const looseSearchOptions: SearchOptions = {
+  ...typedSearchOptions,
+  fuzzy: (term) => (canRetryTerm(term) ? 2 : getFuzziness(term)),
+}
+
+export function searchDocumentation(index: MiniSearch<SearchDoc>, query: string): SearchResult[] {
+  const matches = index.search(query, typedSearchOptions)
+  if (matches.length > 0) return matches
+  for (const [word] of query.matchAll(SEARCH_WORD)) {
+    if (canRetryTerm(word.toLowerCase())) return index.search(query, looseSearchOptions)
+  }
+  return matches
 }
 
 const searchIndexes = new Map<string, Promise<MiniSearch<SearchDoc>>>()

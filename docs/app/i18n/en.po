@@ -47,6 +47,10 @@ msgid "{label}: {first} left of the divider, {second} right of it"
 msgstr "{label}: {first} left of the divider, {second} right of it"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "{shown} of {total} results"
+msgstr "{shown} of {total} results"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "{title} navigation menu"
 msgstr "{title} navigation menu"
 
@@ -828,6 +832,10 @@ msgid "Setup prompt"
 msgstr "Setup prompt"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Show more results"
+msgstr "Show more results"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Site navigation"
 msgstr "Site navigation"
 
@@ -950,8 +958,21 @@ msgid "TIP"
 msgstr "TIP"
 
 #: docs/app/i18n/labels.ts#translatedLabels
-msgid "to close"
-msgstr "to close"
+msgid "to clear the query"
+msgstr "to clear the query"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/i18n/labels.ts#translatedLabels
+#~ msgid "to close"
+#~ msgstr "to close"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "to close results"
+msgstr "to close results"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "to close search"
+msgstr "to close search"
 
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "to navigate"
@@ -968,6 +989,10 @@ msgstr "Toggle menu"
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "Toggle theme"
 msgstr "Toggle theme"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Try a different spelling or fewer words."
+msgstr "Try a different spelling or fewer words."
 
 #: docs/app/i18n/messages.ts
 msgid "Typed content collections"

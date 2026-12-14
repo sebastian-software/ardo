@@ -8,7 +8,7 @@ import { ChromeIcon } from "../chrome-icons"
 import { joinClassNames } from "../classnames"
 import { handleModalKeyDown, openModal } from "../modal-focus"
 import * as styles from "./HeaderSearch.css"
-import { ArdoSearch } from "./Search"
+import { SearchField } from "./Search"
 import { isSearchShortcut } from "./search-a11y"
 import { useSearchShortcutModifier } from "./search-hooks"
 import { loadSearchIndex } from "./search-index"
@@ -62,7 +62,7 @@ export function ArdoHeaderSearch({
     <>
       {!isIcon && (
         <div ref={inlineRef} className={styles.inline}>
-          <ArdoSearch placeholder={placeholder} shortcut={false} />
+          <SearchField placeholder={placeholder} shortcut={false} />
         </div>
       )}
 
@@ -100,7 +100,7 @@ export function ArdoHeaderSearch({
           >
             <div className={styles.overlayBar}>
               <div className={styles.overlaySearch}>
-                <ArdoSearch placeholder={placeholder} shortcut={false} />
+                <SearchField placeholder={placeholder} shortcut={false} inDialog />
               </div>
               <button
                 type="button"

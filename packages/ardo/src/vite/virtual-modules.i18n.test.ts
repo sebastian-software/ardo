@@ -21,7 +21,10 @@ it("emits a distinct lazy search resource for each language and keeps browser re
     ]) {
       const dir = path.join(routesDir, locale, "guide")
       await fs.mkdir(dir, { recursive: true })
-      await fs.writeFile(path.join(dir, "start.mdx"), `---\ntitle: ${title}\n---\n\nInstall Ardo.`)
+      await fs.writeFile(
+        path.join(dir, "start.mdx"),
+        `---\ntitle: ${title}\n---\n\nInstall Ardo 🦉 today.`
+      )
     }
     const state = {
       routesDir,
@@ -36,12 +39,16 @@ it("emits a distinct lazy search resource for each language and keeps browser re
     const id = resolveVirtualModuleId(`${VIRTUAL_SEARCH_ID}?locale=de`)
     expect(id).toBe(`${RESOLVED_IDS[VIRTUAL_SEARCH_ID]}?locale=de`)
     const code = await loadVirtualModule(id!, state)
-    const records = JSON.parse(code!.slice("export default ".length))
+    const moduleUrl = `data:text/javascript;base64,${Buffer.from(code!).toString("base64")}`
+    const { default: records } = await import(/* @vite-ignore */ moduleUrl)
+    expect(code!.split("Install Ardo")).toHaveLength(2)
     expect(records).toHaveLength(1)
     expect(records[0]).toMatchObject({
       path: "/de/guide/start",
       title: "Erste Schritte",
       section: "Guide",
+      content: expect.stringContaining("Install Ardo 🦉 today."),
+      excerpt: "Install Ardo 🦉 today.",
     })
     expect(records[0]).not.toHaveProperty("publicPath")
     expect(code).not.toContain("Getting started")

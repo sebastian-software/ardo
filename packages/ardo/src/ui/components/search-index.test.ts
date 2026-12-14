@@ -2,7 +2,12 @@ import MiniSearch from "minisearch"
 import { describe, expect, it, vi } from "vitest"
 
 import { buildSearchIndex } from "./build-search-index"
-import { loadSearchIndex, searchIndexOptions, typedSearchOptions } from "./search-index"
+import {
+  loadSearchIndex,
+  searchDocumentation,
+  searchIndexOptions,
+  typedSearchOptions,
+} from "./search-index"
 
 vi.mock("virtual:ardo/search-index", () => ({
   default: [{ id: "guide", title: "Guide", content: "Install Ardo", path: "/guide" }],
@@ -93,5 +98,41 @@ describe("typedSearchOptions", () => {
     const index = await buildSearchIndex(docs, searchIndexOptions)
 
     expect(paths(index.search("配置", typedSearchOptions))).toStrictEqual(["/zh/config"])
+  })
+})
+
+describe("searchDocumentation", () => {
+  it("finds version for transposed letters and callouts for common synonyms", async () => {
+    const index = await buildSearchIndex(
+      [
+        { id: "version", title: "Version", content: "Versioning model", path: "/guide#version" },
+        { id: "callouts", title: "Callouts", content: "Callout boxes", path: "/guide#callouts" },
+        { id: "side", title: "Side", content: "Side menu", path: "/guide#side" },
+      ].map((doc) => ({ pageTitle: "Guide", excerpt: "", ...doc })),
+      searchIndexOptions
+    )
+
+    for (const query of ["verison", "versoin", "vesion"]) {
+      expect(paths(searchDocumentation(index, query))).toStrictEqual(["/guide#version"])
+    }
+    for (const query of ["admonition", "admonitions", "aside", "asides"]) {
+      expect(paths(searchDocumentation(index, query))).toStrictEqual(["/guide#callouts"])
+    }
+  })
+
+  it("ranks guide prose above otherwise equally scored table content", async () => {
+    const doc = { title: "Dark mode", content: "Dark mode", pageTitle: "Theme", excerpt: "" }
+    const index = await buildSearchIndex(
+      [
+        { ...doc, id: "api", path: "/api#props", table: true },
+        { ...doc, id: "guide", path: "/guide#theme" },
+      ],
+      searchIndexOptions
+    )
+
+    expect(paths(searchDocumentation(index, "dark mode"))).toStrictEqual([
+      "/guide#theme",
+      "/api#props",
+    ])
   })
 })

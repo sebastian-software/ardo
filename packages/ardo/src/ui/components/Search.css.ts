@@ -90,21 +90,57 @@ export const searchStatus = style({
   border: 0,
 })
 
+export const searchGroup = style({
+  selectors: {
+    "& + &": { borderTop: `1px solid ${vars.color.borderLight}` },
+  },
+})
+
+export const searchGroupList = style({
+  margin: 0,
+  padding: 0,
+  listStyle: "none",
+})
+
+export const searchGroupHeading = style({
+  padding: `${vars.space.sm} ${vars.space.md}`,
+  color: vars.color.text,
+})
+
 export const searchResult = style({
   display: "block",
-  padding: `0.75rem ${vars.space.md}`,
+  padding: `${vars.space.sm} ${vars.space.md}`,
   textDecoration: "none",
   color: vars.color.text,
-  borderBottom: `1px solid ${vars.color.borderLight}`,
   transition: `background ${vars.transition.fast}`,
   selectors: {
-    "&:last-child": {
-      borderBottom: "none",
-    },
-    "&:hover, &.selected": {
+    '&:hover, &[aria-selected="true"]': {
       background: vars.color.brandSubtle,
     },
   },
+})
+
+export const searchHeadingResult = style([searchResult, { paddingInlineStart: vars.space.xl }])
+
+export const searchMore = style([
+  searchResult,
+  {
+    width: "100%",
+    border: 0,
+    borderTop: `1px solid ${vars.color.borderLight}`,
+    background: vars.color.bg,
+    font: "inherit",
+    fontSize: vars.fontSize.sm,
+    textAlign: "center",
+    cursor: "pointer",
+  },
+])
+
+export const searchHighlight = style({
+  color: "inherit",
+  background: `color-mix(in oklch, ${vars.color.brand} 18%, transparent)`,
+  borderRadius: vars.radius.sm,
+  fontWeight: 650,
 })
 
 export const searchResultTitle = style({
@@ -160,16 +196,25 @@ export const searchNoResultsOwl = style({
 export const searchFooter = style({
   display: "flex",
   flexShrink: 0,
-  justifyContent: "center",
-  gap: vars.space.lg,
-  padding: `0.75rem ${vars.space.md}`,
+  justifyContent: "space-between",
+  flexWrap: "wrap",
+  gap: vars.space.sm,
+  padding: `${vars.space.sm} ${vars.space.md}`,
   background: vars.color.bgSoft,
   borderTop: `1px solid ${vars.color.border}`,
   fontSize: vars.fontSize.xs,
   color: vars.color.textLighter,
 })
 
-globalStyle(`${searchFooter} kbd`, {
+export const searchEscapeHint = style({ whiteSpace: "nowrap" })
+
+export const searchDialogHint = style({
+  marginTop: vars.space.sm,
+  color: vars.color.textLighter,
+  fontSize: vars.fontSize.xs,
+})
+
+globalStyle(`${searchFooter} kbd, ${searchDialogHint} kbd`, {
   padding: "2px 6px",
   background: vars.color.bg,
   border: `1px solid ${vars.color.border}`,
