@@ -47,8 +47,8 @@ describe("getPackageManagerCommand", () => {
     expect(
       getPackageManagerCommand("npm", { pkg: "vitest", dev: true, args: "--save-exact" })
     ).toBe("npm install -D vitest --save-exact")
-    expect(getPackageManagerCommand("bun", { pkg: "create-ardo", type: "exec", args: "" })).toBe(
-      "bunx create-ardo"
+    expect(getPackageManagerCommand("bun", { pkg: "ardo", type: "exec", args: "" })).toBe(
+      "bunx ardo"
     )
   })
 
@@ -81,12 +81,12 @@ describe("ArdoPackageManagers", () => {
   })
 
   it("renders exec commands with each package runner", () => {
-    const view = renderToStaticMarkup(<ArdoPackageManagers pkg="create-ardo" type="exec" />)
+    const view = renderToStaticMarkup(<ArdoPackageManagers pkg="ardo" type="exec" />)
 
-    expect(view).toContain("npx create-ardo</span>")
-    expect(view).toContain("pnpm dlx create-ardo</span>")
-    expect(view).toContain("yarn dlx create-ardo</span>")
-    expect(view).toContain("bunx create-ardo</span>")
+    expect(view).toContain("npx ardo</span>")
+    expect(view).toContain("pnpm dlx ardo</span>")
+    expect(view).toContain("yarn dlx ardo</span>")
+    expect(view).toContain("bunx ardo</span>")
   })
 
   it("renders nothing when pkg is empty", () => {

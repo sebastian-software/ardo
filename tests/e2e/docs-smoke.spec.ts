@@ -12,6 +12,16 @@ test("versioned agent onboarding is available in HTML and machine-readable docum
   await expect(page).toHaveURL(`${docsBasePath}/guide/agent-instructions/`)
   await expect(page.getByRole("heading", { level: 1, name: "Agent Instructions" })).toBeVisible()
 
+  const agent = await request.get("/agent.md")
+  expect(agent.ok()).toBe(true)
+  const entry = await agent.text()
+  expect(entry).toContain("# Set up Ardo with a coding agent")
+  const versionedInstructions = "https://ardo-docs.dev/v6/en/guide/agent-instructions.md"
+  expect(entry).toContain(versionedInstructions)
+  const markdown = await request.get(new URL(versionedInstructions).pathname)
+  expect(markdown.ok()).toBe(true)
+  expect(await markdown.text()).toContain("## Match the Version First")
+
   const index = await request.get(`/llms.txt`)
   expect(index.ok()).toBe(true)
   expect(await index.text()).toContain("https://ardo-docs.dev/v6/en/guide/agent-instructions")

@@ -27,7 +27,8 @@ The static site is written to `build/client/` inside the example.
 1. Copy this directory from the `ardo-v<version>` tag matching your selected
    Ardo release. During Ardo development, use the same checkout revision.
 2. Replace `ardo: workspace:*` in `package.json` with that exact released version.
-3. With pnpm, add this minimal `pnpm-workspace.yaml` in the copied project:
+3. With pnpm, add this minimal `pnpm-workspace.yaml` before installing dependencies. In an
+   existing pnpm workspace, add `esbuild` to the root build policy.
 
    ```yaml
    packages:
@@ -41,8 +42,8 @@ The static site is written to `build/client/` inside the example.
 
 Use your project's own lockfile. The example's Ardo dependency manages React,
 React DOM, and Vite; TypeScript is only a development tool. Any TypeScript 6 or
-newer works. The example pins the TypeScript 7.1 nightly that the optional API
-documentation needs, so adding `api` later needs no compiler change.
+newer works. The example uses stable TypeScript 6. If you add native API
+documentation, switch to the compiler version listed in the API documentation guide.
 
 ## Files to edit
 

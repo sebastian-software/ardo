@@ -1,3 +1,4 @@
+import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
@@ -84,7 +85,7 @@ function guidePage(name: string): string {
 }
 
 function manualFile(source: string, file: string, language: string): string {
-  const marker = `**\`${file}\`**:`
+  const marker = `**\`${file}\`**`
   const section = source.split(marker)[1]
   const contents = section?.split(`\`\`\`${language}\n`)[1]?.split("```", 1)[0]
   if (contents == null) throw new Error(`Missing manual installation snippet for ${file}`)
@@ -223,12 +224,11 @@ describe("Basic and optional API configuration as packed-package consumers", () 
   })
 
   it("builds the literal manual setup and feature recipes as a packed-package consumer", () => {
-    const guide = fs.readFileSync(
-      path.join(repositoryRoot, "docs/app/content/guide/getting-started.mdx"),
-      "utf8"
-    )
+    const guide = guidePage("getting-started")
     const consumer = path.join(temporaryRoot, "manual-installation")
     const files = [
+      ["package.json", "json"],
+      ["pnpm-workspace.yaml", "yaml"],
       ["ardo.config.ts", "ts"],
       ["tsconfig.json", "json"],
       ["app/root.tsx", "tsx"],
@@ -240,30 +240,22 @@ describe("Basic and optional API configuration as packed-package consumers", () 
       fs.mkdirSync(path.dirname(destination), { recursive: true })
       fs.writeFileSync(destination, manualFile(guide, file, language))
     }
-    const typescript = /pnpm add -D typescript@([^\s]+)/u.exec(guide)?.[1]
-    if (typescript == null) throw new Error("Missing manual TypeScript installation command")
-    fs.writeFileSync(
-      path.join(consumer, "package.json"),
-      JSON.stringify({
-        name: "ardo-manual-installation-test",
-        private: true,
-        type: "module",
-        scripts: { build: "ardo build" },
-        dependencies: { ardo: `file:${tarball}` },
-        devDependencies: { typescript },
-      })
-    )
-    fs.writeFileSync(
+    const installArdo = /^pnpm add ardo@6$/mu.exec(guide)
+    const installTypeScript = /^pnpm add -D (typescript@6)$/mu.exec(guide)
+    assert(installArdo, "Missing manual Ardo installation command")
+    assert(installTypeScript, "Missing manual TypeScript installation command")
+    expect(guide.indexOf("**`pnpm-workspace.yaml`**")).toBeLessThan(installArdo.index)
+    expect(installArdo.index).toBeLessThan(installTypeScript.index)
+    fs.appendFileSync(
       path.join(consumer, "pnpm-workspace.yaml"),
-      toWorkspaceYaml({
-        packages: ["."],
-        allowBuilds: { esbuild: true },
-        overrides: readEngineOverrides(),
-      })
+      toWorkspaceYaml({ overrides: readEngineOverrides() })
     )
 
-    run(consumer, ["install", "--no-lockfile", "--prefer-offline"], 180_000)
+    // Exercise both documented add commands, using the package under test in place of npm's copy.
+    run(consumer, ["add", `file:${tarball}`, "--prefer-offline"], 180_000)
+    run(consumer, ["add", "-D", installTypeScript[1], "--prefer-offline"])
     run(consumer, ["exec", "tsc", "--noEmit"])
+    expect(run(consumer, ["exec", "ardo", "lint", "--format", "json"])).toContain("[]")
     expect(run(consumer, ["build"])).not.toContain("broken internal link")
 
     const client = path.join(consumer, "build/client")

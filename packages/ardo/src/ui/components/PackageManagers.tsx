@@ -23,7 +23,7 @@ export type ArdoPackageManagersProps = {
  * ```mdx
  * <PackageManagers pkg="ardo" />
  * <PackageManagers pkg="typescript" dev />
- * <PackageManagers pkg="create-ardo" type="exec" />
+ * <PackageManagers pkg="ardo" type="exec" args="--help" />
  * ```
  */
 export function ArdoPackageManagers(props: ArdoPackageManagersProps) {

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useId, useRef, useState } from "react"
 import * as styles from "./home.css"
 
 export const SETUP_PROMPT =
-  "Set up Ardo in this repository following https://ardo-docs.dev/llms.txt."
+  "Set up Ardo in this repository following https://ardo-docs.dev/agent.md."
 
 /**
  * Shows a prompt whose URL wraps only after `//` and before a `/`, so a line
