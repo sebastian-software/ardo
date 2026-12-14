@@ -1,4 +1,4 @@
-import { style } from "@vanilla-extract/css"
+import { globalStyle, style } from "@vanilla-extract/css"
 
 import { vars } from "./theme/contract.css"
 import { compactFrame, frameResponsive } from "./page-frame"
@@ -90,6 +90,18 @@ export const sectionTab = style({
       },
     },
   }),
+})
+
+globalStyle(`.ardo-mobile-panel ${sectionTabs}`, {
+  "@media": {
+    "(pointer: coarse)": { marginBottom: vars.space.xs },
+  },
+})
+
+globalStyle(`.ardo-mobile-panel ${sectionTab}`, {
+  "@media": {
+    "(pointer: coarse)": { minHeight: 40, alignItems: "center" },
+  },
 })
 
 /**

@@ -153,7 +153,7 @@ test("mobile docs navigation opens as a dialog and restores route navigation", a
   await trigger.click()
   const menu = page.getByRole("dialog", { name: /Ardo navigation menu/ })
   await expect(menu).toBeVisible()
-  await expect(menu.getByRole("link", { name: "Ardo", exact: true })).toBeFocused()
+  await expect(menu.getByRole("link", { name: "Getting Started", exact: true })).toBeFocused()
 
   await page.keyboard.press("Escape")
   await expect(menu).toBeHidden()

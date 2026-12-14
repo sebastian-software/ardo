@@ -63,6 +63,7 @@ export default defineConfig({
       name: "mobile-webkit",
       testMatch: [
         "**/accessibility.spec.ts",
+        "**/mobile-drawer.spec.ts",
         "**/mobile-home.spec.ts",
         "**/mobile-news.spec.ts",
         "**/page-frame.spec.ts",

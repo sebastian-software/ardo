@@ -169,6 +169,9 @@ export const editLink = style({
       opacity: 0.8,
     },
   },
+  "@media": {
+    "(pointer: coarse)": { minHeight: 40, paddingBlock: vars.space.sm },
+  },
 })
 
 export const updatedText = style({

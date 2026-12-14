@@ -50,6 +50,9 @@ export const searchInput = style({
       outline: "none",
     },
   },
+  "@media": {
+    "(pointer: coarse)": { fontSize: `max(16px, ${vars.fontSize.sm})` },
+  },
 })
 
 export const searchPopover = style({

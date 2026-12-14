@@ -352,13 +352,26 @@ describe("getSidebarScrollTop", () => {
   const nav = { top: 100, bottom: 700, height: 600 }
 
   it("leaves a fully visible active link alone", () => {
-    expect(getSidebarScrollTop(nav, { top: 400, bottom: 430, height: 30 }, 0)).toBeUndefined()
+    expect(
+      getSidebarScrollTop(nav, { top: 400, bottom: 430, height: 30 }, { scrollTop: 0 })
+    ).toBeUndefined()
+  })
+  it("can align a fully visible active link with the upper third", () => {
+    expect(
+      getSidebarScrollTop(
+        nav,
+        { top: 400, bottom: 430, height: 30 },
+        { scrollTop: 0, alignIfVisible: true }
+      )
+    ).toBe(100)
   })
   it("scrolls a link below the fold into the upper third", () => {
-    expect(getSidebarScrollTop(nav, { top: 1246, bottom: 1276, height: 30 }, 0)).toBe(946)
+    expect(
+      getSidebarScrollTop(nav, { top: 1246, bottom: 1276, height: 30 }, { scrollTop: 0 })
+    ).toBe(946)
   })
   it("scrolls back up to a link above the visible area without going negative", () => {
-    expect(getSidebarScrollTop(nav, { top: 40, bottom: 70, height: 30 }, 50)).toBe(0)
+    expect(getSidebarScrollTop(nav, { top: 40, bottom: 70, height: 30 }, { scrollTop: 50 })).toBe(0)
   })
 })
 
