@@ -168,6 +168,103 @@ describe("real CLI route validation", () => {
   })
 })
 
+function partialProject(options: string): string {
+  const directory = checkProject()
+  fs.rmSync(path.join(directory, "app/routes"), { recursive: true })
+  writeRoute(directory, "en/home.md", "# English home\n\n[Install](/guide/install)\n")
+  writeRoute(directory, "en/guide/install.md", "# Installation instructions\n")
+  writeRoute(directory, "en/guide/intro.md", "# English introduction\n")
+  writeRoute(directory, "de/guide/intro.md", "# Deutsche Einführung\n")
+  fs.writeFileSync(
+    path.join(directory, "ardo.config.ts"),
+    `export default {
+        siteUrl: "https://docs.example.com",
+        base: "/project/",
+        trailingSlash: true,
+        i18n: { defaultLocale: "en", locales: [{ id: "en" }, { id: "de" }], ${options} },
+      }`
+  )
+  return directory
+}
+
+describe("partial translations", () => {
+  it("keeps the complete-translation requirement by default", () => {
+    const directory = partialProject("")
+    const result = build(directory)
+    expect(result.status, result.output).toBe(1)
+    expect(result.output).toContain("/guide/install: missing de translation")
+  })
+
+  it("builds fallback pages and preserves unprefixed default URLs", () => {
+    const directory = partialProject(
+      'fallback: "defaultLocale", prefixDefaultLocale: false, redirectUnlocalized: true'
+    )
+    const result = build(directory)
+    expect(result.status, result.output).toBe(0)
+    expect(check(directory)).toMatchObject({
+      status: 0,
+      findings: [
+        expect.objectContaining({
+          rule: "i18n",
+          severity: "warning",
+          message: expect.stringContaining("/guide/install: missing de translation"),
+        }),
+      ],
+    })
+
+    const output = (file: string) =>
+      fs.readFileSync(path.join(directory, "build/client", file), "utf8")
+    const defaultHtml = output("guide/install/index.html")
+    expect(defaultHtml).toContain('<html lang="en"')
+    expect(defaultHtml).toContain(
+      'rel="canonical" href="https://docs.example.com/project/guide/install/"'
+    )
+    expect(defaultHtml).not.toMatch(/hreflang="de"/iu)
+    expect(defaultHtml).not.toContain("This page has not been translated yet")
+    expect(fs.existsSync(path.join(directory, "build/client/en/guide/install/index.html"))).toBe(
+      false
+    )
+    expect(output("index.html")).toContain("English home")
+    expect(output("de/index.html")).toContain('href="/project/de/guide/install/"')
+
+    const fallbackHtml = output("de/guide/install/index.html")
+    expect(fallbackHtml).toContain('<html lang="de"')
+    expect(fallbackHtml).toContain('<div lang="en" dir="ltr">')
+    expect(fallbackHtml).toContain("Installation instructions")
+    expect(fallbackHtml).toContain("This page has not been translated yet")
+    expect(fallbackHtml).toContain(
+      'rel="canonical" href="https://docs.example.com/project/guide/install/"'
+    )
+    expect(fallbackHtml).toMatch(
+      /rel="alternate" hreflang="en" href="https:\/\/docs.example.com\/project\/guide\/install\/"/iu
+    )
+    expect(fallbackHtml).not.toMatch(/hreflang="de"/iu)
+    expect(output("sitemap.xml")).not.toContain("/de/guide/install/")
+
+    const translated = output("de/guide/intro/index.html")
+    expect(translated).toContain("Deutsche Einführung")
+    expect(translated).not.toContain("This page has not been translated yet")
+    expect(translated).toMatch(
+      /hreflang="de" href="https:\/\/docs.example.com\/project\/de\/guide\/intro\/"/iu
+    )
+  })
+
+  it("serves a fallback in development and retains the default prefix when configured", async () => {
+    const directory = partialProject('fallback: "defaultLocale"')
+    await assertDevSSR(directory, {
+      pathname: "/project/de/guide/install/",
+      contains: "Installation instructions",
+      pages: [{ pathname: "/project/en/guide/install/", contains: ["Installation instructions"] }],
+      async afterFirstResponse({ html }) {
+        expect(html).toContain("This page has not been translated yet")
+        expect(html).toContain(
+          'rel="canonical" href="https://docs.example.com/project/en/guide/install/"'
+        )
+      },
+    })
+  })
+})
+
 function check(directory: string, ...args: string[]) {
   const result = spawnSync(
     "pnpm",

@@ -1,27 +1,44 @@
-import type { ResolvedConfig } from "../config/types"
+import type { I18nConfig, ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
+import type { RouteInfo } from "./routes-core"
 
 export type LocalizedRouteDiagnostic = {
+  fallback?: true
   localeId?: string
   routePath: string
   type: "missing" | "unlocalized"
 }
 
-/**
- * I18n is deliberately static: every visible route must live under a locale
- * directory and every locale must provide that same route. This keeps links,
- * sidebars, search, and deployed output deterministic without runtime
- * fallback rules.
- */
+/** Add a route at each missing locale URL using the original file's loader and source. */
+export function withRouteFallbacks(
+  routes: readonly RouteInfo[],
+  i18n: false | I18nConfig | undefined
+): readonly RouteInfo[] {
+  if (!i18n || i18n.fallback !== "defaultLocale") return routes
+  const available = new Set(routes.map((route) => route.path))
+  const prefix = `/${i18n.defaultLocale}`
+  const targetLocales = i18n.locales.filter(({ id }) => id !== i18n.defaultLocale)
+  const aliases = routes.flatMap((route) => {
+    if (route.path !== prefix && !route.path.startsWith(`${prefix}/`)) return []
+    const suffix = route.path.slice(prefix.length)
+    return targetLocales.flatMap(({ id }) => {
+      const target = `/${id}${suffix}`
+      return available.has(target)
+        ? []
+        : [{ ...route, path: target, fallbackLocale: i18n.defaultLocale }]
+    })
+  })
+  return [...routes, ...aliases]
+}
+
 export function findLocalizedRouteDiagnostics(
   manifest: Array<Pick<RouteManifestEntry, "routePath" | "sourceLocaleId">>,
   config: Pick<ResolvedConfig, "i18n">
 ): LocalizedRouteDiagnostic[] {
   if (config.i18n === false) return []
 
-  const localeIds = config.i18n.locales.map((locale) => locale.id)
   const { diagnostics, localized } = collectLocalizedRoutes(manifest)
-  diagnostics.push(...findMissingLocalizedRoutes(localized, localeIds))
+  diagnostics.push(...findMissingLocalizedRoutes(localized, config.i18n))
 
   return diagnostics.sort((left, right) =>
     `${left.routePath}:${left.localeId ?? ""}`.localeCompare(
@@ -50,14 +67,21 @@ function collectLocalizedRoutes(
 
 function findMissingLocalizedRoutes(
   localized: Map<string, Set<string>>,
-  localeIds: string[]
+  i18n: I18nConfig
 ): LocalizedRouteDiagnostic[] {
   const diagnostics: LocalizedRouteDiagnostic[] = []
   const routePaths = new Set([...localized.values()].flatMap((routes) => [...routes]))
   for (const routePath of routePaths) {
-    for (const localeId of localeIds) {
+    const fallback =
+      i18n.fallback === "defaultLocale" && localized.get(i18n.defaultLocale)?.has(routePath)
+    for (const { id: localeId } of i18n.locales) {
       if (!localized.get(localeId)?.has(routePath)) {
-        diagnostics.push({ localeId, routePath, type: "missing" })
+        diagnostics.push({
+          localeId,
+          routePath,
+          type: "missing",
+          ...(fallback ? { fallback: true } : {}),
+        })
       }
     }
   }
@@ -79,7 +103,9 @@ export function reportLocalizedRouteDiagnostics(
   manifest: Array<Pick<RouteManifestEntry, "routePath" | "sourceLocaleId">>,
   config: Pick<ResolvedConfig, "i18n">
 ) {
-  const diagnostics = findLocalizedRouteDiagnostics(manifest, config)
+  const diagnostics = findLocalizedRouteDiagnostics(manifest, config).filter(
+    (entry) => !entry.fallback
+  )
   if (diagnostics.length === 0) return
 
   context.error(

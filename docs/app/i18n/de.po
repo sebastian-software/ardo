@@ -971,6 +971,10 @@ msgstr ""
 "Paket."
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "This page has not been translated yet."
+msgstr "Diese Seite wurde noch nicht übersetzt."
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "This page wandered off"
 msgstr "Diese Seite hat sich verirrt"
 

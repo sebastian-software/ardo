@@ -976,6 +976,10 @@ msgstr ""
 "anglais. Les noms, signatures et exemples correspondent au paquet publié."
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "This page has not been translated yet."
+msgstr "Cette page n’a pas encore été traduite."
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "This page wandered off"
 msgstr "Cette page s’est égarée"
 

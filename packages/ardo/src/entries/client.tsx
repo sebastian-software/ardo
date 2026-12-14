@@ -1,6 +1,7 @@
 import { hydrateRoot } from "react-dom/client"
 import { paths, rootModule } from "virtual:ardo/client-routes"
 import virtualConfig from "virtual:ardo/config"
+import { getLocalePrefix } from "../config/i18n"
 import type { SerializedClientConfig } from "../config/types"
 
 import { ArdoApp } from "../runtime/app"
@@ -71,7 +72,8 @@ if (container != null && pageData != null) {
       config.i18n === false
         ? undefined
         : config.i18n?.locales.find(({ id }) => id === data.path?.split("/")[1])
-    if (locale != null) homeHref += `${locale.id}/`
+    const localePrefix = getLocalePrefix(config.i18n, locale?.id)
+    if (localePrefix != null) homeHref += `${localePrefix}/`
     const { routeId } = data
     // The entry holds no route table: a build names the page's own chunk, and
     // only pages without that URL fetch the loader table.

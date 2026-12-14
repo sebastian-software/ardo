@@ -17,25 +17,29 @@ export type RouteLinkConfig = {
 export type RouteLinks = {
   /** Every logical path, so links can tell dotted pages from static files. */
   paths: ReadonlySet<string>
-  /** Public address per logical path; empty without directory-based versioning. */
+  /** Public address per logical path when a route can be mounted at a different URL. */
   publicPaths: ReadonlyMap<string, string>
 }
 
 /**
- * Public address of an authored route when the site versions selected directories, for example
- * `/v6/de/guide/intro` for `/de/guide/intro`. Without directory-based versioning, routes are
- * mounted at their authored path and have no separate public address.
+ * Public address of an authored route when using directory-based versioning or unprefixed
+ * default-language URLs, for example `/v6/guide/intro` for `/en/guide/intro`.
  */
 export function resolveRoutePublicPath(
   routePath: string,
   config: RouteLinkConfig | undefined
 ): string | undefined {
-  const versioning = config?.versioning
-  if (versioning == null || versioning === false || versioning.directories == null) return
+  const versioning = config?.versioning ?? false
+  const i18n = config?.i18n ?? false
+  if (
+    (versioning === false || versioning.directories == null) &&
+    (i18n === false || i18n.prefixDefaultLocale !== false)
+  )
+    return
   return createSourceRouteIdentity(routePath, {
     base: config?.base ?? "/",
     deploymentBase: config?.deploymentBase,
-    i18n: config?.i18n ?? false,
+    i18n,
     versioning,
   }).publicPath
 }

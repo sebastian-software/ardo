@@ -6,6 +6,7 @@ import virtualConfig from "virtual:ardo/config"
 import { rootModule, routes } from "virtual:ardo/routes"
 
 import type { SerializedClientConfig } from "../config/types"
+import { buildPublicPath } from "../shared/route-identity"
 import { absoluteSiteUrl } from "../config/site-url"
 
 import { ArdoApp, ArdoPageScope } from "../runtime/app"
@@ -148,15 +149,7 @@ async function resolveServerPage(path: string, options: ArdoRenderOptions) {
   if (options.notFound === true) page.data.staticNotFound = true
   if (import.meta.env.DEV && route != null) reportRouteHandle(route.id, page.handle)
   appendAgentLinks(page, config)
-  const locale =
-    missingLocation?.locale ??
-    applyLocaleMetadata(page, {
-      path: page.data.path,
-      base:
-        route?.publicPath == null
-          ? options.base
-          : `${route.publicPath.replace(/\/$/u, "").slice(0, -page.data.path.length)}/`,
-    })
+  const locale = missingLocation?.locale ?? applyLocaleMetadata(page, options.base)
   return { page, locale }
 }
 
@@ -213,44 +206,46 @@ function insertAppHtml(shell: string, body: string): string {
   return `${shell.slice(0, openTagEnd)}${body}${shell.slice(openTagEnd)}`
 }
 
+const routesByLogicalPath = new Map(
+  config.i18n === false
+    ? []
+    : routes.map((route) => [route.logicalPath ?? route.path, route] as const)
+)
+
+function translationHref(id: string, routePath: string, base: string) {
+  const logicalPath = `/${id}${routePath === "/" ? "" : routePath}`
+  const route = routesByLogicalPath.get(logicalPath)
+  if (route == null || route.fallbackLocale != null) return
+  const publicPath =
+    route.publicPath ?? buildPublicPath({ basePath: base, localeId: id, routePath })
+  return absoluteSiteUrl(
+    spellPagePath(publicPath, config.trailingSlash, config.deploymentBase),
+    config.siteUrl ?? ""
+  )
+}
+
 function applyLocaleMetadata(
   page: Awaited<ReturnType<typeof resolvePage>>,
-  { path, base }: { path: string; base: string }
+  base: string
 ): string | undefined {
-  const locale =
-    config.i18n === false
-      ? undefined
-      : config.i18n.locales.find((entry) => entry.id === path.split("/")[1])?.id
-  if (
-    locale != null &&
-    page.error == null &&
-    config.i18n !== false &&
-    config.siteUrl != null &&
-    config.siteUrl !== ""
-  ) {
-    const routePath = path.slice(locale.length + 1) || "/"
-    const href = (id: string) =>
-      new URL(
-        spellPagePath(`${base}${id}${routePath}`, config.trailingSlash, config.deploymentBase),
-        config.siteUrl
-      ).href
-    if (!page.meta.some((meta) => "rel" in meta && meta.rel === "canonical")) {
-      page.meta.push({ tagName: "link", rel: "canonical", href: href(locale) })
-    }
-    page.meta.push(
-      ...config.i18n.locales.map(({ id }) => ({
-        tagName: "link" as const,
-        rel: "alternate",
-        hrefLang: id,
-        href: href(id),
-      })),
-      {
-        tagName: "link",
-        rel: "alternate",
-        hrefLang: "x-default",
-        href: href(config.i18n.defaultLocale),
-      }
-    )
+  const i18n = config.i18n
+  if (i18n === false) return
+  const { path, fallbackLocale } = page.data
+  const locale = i18n.locales.find((entry) => entry.id === path.split("/")[1])?.id
+  if (locale == null || page.error != null || (!config.siteUrl && fallbackLocale == null))
+    return locale
+
+  const routePath = path.slice(locale.length + 1) || "/"
+  const canonical = translationHref(fallbackLocale ?? locale, routePath, base)
+  if (fallbackLocale != null) {
+    page.meta = page.meta.filter((meta) => !("rel" in meta && meta.rel === "canonical"))
+  }
+  if (canonical != null && !page.meta.some((meta) => "rel" in meta && meta.rel === "canonical")) {
+    page.meta.push({ tagName: "link", rel: "canonical", href: canonical })
+  }
+  for (const id of [...i18n.locales.map((entry) => entry.id), "x-default"]) {
+    const url = translationHref(id === "x-default" ? i18n.defaultLocale : id, routePath, base)
+    if (url != null) page.meta.push({ tagName: "link", rel: "alternate", hrefLang: id, href: url })
   }
   return locale
 }

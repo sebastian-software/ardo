@@ -4,6 +4,8 @@ import path from "node:path"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
 
 export type RouteInfo = {
+  /** Language of the source file when this URL has no translation. */
+  fallbackLocale?: string
   /** Absolute path of the route file */
   filePath: string
   /** File path relative to app directory (e.g., "routes/guide/getting-started.mdx") */

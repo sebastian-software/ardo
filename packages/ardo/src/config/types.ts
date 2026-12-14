@@ -136,11 +136,15 @@ export type DocumentationLocale = {
 }
 
 export type I18nConfig = {
-  /** Default locale. When i18n is active, public URLs include this locale. */
+  /** Language of the original pages, and of the site when no locale segment is present. */
   defaultLocale: string
+  /** Render the default-language page with a notice when a translation is missing. */
+  fallback?: "defaultLocale"
+  /** Include the default locale in public page URLs. Defaults to true. */
+  prefixDefaultLocale?: boolean
   /** Redirect old unlocalized URLs to the default locale during a localization migration. */
   redirectUnlocalized?: boolean
-  /** Locales that have their own complete static route tree. */
+  /** Locales that each have their own static route tree. */
   locales: DocumentationLocale[]
 }
 

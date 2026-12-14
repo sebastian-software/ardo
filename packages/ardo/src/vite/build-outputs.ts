@@ -96,6 +96,7 @@ export function collectRedirects(entries: RouteManifestEntry[], config: Resolved
     if (
       config.i18n !== false &&
       config.i18n.redirectUnlocalized === true &&
+      config.i18n.prefixDefaultLocale !== false &&
       entry.sourceLocaleId === config.i18n.defaultLocale &&
       entry.routePath !== "/" &&
       !config.i18n.locales.some(({ id }) => id === entry.routePath.split("/")[1])

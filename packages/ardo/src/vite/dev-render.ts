@@ -10,6 +10,8 @@ import { spellPagePath } from "../runtime/trailing-slash"
 import type { ArdoRenderOptions, ArdoRenderResult } from "../entries/server"
 
 import { VIRTUAL_ENTRY_CLIENT_ID, VIRTUAL_ENTRY_SERVER_ID } from "./routes-plugin"
+import { withRouteFallbacks } from "./i18n-routes"
+import { resolveRoutePublicPath } from "../shared/route-links"
 import { isDynamicRoutePath } from "./route-manifest"
 import { scanRoutesSync } from "./routes-core"
 import { createCurrentRouteIdentity, createSourceRouteIdentity } from "./route-identity"
@@ -114,12 +116,13 @@ function isMountedPagePath(
   pathname: string,
   { routesDir, config }: { routesDir: string; config?: ResolvedConfig }
 ): boolean {
-  return scanRoutesSync({ dir: routesDir, rootDir: routesDir }).some((route) => {
-    if (isDynamicRoutePath(route.path)) return false
+  const routes = scanRoutesSync({ dir: routesDir, rootDir: routesDir }).filter(
+    (route) => !isDynamicRoutePath(route.path)
+  )
+  return withRouteFallbacks(routes, config?.i18n).some((route) => {
+    const publicPath = resolveRoutePublicPath(route.path, config)
     const mounted =
-      config == null || config.versioning === false || config.versioning.directories == null
-        ? route.path
-        : `/${createSourceRouteIdentity(route.path, config).publicPath.slice(config.base.length)}`
+      publicPath == null ? route.path : `/${publicPath.slice(config?.base.length ?? 1)}`
     return mounted.replace(/\/+$/u, "") === pathname.replace(/\/+$/u, "")
   })
 }
@@ -229,7 +232,12 @@ export function getDevRedirect(
       normalizeRedirectPath(pathname)
   )
   if (configured != null) return configured.to
-  if (config.i18n === false || config.i18n.redirectUnlocalized !== true) return
+  if (
+    config.i18n === false ||
+    config.i18n.redirectUnlocalized !== true ||
+    config.i18n.prefixDefaultLocale === false
+  )
+    return
   const prefix = `/${config.i18n.defaultLocale}/`
   for (const route of routes) {
     if (!route.startsWith(prefix)) continue

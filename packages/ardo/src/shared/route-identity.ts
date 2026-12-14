@@ -1,8 +1,8 @@
 // Browser-safe: the browser derives link addresses with this module, so it
 // must not import Node APIs or build tooling.
-import type { ResolvedConfig } from "../config/types"
+import type { I18nConfig, ResolvedConfig } from "../config/types"
 
-import { getDefaultLocaleId } from "../config/i18n"
+import { getDefaultLocaleId, getLocalePrefix } from "../config/i18n"
 import { absoluteSiteUrl } from "../config/site-url"
 import { getCurrentVersion, isVersionedRoute } from "../config/versioning"
 
@@ -15,6 +15,7 @@ export type RouteIdentity = {
 
 export type RouteIdentityInput = {
   basePath?: string
+  i18n?: false | I18nConfig
   localeId?: string
   routePath: string
   versionId?: string
@@ -31,7 +32,7 @@ export function createRouteIdentity(input: RouteIdentityInput): RouteIdentity {
     routePath,
     publicPath: buildPublicPath({
       basePath: input.basePath,
-      localeId,
+      localeId: getLocalePrefix(input.i18n, localeId),
       routePath,
     }),
   }
@@ -48,6 +49,7 @@ export function createCurrentRouteIdentity(
       versioned && config.versioning !== false
         ? (getCurrentVersion(config.versioning)?.path ?? config.base)
         : (config.deploymentBase ?? config.base),
+    i18n: config.i18n,
     localeId: options.localeId ?? getDefaultLocaleId(config.i18n),
     routePath,
     versionId: !versioned || config.versioning === false ? undefined : config.versioning.current,

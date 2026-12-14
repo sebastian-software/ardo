@@ -5,7 +5,7 @@ description: Add a language as a complete static route tree, with a locale switc
 
 # Add a locale
 
-Ardo builds each configured locale as its own static route tree under `app/routes/<locale>/`. A missing translation fails the build, which names the route and locale. Ardo never serves another language in its place.
+Ardo builds each configured locale as a static route tree under `app/routes/<locale>/`. By default, the build fails and names each missing translation. With `fallback: "defaultLocale"`, missing translations render the original page with a notice.
 
 ## Check the existing setup
 
@@ -14,15 +14,15 @@ Ardo builds each configured locale as its own static route tree under `app/route
 
 ## Inspect the project
 
-- List the route files under `app/routes/`. Every route must move under a locale directory, and each locale must use the same route slugs.
-- With `i18n` active, every public URL includes its locale, including the default one. Existing unprefixed URLs change. Set `redirectUnlocalized: true` to redirect them during migration.
+- List the route files under `app/routes/`. Place routes in locale directories and keep their slugs consistent across languages.
+- Choose whether to keep existing default-language URLs with `prefixDefaultLocale: false`. If you want prefixed URLs, set `redirectUnlocalized: true` to redirect the old paths.
 - Read `app/root.tsx` for `<ArdoRoot>` and any `labels`. Interface labels default to English.
 - If `versioning` is set, each version's `locales` list decides which locales it serves. See the `version` recipe.
 - Set `siteUrl` if canonical and alternate-language links are needed.
 
 ## Confirm the plan
 
-State the new locale id and label, the default locale, the routes to translate, and the interface labels to translate. Ask whether the user supplies the translations or the agent drafts them. Ask for confirmation before editing.
+State the new locale id and label, the default locale, the routes and interface labels to translate, and whether to enable fallback or keep the existing URLs. Ask whether the user supplies the translations or the agent drafts them. Ask for confirmation before editing.
 
 ## Apply the change
 
@@ -43,12 +43,11 @@ State the new locale id and label, the default locale, the routes to translate, 
    })
    ```
 
-2. Move the existing routes into `app/routes/<defaultLocale>/`. Copy each route into `app/routes/<locale>/` with the same slug, and translate the prose, frontmatter `title`, and `description`. Keep code, imports, identifiers, and component names unchanged.
+2. Move the existing routes into `app/routes/<defaultLocale>/`. Copy the routes you are translating into `app/routes/<locale>/` with the same slugs. Translate the prose, frontmatter `title`, and `description`. Enable `fallback: "defaultLocale"` if translations will ship in stages. Keep code, imports, identifiers, and component names unchanged.
 3. Translate the interface labels. In `app/root.tsx`, pass the labels for the active locale to `<ArdoRoot labels={...}>`. Type them as `ArdoLabelsInput` from `ardo/ui`. Every key is optional, and untranslated keys stay English. Select the set with `useArdoLocale()` from `ardo/runtime`.
 4. In custom components, use `useArdoLocale()` wherever text depends on the locale.
 
 ## Verify
 
-- Run `pnpm build`. Fix every missing translation it reports. The build must report no broken internal links.
-- Check that `build/client/<locale>/index.html` has the locale's `lang` and that every default-locale route has a counterpart.
-- If `ardo check` is available in the installed version, run it.
+- Run `pnpm build` and `ardo check`. Review missing translations and fix any build errors.
+- Check that each locale root has the expected URL and `lang`, and that any fallback page shows its notice and links to the original through its canonical and alternate-language metadata.
