@@ -30,3 +30,41 @@ describe("MDX links", () => {
     expect(relative.hasAttribute("target")).toBe(false)
   })
 })
+
+function Tasks() {
+  const { li: ListItem } = useMDXComponents()
+  return (
+    <ul>
+      <ListItem>
+        <input type="checkbox" checked disabled /> <strong>Write</strong> <a href="/docs">docs</a>
+        <ol>
+          <ListItem>
+            <input type="checkbox" checked={false} disabled /> Check links
+          </ListItem>
+        </ol>
+      </ListItem>
+      <ListItem>
+        <input type="checkbox" checked disabled />
+        <p>Publish documentation</p>
+      </ListItem>
+      <ListItem>Ordinary bullet</ListItem>
+    </ul>
+  )
+}
+
+it("gives Markdown task checkboxes the name of their own visible content", () => {
+  render(<Tasks />)
+
+  const write = screen.getByRole<HTMLInputElement>("checkbox", { name: "Write docs" })
+  const checkLinks = screen.getByRole<HTMLInputElement>("checkbox", { name: "Check links" })
+  const publish = screen.getByRole<HTMLInputElement>("checkbox", { name: "Publish documentation" })
+
+  expect(write.checked).toBe(true)
+  expect(write.disabled).toBe(true)
+  expect(checkLinks.checked).toBe(false)
+  expect(checkLinks.disabled).toBe(true)
+  expect(publish.checked).toBe(true)
+  expect(publish.disabled).toBe(true)
+  expect(screen.getByRole("link", { name: "docs" }).getAttribute("href")).toBe("/docs")
+  expect(screen.getByText("Ordinary bullet").tagName).toBe("LI")
+})

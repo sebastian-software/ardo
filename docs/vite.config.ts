@@ -140,10 +140,6 @@ export default defineConfig({
 
       markdown: {
         headingAttributes: true,
-        theme: {
-          light: "github-light",
-          dark: "github-dark",
-        },
         lineNumbers: false,
         mermaid: true,
         toc: {

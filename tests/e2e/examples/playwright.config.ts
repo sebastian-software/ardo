@@ -33,6 +33,14 @@ const sites = [
     testMatch: "rtl.spec.ts",
     readyPath: "/en/",
   },
+  {
+    // OpenAPI generation has its own non-localized fixture.
+    name: "openapi",
+    fixture: "openapi",
+    port: usePreview ? 4183 : 4182,
+    testMatch: "openapi.spec.ts",
+    readyPath: "/api/endpoints/get-pets/",
+  },
 ]
 
 export default defineConfig({
