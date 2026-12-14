@@ -5,7 +5,7 @@ description: Add a new major documentation version under its own path, keeping o
 
 # Add a documentation version
 
-Ardo builds the current documentation under the path of its active version, such as `/v4/`. It also writes `versions.json`, the version switcher, and, by default, a root redirect to that version. Older majors stay as static folders from earlier deployments. Ardo does not rebuild them from the new source.
+Ardo builds the current documentation under the path of its active version, such as `/v4/`. It also writes `versions.json`, the version switcher, and, by default, a root redirect to that version. Ardo can restore older majors from snapshots of their original builds.
 
 ## Check the existing setup
 
@@ -25,7 +25,7 @@ State the new id, label, and path, the scope, where the outgoing folder is kept,
 
 ## Apply the change
 
-1. Keep the outgoing version's folder, such as `v3/`, in the deployment staging area. Build it from its own revision and lockfile only when no retained build exists.
+1. With the outgoing version still current, run `pnpm exec ardo build` and `pnpm exec ardo version snapshot v3` (using its actual id). Commit the resulting archive and `snapshots.json` in `version-snapshots/`. Use the version's own revision and lockfile if you need to rebuild it.
 2. Add the new version first in `versions`. The first entry is the latest version. Keep older entries, newest first:
 
    ```ts
@@ -48,7 +48,7 @@ State the new id, label, and path, the scope, where the outgoing folder is kept,
 
 ## Verify
 
-- Run `pnpm build`. The build must report no broken internal links.
+- Run `pnpm exec ardo build --snapshots version-snapshots`. Use the same command in the deployment workflow and publish `build/client/` (or the configured client output).
 - Check that `build/client/v4/index.html` exists, that `build/client/index.html` redirects to `/v4/`, and that `build/client/versions.json` lists every version.
-- Check that the retained older folders still load from the staging directory before deploying.
+- Check that the retained older pages and assets still load from the client output before deploying.
 - If `ardo check` is available in the installed version, run it.

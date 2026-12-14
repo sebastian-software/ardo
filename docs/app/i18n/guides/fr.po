@@ -2797,6 +2797,10 @@ msgstr "Architecture et couches"
 msgid "Archived pages and past releases"
 msgstr "Archives et anciennes versions"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Archives the current built documentation version"
+msgstr "Archive la version actuelle de la documentation compilée"
+
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
 msgid ""
 "Ardo 4.0 uses the breaking-release window to stabilize documentation URL "
@@ -4165,6 +4169,15 @@ msgstr ""
 "version installée, ni données du projet. Ardo n’installe jamais de mise à"
 " jour ; mettez à jour la dépendance <4/> avec votre gestionnaire de paquets."
 
+#: docs/app/content/guide/deployment.mdx
+msgid ""
+"Before switching to <0/>, build the final <1/> docs and capture their "
+"snapshot. The snapshot commands use the system's <2/> executable."
+msgstr ""
+"Avant de passer à <0/>, compile une dernière fois la documentation de <1/> "
+"et archive-la. Les commandes d’archivage utilisent l’exécutable système "
+"<2/>."
+
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Before:"
 msgstr "Avant :"
@@ -5028,6 +5041,19 @@ msgstr "Outils CLI et exemples shell"
 msgid "Commands"
 msgstr "Commandes"
 
+#: docs/app/content/guide/deployment.mdx
+msgid ""
+"Commit <0/> and <1/> with the release change. The archive keeps the version's "
+"pages and build assets, and the JSON file records its checksum. Use <2/> on "
+"both commands that handle snapshots if you store them elsewhere. Keep the "
+"snapshot directory outside the build output and <3/>."
+msgstr ""
+"Ajoute <0/> et <1/> au commit de la publication. L’archive conserve les "
+"pages et les ressources compilées de la version, et le fichier JSON "
+"enregistre sa somme de contrôle. Si tu stockes tes archives ailleurs, indique"
+" <2/> dans les deux commandes qui les utilisent. Place le répertoire "
+"d’archives en dehors de la sortie de compilation et de <3/>."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Common Tasks"
 msgstr "Tâches courantes"
@@ -5139,9 +5165,10 @@ msgstr ""
 "Configurez la CLI, les routes générées, le traitement Markdown, la "
 "référence API et l’interface React d’Ardo."
 
-#: docs/app/content/guide/deployment.mdx
-msgid "Configure Ardo's versioning in <0/>:"
-msgstr "Configurez les versions Ardo dans <0/>:"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid "Configure Ardo's versioning in <0/>:"
+#~ msgstr "Configurez les versions Ardo dans <0/>:"
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -6716,14 +6743,29 @@ msgstr ""
 "facultative par URL. Les valeurs par défaut ci-dessous s’appliquent sans "
 "fournisseur configuré."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid ""
+#~ "For stable major-version URLs, build the current docs into a version folder "
+#~ "and keep older major versions deployed as static folders:"
+#~ msgstr ""
+#~ "Pour des URL stables par version majeure, construisez la version actuelle dans"
+#~ " son dossier et conservez les anciennes versions dans leurs dossiers statiques"
+#~ " :"
+
+#: docs/app/content/guide/deployment.mdx
+msgid "For versioned docs, use <0/> as the build command."
+msgstr ""
+"Pour une documentation versionnée, utilise <0/> comme commande de "
+"compilation."
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
-"For stable major-version URLs, build the current docs into a version folder "
-"and keep older major versions deployed as static folders:"
+"For versioned docs, use the same snapshot build command described in the "
+"<0>GitHub Pages workflow</0>."
 msgstr ""
-"Pour des URL stables par version majeure, construisez la version actuelle dans"
-" son dossier et conservez les anciennes versions dans leurs dossiers statiques"
-" :"
+"Pour une documentation versionnée, utilise la commande de compilation avec "
+"archives décrite dans le <0>workflow GitHub Pages</0>."
 
 #: docs/app/content/guide/releases/index.mdx
 msgid "Framework migration guides"
@@ -7062,6 +7104,12 @@ msgid ""
 msgstr ""
 "Donnez la même taille aux deux vues. Les images, SVG et vidéos placés "
 "directement dans une vue en occupent toute la largeur."
+
+#: docs/app/content/guide/deployment.mdx
+msgid "Give each major version a permanent path. Start with <0/> in <1/>:"
+msgstr ""
+"Attribue un chemin permanent à chaque version majeure. Commence par "
+"configurer <0/> dans <1/>."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Group Pages"
@@ -7666,6 +7714,17 @@ msgid ""
 "In tests and stories, wrap components that read the current page in <0/>:"
 msgstr ""
 "Dans les tests et aperçus, entourez les composants lisant la page avec <0/>:"
+
+#: docs/app/content/guide/deployment.mdx
+msgid ""
+"In the GitHub Actions workflow above, use the versioned build command in the "
+"<0>Build</0> step. Keep the artifact path set to <1/> and leave hidden files "
+"enabled for the generated <2/> file."
+msgstr ""
+"À l’étape <0>Build</0> du workflow GitHub Actions ci-dessus, utilise la "
+"commande de compilation pour la documentation versionnée. Conserve <1/> comme"
+" chemin de l’artefact et laisse les fichiers masqués activés pour inclure "
+"le fichier <2/> généré."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -10267,6 +10326,10 @@ msgid ""
 "Restart the dev server if a configuration change added a new content source"
 msgstr "Redémarrez si une modification de configuration ajoute une source."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Restores older versions into the client build"
+msgstr "Restaure les anciennes versions dans la sortie de compilation du client"
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Returns"
 msgstr "Retour"
@@ -11808,18 +11871,19 @@ msgstr ""
 " <8/> vaut <9/>. Les chemins de sortie doivent être distincts et non "
 "imbriqués."
 
-#: docs/app/content/guide/deployment.mdx
-msgid ""
-"The <0/> option sets the base path of the current build to its version folder."
-" Ardo writes the pages and assets under <1/> and the site-wide files, such as "
-"<2/>, <3/>, and the root redirect, at the top of <4/>. Switching versions with"
-" the switcher at the end of the sidebar loads the other version as a new page."
-msgstr ""
-"<0/> définit le chemin de base du build actuel sur son dossier de version. "
-"Les pages et ressources sont écrites sous <1/>; les fichiers communs comme "
-"<2/>, <3/> et la redirection racine restent à la racine de <4/>. Le "
-"sélecteur en bas de la barre latérale charge l’autre version comme une "
-"nouvelle page."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid ""
+#~ "The <0/> option sets the base path of the current build to its version folder."
+#~ " Ardo writes the pages and assets under <1/> and the site-wide files, such as "
+#~ "<2/>, <3/>, and the root redirect, at the top of <4/>. Switching versions with"
+#~ " the switcher at the end of the sidebar loads the other version as a new page."
+#~ msgstr ""
+#~ "<0/> définit le chemin de base du build actuel sur son dossier de version. "
+#~ "Les pages et ressources sont écrites sous <1/>; les fichiers communs comme "
+#~ "<2/>, <3/> et la redirection racine restent à la racine de <4/>. Le "
+#~ "sélecteur en bas de la barre latérale charge l’autre version comme une "
+#~ "nouvelle page."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -11998,6 +12062,22 @@ msgstr ""
 " modifie le répertoire parent des builds <3/> et <4/>; adaptez "
 "l’hébergement pour servir son sous-dossier <5/>. La structure reflète les "
 "URL publiées :"
+
+#: docs/app/content/guide/deployment.mdx
+msgid ""
+"The build stops if a listed older version lacks a valid snapshot. A successful"
+" deploy serves the new docs at <0/> and keeps the original pages, assets, and "
+"links at <1/>. The sidebar switcher reads both versions from the new build and"
+" the default root redirect leads to <2/>. On a GitHub Pages project site, both"
+" URLs start with the configured <3/>."
+msgstr ""
+"La compilation s’arrête si une version précédente de la liste ne possède"
+" pas d’archive valide. Après le déploiement, la nouvelle documentation est"
+" disponible à l’adresse <0/>. Les pages, les ressources et les liens "
+"d’origine restent accessibles à l’adresse <1/>. Le sélecteur de la barre"
+" latérale lit les deux versions dans la nouvelle compilation. Par défaut, la"
+" racine redirige vers <2/>. Sur un site de projet GitHub Pages, les deux URL "
+"commencent par le chemin configuré dans <3/>."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -12212,19 +12292,20 @@ msgstr ""
 msgid "The generated reference includes:"
 msgstr "La référence générée comprend :"
 
-#: docs/app/content/guide/deployment.mdx
-msgid ""
-"The generated sitemap lists the current major version only. Older versions can"
-" stay available under their folders for stable inbound links, while the active"
-" build avoids advertising duplicate current content. On GitHub Pages, the root"
-" redirect is a static <0/> file. If your custom domain sits behind a CDN or "
-"host that supports HTTP redirects, configure that provider-level redirect "
-"outside Ardo."
-msgstr ""
-"Le sitemap ne liste que la version majeure actuelle. Les anciens dossiers "
-"restent accessibles sans être annoncés comme contenu actuel dupliqué. Sur "
-"GitHub Pages, la redirection racine est une <0/> statique. Configurez hors "
-"d’Ardo les redirections HTTP si votre CDN ou hébergeur les prend en charge."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid ""
+#~ "The generated sitemap lists the current major version only. Older versions can"
+#~ " stay available under their folders for stable inbound links, while the active"
+#~ " build avoids advertising duplicate current content. On GitHub Pages, the root"
+#~ " redirect is a static <0/> file. If your custom domain sits behind a CDN or "
+#~ "host that supports HTTP redirects, configure that provider-level redirect "
+#~ "outside Ardo."
+#~ msgstr ""
+#~ "Le sitemap ne liste que la version majeure actuelle. Les anciens dossiers "
+#~ "restent accessibles sans être annoncés comme contenu actuel dupliqué. Sur "
+#~ "GitHub Pages, la redirection racine est une <0/> statique. Configurez hors "
+#~ "d’Ardo les redirections HTTP si votre CDN ou hébergeur les prend en charge."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -12543,6 +12624,17 @@ msgid ""
 msgstr ""
 "Titre du site utilisé dans le <0/> par défaut et l’en-tête. "
 "Définissez-le dans <1/> quand le nom du paquet ne convient pas comme titre."
+
+#: docs/app/content/guide/deployment.mdx
+msgid ""
+"The sitemap lists only the current major. Files in <0/> belong to the current "
+"deployment and can be shared across versions. Keep any shared public files "
+"that older pages still link to."
+msgstr ""
+"Le plan du site répertorie uniquement la version majeure actuelle. Les "
+"fichiers de <0/> font partie du déploiement actuel et peuvent être partagés"
+" entre plusieurs versions. Conserve les fichiers publics partagés vers "
+"lesquels pointent encore les anciennes pages."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -13965,17 +14057,18 @@ msgstr ""
 "sitemap ne couvre que le build courant. Les anciennes versions peuvent rester "
 "dans des dossiers statiques sans apparaître comme contenu courant dupliqué."
 
-#: docs/app/content/guide/deployment.mdx
-msgid ""
-"When <0/> lists older major versions, do not upload only the fresh <1/> folder"
-" to GitHub Pages. GitHub Pages replaces the full artifact on every deploy, so "
-"use a staging directory that combines the current build with retained static "
-"folders for older majors before calling <2/>."
-msgstr ""
-"Si <0/> référence d’anciennes versions, ne téléversez pas uniquement le "
-"nouveau <1/>. GitHub Pages remplace tout l’artefact à chaque déploiement. "
-"Avant <2/>, combinez donc le build actuel et les anciens dossiers conservés "
-"dans un répertoire de préparation."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/deployment.mdx
+#~ msgid ""
+#~ "When <0/> lists older major versions, do not upload only the fresh <1/> folder"
+#~ " to GitHub Pages. GitHub Pages replaces the full artifact on every deploy, so "
+#~ "use a staging directory that combines the current build with retained static "
+#~ "folders for older majors before calling <2/>."
+#~ msgstr ""
+#~ "Si <0/> référence d’anciennes versions, ne téléversez pas uniquement le "
+#~ "nouveau <1/>. GitHub Pages remplace tout l’artefact à chaque déploiement. "
+#~ "Avant <2/>, combinez donc le build actuel et les anciens dossiers conservés "
+#~ "dans un répertoire de préparation."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -14072,6 +14165,15 @@ msgstr ""
 " article, en-tête, pied et navigation. C’est utile pour une page entière, "
 "mais rarement pour un fragment. Placez-le dans <3/> pour l’intégrer comme "
 "contenu seul :"
+
+#: docs/app/content/guide/deployment.mdx
+msgid ""
+"When you release <0/>, set <1/> to <2/> and add the new entry before <3/>. "
+"Retain the original path for each archived version."
+msgstr ""
+"Lors de la publication de <0/>, règle <1/> sur <2/> et ajoute la nouvelle "
+"entrée avant <3/>. Conserve le chemin d’origine de chaque version "
+"archivée."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/getting-started.mdx

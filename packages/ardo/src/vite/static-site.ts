@@ -22,9 +22,11 @@ import { pathToFileURL } from "node:url"
 import type { ArdoRenderOptions, ArdoRenderResult } from "../entries/server"
 import type { DocumentationVersioningConfig, LinkCheckConfig } from "../config/types"
 
+import { type SnapshotBuild, writeSnapshotBuild } from "./snapshot-build"
 import { readGeneratedSidebarSectionKey } from "./generated-sidebar-modules"
 
 type ManifestChunk = {
+  assets?: string[]
   css?: string[]
   file: string
   imports?: string[]
@@ -90,7 +92,8 @@ function collectChunks(
   manifest: Record<string, ManifestChunk>,
   keys: string[],
   skip: ReadonlySet<string> = new Set()
-): { css: Set<string>; files: Set<string>; visited: Set<string> } {
+): { assets: Set<string>; css: Set<string>; files: Set<string>; visited: Set<string> } {
+  const assets = new Set<string>()
   const css = new Set<string>()
   const files = new Set<string>()
   const visited = new Set<string>()
@@ -101,9 +104,10 @@ function collectChunks(
     visited.add(key)
     files.add(chunk.file)
     for (const file of chunk.css ?? []) css.add(file)
+    for (const file of chunk.assets ?? []) assets.add(file)
     pending.push(...(chunk.imports ?? []))
   }
-  return { css, files, visited }
+  return { assets, css, files, visited }
 }
 
 /** Where pages live inside the client directory: the base path below the deployment root. */
@@ -146,8 +150,9 @@ export async function prerenderSite(options: {
    * Prepared image files, relative to the client directory. Their URLs use the deployment base,
    * so they stay at the deployment root when the version's assets move below it.
    */
-  rootAssets?: Iterable<string>
+  rootAssets?: string[]
   serverEntry: string
+  snapshot?: SnapshotBuild
 }): Promise<number> {
   const { base, clientDir, logger } = options
   const manifestPath = path.join(clientDir, MANIFEST_FILE)
@@ -171,13 +176,33 @@ export async function prerenderSite(options: {
     }
   }
 
+  await writePages(paths, write)
+  recordSnapshot(options, pageDir === clientDir ? manifest : undefined)
+  rmSync(path.dirname(manifestPath), { recursive: true, force: true })
+  logger.info(`[ardo] Prerendered ${paths.length} pages`)
+  return paths.length
+}
+
+async function writePages(
+  paths: string[],
+  write: (pagePath: string, notFound?: boolean) => Promise<void>
+): Promise<void> {
   for (let index = 0; index < paths.length; index += RENDER_CONCURRENCY) {
     await Promise.all(paths.slice(index, index + RENDER_CONCURRENCY).map(async (p) => write(p)))
   }
   await write("/404", true)
-  rmSync(path.dirname(manifestPath), { recursive: true, force: true })
-  logger.info(`[ardo] Prerendered ${paths.length} pages`)
-  return paths.length
+}
+
+function recordSnapshot(
+  { snapshot, rootAssets = [] }: { snapshot?: SnapshotBuild; rootAssets?: string[] },
+  manifest: Record<string, ManifestChunk> | undefined
+): void {
+  if (snapshot == null) return
+  const entries = Object.keys(manifest ?? {}).filter(
+    (key) => manifest?.[key]?.isEntry === true || manifest?.[key]?.isDynamicEntry === true
+  )
+  const chunks = collectChunks(manifest ?? {}, entries)
+  writeSnapshotBuild(snapshot, rootAssets, [...chunks.files, ...chunks.css, ...chunks.assets])
 }
 
 /** The built SSR module uses the same component map and authored imports as production. */

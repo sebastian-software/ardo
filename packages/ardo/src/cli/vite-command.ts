@@ -11,6 +11,7 @@ import {
 } from "vite"
 
 import { type ContentError, isContentError } from "../markdown/content-error"
+import { resolveSnapshotRestore, restoreVersionSnapshots } from "./version-snapshots"
 import { configLoadError, prepareProjectConfig } from "./project-config"
 
 export type ViteCommand = "build" | "dev"
@@ -35,6 +36,7 @@ type ParsedViteArguments = {
   config?: string
   inline: InlineConfig
   help: boolean
+  snapshots?: string
 }
 
 const commonOptions = {
@@ -61,6 +63,7 @@ const buildOptions = {
   emptyOutDir: { type: "boolean" },
   minify: { type: "boolean" },
   sourcemap: { type: "boolean" },
+  snapshots: { type: "string" },
 } as const
 
 const helpText: Record<ViteCommand, string> = {
@@ -76,6 +79,7 @@ Options:
   --emptyOutDir / --no-emptyOutDir
                        Clear or retain existing output files (default: clear)
   --sourcemap           Emit source maps for the client build
+  --snapshots <dir>     Restore older versions into the client build
   --clearScreen         Clear the screen before logging
   --debug              Show underlying error stacks
   --help, -h            Show this help
@@ -128,13 +132,18 @@ export async function runViteCommand(
     customLogger: createProjectConfigLogger(configFile, parsed.inline),
   }
 
-  return command === "build" ? buildProject(inline, parsed.root) : startDevServer(inline)
+  return command === "build" ? buildProject(inline, parsed) : startDevServer(inline)
 }
 
-async function buildProject(inline: InlineConfig, root: string): Promise<ViteCommandResult> {
+async function buildProject(
+  inline: InlineConfig,
+  { root, snapshots }: ParsedViteArguments
+): Promise<ViteCommandResult> {
   const builder = await createBuilder(inline).catch((error: unknown) => {
     throw configLoadError(error)
   })
+  const restoration =
+    snapshots == null ? undefined : await resolveSnapshotRestore(builder, snapshots)
   try {
     await builder.buildApp()
   } catch (error) {
@@ -146,6 +155,7 @@ async function buildProject(inline: InlineConfig, root: string): Promise<ViteCom
     )
     throw new Error([...new Set(messages)].join("\n"), { cause: error })
   }
+  if (restoration != null) await restoreVersionSnapshots(restoration)
   return { code: 0 }
 }
 
@@ -229,6 +239,7 @@ export function parseViteArguments(
     config: stringValue(values.config),
     inline,
     help: values.help === true,
+    ...(values.snapshots === undefined ? {} : { snapshots: stringValue(values.snapshots) }),
   }
 }
 

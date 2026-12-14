@@ -66,10 +66,16 @@ describe("shipped agent recipes", () => {
     }
   )
 
+  it("verifies retained versions in the deployment build", () => {
+    expect(recipes.find((recipe) => recipe.name === "version")?.markdown).toContain(
+      "ardo build --snapshots version-snapshots"
+    )
+  })
+
   it.each(recipes.map((recipe) => [recipe.name, recipe] as const))(
     "%s verifies with the build and describes how to run ardo check",
     (_name, recipe) => {
-      expect(recipe.markdown).toMatch(/## Verify[\s\S]*pnpm build/u)
+      expect(recipe.markdown).toMatch(/## Verify[\s\S]*pnpm (?:exec ardo )?build/u)
       expect(recipe.markdown).toMatch(/## Verify[\s\S]*ardo check/u)
     }
   )

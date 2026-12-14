@@ -16,6 +16,7 @@ import { configureStaticPreview } from "./preview-static"
 import { scanRoutesSync } from "./routes-core"
 import { VIRTUAL_ENTRY_CLIENT_ID, VIRTUAL_ENTRY_SERVER_ID } from "./routes-plugin"
 import { checkSiteLinks, prerenderSite, resolvePageDirectory } from "./static-site"
+import { snapshotBuild } from "./snapshot-build"
 import { createLinkCheckSources } from "./link-check-sources"
 import type { MarkdownLinkState } from "./markdown-links-plugin"
 import { readRouteManifest, scanStaticRouteManifest, type RouteScan } from "./virtual-modules"
@@ -104,8 +105,9 @@ export function createStaticSitePlugin(state: StaticSiteState): Plugin {
           clientDir,
           deploymentBase: state.deploymentBase ?? viteConfig.base,
           logger: viteConfig.logger,
-          rootAssets: state.imageSession?.assets.keys(),
+          rootAssets: [...(state.imageSession?.assets.keys() ?? [])],
           serverEntry: path.join(serverDir, "index.js"),
+          snapshot: snapshotBuild(config, serverDir),
         })
         if (config != null) {
           await checkSiteLinks({
