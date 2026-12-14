@@ -9,6 +9,7 @@ import { resolveRoutePublicPath } from "../shared/route-links"
 import { findArdoPackageRoot } from "./managed-runtime"
 import { getRouteSources, readRouteSources } from "./route-sources"
 import { isPathInsideDirectory, normalizePath, resolveRoutesDir } from "./path-utils"
+import { serializeClientPaths } from "./client-paths"
 import { isDynamicRoutePath, DYNAMIC_ROUTE_WARNING } from "./route-manifest"
 import { type RouteInfo, scanRoutesSync } from "./routes-core"
 
@@ -200,7 +201,7 @@ export function createClientRoutesModule({
   routes?: readonly RouteInfo[]
 }): string {
   const paths = sortRoutes(routes).map((route) => route.path)
-  return `${createRootPrelude(routesDir)}export { rootModule }\nexport const paths = ${JSON.stringify(paths)}\n`
+  return `${createRootPrelude(routesDir)}export { rootModule }\nexport const paths = ${serializeClientPaths(paths)}\n`
 }
 
 /**
