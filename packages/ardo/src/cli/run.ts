@@ -3,19 +3,16 @@ import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { inspect } from "node:util"
 
+import { suggestOptionName } from "../config/option-keys"
 import { runAddCommand } from "./add"
 import { runCheckCommand } from "./check"
 import { runLintCommand } from "./lint"
-import { CliUsageError, getPreviewHelp, startPreview } from "./preview"
+import { getPreviewHelp, startPreview } from "./preview"
+import { CliUsageError, helpColumns, UnknownOptionError, unknownOption } from "./usage"
 import { runVersionCommand } from "./version-command"
 import { prepareProjectConfig } from "./project-config"
 import { canNotifyUpdates, createCliServices, trackingNotice, type CliServices } from "./services"
-import {
-  type ProjectConfigPreparer,
-  resolveArdoVersion,
-  runViteCommand,
-  ViteUsageError,
-} from "./vite-command"
+import { type ProjectConfigPreparer, resolveArdoVersion, runViteCommand } from "./vite-command"
 
 export type CliOutcome = { type: "exit"; code: number } | { type: "signal"; signal: NodeJS.Signals }
 
@@ -41,18 +38,22 @@ type CliRuntime = {
 
 type CliCommand = "build" | "dev" | "preview" | "version"
 
+const commands = {
+  dev: "Start the development server",
+  build: "Build the site into static HTML",
+  preview: "Preview the built site",
+  check: "Check the config, route tree, and page sources",
+  lint: "Report opt-in authoring rules for pages",
+  add: "List or print agent recipes for common changes",
+  version: "Archive the current documentation version",
+  telemetry: "Manage optional CLI usage reporting",
+  "update-check": "Check for a newer stable Ardo release",
+}
+
 const help = `Usage: ardo <command> [root] [options]
 
 Commands:
-  dev       Start the development server
-  build     Build the site into static HTML
-  preview   Preview the built site
-  check     Check the config, route tree, and page sources
-  lint      Report opt-in authoring rules for pages
-  add       List or print agent recipes for common changes
-  version   Archive the current documentation version
-  telemetry Manage optional CLI usage reporting
-  update-check Check for a newer stable Ardo release
+${helpColumns(Object.entries(commands))}
 
 Run "ardo <command> --help" for command options.
 `
@@ -124,9 +125,13 @@ async function runKnownCommand(
     })
     return { type: "exit", code: result.code }
   } catch (error) {
+    if (error instanceof UnknownOptionError) {
+      runtime.stderr.write(`${error.message}\n`)
+      return { type: "exit", code: 2 }
+    }
     runtime.stderr.write(`Ardo ${command} failed: ${errorMessage(error)}\n`)
     if (args.includes("--debug")) runtime.stderr.write(`${inspect(error)}\n`)
-    return { type: "exit", code: error instanceof ViteUsageError ? 2 : 1 }
+    return { type: "exit", code: error instanceof CliUsageError ? 2 : 1 }
   }
 }
 
@@ -155,11 +160,13 @@ const telemetryHelp = `Usage: ardo telemetry <status|preview|enable|disable|dele
 
 ${trackingNotice}
 
-  status        Show consent and effective collection restrictions as JSON
-  preview       Show unsent payloads without reporting credentials as JSON
-  enable --yes  Explicitly consent to the reporting described above
-  disable       Withdraw consent and discard unsent usage
-  delete        Disable reporting and queue deletion of previously sent data
+${helpColumns([
+  ["status", "Show consent and effective collection restrictions as JSON"],
+  ["preview", "Show unsent payloads without reporting credentials as JSON"],
+  ["enable --yes", "Explicitly consent to the reporting described above"],
+  ["disable", "Withdraw consent and discard unsent usage"],
+  ["delete", "Disable reporting and queue deletion of previously sent data"],
+])}
 
 Offline mode (ARDO_OFFLINE=1) prevents delivery, including deletion.
 CI reporting is disabled. Settings apply to the current local/CI profile.
@@ -181,24 +188,39 @@ async function runTelemetryCommand(
     runtime.stdout.write(telemetryHelp)
     return { type: "exit", code: 0 }
   }
-  const [action, ...flags] = args
-  if (
-    !Object.hasOwn(telemetryActions, action ?? "") ||
-    (action === "enable" ? flags.join() !== "--yes" : flags.length > 0)
-  ) {
-    runtime.stderr.write(telemetryHelp)
+  const usageError = telemetryUsageError(args)
+  if (usageError != null) {
+    runtime.stderr.write(usageError)
     return { type: "exit", code: 2 }
   }
   try {
     if (!runtime.services) throw new Error("CLI services are unavailable")
-    if (action === "enable") runtime.stderr.write(`${trackingNotice}\n\n`)
-    const status = await telemetryActions[action as keyof typeof telemetryActions](runtime.services)
+    if (args[0] === "enable") runtime.stderr.write(`${trackingNotice}\n\n`)
+    const status = await telemetryActions[args[0] as keyof typeof telemetryActions](
+      runtime.services
+    )
     runtime.stdout.write(`${JSON.stringify(status, null, 2)}\n`)
     return { type: "exit", code: 0 }
   } catch (error) {
     runtime.stderr.write(`Ardo telemetry failed: ${errorMessage(error)}\n`)
     return { type: "exit", code: 1 }
   }
+}
+
+function telemetryUsageError([action, ...flags]: readonly string[]): string | undefined {
+  const invalidFlag = [action, ...flags].find(
+    (flag) => flag?.startsWith("-") && (action !== "enable" || flag !== "--yes")
+  )
+  if (invalidFlag != null) {
+    return `${unknownOption(invalidFlag, action === "enable" ? ["yes"] : ["help"]).message}\n`
+  }
+  if (
+    !Object.hasOwn(telemetryActions, action ?? "") ||
+    (action === "enable" ? flags.join() !== "--yes" : flags.length > 0)
+  ) {
+    return telemetryHelp
+  }
+  return undefined
 }
 
 async function runUpdateCommand(args: readonly string[], runtime: CliRuntime): Promise<CliOutcome> {
@@ -209,7 +231,12 @@ async function runUpdateCommand(args: readonly string[], runtime: CliRuntime): P
     return { type: "exit", code: 0 }
   }
   if (args.length > 0) {
-    runtime.stderr.write("Usage: ardo update-check\n")
+    const invalidFlag = args.find((flag) => flag.startsWith("-"))
+    runtime.stderr.write(
+      invalidFlag == null
+        ? "Usage: ardo update-check\n"
+        : `${unknownOption(invalidFlag, ["help"]).message}\n`
+    )
     return { type: "exit", code: 2 }
   }
   try {
@@ -238,6 +265,7 @@ async function runPreviewCommand(
     await runtime.startPreview(args, runtime.cwd)
     return { type: "exit", code: 0 }
   } catch (error) {
+    if (error instanceof UnknownOptionError) throw error
     const code = error instanceof CliUsageError ? 2 : 1
     runtime.stderr.write(`Ardo preview failed: ${errorMessage(error)}\n`)
     return { type: "exit", code }
@@ -254,7 +282,20 @@ function runGlobalCommand(command: string, stdout: Pick<NodeJS.WriteStream, "wri
 }
 
 function runUnknownCommand(command: string, stderr: Pick<NodeJS.WriteStream, "write">): CliOutcome {
-  stderr.write(`Unknown command "${command}".\n\n${help}`)
+  if (command.startsWith("-")) {
+    stderr.write(`${unknownOption(command, ["help", "version"]).message}\n`)
+    return { type: "exit", code: 2 }
+  }
+  stderr.write(`Unknown command "${command}".`)
+  if (command === "init" || command === "create") {
+    stderr.write(
+      "\nAsk your coding agent: Set up Ardo in this repository following https://ardo-docs.dev/agent.md.\nGetting Started: https://ardo-docs.dev/v6/en/guide/getting-started/\n"
+    )
+  } else {
+    const suggestion = suggestOptionName(command, Object.keys(commands))
+    if (suggestion != null) stderr.write(` Did you mean "${suggestion}"?`)
+    stderr.write('\nRun "ardo --help" to list commands.\n')
+  }
   return { type: "exit", code: 2 }
 }
 

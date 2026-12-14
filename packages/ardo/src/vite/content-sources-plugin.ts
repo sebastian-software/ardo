@@ -85,7 +85,7 @@ export function createContentSourcePlugin(
         )
       }
       // Rewrite only the route of the changed file, and only when it differs, so one source edit
-      // is one route change, one invalidation and one reload.
+      // produces just one route change for Vite to handle.
       const handleChange = (changedPath: string) => {
         if (!shouldHandleSourceChange(changedPath, root, sources)) return
         pendingFiles.add(changedPath)

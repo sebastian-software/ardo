@@ -21,6 +21,13 @@ export const mdxOptions = {
 const docs = fileURLToPath(new URL("../", import.meta.url))
 const sourceDirectory = path.join(docs, "app/content")
 const routesDirectory = path.join(docs, "app/routes")
+const generatedMarkdownOptions = {
+  format: "mdx",
+  frontMatter: true,
+  headingAttributes: true,
+  taskLists: true,
+  autolinkLiterals: true,
+}
 
 function parse(code, filename = "guide.jsx") {
   const result = parseSync(filename, code, { sourceType: "module" })
@@ -424,6 +431,7 @@ export async function generateGuides() {
     ],
   }
   const output = []
+  const changes = { edits: [], requiresReload: false }
   const timestamps = new Map()
   async function sourceTimestamp(filename) {
     if (timestamps.has(filename)) return timestamps.get(filename)
@@ -462,18 +470,12 @@ export async function generateGuides() {
         i18n,
         sourceFile: path.relative(docs, filename).split(path.sep).join("/"),
       })
-      prepareDocument(generated, {
-        format: "mdx",
-        frontMatter: true,
-        headingAttributes: true,
-        taskLists: true,
-        autolinkLiterals: true,
-      })
+      const { frontMatter } = prepareDocument(generated, generatedMarkdownOptions).metadata
       const timestamp = Math.max(
         await sourceTimestamp(filename),
         await sourceTimestamp(path.join(docs, `app/i18n/guides/${locale}.po`))
       )
-      output.push({ destination, generated, timestamp })
+      output.push({ destination, frontMatter, generated, timestamp })
     }
   }
   // Validate all locales before publishing any changed route, including in development.
@@ -482,12 +484,14 @@ export async function generateGuides() {
     for (const section of contentSections) {
       const directory = path.join(routesDirectory, locale, section)
       await mkdir(directory, { recursive: true })
-      for (const stale of await readdir(directory, { recursive: true }))
-        if (stale.endsWith(".mdx") && !expected.has(path.join(section, stale)))
-          await rm(path.join(directory, stale))
+      for (const stale of await readdir(directory, { recursive: true })) {
+        if (!stale.endsWith(".mdx") || expected.has(path.join(section, stale))) continue
+        await rm(path.join(directory, stale))
+        changes.requiresReload = true
+      }
     }
   }
-  for (const { destination, generated, timestamp } of output) {
+  for (const { destination, frontMatter, generated, timestamp } of output) {
     let previous
     try {
       previous = await readFile(destination, "utf8")
@@ -495,6 +499,12 @@ export async function generateGuides() {
       if (error.code !== "ENOENT") throw error
     }
     if (previous !== generated) {
+      changes.edits.push(destination)
+      if (
+        previous == null ||
+        prepareDocument(previous, generatedMarkdownOptions).metadata.frontMatter !== frontMatter
+      )
+        changes.requiresReload = true
       await mkdir(path.dirname(destination), { recursive: true })
       await writeFile(destination, generated)
     }
@@ -505,6 +515,7 @@ export async function generateGuides() {
   console.log(
     `Localized ${files.length} MDX sources into ${files.length * locales.length} generated content routes.`
   )
+  return changes
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   await generateGuides()

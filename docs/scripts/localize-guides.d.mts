@@ -1,2 +1,2 @@
-export function generateGuides(): Promise<void>
+export function generateGuides(): Promise<{ edits: string[]; requiresReload: boolean }>
 export const contentSections: readonly string[]

@@ -140,8 +140,8 @@ export const renderPage = (path, options) => withRenderContext({ path, staticNot
       server.watcher.on("unlink", handleChange)
       server.watcher.on("change", (changedPath: string) => {
         if (!isRouteFile(changedPath, routesDir)) return
-        // Changing a Markdown file can change its source declaration. The content watcher
-        // sends the reload; the route table only needs to discard its stale metadata.
+        // Changing a Markdown file can change its source declaration. Discard its stale
+        // route metadata even when the browser can refresh the page in place.
         const environment = server.environments.ssr
         const module = environment?.moduleGraph.getModuleById(RESOLVED[VIRTUAL_ROUTES_ID])
         if (module != null) environment.moduleGraph.invalidateModule(module)

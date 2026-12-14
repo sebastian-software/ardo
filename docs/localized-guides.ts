@@ -62,7 +62,8 @@ export function localizedGuides(): Plugin {
           .catch(() => {})
           .then(async () => {
             await Promise.all(requests)
-            await generateGuides()
+            const changes = await generateGuides()
+            if (!changes.requiresReload && changes.edits.length === 0) return
             for (const environment of Object.values(server.environments)) {
               for (const module of environment.moduleGraph.idToModuleMap.values()) {
                 if (generatedModule(module)) environment.moduleGraph.invalidateModule(module)
@@ -82,7 +83,18 @@ export function localizedGuides(): Plugin {
               }
               for (const module of affected) evaluated.invalidateModule(module)
             }
-            server.ws.send({ type: "full-reload" })
+            if (changes.requiresReload) {
+              server.ws.send({ type: "full-reload" })
+              return
+            }
+            // Vite ignores writes inside the generated routes directory. Notify its client
+            // environment after the entire batch has been written and invalidated.
+            const client = server.environments.client
+            for (const file of changes.edits) {
+              for (const module of client.moduleGraph.getModulesByFile(file) ?? []) {
+                await client.reloadModule(module)
+              }
+            }
           })
         void pending.catch((error: unknown) => {
           const message = error instanceof Error ? error.message : String(error)

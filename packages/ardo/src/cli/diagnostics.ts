@@ -1,5 +1,5 @@
 import path from "node:path"
-import { format as formatMessage, parseArgs, stripVTControlCharacters } from "node:util"
+import { format as formatMessage, stripVTControlCharacters } from "node:util"
 import { resolveConfig as resolveViteConfig } from "vite"
 
 import type { DiagnosticLevel, ResolvedConfig } from "../config/types"
@@ -7,9 +7,9 @@ import type { ProjectConfigPreparer } from "./vite-command"
 
 import { lintRuleIds } from "../config/lint-rules"
 import { readArdoProjectState } from "../vite/project-state"
-import { CliUsageError } from "./preview"
+import { CliUsageError, helpColumns, parseCliArgs, UnknownOptionError } from "./usage"
 import { configLoadError } from "./project-config"
-import { createProjectConfigLogger } from "./vite-command"
+import { createProjectConfigLogger } from "./project-logger"
 
 export type DiagnosticsCommand = "check" | "lint"
 export type DiagnosticFormat = "json" | "text"
@@ -59,33 +59,39 @@ const diagnosticOptions = {
   help: { type: "boolean", short: "h" },
 } as const
 
+const commonHelp: Array<[string, string]> = [
+  ["--config, -c <file>", "Use a Vite config file"],
+  ["--help, -h", "Show this help"],
+]
+
 const diagnosticHelp: Record<DiagnosticsCommand, string> = {
   check: `Usage: ardo check [root] [options]
 
-Checks the Node.js version, config, Ardo 5 files, route URLs and translations, page frontmatter, and compilation.
-Generated pages may be refreshed while loading the config. Exits 1 when any finding is an error.
+Checks the Node.js version, config, Ardo 5 files, route URLs and translations,
+page frontmatter, and compilation. Generated pages may be refreshed while
+loading the config. Exits 1 when any finding is an error.
 
 Options:
-  --format <text|json>  Output format (default: text)
-  --links              Build into a temporary directory and check internal links and images
-  --debug              Show underlying error stacks on stderr
-  --config, -c <file>   Use a Vite config file
-  --help, -h            Show this help
+${helpColumns([
+  ["--format <text|json>", "Output format (default: text)"],
+  ["--links", "Build into a temporary directory and check internal links and images"],
+  ["--debug", "Show underlying error stacks on stderr"],
+  ...commonHelp,
+])}
 `,
   lint: `Usage: ardo lint [root] [options]
 
 Reports opt-in authoring rules for Markdown and MDX pages in the routes directory:
-${lintRuleIds.join(", ")}.
+${lintRuleIds.slice(0, 3).join(", ")},
+${lintRuleIds.slice(3).join(", ")}.
 
-Findings are warnings unless validation.lint raises a rule to "error". Only errors make the
-command exit 1, and so does a project that cannot be loaded. A page can turn rules off with
-frontmatter: lint: false, or lint: { disable: [...] }. Lint never affects ardo build. It loads the config and runs its plugins, as the build does,
-so generated pages may be refreshed.
+Findings are warnings unless validation.lint raises a rule to "error". The
+command exits 1 if it finds an error or cannot load the project. Disable lint
+for a page with lint: false or lint: { disable: [...] } in frontmatter.
+Loading the config may refresh generated pages. Lint runs separately from build.
 
 Options:
-  --format <text|json>  Output format (default: text)
-  --config, -c <file>   Use a Vite config file
-  --help, -h            Show this help
+${helpColumns([["--format <text|json>", "Output format (default: text)"], ...commonHelp])}
 `,
 }
 
@@ -107,7 +113,11 @@ export function readDiagnosticRequest(
     parsed = parseDiagnosticArguments(command, args, runtime.cwd)
   } catch (error) {
     if (!(error instanceof CliUsageError)) throw error
-    runtime.stderr.write(`Ardo ${command} failed: ${error.message}\n`)
+    runtime.stderr.write(
+      error instanceof UnknownOptionError
+        ? `${error.message}\n`
+        : `Ardo ${command} failed: ${error.message}\n`
+    )
     return { kind: "exit", code: 2 }
   }
   if (parsed.help) {
@@ -122,20 +132,15 @@ function parseDiagnosticArguments(
   args: readonly string[],
   cwd: string
 ): { arguments: ParsedDiagnosticArguments; help: boolean } {
-  let parsed
-  try {
-    parsed = parseArgs({
-      args: [...args],
-      allowPositionals: true,
-      strict: true,
-      options:
-        command === "check"
-          ? { ...diagnosticOptions, links: { type: "boolean" }, debug: { type: "boolean" } }
-          : diagnosticOptions,
-    })
-  } catch (error) {
-    throw new CliUsageError(errorMessage(error), { cause: error })
-  }
+  const parsed = parseCliArgs({
+    args: [...args],
+    allowPositionals: true,
+    strict: true,
+    options:
+      command === "check"
+        ? { ...diagnosticOptions, links: { type: "boolean" }, debug: { type: "boolean" } }
+        : diagnosticOptions,
+  })
   if (parsed.positionals.length > 1) {
     throw new CliUsageError(
       `Expected at most one project root, received: ${parsed.positionals.join(" ")}`

@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { isCliEntrypoint, runCli } from "./run"
 import type { CliServices } from "./services"
-import { createProjectConfigLogger, parseViteArguments, ViteUsageError } from "./vite-command"
+import { createProjectConfigLogger } from "./project-logger"
+import { parseViteArguments, ViteUsageError } from "./vite-command"
 
 function serviceFixture() {
   const status = { reporting: { decision: "declined", collectOptIn: false } }
@@ -58,6 +59,33 @@ describe("Ardo CLI", () => {
     expect(services.status).not.toHaveBeenCalled()
     expect(services.checkForUpdates).not.toHaveBeenCalled()
     expect(services.complete).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [["buld"], 'Unknown command "buld". Did you mean "build"?'],
+    [
+      ["build", "--prot", "3000"],
+      'Unknown option --prot. Did you mean --port? Use --port with "ardo dev".',
+    ],
+    [["build", "--port", "3000"], 'Unknown option --port. Use --port with "ardo dev".'],
+    [["preview", "--prot=3000"], "Unknown option --prot. Did you mean --port?"],
+    [["lint", "--formt", "json"], "Unknown option --formt. Did you mean --format?"],
+    [
+      ["version", "snapshot", "v6", "--snaphots", "dir"],
+      "Unknown option --snaphots. Did you mean --snapshots?",
+    ],
+  ] as const)("explains an unknown command or option (%j)", async (args, message) => {
+    const { options, output } = serviceFixture()
+    expect(await runCli(args, options)).toStrictEqual({ type: "exit", code: 2 })
+    expect(output.join("")).toContain(message)
+    expect(output.join("")).not.toContain("Usage: ardo")
+    expect(output.join("")).not.toContain("failed:")
+  })
+
+  it.each(["init", "create"])("directs %s to the agent setup instructions", async (command) => {
+    const { options, output } = serviceFixture()
+    expect(await runCli([command], options)).toStrictEqual({ type: "exit", code: 2 })
+    expect(output.join("")).toContain("https://ardo-docs.dev/agent.md")
   })
 
   it("requires explicit informed consent before enabling reporting", async () => {

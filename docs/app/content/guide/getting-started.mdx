@@ -352,6 +352,7 @@ Before `ardo dev`, `ardo build`, and `ardo preview` start, Ardo asks a public re
 | `--emptyOutDir`, `--no-emptyOutDir` | `build`                                    | Clears or keeps existing files in the output directories. Default: clear                                               |
 | `--snapshots <dir>`                 | `build`                                    | Restores older versions into the client build                                                                          |
 | `--sourcemap`                       | `build`                                    | Emits source maps for the client build                                                                                 |
+| `--verbose`                         | `build`                                    | Shows Vite build progress and chunk sizes                                                                              |
 | `--base <path>`                     | `preview`                                  | Overrides the configured base path                                                                                     |
 | `--outDir <dir>`                    | `preview`                                  | Overrides the static client build directory                                                                            |
 | `--config <file>`, `-c`             | `dev`, `build`, `preview`, `check`, `lint` | Uses this Vite config file, relative to the project root, instead of `vite.config.*`. `ardo.config.ts` is still loaded |
