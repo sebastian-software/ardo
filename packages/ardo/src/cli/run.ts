@@ -7,6 +7,7 @@ import { runAddCommand } from "./add"
 import { runCheckCommand } from "./check"
 import { runLintCommand } from "./lint"
 import { CliUsageError, getPreviewHelp, startPreview } from "./preview"
+import { runVersionCommand } from "./version-command"
 import { prepareProjectConfig } from "./project-config"
 import { canNotifyUpdates, createCliServices, trackingNotice, type CliServices } from "./services"
 import {
@@ -38,7 +39,7 @@ type CliRuntime = {
   services?: CliServices
 }
 
-type CliCommand = "build" | "dev" | "preview"
+type CliCommand = "build" | "dev" | "preview" | "version"
 
 const help = `Usage: ardo <command> [root] [options]
 
@@ -49,6 +50,7 @@ Commands:
   check     Check the config, route tree, and page sources
   lint      Report opt-in authoring rules for pages
   add       List or print agent recipes for common changes
+  version   Archive the current documentation version
   telemetry Manage optional CLI usage reporting
   update-check Check for a newer stable Ardo release
 
@@ -97,6 +99,7 @@ export async function runCli(
     ["dev", "dev"],
     ["build", "build"],
     ["preview", "preview"],
+    ["version", "version"],
   ])
   const handler = commandHandlers.get(command)
   return handler == null
@@ -109,6 +112,7 @@ async function runKnownCommand(
   args: readonly string[],
   runtime: CliRuntime
 ): Promise<CliOutcome> {
+  if (command === "version") return runVersionCommand(args, runtime)
   try {
     if (!args.includes("--help") && !args.includes("-h")) {
       await prepareCliServices(command, args, runtime).catch(() => null)
@@ -127,7 +131,7 @@ async function runKnownCommand(
 }
 
 async function prepareCliServices(
-  command: CliCommand,
+  command: Exclude<CliCommand, "version">,
   args: readonly string[],
   runtime: CliRuntime
 ): Promise<void> {

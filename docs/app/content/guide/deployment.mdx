@@ -132,6 +132,8 @@ jobs:
 
       - name: Build
         run: pnpm build
+        # For versioned docs, replace the run line with:
+        # run: pnpm exec ardo build --snapshots version-snapshots
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
@@ -169,17 +171,7 @@ custom GitHub Actions workflow, GitHub stores the custom domain in the repositor
 
 ### Major-Versioned GitHub Pages Docs
 
-For stable major-version URLs, build the current docs into a version folder and keep older major
-versions deployed as static folders:
-
-```text
-/          -> static HTML redirect to /v3/
-/v3/       -> current major docs
-/v2/       -> previous major docs
-/versions.json
-```
-
-Configure Ardo's versioning in `ardo.config.ts`:
+Give each major version a permanent path. Start with `v1` in `ardo.config.ts`:
 
 ```ts
 import { defineArdoConfig } from "ardo/config"
@@ -188,30 +180,42 @@ export default defineArdoConfig({
   title: "My Docs",
   siteUrl: "https://docs.example.com",
   versioning: {
-    current: "v3",
-    versions: [
-      { id: "v3", label: "3.x", path: "/v3/" },
-      { id: "v2", label: "2.x", path: "/v2/" },
-    ],
+    current: "v1",
+    versions: [{ id: "v1", label: "1.x", path: "/v1/" }],
   },
 })
 ```
 
-The `versioning` option sets the base path of the current build to its version folder. Ardo writes
-the pages and assets under `build/client/v3/` and the site-wide files, such as `versions.json`,
-`robots.txt`, and the root redirect, at the top of `build/client/`. Switching versions with the
-switcher at the end of the sidebar loads the other version as a new page.
+Before switching to `v2`, build the final `v1` docs and capture their snapshot. The snapshot commands use the system's `tar` executable.
 
-The generated sitemap lists the current major version only. Older versions can stay available under
-their folders for stable inbound links, while the active build avoids advertising duplicate current
-content. On GitHub Pages, the root redirect is a static `index.html` file. If your custom domain sits
-behind a CDN or host that supports HTTP redirects, configure that provider-level redirect outside
-Ardo.
+```sh
+pnpm exec ardo build
+pnpm exec ardo version snapshot v1
+```
 
-When `versions.json` lists older major versions, do not upload only the fresh `build/client` folder
-to GitHub Pages. GitHub Pages replaces the full artifact on every deploy, so use a staging directory
-that combines the current build with retained static folders for older majors before calling
-`actions/upload-pages-artifact`.
+Commit `version-snapshots/v1.tar.gz` and `version-snapshots/snapshots.json` with the release change. The archive keeps the version's pages and build assets, and the JSON file records its checksum. Use `--snapshots <dir>` on both commands that handle snapshots if you store them elsewhere. Keep the snapshot directory outside the build output and `public/`.
+
+When you release `v2`, set `versioning.current` to `v2` and add the new entry before `v1`. Retain the original path for each archived version.
+
+```ts
+versioning: {
+  current: "v2",
+  versions: [
+    { id: "v2", label: "2.x", path: "/v2/" },
+    { id: "v1", label: "1.x", path: "/v1/" },
+  ],
+}
+```
+
+In the GitHub Actions workflow above, use the versioned build command in the **Build** step. Keep the artifact path set to `build/client` and leave hidden files enabled for the generated `.nojekyll` file.
+
+```sh
+pnpm exec ardo build --snapshots version-snapshots
+```
+
+The build stops if a listed older version lacks a valid snapshot. A successful deploy serves the new docs at `/v2/` and keeps the original pages, assets, and links at `/v1/`. The sidebar switcher reads both versions from the new build and the default root redirect leads to `/v2/`. On a GitHub Pages project site, both URLs start with the configured `base`.
+
+The sitemap lists only the current major. Files in `public/` belong to the current deployment and can be shared across versions. Keep any shared public files that older pages still link to.
 
 ## Netlify
 
@@ -219,6 +223,8 @@ Netlify requires no workflow file. Connect your Git repository in the Netlify da
 
 - **Build command:** `pnpm build`
 - **Publish directory:** `build/client`
+
+For versioned docs, use `pnpm exec ardo build --snapshots version-snapshots` as the build command.
 
 Netlify reads the Node.js version from a `NODE_VERSION` environment variable, or from an `.nvmrc` or `.node-version` file in the base directory. It does not use the `engines` field in `package.json`.
 
@@ -232,6 +238,8 @@ Connect your Git repository in the Vercel dashboard and configure:
 - **Build command:** `pnpm build`
 - **Output directory:** `build/client`
 - **Framework preset:** Other
+
+For versioned docs, use the same snapshot build command described in the [GitHub Pages workflow](#major-versioned-github-pages-docs).
 
 Vercel handles routing and CDN configuration automatically.
 
