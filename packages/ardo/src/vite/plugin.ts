@@ -27,6 +27,7 @@ import { transformMarkdownMeta } from "./markdown-meta"
 import { createImageSession, createImagesPlugin } from "./image-session"
 import { imageTransformPlugin } from "./image-transform"
 import { pageImagesContext } from "./page-images"
+import { createMarkdownLinksPlugin, type MarkdownLinkState } from "./markdown-links-plugin"
 import { createMdxPlugin } from "./mdx-plugin"
 import { createOpenApiPlugin } from "./openapi-plugin"
 import { resolvePageMarkdownPath } from "./page-markdown"
@@ -42,21 +43,18 @@ import { configureVirtualModuleInvalidation } from "./virtual-module-invalidatio
 import { createVanillaExtractPlugins } from "./vanilla-extract-plugin"
 import { createViteDefaults } from "./vite-defaults"
 
-type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession" | "publicDir"> & {
-  /** The pinned build moment in canonical ISO form; absent when `buildTime` is not configured. */
-  buildTime?: string
-  collections?: CollectionsConfig
-  /** Vite's command: `build` for a production build, `serve` for the dev server. */
-  command?: "build" | "serve"
-  deploymentBase?: string
-  outDir?: string
-  previewBase?: string
-  /** Generated API and OpenAPI folders, which `llms.txt` links by their index. */
-  referenceDirs: string[]
-  resolvedConfig?: ResolvedConfig
-  routesDir: string
-  routeScan?: RouteScan
-}
+type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession" | "publicDir"> &
+  MarkdownLinkState & {
+    /** The pinned build moment in canonical ISO form; absent when `buildTime` is not configured. */
+    buildTime?: string
+    collections?: CollectionsConfig
+    deploymentBase?: string
+    outDir?: string
+    previewBase?: string
+    /** Generated API and OpenAPI folders, which `llms.txt` links by their index. */
+    referenceDirs: string[]
+    routeScan?: RouteScan
+  }
 
 type MainPluginOptions = {
   siteConfig: SiteConfigOptions
@@ -115,6 +113,7 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
   plugins.push(
     ardoCodeBlockPlugin(siteConfig.markdown),
     imageTransformPlugin(),
+    createMarkdownLinksPlugin(state, contentSources),
     createMdxPlugin(siteConfig.markdown, (filePath) => ({
       pageMarkdownPath: resolvePageMarkdownPath({
         command: state.command,

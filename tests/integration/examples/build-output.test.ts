@@ -113,7 +113,10 @@ export default defineConfig({ environments: {
         const localizedHome = path.join(original, "en/home.tsx")
         fs.writeFileSync(
           localizedHome,
-          fs.readFileSync(localizedHome, "utf8").replace('"../Counter"', '"../../Counter"')
+          fs
+            .readFileSync(localizedHome, "utf8")
+            .replace('"../Counter"', '"../../Counter"')
+            .replaceAll('link: "/guide/', 'link: "/en/guide/')
         )
       }
       // Legacy Vite output settings must not override Ardo's configured build directory in preview.
@@ -127,7 +130,13 @@ export default defineConfig({ build: { outDir: "legacy-dist" } });
         base: "/project/",
         outDir: "release/docs",
         versioning: { current: "v6", versions: [{ id: "v6", path: "/v6/" }], rootRedirect: false },
-        ...(localized ? { i18n: { defaultLocale: "en", locales: [{ id: "en" }] } } : {}),
+        ...(localized
+          ? {
+              i18n: { defaultLocale: "en", locales: [{ id: "en" }] },
+              // This fixture deliberately omits the version root listed in versions.json.
+              linkCheck: { exclude: ["/project/v6/"] },
+            }
+          : {}),
       })
       build(directory)
       const client = path.join(directory, "release/docs/client")

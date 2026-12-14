@@ -1,5 +1,6 @@
 import type { LlmsConfig, ResolvedConfig } from "../config/types"
 import { absoluteSiteUrl } from "../config/site-url"
+import type { ContentRouteLookup } from "./content-sources"
 import type { LlmsBodyRenderer, LlmsStrippedPages } from "./llms-pages"
 
 import { getCurrentVersion } from "../config/versioning"
@@ -23,6 +24,7 @@ export type LlmsTextOptions = {
    * `llms.txt` links each one's index instead of every page.
    */
   referenceDirs?: readonly string[]
+  contentRoutes?: ContentRouteLookup
 }
 
 type ResolvedLlmsConfig = Pick<LlmsConfig, "description" | "title"> &
@@ -95,7 +97,10 @@ export function createLlmsTextAssets(
   const llmsAssets = getLlmsAssetNames(config)
   // Each page's body is rendered once, and its stripped Markdown also serves the versioned copy.
   const stripped: LlmsStrippedPages = new Map()
-  const renderBody = createLlmsBodyRenderer(entries, config, stripped)
+  const renderBody = createLlmsBodyRenderer(entries, config, {
+    stripped,
+    contentRoutes: options.contentRoutes,
+  })
   const assets = [
     { fileName: llmsAssets.indexFileName, source: generateLlmsTxt(entries, config, options) },
   ]
@@ -141,7 +146,10 @@ function createVersionedLlmsAssets(
       source: generateLlmsFullTxt(
         entries,
         versionedConfig,
-        createLlmsBodyRenderer(entries, versionedConfig, stripped)
+        createLlmsBodyRenderer(entries, versionedConfig, {
+          stripped,
+          contentRoutes: options.contentRoutes,
+        })
       ),
     })
   }
