@@ -245,11 +245,20 @@ msgstr ""
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
-"<0/> exposes the same <1/>, <2/>, and <3/> slots. Supplying a custom <4/> "
-"explicitly takes precedence over frontmatter <5/>."
+"<0/> exposes the same <1/>, <2/>, <3/>, <4/>, and <5/> slots. A custom <6/> "
+"takes precedence over frontmatter <7/>."
 msgstr ""
-"<0/> bietet dieselben <1/>-, <2/>- und <3/>-Slots. Ein eigenes <4/> hat "
-"Vorrang vor Frontmatter <5/>."
+"<0/> bietet dieselben Slots: <1/>, <2/>, <3/>, <4/> und <5/>. Ein eigenes <6/>"
+" hat Vorrang vor der Frontmatter-Einstellung <7/>."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "<0/> exposes the same <1/>, <2/>, and <3/> slots. Supplying a custom <4/> "
+#~ "explicitly takes precedence over frontmatter <5/>."
+#~ msgstr ""
+#~ "<0/> bietet dieselben <1/>-, <2/>- und <3/>-Slots. Ein eigenes <4/> hat "
+#~ "Vorrang vor Frontmatter <5/>."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> follows <1/>, so a new body font reaches the headings too."
@@ -299,6 +308,19 @@ msgid ""
 msgstr ""
 "<0/> installiert die Pakete. <1/> führt sie einmalig mit <2/>, <3/>, <4/> "
 "oder <5/> aus."
+
+#: docs/app/content/guide/theming.mdx
+msgid ""
+"<0/> is <1/> on the server and during initial hydration. Use a placeholder for"
+" a JavaScript-rendered chart until its scheme is available. <2/> tells custom "
+"controls whether <3/> can change the reader's preference. When storage is "
+"blocked, the choice applies for the life of the page."
+msgstr ""
+"<0/> ist auf dem Server und während der ersten Hydrierung <1/>. Zeige für "
+"ein mit JavaScript gerendertes Diagramm einen Platzhalter, bis das Farbschema "
+"feststeht. Über <2/> erkennen eigene Steuerelemente, ob <3/> die Einstellung "
+"ändern kann. Bei blockiertem Speicher gilt die Auswahl, solange die Seite "
+"geöffnet ist."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -967,6 +989,7 @@ msgstr "<0/> mit <1/> und optionalem <2/>"
 #: docs/app/content/guide/getting-started.mdx
 #: docs/app/content/guide/markdown.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
+#: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>"
 msgstr "<0/>, <1/>"
 
@@ -993,12 +1016,17 @@ msgid "<0/>, <1/>, <2/>, <3/>, <4/>"
 msgstr "<0/>, <1/>, <2/>, <3/>, <4/>"
 
 #: docs/app/content/guide/markdown.mdx
+#: docs/app/content/guide/theming.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>"
 msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>"
 
 #: docs/app/content/guide/markdown.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>"
 msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>"
+
+#: docs/app/content/guide/theming.mdx
+msgid "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>, <7/>"
+msgstr "<0/>, <1/>, <2/>, <3/>, <4/>, <5/>, <6/>, <7/>"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/>, <1/>, <2/>, <3/>, <4/>, and <5/> are gone; no component read them."
@@ -1671,6 +1699,10 @@ msgstr "<0>pnpm</0>"
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Publish directory:</0> <1/>"
 msgstr "<0>Publish directory:</0> <1/>"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid "<0>Read and set the color scheme in React</0>"
+msgstr "<0>Farbschema in React auslesen und festlegen</0>"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "<0>Releases</0> lists what is shipped, experimental, and planned."
@@ -2346,6 +2378,10 @@ msgstr "Akkordeon-Beispiel"
 #: docs/app/content/guide/components.mdx
 msgid "Accordions"
 msgstr "Akkordeons"
+
+#: docs/app/content/guide/theming.mdx
+msgid "Accordions and steps"
+msgstr "Akkordeons und Schritte"
 
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
@@ -3977,6 +4013,10 @@ msgstr "Bereich"
 msgid "Article and introduction"
 msgstr "Artikel und Einleitung"
 
+#: docs/app/content/guide/theming.mdx
+msgid "Article navigation"
+msgstr "Artikelnavigation"
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Article Slots"
 msgstr "Artikelbereiche"
@@ -4552,6 +4592,7 @@ msgstr "Callout-Farben"
 
 #: docs/app/content/guide/components.mdx
 #: docs/app/content/guide/markdown.mdx
+#: docs/app/content/guide/theming.mdx
 msgid "Callouts"
 msgstr "Callouts"
 
@@ -4589,6 +4630,7 @@ msgid "Can I use React components?"
 msgstr "Kann ich React-Komponenten verwenden?"
 
 #: docs/app/content/guide/components.mdx
+#: docs/app/content/guide/theming.mdx
 msgid "Cards"
 msgstr "Karten"
 
@@ -6653,6 +6695,10 @@ msgstr ""
 "Definiere beispielsweise einen gemeinsamen Voraussetzungshinweis in <0/>. "
 "Innerhalb einer anderen Seite benötigen Ausschnitte kein Frontmatter:"
 
+#: docs/app/content/guide/theming.mdx
+msgid "For example, hide breadcrumbs and adjust the border on warning callouts:"
+msgstr "So blendest du Breadcrumbs aus und passt den Rand von Warnhinweisen an:"
+
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
 "For extra Vite plugins or Vite-specific settings, use the <0><1/></0> option "
@@ -7490,6 +7536,16 @@ msgstr "Importiere <0/> aus <1/>."
 #~ msgstr ""
 #~ "Importiere <0/> aus <1/> in einer eigenen Route, um typisierte generierte "
 #~ "Datensätze zu lesen:"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Import <0/>, <1/>, <2/>, <3/>, or <4/> from <5/> to place the built-in pieces "
+"in your own layout. Set <6/> to hide only the previous/next links, or <7/> to "
+"omit the breadcrumb."
+msgstr ""
+"Importiere <0/>, <1/>, <2/>, <3/> oder <4/> aus <5/>, um die eingebauten "
+"Komponenten in deinem Layout zu platzieren. Mit <6/> blendest du nur die Vor- "
+"und Zurück-Links aus. Mit <7/> blendest du den Breadcrumb aus."
 
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
@@ -9320,6 +9376,10 @@ msgstr "Seitenfeedback"
 msgid "Page Filenames"
 msgstr "Seitendateinamen"
 
+#: docs/app/content/guide/theming.mdx
+msgid "Page metadata and actions"
+msgstr "Seitenmetadaten und Aktionen"
+
 #: docs/app/content/compare/nimbus.mdx
 msgid "Page model"
 msgstr "Seitenmodell"
@@ -9929,6 +9989,10 @@ msgstr ""
 "verwendet beispielsweise <4/>. Kombiniere kein veröffentlichtes Paket mit "
 "Beispielen aus <5/>. Nutze während der Entwicklung Anleitung, Beispiele und "
 "gebautes Paket aus derselben Checkout-Revision."
+
+#: docs/app/content/guide/theming.mdx
+msgid "Read and Set the Color Scheme in React"
+msgstr "Farbschema in React lesen und ändern"
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
@@ -11647,6 +11711,7 @@ msgid "Tables"
 msgstr "Tabellen"
 
 #: docs/app/content/guide/components.mdx
+#: docs/app/content/guide/theming.mdx
 msgid "Tabs"
 msgstr "Tabs"
 
@@ -11961,14 +12026,25 @@ msgstr ""
 "Vite-Plugin-Konfiguration ist nicht nötig."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
+msgid "The article breadcrumb."
+msgstr "Der Breadcrumb des Artikels."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "The article title and description. Breadcrumbs and version notices remain."
 msgstr ""
 "Artikeltitel und Beschreibung. Breadcrumbs und Versionshinweise bleiben."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
-msgid "The article's edit/updated information and previous/next links."
-msgstr "Seitenaktionen und Vor-/Zurück-Links."
+msgid "The article's edit and last-updated information, plus the default pager."
+msgstr ""
+"Bearbeitungslink, Datum der letzten Aktualisierung und standardmäßige "
+"Seitennavigation."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid "The article's edit/updated information and previous/next links."
+#~ msgstr "Seitenaktionen und Vor-/Zurück-Links."
 
 #: docs/app/content/guide/deployment.mdx
 msgid ""
@@ -12435,6 +12511,13 @@ msgstr ""
 "einem verzögert geladenen Bild berücksichtigt Ardo die Einstellung für "
 "reduzierte Bewegung. Externe Bilder, SVGs und animierte Bilder behalten ihr "
 "bisheriges Verhalten."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The previous/next links. An explicit pager also works with a custom footer."
+msgstr ""
+"Die Vor- und Zurück-Links. Eine ausdrücklich gesetzte Seitennavigation "
+"funktioniert auch mit einer eigenen Fußzeile."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "The Problem with Documentation Frameworks"
@@ -13408,6 +13491,19 @@ msgstr ""
 "verlinkt über „Alle Artikel“ auf den vollständigen Publikationsindex. "
 "Mit <4/> änderst du die Länge der Liste. Übersetze <5/> und <6/> zusammen "
 "mit den übrigen Publikationsbezeichnungen."
+
+#: docs/app/content/guide/theming.mdx
+msgid ""
+"Use <0/> from <1/> for custom controls and components that render differently "
+"in light and dark mode. <2/> is the selected mode (<3/>, <4/>, or <5/>), and "
+"<6/> is the active <7/> or <8/> scheme. The hook updates when the built-in "
+"toggle, another tab, or the system preference changes."
+msgstr ""
+"Verwende <0/> aus <1/> für eigene Steuerelemente und Komponenten, die im "
+"hellen und dunklen Modus unterschiedlich aussehen. <2/> ist der gewählte "
+"Modus (<3/>, <4/> oder <5/>) und <6/> das aktive Farbschema (<7/> oder <8/>). "
+"Der Hook reagiert auf Änderungen über den eingebauten Schalter, in anderen "
+"Tabs und in den Systemeinstellungen."
 
 #: docs/app/content/guide/internationalization.mdx
 msgid ""

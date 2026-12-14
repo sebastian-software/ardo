@@ -118,8 +118,12 @@ export type {
   ArdoTabsProps,
 } from "./components"
 
-export { ArdoContent } from "./Content"
-export type { ArdoContentProps } from "./Content"
+export { ArdoEditLink, ArdoLastUpdated } from "./ArticleMeta"
+export type { ArdoEditLinkProps, ArdoLastUpdatedProps } from "./ArticleMeta"
+export { ArdoBreadcrumb } from "./Breadcrumb"
+export { ArdoContent, ArdoPrevNext } from "./Content"
+export type { ArdoContentProps, ArdoPrevNextProps } from "./Content"
+export { ArdoPageActions } from "./PageActions"
 export { ArdoContentContainer } from "./ContentContainer"
 export type { ArdoContentContainerProps } from "./ContentContainer"
 export { ArdoDocContent, ArdoDocLayout, ArdoDocPage } from "./DocPage"

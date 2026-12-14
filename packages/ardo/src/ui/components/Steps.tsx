@@ -22,5 +22,5 @@ export type ArdoStepsProps = {
  * ```
  */
 export function ArdoSteps({ children }: ArdoStepsProps) {
-  return <div className={styles.steps}>{children}</div>
+  return <div className={`ardo-steps ${styles.steps}`}>{children}</div>
 }

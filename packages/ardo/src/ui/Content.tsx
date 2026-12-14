@@ -9,15 +9,16 @@ import {
   useArdoSidebar,
   useArdoSiteConfig,
 } from "../runtime/hooks"
-import { useArdoLocale } from "../runtime/locale"
 import { getPrevNextLinks } from "../runtime/sidebar-utils"
 import { useBareContent } from "./BareContent"
+import { ArticleFooterMeta } from "./ArticleMeta"
 import { ArdoBreadcrumb } from "./Breadcrumb"
 import { ChromeIcon } from "./chrome-icons"
 import { ardoContent } from "./content.css"
 import * as docStyles from "./DocPage.css"
 import * as footerStyles from "./Footer.css"
-import { resolveEditLink, resolveLastUpdated, type PageMetaInput } from "./page-meta"
+import type { LastUpdatedOption } from "./page-meta"
+import { joinClassNames } from "./classnames"
 import { ArdoPageActions } from "./PageActions"
 import { ArdoPageBanner } from "./components/Banner"
 import { getNodeText } from "./text-content"
@@ -28,15 +29,19 @@ export type ArdoContentProps = {
   /** Edit link configuration (overrides ArdoSiteConfig) */
   editLink?: ArdoEditLink
   /** Last updated configuration (overrides ArdoSiteConfig) */
-  lastUpdated?: { enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }
+  lastUpdated?: LastUpdatedOption
   /** Where to render edit/updated metadata (default: footer) */
   metaPlacement?: "footer" | "footer-on-narrow" | "none"
   /** Optional in-page navigation, displayed after the article heading. */
   outline?: ReactNode
+  /** Replace the breadcrumb; false or null omits it. Undefined keeps the default. */
+  breadcrumb?: ReactNode
   /** Replace the article heading; false omits it. Undefined keeps the default. */
   header?: ReactNode
-  /** Replace edit/updated metadata and previous/next links; false omits them. */
+  /** Replace edit/updated metadata and the default pager; false omits them. */
   footer?: ReactNode
+  /** Replace only the previous/next links; false or null omits them. */
+  pager?: ReactNode
   /** Copy page and View as Markdown in the heading; false hides them. Defaults to ArdoRoot's setting. */
   pageActions?: boolean
 }
@@ -51,17 +56,15 @@ export function ArdoContent({
   lastUpdated,
   metaPlacement = "footer",
   outline,
+  breadcrumb,
   header,
   footer,
+  pager,
   pageActions,
 }: ArdoContentProps) {
   const isBare = useBareContent()
   const pageData = useArdoPageData()
   const siteConfig = useArdoSiteConfig()
-  const locale = useArdoLocale()
-  const labels = useArdoLabels()
-  const sidebar = useArdoSidebar()
-  const pathname = useArdoPath()
 
   if (isBare) {
     return (
@@ -74,25 +77,14 @@ export function ArdoContent({
     )
   }
 
-  const input: PageMetaInput = {
-    pageData,
-    editLink,
-    lastUpdated,
-    siteConfig,
-    locale,
-    labels,
-    path: pathname,
-  }
-  const edit = resolveEditLink(input)
-  const updated = resolveLastUpdated(input)
-  const { prev, next } = getPrevNextLinks(sidebar, pathname, pageData?.frontmatter)
   const actionsPath = resolvePageActionsPath({ pageActions, pageData, siteConfig })
+  const pagerContent = pager === undefined && footer === undefined ? <ArdoPrevNext /> : pager
 
   return (
     <article className={`ardo-content ${docStyles.contentContainer}`}>
       <ArdoVersionBanner />
       <ContentBanner />
-      <ArdoBreadcrumb />
+      {breadcrumb === undefined ? <ArdoBreadcrumb /> : breadcrumb}
       {header === undefined ? (
         <ContentHeader
           title={pageData?.frontmatter.title ?? ""}
@@ -109,22 +101,16 @@ export function ArdoContent({
       )}
       {outline}
       <div className={`ardo-content-body ${docStyles.contentBody} ${ardoContent}`}>{children}</div>
-      {footer === undefined ? (
-        <>
-          {metaPlacement !== "none" && (
-            <ContentMeta
-              edit={edit}
-              updated={updated}
-              className={
-                metaPlacement === "footer-on-narrow" ? docStyles.narrowPageMeta : undefined
-              }
-            />
-          )}
-          <ContentPrevNext prev={prev} next={next} />
-        </>
+      {footer === undefined && metaPlacement !== "none" ? (
+        <ArticleFooterMeta
+          editLink={editLink}
+          lastUpdated={lastUpdated}
+          placement={metaPlacement}
+        />
       ) : (
         footer
       )}
+      {pagerContent}
     </article>
   )
 }
@@ -227,47 +213,16 @@ function normalizeText(value: string): string {
   return value.replaceAll(/\s+/g, " ").trim()
 }
 
-function ContentMeta({
-  edit,
-  updated,
-  className,
-}: {
-  edit: ReturnType<typeof resolveEditLink>
-  updated: ReturnType<typeof resolveLastUpdated>
+export type ArdoPrevNextProps = {
   className?: string
-}) {
-  if (!edit.show && !updated.show) return null
-  return (
-    <div className={[footerStyles.contentMeta, className].filter(Boolean).join(" ")}>
-      {edit.show && (
-        <a
-          href={edit.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={footerStyles.editLink}
-        >
-          <ChromeIcon name="edit" />
-          {edit.text}
-          <ChromeIcon name="external-link" size={12} />
-        </a>
-      )}
-      {updated.show && (
-        <span className={footerStyles.updatedText}>
-          <ChromeIcon name="last-updated" />
-          {updated.label}: {updated.text}
-        </span>
-      )}
-    </div>
-  )
 }
 
-function ContentPrevNext({
-  prev,
-  next,
-}: {
-  prev: ReturnType<typeof getPrevNextLinks>["prev"]
-  next: ReturnType<typeof getPrevNextLinks>["next"]
-}) {
+/** Pager for the current page, based on the sidebar and page frontmatter. */
+export function ArdoPrevNext({ className }: ArdoPrevNextProps = {}) {
+  const sidebar = useArdoSidebar()
+  const pathname = useArdoPath()
+  const pageData = useArdoPageData()
+  const { prev, next } = getPrevNextLinks(sidebar, pathname, pageData?.frontmatter)
   const labels = useArdoLabels()
   const prevLink = prev?.link ?? ""
   const nextLink = next?.link ?? ""
@@ -276,9 +231,15 @@ function ContentPrevNext({
   if (!hasPrev && !hasNext) return null
 
   return (
-    <nav className={footerStyles.prevNext} aria-label={labels.page.navigation}>
+    <nav
+      className={joinClassNames("ardo-pager", footerStyles.prevNext, className)}
+      aria-label={labels.page.navigation}
+    >
       {hasPrev ? (
-        <ArdoLink to={prevLink} className={footerStyles.prevLink}>
+        <ArdoLink
+          to={prevLink}
+          className={`ardo-pager-link ardo-pager-link--previous ${footerStyles.prevLink}`}
+        >
           <span className={footerStyles.prevNextLabel}>
             <ChromeIcon name="previous-next" className={footerStyles.previousArrow} />
             {labels.page.previous}
@@ -289,7 +250,10 @@ function ContentPrevNext({
         <div />
       )}
       {hasNext ? (
-        <ArdoLink to={nextLink} className={footerStyles.nextLink}>
+        <ArdoLink
+          to={nextLink}
+          className={`ardo-pager-link ardo-pager-link--next ${footerStyles.nextLink}`}
+        >
           <span className={`${footerStyles.prevNextLabel} ${footerStyles.nextLabel}`}>
             {labels.page.next}
             <ChromeIcon name="previous-next" className={footerStyles.nextArrow} />

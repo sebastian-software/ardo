@@ -263,7 +263,7 @@ export function ArdoSidebarGroup({
             to={to ?? "/"}
             end
             className={({ isActive }) =>
-              [textClassName, isActive && "active"].filter(Boolean).join(" ")
+              joinClassNames("ardo-sidebar-link", textClassName, isActive && "active")
             }
           >
             {title}
@@ -343,7 +343,7 @@ export type ArdoSidebarLinkProps = {
  * ```
  */
 export function ArdoSidebarLink({ to, children, badge, className }: ArdoSidebarLinkProps) {
-  const baseClassName = joinClassNames(styles.sidebarLink, className)
+  const baseClassName = joinClassNames("ardo-sidebar-link", styles.sidebarLink, className)
   return (
     <li className={styles.sidebarItem}>
       <ArdoActiveLink
@@ -551,7 +551,11 @@ function SidebarGroupNode({ item, depth }: ItemProps) {
     <li className={sidebarItemClass(hasChildren, item.className)}>
       <div className={headerClassName}>
         {hasItemLink ? (
-          <ArdoActiveLink to={item.link ?? "/"} end className={styles.sidebarNodeTitle}>
+          <ArdoActiveLink
+            to={item.link ?? "/"}
+            end
+            className={`ardo-sidebar-link ${styles.sidebarNodeTitle}`}
+          >
             <SidebarItemLabel badge={item.badge}>{item.text}</SidebarItemLabel>
           </ArdoActiveLink>
         ) : hasChildren ? (
@@ -587,9 +591,11 @@ function SidebarLeafItem({ item, depth }: ItemProps) {
   const state = useSidebarItem(item)
   const toggleAria = useToggleAria()
   const { collapsed, toggle, contentId, hasChildren, hasActiveChild, hasItemLink } = state
-  const linkClassName = [styles.sidebarLink, hasActiveChild && "child-active"]
-    .filter(Boolean)
-    .join(" ")
+  const linkClassName = joinClassNames(
+    "ardo-sidebar-link",
+    styles.sidebarLink,
+    hasActiveChild && "child-active"
+  )
   const textClassName = [styles.sidebarText, hasActiveChild && "child-active"]
     .filter(Boolean)
     .join(" ")

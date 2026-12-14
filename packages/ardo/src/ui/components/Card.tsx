@@ -67,14 +67,14 @@ export function ArdoCard({ title, icon, children, href, className }: ArdoCardPro
   const cardClassName = className == null ? baseClassName : `${baseClassName} ${className}`
 
   return (
-    <div className={cardClassName}>
+    <div className={`ardo-card ${cardClassName}`}>
       <div className={styles.cardHeader}>
         {icon != null && <CardIcon icon={icon} />}
-        <h3 className={styles.cardTitle}>
+        <h3 className={`ardo-card-title ${styles.cardTitle}`}>
           {isLinked ? <CardTitleLink href={href} title={title} /> : title}
         </h3>
       </div>
-      {children != null && <div className={styles.cardBody}>{children}</div>}
+      {children != null && <div className={`ardo-card-body ${styles.cardBody}`}>{children}</div>}
     </div>
   )
 }
@@ -86,7 +86,7 @@ export function ArdoCardGroup({ children, cols = 2, className }: ArdoCardGroupPr
   const groupClassName = className == null ? styles.cardGroup : `${styles.cardGroup} ${className}`
 
   return (
-    <div className={groupClassName} data-cols={cols}>
+    <div className={`ardo-card-group ${groupClassName}`} data-cols={cols}>
       {children}
     </div>
   )

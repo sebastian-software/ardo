@@ -98,7 +98,7 @@ export function ArdoTabs({ defaultValue, syncKey, children }: ArdoTabsProps) {
 
   return (
     <TabsContext value={contextValue}>
-      <div className={styles.tabs}>{indexedChildren}</div>
+      <div className={`ardo-tabs ${styles.tabs}`}>{indexedChildren}</div>
     </TabsContext>
   )
 }
@@ -130,7 +130,11 @@ export type ArdoTabListProps = {
  */
 export function ArdoTabList({ children }: ArdoTabListProps) {
   return (
-    <div className={styles.tabList} role="tablist" onKeyDown={handleTabListKeyDown}>
+    <div
+      className={`ardo-tab-list ${styles.tabList}`}
+      role="tablist"
+      onKeyDown={handleTabListKeyDown}
+    >
       {children}
     </div>
   )
@@ -164,7 +168,7 @@ export function ArdoTab({ value, children }: ArdoTabProps) {
       aria-selected={isActive}
       tabIndex={isActive ? 0 : -1}
       data-ardo-tab-value={resolvedValue}
-      className={[styles.tab, isActive && "active"].filter(Boolean).join(" ")}
+      className={["ardo-tab", styles.tab, isActive && "active"].filter(Boolean).join(" ")}
       onClick={() => {
         setActiveTab(resolvedValue)
       }}
@@ -204,7 +208,7 @@ export function ArdoTabPanel({ value, children }: ArdoTabPanelProps) {
       id={getPanelId(resolvedValue)}
       aria-labelledby={getTabId(resolvedValue)}
       tabIndex={0}
-      className={styles.tabPanel}
+      className={`ardo-tab-panel ${styles.tabPanel}`}
       hidden={!isActive}
     >
       {children}
@@ -221,7 +225,7 @@ export type ArdoTabPanelsProps = {
  * Container for ArdoTabPanel components.
  */
 export function ArdoTabPanels({ children }: ArdoTabPanelsProps) {
-  return <div className={styles.tabPanels}>{children}</div>
+  return <div className={`ardo-tab-panels ${styles.tabPanels}`}>{children}</div>
 }
 
 type TabChildIndexes = {

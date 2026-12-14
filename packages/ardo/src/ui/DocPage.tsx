@@ -1,13 +1,12 @@
 import type { ReactNode } from "react"
 
-import { useArdoLabels, useArdoPageData, useArdoSiteConfig } from "../runtime/hooks"
-import { useArdoLocale } from "../runtime/locale"
-import { useArdoPage, useArdoPath } from "../runtime/page-context"
-import { ChromeIcon } from "./chrome-icons"
+import { useArdoPageData } from "../runtime/hooks"
+import { useArdoPage } from "../runtime/page-context"
+import { PageEditLink, PageLastUpdated } from "./ArticleMeta"
+import { useArticleMeta } from "./page-meta"
 import { ArdoContent, type ArdoContentProps } from "./Content"
 import * as styles from "./DocPage.css"
 import { ArdoLayout } from "./Layout"
-import { resolveEditLink, resolveLastUpdated } from "./page-meta"
 import { ArdoTOC } from "./Toc"
 
 // =============================================================================
@@ -55,8 +54,10 @@ export function ArdoDocContent({
   pageActions,
   tocLabel,
   tocSource,
+  breadcrumb,
   header,
   footer,
+  pager,
   outline,
   rail,
   contentWidth,
@@ -78,8 +79,10 @@ export function ArdoDocContent({
         lastUpdated={lastUpdated}
         pageActions={pageActions}
         metaPlacement="footer-on-narrow"
+        breadcrumb={breadcrumb}
         header={header}
         footer={footer}
+        pager={pager}
         outline={
           outline === undefined ? (
             hideToc ? undefined : (
@@ -115,18 +118,12 @@ function ArdoPageRail({
   tocSource,
 }: {
   editLink?: ArdoContentProps["editLink"]
-  lastUpdated?: { enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }
+  lastUpdated?: ArdoContentProps["lastUpdated"]
   tocLabel?: string
   hideToc?: boolean
   tocSource?: "metadata" | "dom"
 }) {
-  const siteConfig = useArdoSiteConfig()
-  const locale = useArdoLocale()
-  const labels = useArdoLabels()
-  const pageData = useArdoPageData()
-  const path = useArdoPath()
-  const edit = resolveEditLink({ pageData, editLink, siteConfig, labels, locale, path })
-  const updated = resolveLastUpdated({ pageData, lastUpdated, siteConfig, locale, labels })
+  const { labels, edit, updated } = useArticleMeta({ editLink, lastUpdated })
   const hasMeta = edit.show || updated.show
 
   if (!hasMeta && hideToc) return null
@@ -136,24 +133,8 @@ function ArdoPageRail({
       {hasMeta && (
         <section className={`ardo-page-rail-section ${styles.pageRailSection}`}>
           <h2 className={styles.pageRailTitle}>{labels.page.label}</h2>
-          {edit.show && (
-            <a
-              href={edit.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.pageRailLink}
-            >
-              <ChromeIcon name="edit" />
-              {edit.text}
-              <ChromeIcon name="external-link" size={12} />
-            </a>
-          )}
-          {updated.show && (
-            <p className={styles.pageRailText}>
-              <ChromeIcon name="last-updated" />
-              {updated.label}: {updated.text}
-            </p>
-          )}
+          <PageEditLink edit={edit} className={styles.pageRailLink} />
+          <PageLastUpdated updated={updated} className={styles.pageRailText} block />
         </section>
       )}
       {!hideToc && (

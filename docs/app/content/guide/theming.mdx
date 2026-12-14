@@ -163,6 +163,34 @@ export default function Root() {
 
 See [Layout & Navigation](/en/guide/layout-and-navigation#replace-parts-of-the-chrome) for the header, sidebar, and footer slots.
 
+## Read and Set the Color Scheme in React
+
+Use `useArdoColorScheme()` from `ardo/runtime` for custom controls and components that render differently in light and dark mode. `mode` is the selected mode (`light`, `dark`, or `system`), and `resolved` is the active `light` or `dark` scheme. The hook updates when the built-in toggle, another tab, or the system preference changes.
+
+`resolved` is `undefined` on the server and during initial hydration. Use a placeholder for a JavaScript-rendered chart until its scheme is available. `canSetMode` tells custom controls whether `setMode()` can change the reader's preference. When storage is blocked, the choice applies for the life of the page.
+
+```tsx
+import { useArdoColorScheme } from "ardo/runtime"
+
+export function ChartWithTheme() {
+  const { resolved } = useArdoColorScheme()
+  return resolved === undefined ? <ChartPlaceholder /> : <Chart colorScheme={resolved} />
+}
+
+export function ColorSchemeControl() {
+  const { mode, canSetMode, setMode } = useArdoColorScheme()
+  return (
+    <button
+      type="button"
+      disabled={!canSetMode}
+      onClick={() => setMode(mode === "dark" ? "light" : "dark")}
+    >
+      Change color scheme
+    </button>
+  )
+}
+```
+
 ## CSS Variables
 
 Every token is also a CSS variable, such as `--ardo-hue-brand` or `--ardo-color-bg`, so a plain stylesheet can set them too. Ardo ships its defaults in the `ardo` cascade layer, and your unlayered CSS beats them. A color set on `:root` therefore applies in dark mode as well; scope colors to one scheme:
@@ -265,15 +293,21 @@ first stylesheet your root module imports, for example `@layer ardo, app;`.
 Ardo's generated Vanilla Extract class names are implementation details. Use the stable hook classes
 for narrowly scoped overrides:
 
-| Region                                | Classes                                                                                                           |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Header and navigation                 | `.ardo-header`, `.ardo-nav`, `.ardo-mobile-panel`                                                                 |
-| Sidebar                               | `.ardo-sidebar`, `.ardo-sidebar-tabs`, `.ardo-sidebar-panel`, `.ardo-sidebar-header`, `.ardo-sidebar-nav`         |
-| Document grid and optional right rail | `.ardo-doc-page`, `.ardo-page-rail`, `.ardo-page-rail-section`                                                    |
-| Article and introduction              | `.ardo-content`, `.ardo-content-header`, `.ardo-content-title`, `.ardo-content-description`, `.ardo-content-body` |
-| Page outline                          | `.ardo-toc`                                                                                                       |
-| Code sheets                           | `.ardo-code-block`, `.ardo-code-title`, `.ardo-code-wrapper`, `.ardo-copy-button`                                 |
-| Footer                                | `.ardo-footer`                                                                                                    |
+| Region                                | Classes                                                                                                                                                                                |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header and navigation                 | `.ardo-header`, `.ardo-nav`, `.ardo-mobile-panel`                                                                                                                                      |
+| Sidebar                               | `.ardo-sidebar`, `.ardo-sidebar-tabs`, `.ardo-sidebar-panel`, `.ardo-sidebar-header`, `.ardo-sidebar-nav`, `.ardo-sidebar-link`                                                        |
+| Document grid and optional right rail | `.ardo-doc-page`, `.ardo-page-rail`, `.ardo-page-rail-section`                                                                                                                         |
+| Article and introduction              | `.ardo-content`, `.ardo-content-header`, `.ardo-content-title`, `.ardo-content-description`, `.ardo-content-body`                                                                      |
+| Article navigation                    | `.ardo-breadcrumb`, `.ardo-pager`, `.ardo-pager-link`, `.ardo-pager-link--previous`, `.ardo-pager-link--next`                                                                          |
+| Page metadata and actions             | `.ardo-content-meta`, `.ardo-edit-link`, `.ardo-last-updated`, `.ardo-page-actions`, `.ardo-page-action`                                                                               |
+| Page outline                          | `.ardo-toc`, `.ardo-toc-link`                                                                                                                                                          |
+| Callouts                              | `.ardo-callout`, `.ardo-callout--tip`, `.ardo-callout--warning`, `.ardo-callout--danger`, `.ardo-callout--info`, `.ardo-callout--note`, `.ardo-callout-title`, `.ardo-callout-content` |
+| Tabs                                  | `.ardo-tabs`, `.ardo-tab-list`, `.ardo-tab`, `.ardo-tab-panels`, `.ardo-tab-panel`                                                                                                     |
+| Cards                                 | `.ardo-card-group`, `.ardo-card`, `.ardo-card-title`, `.ardo-card-body`                                                                                                                |
+| Accordions and steps                  | `.ardo-accordion-group`, `.ardo-accordion`, `.ardo-accordion-trigger`, `.ardo-accordion-content`, `.ardo-steps`                                                                        |
+| Code sheets                           | `.ardo-code-block`, `.ardo-code-title`, `.ardo-code-wrapper`, `.ardo-copy-button`                                                                                                      |
+| Footer                                | `.ardo-footer`                                                                                                                                                                         |
 
 These classes are override anchors, not a replacement styling API. Prefer tokens and component props
 first, then use the hooks for project-specific adjustments that need a stable selector.
@@ -282,6 +316,18 @@ Inside an existing design system, scope overrides to the site's own wrapper. A s
 offers section navigation can hide `.ardo-sidebar-tabs` and keep the sidebar's reading links, as long
 as every section stays reachable on desktop and mobile. Put theme variables that also need to reach
 body-level portals, such as search, on `ArdoRootLayout`'s `className`.
+
+For example, hide breadcrumbs and adjust the border on warning callouts:
+
+```css
+.ardo-breadcrumb {
+  display: none;
+}
+
+.ardo-callout--warning {
+  border-inline-start-width: 4px;
+}
+```
 
 ### Available token categories
 

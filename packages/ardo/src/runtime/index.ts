@@ -22,6 +22,8 @@ export {
 } from "./hooks"
 export type { ArdoEditLink, ArdoEditLinkPage, ArdoSiteConfig } from "./hooks"
 
+export { useArdoColorScheme, type ArdoColorScheme } from "./color-scheme"
+export type { ArdoThemeMode, ArdoThemePreference } from "../ui/theme-mode"
 export { useArdoLocale } from "./locale"
 export type { ArdoRouteHandle } from "./route-handle"
 export type { ArdoRootModule, ArdoRouteModule } from "./routing"

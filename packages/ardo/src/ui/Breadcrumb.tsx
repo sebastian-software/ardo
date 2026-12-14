@@ -47,7 +47,7 @@ export function ArdoBreadcrumb() {
   if (page == null || page === "") return null
 
   return (
-    <nav className={styles.breadcrumb} aria-label={labels.breadcrumb.label}>
+    <nav className={`ardo-breadcrumb ${styles.breadcrumb}`} aria-label={labels.breadcrumb.label}>
       {section != null && section !== "" && (
         <>
           <span>{section}</span>

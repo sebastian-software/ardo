@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   ARDO_THEME_STORAGE_KEY,
+  clearThemeMemory,
   getArdoThemeBootstrapScript,
   getInitialThemeMode,
   resolveThemeBootstrapState,
@@ -134,6 +135,7 @@ describe("theme bootstrap on a page without a toggle", () => {
     vi.unstubAllGlobals()
     root.className = ""
     delete root.dataset.ardoTheme
+    clearThemeMemory()
   })
 
   it("follows system color-scheme changes in system mode", () => {
@@ -152,6 +154,16 @@ describe("theme bootstrap on a page without a toggle", () => {
     expect(root.classList.contains("light")).toBe(true)
 
     runBootstrap("light")
+    changeSystemScheme(true)
+    expect(root.classList.contains("light")).toBe(true)
+  })
+
+  it("retains the document theme when the bootstrap handles a system change with blocked storage", () => {
+    runBootstrap()
+    vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError")
+    })
+    storeThemeMode("light")
     changeSystemScheme(true)
     expect(root.classList.contains("light")).toBe(true)
   })
