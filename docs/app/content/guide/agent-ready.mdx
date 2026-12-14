@@ -1,0 +1,47 @@
+---
+title: Make your docs agent-ready
+description: See which files and tools Ardo publishes for agents and how to verify them on your host.
+order: 3.5
+---
+
+# Make your docs agent-ready
+
+Add setup instructions below the index summary with `seo.llms.details`. Extra `seo.llms.links` take a `title`, `url`, and an optional `description`. Use `optional: true` to list a link under **Optional**.
+
+## Markdown exports
+
+Ardo prefixes the Markdown URLs with your deployment `base`. Set `siteUrl` for absolute links.
+
+| Output                                 | Default                                                                                                                        | Control                                                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/llms.txt`                            | A sidebar-ordered index linking page files and generated API and OpenAPI indexes.                                              | Set `seo.llms: false` to turn off all generated Markdown exports.                                                                           |
+| `/llms-full.txt`                       | One file with the default locale's pages in reading order.                                                                     | Set `seo.llms.includeFull: false` to skip all full-text files.                                                                              |
+| `/guide/start.md` or `/index.md`       | One file per Markdown or MDX page. Directory roots use `index.md`.                                                             | Set `seo.llms.pages: false` to skip page files and link HTML, or `llms: false` in frontmatter to exclude a page from all exports.           |
+| `/de/llms.txt` and `/de/llms-full.txt` | Per-locale files linked from the root exports. Identical generated reference pages use the default-language index.             | Set `seo.llms.locales` to the locale IDs that should have separate files. The root remains available in the default locale.                 |
+| `/guide/llms-full.txt`                 | A section export when you list its top-level route segment in `seo.llms.sections`. The index links to generated section files. | Omit `sections` or remove the section.                                                                                                      |
+| `/v6/llms.txt` and `/v6/llms-full.txt` | Versioning adds copies under the current version path. The index names the version and links to older indexes.                 | Set `versioning.versions[].llms` to an archived index filename if it differs from the current one, or `false` for a snapshot with no index. |
+
+Ardo removes MDX imports and exports, converts supported components to Markdown, and preserves unknown JSX.
+
+## Page actions and WebMCP
+
+| Output                         | Default                                                                                                       | Control and preview                                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Copy page and View as Markdown | Show under the title of built documentation pages with an individual Markdown file. Both use that file's URL. | Set `pageActions={false}` on `ArdoRoot` or `pageActions: false` in frontmatter. Try both actions in `ardo preview`. |
+| WebMCP                         | A read-only `search_documentation` tool on pages with header search in WebMCP-enabled browsers.               | Set `search={false}` on `ArdoHeader`. Inspect the tool in a WebMCP-enabled browser. It has no HTTP endpoint.        |
+
+See [Layout and Navigation](/en/guide/layout-and-navigation#webmcp-experimental) for the tool's arguments and results.
+
+## Discovery and crawler policy
+
+| Output                                                                                 | Default                                                                                                           | Control                                                                                                             |
+| -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `/.well-known/agent-skills/index.json` and `/.well-known/agent-skills/<name>/SKILL.md` | Valid single-file skills in `skills/` publish at the origin root. `llms.txt` links to the index.                  | Change the source with `seo.agentSkills.directory` or disable publication with `seo.agentSkills: false`.            |
+| `/.well-known/ard.json` and `/.well-known/ai-catalog.json`                             | Identical manifests when `siteUrl` is set and `base` is `/`. Pages link to `ard.json` with `rel="ard"`.           | Set `seo.agentDiscovery: false` to skip the manifests and HTML links.                                               |
+| `/robots.txt`                                                                          | Allows crawling. Set `seo.robots.contentSignals` (`search`, `aiInput`, `aiTrain`) to add a `Content-Signal` line. | Omit `contentSignals` to omit the line. Set `seo.robots: false` to supply your own `robots.txt` at the origin root. |
+
+## Check a deployment
+
+1. Run `ardo build` and `ardo preview`. Follow links from the index to the Markdown, locale, and section files you enabled.
+2. Request the same URLs on your host. Check that they return text instead of a catch-all HTML page. Archive these files with each version.
+3. Check the discovery manifests, skills, and `robots.txt` at the origin root. Include hidden `.well-known/` files in your upload. See the [GitHub Pages workflow](/en/guide/deployment#github-pages) for the upload setting.

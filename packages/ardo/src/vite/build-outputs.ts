@@ -1,4 +1,6 @@
 import type { ContentSignalsConfig, ResolvedConfig } from "../config/types"
+import type { AgentOutputs } from "./agent-outputs"
+import { AGENT_SKILLS_INDEX_PATH } from "./agent-skills"
 import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
 
 import { createVersioningBuildOutputAssets, getVersioningRedirects } from "./build-versioning"
@@ -207,6 +209,7 @@ export function createBuildOutputAssets(
     routesDir?: string
     /** Those commit times by path relative to `routesDir`; read from Git when absent. */
     commits?: ReadonlyMap<string, number>
+    agent?: Pick<AgentOutputs, "assets">
   } = {}
 ): BuildOutputAsset[] {
   const assets: BuildOutputAsset[] = []
@@ -230,7 +233,10 @@ export function createBuildOutputAssets(
   }
 
   if (config.seo.llms !== false) {
-    assets.push(...createLlmsTextAssets(entries, config, llms))
+    const skillsIndexPublished = llms.agent?.assets.some(
+      ({ fileName }) => `/${fileName}` === AGENT_SKILLS_INDEX_PATH
+    )
+    assets.push(...createLlmsTextAssets(entries, config, { ...llms, skillsIndexPublished }))
   }
 
   assets.push(...createVersioningBuildOutputAssets(config))

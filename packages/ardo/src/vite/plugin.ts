@@ -243,7 +243,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
         }
         for (const asset of [
           // The state carries referenceDirs for llms.txt and routesDir for sitemap dates.
-          ...createBuildOutputAssets(manifest, resolvedConfig, { ...state, commits }),
+          ...createBuildOutputAssets(manifest, resolvedConfig, { ...state, commits, agent }),
           ...agent.assets,
         ]) {
           this.emitFile({ type: "asset", fileName: asset.fileName, source: asset.source })

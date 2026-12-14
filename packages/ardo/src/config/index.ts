@@ -41,7 +41,12 @@ import { validateRedirectsConfig } from "./redirects"
 import { validateOpenApiConfig } from "./openapi"
 import { validateNestedOptionKeys } from "./option-keys"
 import { assertArdoOptionShapes, findRemovedOptions } from "./plugin-options"
-import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
+import {
+  resolveAgentDiscoveryUrl,
+  validateAgentSkillsConfig,
+  validateLlmsConfig,
+  validateSitemapConfig,
+} from "./seo"
 import { resolveSourceRoot, validateSourceRootConfig } from "./source-root"
 import { validateChecksConfig } from "./validation"
 import { normalizeBasePath } from "../shared/url"
@@ -168,6 +173,7 @@ const configValidators: Array<(config: ArdoConfig, errors: string[]) => void> = 
   validateI18nConfig,
   validateOpenApiConfig,
   validateSitemapConfig,
+  validateLlmsConfig,
   validateAgentSkillsConfig,
   validateChecksConfig,
   validateNavigationConfig,

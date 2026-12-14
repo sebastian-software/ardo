@@ -69,6 +69,16 @@ function entry({
   }
 }
 
+function reference(locale: string, slug: string, content: string) {
+  return entry({
+    routePath: `/api-reference/${slug}`,
+    publicPath: `/docs/${locale}/api-reference/${slug}`,
+    sourcePath: `${locale}/api-reference/${slug}.md`,
+    sourceLocaleId: locale,
+    content,
+  })
+}
+
 function siteConfig(trailingSlash: boolean | undefined, extra = {}) {
   return resolveConfig(
     { title: "Docs", base: "/docs/", siteUrl: "https://example.com", trailingSlash, ...extra },
@@ -136,7 +146,7 @@ describe("llms-text", () => {
     const full = createLlmsTextAssets([page], localized).filter((asset) =>
       asset.fileName.endsWith("llms-full.txt")
     )
-    expect(full).toHaveLength(2)
+    expect(full).toHaveLength(4)
     for (const asset of full) {
       expect(asset.source).toContain("[next](</project/v6/de/guide/next/>)")
       expect(asset.source).toContain("[here](</project/v6/de/guide/setup.md#details>)")
@@ -424,7 +434,7 @@ describe("llms-text", () => {
     const full = createLlmsTextAssets([page], versionedConfig).filter((asset) =>
       asset.fileName.endsWith("llms-full.txt")
     )
-    expect(full).toHaveLength(2)
+    expect(full).toHaveLength(4)
     for (const asset of full) {
       expect(asset.source).toContain(
         "[tested Basic example](<https://example.com/docs/v6/en/guide/agent-instructions/#the-basic-example>)"
@@ -531,10 +541,14 @@ describe("llms-text", () => {
     expect(assets.map((asset) => asset.fileName)).toStrictEqual([
       "llms.txt",
       "llms-full.txt",
+      "en/llms.txt",
+      "en/llms-full.txt",
       "v6/en/index.md",
       "v6/en/guide/start.md",
       "v6/llms.txt",
       "v6/llms-full.txt",
+      "v6/en/llms.txt",
+      "v6/en/llms-full.txt",
     ])
     expect(assets.find((asset) => asset.fileName === "v6/llms.txt")?.source).toContain(
       "- [Start](https://example.com/docs/v6/en/guide/start.md)"
@@ -652,6 +666,145 @@ describe("llms-text", () => {
     )
     expect(assets.find((asset) => asset.fileName === "llms-full.txt")?.source).toContain(
       "First paragraph.\n\nSecond paragraph.\n\n```txt\nalpha\n\n\nomega\n```\n\nLast."
+    )
+  })
+
+  it("uses the default locale at root and keeps each additional locale in its own exports", () => {
+    const localized = siteConfig(true, {
+      i18n: {
+        defaultLocale: "en",
+        locales: [{ id: "de", label: "Deutsch" }, { id: "en" }, { id: "fr" }],
+      },
+      seo: { llms: { locales: ["de", "en"], sections: ["guide"], fullFileName: "complete.txt" } },
+      versioning: { current: "v6", versions: [{ id: "v6", path: "/v6/" }] },
+    })
+    const pages = [
+      entry({
+        routePath: "/guide",
+        publicPath: "/docs/v6/en/guide",
+        frontmatter: { title: "Guide" },
+      }),
+      entry({
+        routePath: "/guide/start",
+        publicPath: "/docs/v6/de/guide/start",
+        sourceLocaleId: "de",
+        frontmatter: { title: "Erste Schritte" },
+      }),
+      entry({
+        routePath: "/guide/start",
+        publicPath: "/docs/v6/fr/guide/start",
+        sourceLocaleId: "fr",
+        frontmatter: { title: "Démarrage" },
+      }),
+      entry({ routePath: "/compare/test", frontmatter: { title: "Comparison" } }),
+    ]
+    const files = sources(createLlmsTextAssets(pages, localized))
+    expect(files["llms.txt"]).toContain("## Other languages")
+    expect(files["llms.txt"]).toContain(
+      "[Deutsch](https://example.com/docs/de/llms.txt) ([full text](https://example.com/docs/de/complete.txt))"
+    )
+    expect(files["llms.txt"]).not.toContain("Erste Schritte")
+    expect(files["de/llms.txt"]).toContain("[Erste Schritte]")
+    expect(files["complete.txt"]).toContain("Source: https://example.com/docs/v6/en/guide/")
+    expect(files["complete.txt"]).not.toMatch(/^Source:.*\/(?:de|fr)\//mu)
+    expect(files["de/complete.txt"]).toContain(
+      "Source: https://example.com/docs/v6/de/guide/start/"
+    )
+    expect(files["fr/llms.txt"]).toBeUndefined()
+    expect(files["v6/fr/guide/start.md"]).toBeDefined()
+    expect(files["llms.txt"]).toContain("(https://example.com/docs/guide/complete.txt)")
+    expect(files["guide/complete.txt"]).toContain("## Guide")
+    expect(files["guide/complete.txt"]).not.toContain("Comparison")
+    expect(files["de/guide/complete.txt"]).toContain("## Erste Schritte")
+    expect(files["v6/de/llms.txt"]).toContain("(https://example.com/docs/v6/de/guide/complete.txt)")
+  })
+
+  it("shares identical generated reference content and preserves localized Markdown files", () => {
+    const localized = siteConfig(true, {
+      i18n: { defaultLocale: "en", locales: [{ id: "en" }, { id: "de" }] },
+    })
+    const assets = createLlmsTextAssets(
+      [
+        reference("en", "shared", "Shared reference text ([link](/en/api-reference/translated))"),
+        reference("de", "shared", "Shared reference text ([link](/de/api-reference/translated))"),
+        reference("en", "translated", "Original reference text"),
+        reference("de", "translated", "Übersetzter Referenztext"),
+      ],
+      localized,
+      { referenceDirs: ["en/api-reference", "de/api-reference"] }
+    )
+    const files = sources(assets)
+    expect(files["llms-full.txt"]).toContain("Shared reference text")
+    expect(files["de/llms-full.txt"]).not.toContain("Shared reference text")
+    expect(files["de/llms-full.txt"]).toContain("Übersetzter Referenztext")
+    expect(files["de/llms.txt"]).not.toContain("/de/api-reference/shared")
+    expect(files["de/llms.txt"]).toContain(
+      "[Default-language index](https://example.com/docs/llms.txt)"
+    )
+    expect(files["de/api-reference/shared.md"]).toContain("Shared reference text")
+  })
+
+  it("advertises publishing guidance, a skills index, and available archives", () => {
+    const versioned = siteConfig(true, {
+      versioning: {
+        current: "v6",
+        versions: [
+          { id: "v6", path: "/v6/", label: "6.x" },
+          { id: "v5", path: "/v5/", llms: "legacy.txt" },
+          { id: "v4", path: "/v4/", llms: false },
+        ],
+      },
+      seo: {
+        llms: {
+          details: "Begin with [Setup](/docs/v6/guide/setup).",
+          links: [
+            { title: "Repository", url: "https://example.org/repo", description: "Source code." },
+            { title: "Release notes", url: "https://example.org/releases", optional: true },
+          ],
+          includeFull: false,
+          sections: ["guide"],
+        },
+      },
+    })
+    const pages = [entry({ routePath: "/guide/setup", publicPath: "/docs/v6/guide/setup" })]
+    const files = sources(createLlmsTextAssets(pages, versioned, { skillsIndexPublished: true }))
+    const header = files["llms.txt"].split("\n").slice(0, 10).join("\n")
+    expect(header).toContain("Current documentation version: 6.x (v6).")
+    expect(header).toContain("https://example.com/.well-known/agent-skills/index.json")
+    expect(header).toContain("Begin with [Setup](/docs/v6/guide/setup).")
+    expect(files["llms.txt"]).toContain("[6.x](https://example.com/docs/v6/llms.txt)")
+    expect(files["llms.txt"]).toContain("[v5](https://example.com/docs/v5/legacy.txt)")
+    expect(files["llms.txt"]).not.toContain("/v4/")
+    expect(files["v6/llms.txt"]).not.toContain("[6.x](")
+    expect(files["llms.txt"]).toContain(
+      "## More\n\n- [Repository](https://example.org/repo): Source code."
+    )
+    expect(files["llms.txt"]).toContain(
+      "## Optional\n\n- [Release notes](https://example.org/releases)"
+    )
+    expect(Object.keys(files)).not.toContain("guide/llms-full.txt")
+    expect(generateLlmsTxt(pages, versioned)).not.toContain(".well-known")
+  })
+
+  it("diagnoses a section export that would overwrite a locale export", () => {
+    const localized = siteConfig(false, {
+      i18n: { defaultLocale: "en", locales: [{ id: "en" }, { id: "de" }] },
+      seo: { llms: { sections: ["de"] } },
+    })
+    expect(() => createLlmsTextAssets([entry({ routePath: "/de/example" })], localized)).toThrow(
+      'Markdown exports would both write "de/llms-full.txt"'
+    )
+  })
+
+  it("rejects malformed configuration before building", () => {
+    expect(() => siteConfig(false, { seo: { llms: { sections: "guide" } } })).toThrow(
+      "seo.llms.sections must be an array"
+    )
+    expect(() => siteConfig(false, { seo: { llms: { locales: ["de"] } } })).toThrow(
+      "seo.llms.locales must be an array of configured locale ids"
+    )
+    expect(() => siteConfig(false, { seo: { llms: { links: [{ title: "Setup" }] } } })).toThrow(
+      "seo.llms.links must be an array of links with a title and URL"
     )
   })
 

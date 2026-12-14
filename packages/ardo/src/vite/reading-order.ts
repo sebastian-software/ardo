@@ -26,14 +26,18 @@ type ReadingNode<T> = {
  */
 export function sortByReadingOrder<T extends ReadingOrderPage>(
   entries: readonly T[],
-  options: { localeIds?: readonly string[]; sectionOrder?: readonly string[] } = {}
+  options: {
+    defaultLocaleId?: string
+    localeIds?: readonly string[]
+    sectionOrder?: readonly string[]
+  } = {}
 ): Array<ReadingOrderEntry<T>> {
   const localeRank = (localeId: string | undefined) =>
     localeId == null ? -1 : (options.localeIds?.indexOf(localeId) ?? -1)
   const compareSections = compareSectionIds(options.sectionOrder)
   const ordered: Array<ReadingOrderEntry<T>> = []
   // Sort the pairs, not the keys: Array#sort moves undefined keys to the end unseen.
-  const locales = [...buildTrees(entries)].sort(
+  const locales = [...buildTrees(entries, options.defaultLocaleId)].sort(
     ([left], [right]) => localeRank(left) - localeRank(right)
   )
   for (const [localeId, root] of locales) {
@@ -52,12 +56,14 @@ export function sortByReadingOrder<T extends ReadingOrderPage>(
 
 /** One route tree per locale folder, keyed by route segment. */
 function buildTrees<T extends ReadingOrderPage>(
-  entries: readonly T[]
+  entries: readonly T[],
+  defaultLocaleId: string | undefined
 ): Map<string | undefined, ReadingNode<T>> {
   const roots = new Map<string | undefined, ReadingNode<T>>()
   for (const entry of entries) {
-    const root = roots.get(entry.sourceLocaleId) ?? createNode<T>("")
-    roots.set(entry.sourceLocaleId, root)
+    const localeId = entry.sourceLocaleId ?? defaultLocaleId
+    const root = roots.get(localeId) ?? createNode<T>("")
+    roots.set(localeId, root)
     let node = root
     for (const segment of entry.routePath.split("/").filter(Boolean)) {
       const child = node.children.get(segment) ?? createNode<T>(segment)

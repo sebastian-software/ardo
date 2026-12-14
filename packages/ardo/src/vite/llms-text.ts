@@ -1,29 +1,18 @@
-import type { LlmsConfig, ResolvedConfig } from "../config/types"
-import { absoluteSiteUrl } from "../config/site-url"
+import type { DocumentationLocale, LlmsConfig, ResolvedConfig } from "../config/types"
+import { getDefaultLocaleId } from "../config/i18n"
 import type { ContentRouteLookup } from "./content-sources"
 import type { LlmsBodyRenderer, LlmsStrippedPages } from "./llms-pages"
 
 import { getCurrentVersion } from "../config/versioning"
-import { spellPagePath } from "../runtime/trailing-slash"
-import { formatTitleFromName } from "../shared/title-case"
-import { resolveSectionLabel } from "../ui/section-kinds"
-import { shiftHeadings } from "./llms-headings"
-import {
-  createLlmsBodyRenderer,
-  hasPageMarkdownFiles,
-  isLlmsPage,
-  toPageMarkdownFileName,
-  toPageMarkdownPath,
-  toPosixSegments,
-} from "./llms-pages"
+import { trimSlashes } from "../shared/url"
+import { scopedFile } from "./llms-output-links"
+import { createLlmsBodyRenderer, hasPageMarkdownFiles, isLlmsPage } from "./llms-pages"
+import { sharedReferenceLookup } from "./llms-reference"
+import { createLlmsPageAssets, renderFull, renderIndex } from "./llms-render"
 import { type ReadingOrderEntry, sortByReadingOrder } from "./reading-order"
-import { toAbsoluteUrl } from "./route-identity"
 import type { RouteManifestEntry } from "./route-manifest"
 
-type LlmsRouteEntry = { source: "markdown" } & RouteManifestEntry
-
-/** One line of `llms.txt`; a generated reference index counts the pages it stands for. */
-type LlmsLink = ReadingOrderEntry<LlmsRouteEntry> & { referencePages?: number }
+export type LlmsRouteEntry = { source: "markdown" } & RouteManifestEntry
 
 export type LlmsTextOptions = {
   /**
@@ -32,31 +21,40 @@ export type LlmsTextOptions = {
    */
   referenceDirs?: readonly string[]
   contentRoutes?: ContentRouteLookup
+  /** The build actually emitted the Agent Skills index. */
+  skillsIndexPublished?: boolean
 }
 
-type ResolvedLlmsConfig = Pick<LlmsConfig, "description" | "title"> &
+export type ResolvedLlmsConfig = LlmsConfig &
   Required<Pick<LlmsConfig, "fullFileName" | "includeFull" | "indexFileName" | "pages">>
 
-type LlmsTextAsset = { fileName: string; source: string }
+export type LlmsTextAsset = { fileName: string; source: string }
+export type OrderedPage = ReadingOrderEntry<LlmsRouteEntry>
+
+export type LlmsScope = {
+  /** Directory for this export, relative to the version or deployment base. */
+  folder: string
+  localeId?: string
+  pages: OrderedPage[]
+  sections?: Map<string, OrderedPage[]>
+  sharedReference?: boolean
+  section?: string
+}
+
+export type LlmsExporter = {
+  config: ResolvedConfig
+  llms: ResolvedLlmsConfig
+  locales: DocumentationLocale[]
+  options: LlmsTextOptions
+}
 
 export function generateLlmsTxt(
   entries: RouteManifestEntry[],
   config: ResolvedConfig,
   options: LlmsTextOptions = {}
 ): string {
-  const llmsConfig = resolveLlmsConfig(config)
-  const links = collapseReferences(getLlmsEntries(entries, config), options.referenceDirs)
-  const lines = createHeaderLines(llmsConfig, config)
-  // With per-page files, each link names the page's Markdown instead of its HTML route.
-  const linkUrl = (entry: RouteManifestEntry) =>
-    llmsConfig.pages
-      ? absoluteSiteUrl(toPageMarkdownPath(entry.publicPath), config.siteUrl)
-      : toAbsolutePageUrl(entry.publicPath, config)
-
-  appendDocsSections(lines, links, linkUrl)
-  appendFullDocSection(lines, llmsConfig, config)
-
-  return `${lines.join("\n").trimEnd()}\n`
+  const exporter = createLlmsExporter(config, options)
+  return renderIndex(createRootScope(getLlmsEntries(entries, config), exporter), exporter)
 }
 
 export function generateLlmsFullTxt(
@@ -65,26 +63,12 @@ export function generateLlmsFullTxt(
   /** A renderer for these entries and config, shared with the per-page files. */
   renderBody: LlmsBodyRenderer = createLlmsBodyRenderer(entries, config)
 ): string {
-  const llmsConfig = resolveLlmsConfig(config)
-  const lines = createHeaderLines(llmsConfig, config)
-
-  for (const { entry } of getLlmsEntries(entries, config)) {
-    const title = getEntryTitle(entry)
-    const description = entry.metadata.description
-    const content = renderBody(entry, title)
-
-    lines.push(`## ${title}`, "")
-    if (description != null) {
-      lines.push(description, "")
-    }
-    lines.push(`Source: ${toAbsolutePageUrl(entry.publicPath, config)}`, "")
-    if (content.trim() !== "") {
-      // The page title is the `##` above, so the page's own headings move one level down.
-      lines.push(shiftHeadings(content, 1), "")
-    }
-  }
-
-  return `${lines.join("\n")}\n`
+  const exporter = createLlmsExporter(config, {})
+  return renderFull(
+    createRootScope(getLlmsEntries(entries, config), exporter),
+    exporter,
+    renderBody
+  )
 }
 
 export function getLlmsAssetNames(config: ResolvedConfig) {
@@ -101,245 +85,163 @@ export function createLlmsTextAssets(
   config: ResolvedConfig,
   options: LlmsTextOptions = {}
 ): LlmsTextAsset[] {
-  const llmsAssets = getLlmsAssetNames(config)
-  // Each page's body is rendered once, and its stripped Markdown also serves the versioned copy.
+  const exporter = createLlmsExporter(config, options)
+  const pages = getLlmsEntries(entries, config)
+  const scopes = createLlmsScopes(pages, exporter)
+  // Each page's body is rendered once per scope base, sharing stripped Markdown across bases.
   const stripped: LlmsStrippedPages = new Map()
-  const renderBody = createLlmsBodyRenderer(entries, config, {
-    ...options,
-    stripped,
-  })
-  const assets = [
-    { fileName: llmsAssets.indexFileName, source: generateLlmsTxt(entries, config, options) },
-  ]
-
-  if (llmsAssets.includeFull) {
-    assets.push({
-      fileName: llmsAssets.fullFileName,
-      source: generateLlmsFullTxt(entries, config, renderBody),
-    })
-  }
+  const renderBody = createLlmsBodyRenderer(entries, config, { ...options, stripped })
+  const assets = createScopedLlmsAssets(scopes, exporter, renderBody)
 
   // Page files sit at their own URLs, so versioned indexes link to the same files.
   if (hasPageMarkdownFiles(config)) {
-    assets.push(...createLlmsPageAssets(entries, config, renderBody))
+    assets.push(...createLlmsPageAssets(pages, exporter, renderBody))
   }
 
-  assets.push(...createVersionedLlmsAssets(entries, config, { options, stripped }))
-
+  assets.push(...createVersionedAssets(scopes, exporter, { entries, stripped }))
+  assertUniqueLlmsAssets(assets)
   return assets
 }
 
-/** `llms.txt` and `llms-full.txt` again below the current version's folder, when it has one. */
-function createVersionedLlmsAssets(
-  entries: RouteManifestEntry[],
-  config: ResolvedConfig,
-  { options, stripped }: { options: LlmsTextOptions; stripped: LlmsStrippedPages }
+function createVersionedAssets(
+  scopes: LlmsScope[],
+  { config, ...exporter }: LlmsExporter,
+  { entries, stripped }: { entries: RouteManifestEntry[]; stripped: LlmsStrippedPages }
 ): LlmsTextAsset[] {
   const version = config.versioning === false ? undefined : getCurrentVersion(config.versioning)
-  if (version == null) return []
-  const versionFolder = version.path.slice(config.deploymentBase.length, -1)
-  if (versionFolder === "") return []
-  const llmsAssets = getLlmsAssetNames(config)
+  const versionFolder = version?.path.slice(config.deploymentBase.length, -1)
+  if (!version || !versionFolder) return []
+
   const versionedConfig = { ...config, deploymentBase: version.path }
-  const assets = [
-    {
-      fileName: `${versionFolder}/${llmsAssets.indexFileName}`,
-      source: generateLlmsTxt(entries, versionedConfig, options),
-    },
-  ]
-  if (llmsAssets.includeFull) {
+  const assets = createScopedLlmsAssets(
+    scopes,
+    { ...exporter, config: versionedConfig },
+    createLlmsBodyRenderer(entries, versionedConfig, { ...exporter.options, stripped })
+  )
+  return assets.map(({ fileName, source }) => ({
+    fileName: `${versionFolder}/${fileName}`,
+    source,
+  }))
+}
+
+function assertUniqueLlmsAssets(assets: LlmsTextAsset[]) {
+  const written = new Set<string>()
+  for (const { fileName } of assets) {
+    if (written.has(fileName)) {
+      throw new Error(
+        `[ardo] Markdown exports would both write "${fileName}". Check seo.llms filenames and section, locale, and version paths.`
+      )
+    }
+    written.add(fileName)
+  }
+}
+
+function createScopedLlmsAssets(
+  scopes: LlmsScope[],
+  exporter: LlmsExporter,
+  renderBody: LlmsBodyRenderer
+): LlmsTextAsset[] {
+  const { llms } = exporter
+  const assets: LlmsTextAsset[] = []
+  for (const scope of scopes) {
     assets.push({
-      fileName: `${versionFolder}/${llmsAssets.fullFileName}`,
-      source: generateLlmsFullTxt(
-        entries,
-        versionedConfig,
-        createLlmsBodyRenderer(entries, versionedConfig, {
-          ...options,
-          stripped,
-        })
-      ),
+      fileName: scopedFile(scope.folder, llms.indexFileName),
+      source: renderIndex(scope, exporter),
     })
+    if (!llms.includeFull) continue
+    assets.push({
+      fileName: scopedFile(scope.folder, llms.fullFileName),
+      source: renderFull(scope, exporter, renderBody),
+    })
+    for (const [section, pages] of scope.sections ?? []) {
+      assets.push({
+        fileName: scopedFile(scopedFile(scope.folder, section), llms.fullFileName),
+        source: renderFull({ ...scope, pages, section }, exporter, renderBody),
+      })
+    }
   }
   return assets
 }
 
-/**
- * One Markdown file per page: a `#` title, the description, the source URL, then the same body
- * as the page's `llms-full.txt` section. The page's own headings keep their authored levels.
- */
-function createLlmsPageAssets(
-  entries: RouteManifestEntry[],
-  config: ResolvedConfig,
-  renderBody: LlmsBodyRenderer
-): LlmsTextAsset[] {
-  const index = toAbsoluteUrl(`/${getLlmsAssetNames(config).indexFileName}`, config)
-  return getLlmsEntries(entries, config).map(({ entry }) => {
-    const title = getEntryTitle(entry)
-    const description = entry.metadata.description
-    const lines = [`# ${title}`, ""]
-    if (description != null) {
-      lines.push(description, "")
+function createLlmsExporter(config: ResolvedConfig, options: LlmsTextOptions): LlmsExporter {
+  const llms = resolveLlmsConfig(config)
+  const locales =
+    config.i18n === false
+      ? []
+      : config.i18n.locales.filter((locale) => llms.locales?.includes(locale.id) ?? true)
+
+  return { config, llms, locales, options }
+}
+
+function createRootScope(pages: OrderedPage[], { config, llms }: LlmsExporter): LlmsScope {
+  const localeId = getDefaultLocaleId(config.i18n)
+  const selected = pages.filter((page) => page.localeId === localeId)
+  return {
+    folder: "",
+    localeId,
+    pages: selected,
+    sections: sectionExports(selected, llms.sections),
+  }
+}
+
+function createLlmsScopes(pages: OrderedPage[], exporter: LlmsExporter): LlmsScope[] {
+  const root = createRootScope(pages, exporter)
+  const isSharedReference = sharedReferenceLookup(root, exporter.options.referenceDirs)
+  const scopes = [root]
+  for (const { id } of exporter.locales) {
+    if (id === root.localeId) {
+      scopes.push({ ...root, folder: id })
+      continue
     }
-    lines.push(`Source: ${toAbsolutePageUrl(entry.publicPath, config)}`, `Index: ${index}`, "")
-    const content = renderBody(entry, title)
-    if (content.trim() !== "") {
-      lines.push(content, "")
-    }
-    return {
-      fileName: toPageMarkdownFileName(entry.publicPath, config.deploymentBase),
-      source: `${lines.join("\n").trimEnd()}\n`,
-    }
-  })
+    const localized = pages.filter((page) => page.localeId === id)
+    // Only collapse identical generated pages. A translated reference or a locale-only route
+    // remains in that locale's index and full-text export.
+    const distinct = localized.filter(({ entry }) => !isSharedReference(entry, id))
+    scopes.push({
+      folder: id,
+      localeId: id,
+      pages: distinct,
+      sections: sectionExports(distinct, exporter.llms.sections),
+      sharedReference: distinct.length < localized.length,
+    })
+  }
+  return scopes
+}
+
+/** Sections are selected by their first route segment, including a section's landing page. */
+function sectionExports(pages: OrderedPage[], sections: string[] = []) {
+  const selected = new Set(sections.map((section) => trimSlashes(section)))
+  if (selected.size === 0) return new Map<string, OrderedPage[]>()
+  const groups = new Map<string, OrderedPage[]>()
+  for (const page of pages) {
+    const section = page.entry.routePath.split("/")[1]
+    if (!selected.has(section) || section === "") continue
+    const group = groups.get(section) ?? []
+    group.push(page)
+    groups.set(section, group)
+  }
+  return groups
 }
 
 function resolveLlmsConfig(config: ResolvedConfig): ResolvedLlmsConfig {
   const input = typeof config.seo.llms === "object" ? config.seo.llms : {}
   return {
-    description: input.description,
+    ...input,
     fullFileName: input.fullFileName ?? "llms-full.txt",
     includeFull: input.includeFull ?? true,
     indexFileName: input.indexFileName ?? "llms.txt",
     pages: input.pages ?? true,
-    title: input.title,
   }
 }
 
 /** Exported pages in sidebar order, so a reader meets the guide before the reference. */
-function getLlmsEntries(
-  entries: RouteManifestEntry[],
-  config: ResolvedConfig
-): Array<ReadingOrderEntry<LlmsRouteEntry>> {
+function getLlmsEntries(entries: RouteManifestEntry[], config: ResolvedConfig): OrderedPage[] {
   return sortByReadingOrder(
     entries.filter((entry) => isLlmsPage(entry)),
     {
+      defaultLocaleId: getDefaultLocaleId(config.i18n),
       localeIds: config.i18n === false ? undefined : config.i18n.locales.map((locale) => locale.id),
       sectionOrder: config.sidebar.sectionOrder,
     }
-  )
-}
-
-/** Replaces the pages of each generated reference folder with a link to its index. */
-function collapseReferences(
-  docs: Array<ReadingOrderEntry<LlmsRouteEntry>>,
-  referenceDirs: readonly string[] = []
-): LlmsLink[] {
-  const dirs = referenceDirs.map((dir) => toPosixSegments(dir)).filter((dir) => dir !== "")
-  const referenceDir = (entry: LlmsRouteEntry) => {
-    const sourcePath = toPosixSegments(entry.metadata.sourcePath)
-    const dir = dirs.find((candidate) => sourcePath.startsWith(`${candidate}/`))
-    return dir == null ? undefined : { dir, file: sourcePath.slice(dir.length + 1) }
-  }
-  const indexes = new Map<string, LlmsLink>()
-  for (const doc of docs) {
-    const reference = referenceDir(doc.entry)
-    if (reference != null && /^index\.mdx?$/u.test(reference.file))
-      indexes.set(reference.dir, { ...doc, referencePages: 0 })
-  }
-
-  const links: LlmsLink[] = []
-  for (const doc of docs) {
-    const reference = referenceDir(doc.entry)
-    const index = reference == null ? undefined : indexes.get(reference.dir)
-    if (index == null) links.push(doc)
-    else if (index.entry === doc.entry) links.push(index)
-    else index.referencePages = (index.referencePages ?? 0) + 1
-  }
-  return links
-}
-
-function createHeaderLines(llmsConfig: ResolvedLlmsConfig, config: ResolvedConfig): string[] {
-  const title = llmsConfig.title ?? config.title
-  const description = llmsConfig.description ?? config.description
-  const lines = [`# ${title}`, ""]
-
-  if (description !== "") {
-    lines.push(`> ${description}`, "")
-  }
-
-  return lines
-}
-
-/** One `##` list per section tab; pages outside a section folder go under "Docs". */
-function appendDocsSections(
-  lines: string[],
-  links: LlmsLink[],
-  linkUrl: (entry: RouteManifestEntry) => string
-): void {
-  const localized = new Set(links.map((link) => link.localeId)).size > 1
-  let currentGroup: string | undefined
-  for (const link of links) {
-    const group = `${link.localeId ?? ""}/${link.section ?? ""}`
-    if (group !== currentGroup) {
-      const label = link.section == null ? "Docs" : resolveSectionLabel(link.section)
-      if (currentGroup != null) lines.push("")
-      lines.push(
-        `## ${localized && link.localeId != null ? `${label} (${link.localeId})` : label}`,
-        ""
-      )
-      currentGroup = group
-    }
-    const { entry } = link
-    const description =
-      entry.metadata.description ??
-      (link.referencePages
-        ? `Index of ${link.referencePages} generated reference page${link.referencePages === 1 ? "" : "s"}.`
-        : undefined)
-    const suffix = description == null ? "" : `: ${oneLine(description)}`
-    lines.push(`- [${escapeLinkText(getEntryTitle(entry))}](${linkUrl(entry)})${suffix}`)
-  }
-  if (currentGroup != null) lines.push("")
-}
-
-/** Keeps a title such as `Ranges [a, b)` inside its Markdown link text. */
-function escapeLinkText(text: string): string {
-  return text.replaceAll(/[\\[\]]/gu, "\\$&")
-}
-
-/** Keeps a multi-line description on its index line, so it cannot add headings or links. */
-function oneLine(text: string): string {
-  return text.replaceAll(/\s*[\r\n\u2028\u2029]+\s*/gu, " ").trim()
-}
-
-function appendFullDocSection(
-  lines: string[],
-  llmsConfig: ResolvedLlmsConfig,
-  config: ResolvedConfig
-): void {
-  if (!llmsConfig.includeFull) {
-    return
-  }
-
-  lines.push("## More", "")
-  lines.push(
-    `- [Full documentation](${toAbsoluteUrl(`/${llmsConfig.fullFileName}`, config)}): Complete documentation as one Markdown file.`
-  )
-  lines.push("")
-}
-
-function getEntryTitle(entry: LlmsRouteEntry): string {
-  return entry.metadata.title ?? formatRouteTitle(entry.routePath)
-}
-
-function formatRouteTitle(routePath: string): string {
-  return formatTitleFromName(findLastRouteSegment(routePath))
-}
-
-function findLastRouteSegment(routePath: string): string {
-  const segments = routePath.split("/")
-  for (let index = segments.length - 1; index >= 0; index--) {
-    const segment = segments[index]
-    if (segment !== "") {
-      return segment
-    }
-  }
-
-  return "home"
-}
-
-/** The page's HTML URL, spelled by the site's `trailingSlash` setting like the sitemap. */
-function toAbsolutePageUrl(publicPath: string, config: ResolvedConfig) {
-  return absoluteSiteUrl(
-    spellPagePath(publicPath, config.trailingSlash, config.deploymentBase),
-    config.siteUrl
   )
 }
