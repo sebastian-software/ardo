@@ -1,3 +1,5 @@
+import type { UserConfig } from "vite"
+
 import type { ImagesConfig, PostImage } from "../images/types"
 import type { LintRuleId } from "./lint-rules"
 import type { MarkdownConfig } from "./markdown"
@@ -211,7 +213,7 @@ export type ArdoConfig = {
   /** Static OpenAPI 3.0/3.1 reference generation. */
   openapi?: OpenApiConfig
   /** Custom Vite configuration. In ardo.config, plugins join Vite's initial plugin list. */
-  vite?: Record<string, unknown>
+  vite?: UserConfig
   /**
    * Project metadata (auto-detected from package.json if not provided).
    * Available at runtime via `config.project` from `virtual:ardo/config`.
@@ -510,7 +512,7 @@ export type ResolvedConfig = {
   deploymentBase: string
   images?: ImagesConfig
   project: ProjectMeta
-  vite?: Record<string, unknown>
+  vite?: UserConfig
   root: string
   /** Optional for compatibility with manually constructed test/config fixtures. */
   validation?: ContentValidationConfig

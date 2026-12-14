@@ -9,10 +9,12 @@ import {
   type NativeMarkdownMetadata,
   prepareNativeMarkdown,
 } from "../markdown/native-metadata"
+import { locateContentError } from "../markdown/content-error"
 import { getArdoCodeHooks } from "../markdown/code-hooks"
 import { buildToc, resolveTocLevels } from "../markdown/toc"
 import { parsePageFrontmatterMetadata } from "./page-metadata"
 import type { PublicationPostBinding } from "./publication-routes"
+import { collectImageInputs, isLocalPageImage } from "./image-references"
 import { FREEZE_SOURCE } from "./publication-freeze"
 
 /** What the document's ESM exports and binds at the top level, as Ferromark reports it. */
@@ -28,6 +30,7 @@ const routeBindings = [
   "_ArdoPostFrame",
   "_ArdoPublicationTags",
   "_ardoFreeze",
+  "_ardoMissingMdxReference",
   "_ardoFrontmatter",
   "_ardoPostMeta",
   "_ardoPostView",
@@ -44,8 +47,32 @@ const routeBindings = [
  * layout, component resolution, and the source map. Appended imports are
  * hoisted, so `result.map` stays valid for the whole module.
  */
-export function compileMdxRouteModule(input: MdxRouteInput): { code: string; map: JsxModuleMap } {
+export function compileMdxRouteModule(input: MdxRouteInput) {
   return renderMdxRouteModule(input, prepareMdxRoute(input))
+}
+
+/** Compile a page for preflight and identify dependencies that need Vite's normal resolver. */
+export function inspectMdxRouteModule(input: MdxRouteInput, processPublicImages: boolean) {
+  const route = prepareMdxRoute(input, true)
+  const { prepared, frontmatter } = route
+  const result = renderMdxRouteModule(input, route)
+  const images = collectImageInputs({
+    prepared,
+    data: processPublicImages ? frontmatter : {},
+    markdown: input.markdownConfig,
+  })
+  return {
+    ...result,
+    needsBundle:
+      prepared.metadata.esm.length > 0 ||
+      [...images.keys()].some((src) => isLocalPageImage(src, processPublicImages)),
+    // Ferromark only emits these lookups for names unresolved by authored ESM.
+    runtimeComponents: [
+      ...result.code.matchAll(
+        /_ardoMissingMdxReference\("([\w.]+)", (?:true|false), _components\)/gu
+      ),
+    ].map((match) => match[1]),
+  }
 }
 
 /** A parsed route and, when images are configured, the local images it renders. */
@@ -91,51 +118,43 @@ export type MdxRouteInput = {
   source: string
 }
 
-function prepareMdxRoute(input: MdxRouteInput) {
-  const route = prepareNativeMarkdown(
-    input.source,
-    input.format,
-    input.prepareImages == null
-      ? input.markdownConfig
-      : { ...input.markdownConfig, trackReferences: true }
-  )
-  if (input.format === "md" && input.source.includes("<")) {
-    const source = Buffer.from(input.source)
-    const rawHtml = route.prepared.projectMarkdown().diagnostics.find(({ code, start, end }) => {
-      if (code !== "raw-html-omitted") return false
-      const html = source.toString("utf8", start, end).trim()
-      return !/^<br\s*\/?>$/iu.test(html) && !/^<!--(?:(?!-->)[\s\S])*-->$/u.test(html)
-    })
-    if (rawHtml != null)
-      throw new Error(
-        `[ardo] ${input.id}: raw HTML in Markdown requires a trusted .mdx route (byte ${rawHtml.start}).`
-      )
-  }
-  return route
+function prepareMdxRoute(input: MdxRouteInput, trackReferences = input.prepareImages != null) {
+  return prepareNativeMarkdown(input.source, input.format, {
+    ...input.markdownConfig,
+    trackReferences,
+    file: input.id,
+  })
 }
 
 function renderMdxRouteModule(
   input: MdxRouteInput,
   { prepared, frontmatter, renderOptions }: ReturnType<typeof prepareMdxRoute>,
   { codeHooks, images }: { codeHooks?: CodeHooks; images?: Record<string, PostImage> } = {}
-): { code: string; map: JsxModuleMap } {
+) {
   const { componentPrefix: _componentPrefix, ...moduleOptions } = renderOptions
-  const result = prepared.renderModule(
-    {
-      ...moduleOptions,
-      codeBlockComponent: "_components.CodeBlock",
-      providerImportSource: "ardo/mdx-provider",
-      filename: input.id,
-      defaultExport: false,
-      reservedBindings:
-        input.prepareImages == null ? routeBindings : [...routeBindings, "_ardoImages"],
-    },
-    codeHooks
-  )
+  const render = () =>
+    prepared.renderModule(
+      {
+        ...moduleOptions,
+        codeBlockComponent: "_components.CodeBlock",
+        providerImportSource: "ardo/mdx-provider",
+        filename: input.id,
+        defaultExport: false,
+        reservedBindings:
+          input.prepareImages == null ? routeBindings : [...routeBindings, "_ardoImages"],
+      },
+      codeHooks
+    )
+  let result: JsxModuleResult
+  try {
+    result = render()
+  } catch (error) {
+    throw locateContentError(input.id, input.source, error)
+  }
   const metadata = createNativeMarkdownMetadata(input.source, frontmatter, result)
   return {
     code:
-      result.code +
+      formatMissingReference(result.code) +
       createRouteCode({
         markdownConfig: input.markdownConfig,
         metadata,
@@ -146,6 +165,18 @@ function renderMdxRouteModule(
       }),
     map: result.map,
   }
+}
+
+/** Keep Ferromark's resolution checks and enrich the message using the runtime provider. */
+function formatMissingReference(code: string): string {
+  const checks = /^( {2}if \(!.+\) )_missingMdxReference\(("[\w.]+"), (true|false)\);$/gmu
+  const formatted = code.replaceAll(
+    checks,
+    "$1throw _ardoMissingMdxReference($2, $3, _components);"
+  )
+  return formatted === code
+    ? code
+    : `${formatted}\nimport { missingMdxReference as _ardoMissingMdxReference } from "ardo/mdx-provider";\n`
 }
 
 function createRouteCode(input: {

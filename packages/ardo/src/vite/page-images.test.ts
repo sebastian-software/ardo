@@ -48,10 +48,14 @@ describe("pageImagesContext", () => {
     )
     await expect(
       transform(plugin, "---\ntitle: Grüße\n---\n\n🌲\n![Photo](./missing.png)", "pictures.md")
-    ).rejects.toThrow("pictures.md:6:1")
+    ).rejects.toMatchObject({
+      loc: { file: path.join(routesDir, "pictures.md"), line: 6, column: 0 },
+    })
     await expect(
       transform(plugin, '# Album\n\n<Image src="./missing.png" />', "album.mdx")
-    ).rejects.toThrow("album.mdx:3:8")
+    ).rejects.toMatchObject({
+      loc: { file: path.join(routesDir, "album.mdx"), line: 3, column: 7 },
+    })
   })
 
   it("preserves SVG fragments and queries without duplicating or watching suffixed files", async () => {
@@ -92,9 +96,10 @@ describe("pageImagesContext", () => {
     const name = "intro/start.md"
     const materialized = await fs.readFile(path.join(routesDir, name), "utf8")
 
-    await expect(transform(plugin, materialized, name)).rejects.toThrow(
-      `${canonical}:5:1: Cannot prepare image ./missing.png`
-    )
+    await expect(transform(plugin, materialized, name)).rejects.toMatchObject({
+      loc: { file: canonical, line: 5, column: 0 },
+      message: expect.stringContaining("Cannot prepare image ./missing.png"),
+    })
   })
 
   it("watches only the images the compiled page reads", async () => {

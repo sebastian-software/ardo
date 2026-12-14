@@ -13,6 +13,7 @@ import { getVersioningRedirects } from "./build-versioning"
 import type { ImageSession } from "./image-session"
 import { createDevRenderMiddleware } from "./dev-render"
 import { configureStaticPreview } from "./preview-static"
+import { scanRoutesSync } from "./routes-core"
 import { VIRTUAL_ENTRY_CLIENT_ID, VIRTUAL_ENTRY_SERVER_ID } from "./routes-plugin"
 import { checkSiteLinks, prerenderSite, resolvePageDirectory } from "./static-site"
 import { createLinkCheckSources } from "./link-check-sources"
@@ -89,11 +90,14 @@ export function createStaticSitePlugin(state: StaticSiteState): Plugin {
       async handler(builder) {
         const { client, ssr } = builder.environments
         if (client == null || ssr == null || viteConfig == null) return
+        scanRoutesSync({ dir: state.routesDir, rootDir: state.routesDir })
+        // Surface parser errors once, before both the page module and search index read its source.
+        const config = state.resolvedConfig
+        if (config != null) await readRouteManifest(state, config)
         await builder.build(client)
         await builder.build(ssr)
         const clientDir = path.resolve(viteConfig.root, client.config.build.outDir)
         const serverDir = path.resolve(viteConfig.root, ssr.config.build.outDir)
-        const config = state.resolvedConfig
         await prerenderSite({
           assetsDir: client.config.build.assetsDir,
           base: viteConfig.base,

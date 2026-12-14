@@ -249,6 +249,7 @@ describe("prerender response status", () => {
     writeFileSync(
       serverEntry,
       `
+      export const routes = [{ path: "/guide", id: "app/routes/guide.mdx" }];
       export function getStaticPaths() { return ["/guide"]; }
       export async function renderPage(page, options) {
         return { html: options.notFound ? "Intentional not found" : "Guide content", status: options.notFound ? 404 : ${status} };
@@ -268,7 +269,7 @@ describe("prerender response status", () => {
     "rejects HTTP %i for an authored route before writing its HTML",
     async (status) => {
       await expect(render(status)).rejects.toThrow(
-        `[ardo] Could not prerender "/guide": renderer returned HTTP ${status}.`
+        `[ardo] Could not prerender "/guide" (app/routes/guide.mdx): Renderer returned HTTP ${status}.`
       )
       expect(existsSync(path.join(directory, "guide/index.html"))).toBe(false)
     }

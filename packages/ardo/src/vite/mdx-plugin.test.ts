@@ -344,6 +344,7 @@ async function writeHarnessModules(): Promise<void> {
     fs.writeFile(
       path.join(tempDirectory, "provider.mjs"),
       `import { jsx } from "react/jsx-runtime";\n` +
+        `export { missingMdxReference } from "../src/mdx/missing-reference.ts";\n` +
         `const wrapper = ({ children }) => jsx("section", { children });\n` +
         `const CodeBlock = (props) => jsx("aside", { "data-title": props.title, ` +
         `"data-language": props.language, "data-label": props["data-label"], ` +

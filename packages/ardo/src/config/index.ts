@@ -40,7 +40,7 @@ import { validateNavigationConfig } from "./navigation"
 import { validateRedirectsConfig } from "./redirects"
 import { validateOpenApiConfig } from "./openapi"
 import { validateNestedOptionKeys } from "./option-keys"
-import { findRemovedOptions } from "./plugin-options"
+import { assertArdoOptionShapes, findRemovedOptions } from "./plugin-options"
 import { resolveAgentDiscoveryUrl, validateAgentSkillsConfig, validateSitemapConfig } from "./seo"
 import { resolveSourceRoot, validateSourceRootConfig } from "./source-root"
 import { validateChecksConfig } from "./validation"
@@ -161,8 +161,7 @@ const configValidators: Array<(config: ArdoConfig, errors: string[]) => void> = 
   validateRemovedOptions,
   validateNestedOptionKeys,
   (config, errors) => validateImagesConfig(config.images, errors),
-  validateBaseAndSiteUrl,
-  validateTrailingSlash,
+  (config, errors) => errors.push(...siteUrlErrors(config.siteUrl)),
   validateBuildMetadataConfig,
   validateSourceRootConfig,
   validateVersioningConfig,
@@ -176,6 +175,7 @@ const configValidators: Array<(config: ArdoConfig, errors: string[]) => void> = 
 ]
 
 function validateConfig(config: ArdoConfig): void {
+  assertArdoOptionShapes(config)
   const errors: string[] = []
   for (const validate of configValidators) validate(config, errors)
 
@@ -186,17 +186,6 @@ function validateConfig(config: ArdoConfig): void {
 
 function validateRemovedOptions(config: ArdoConfig, errors: string[]): void {
   errors.push(...findRemovedOptions(config))
-}
-
-function validateTrailingSlash(config: ArdoConfig, errors: string[]): void {
-  if (config.trailingSlash !== undefined && typeof config.trailingSlash !== "boolean")
-    errors.push("trailingSlash must be a boolean.")
-}
-
-function validateBaseAndSiteUrl(config: ArdoConfig, errors: string[]): void {
-  if (config.base !== undefined && !isValidBasePath(config.base))
-    errors.push('base must start and end with "/" (for example "/docs/").')
-  errors.push(...siteUrlErrors(config.siteUrl))
 }
 
 function validateI18nConfig(config: ArdoConfig, errors: string[]): void {

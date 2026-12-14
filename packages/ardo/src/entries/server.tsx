@@ -148,7 +148,11 @@ function serializePageData(
 
 /** Render to a complete HTML string, waiting for every suspended component. */
 async function renderToHtml(element: ReactNode): Promise<string> {
-  const { prelude } = await prerender(element)
+  const { prelude } = await prerender(element, {
+    onError() {
+      // The caller reports the failure once, with the route and source file.
+    },
+  })
   return new Response(prelude).text()
 }
 

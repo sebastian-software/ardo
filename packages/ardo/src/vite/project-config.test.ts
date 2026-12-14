@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest"
 import type { ArdoProjectConfigExport } from "../config/project"
 
 import { ardoPlugin as ardo } from "./plugin"
+import type { ArdoPluginOptions } from "./plugin-options"
 import { createArdoProjectViteConfig } from "./project-config"
 
 const environment: ConfigEnv = {
@@ -256,3 +257,19 @@ function asInvalidArdoConfigExport(value: unknown): ArdoProjectConfigExport {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
   return value as ArdoProjectConfigExport
 }
+
+it.each([
+  [{ base: "docs" }, 'base must start and end with "/"'],
+  [{ i18n: { defaultLocale: "en" } }, "i18n.locales must be an array"],
+  [{ sidebar: [{ text: "Home", link: "/" }] }, "app/root.tsx"],
+  [{ themeConfig: {} }, "app/root.tsx"],
+  [{ nav: [] }, "app/root.tsx"],
+  [{ vite: { plugns: [], server: { prot: 4000 } } }, 'Did you mean "plugins"?'],
+  [{ vite: { server: { prot: 4000 } } }, 'Did you mean "port"?'],
+])("validates project options before passing them to Vite (%j)", async (ardoConfig, message) => {
+  // Deliberately pass the kind of untyped object an authored config can export.
+  const load = createArdoProjectViteConfig("/project", {
+    ardoConfig: ardoConfig as ArdoPluginOptions,
+  })
+  await expect(load({ command: "build", mode: "production" })).rejects.toThrow(message)
+})

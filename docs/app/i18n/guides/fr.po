@@ -782,23 +782,49 @@ msgstr ""
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
-"<0/> validates the Node.js version, the project config, and every page's "
-"frontmatter without building. Its exit code is 1 when a finding is an error. "
-"<1/> reports authoring rules for Markdown and MDX pages: <2/>, <3/>, <4/>, "
-"<5/>, and <6/>. Its findings are warnings, and only rules that <7><8/></7> "
-"raises to <9/> make it exit with 1. Pages opt out with <10><11/></10>. Both "
-"commands print text by default, accept <12/> for an array of <13/>, and accept"
-" <14/> to load a specific Vite config file."
+"<0/> validates the Node.js version, the project config and its syntax theme, "
+"route URLs and translations, page frontmatter, and compilation. Add <1/> to "
+"build in a temporary directory and check internal links, anchors, and images. "
+"The command exits with 1 when a finding is an error. <2/> reports authoring "
+"rules for Markdown and MDX pages: <3/>, <4/>, <5/>, <6/>, and <7/>. Its "
+"findings are warnings, and only rules that <8><9/></8> raises to <10/> make it"
+" exit with 1. Pages opt out with <11><12/></11>. Both commands print text by "
+"default, accept <13/> for an array of <14/>, and accept <15/> to load a "
+"specific Vite config file."
 msgstr ""
-"<0/> vérifie la version de Node.js, la configuration du projet et le "
-"frontmatter de chaque page, sans build. Son code de sortie vaut 1 lorsqu’un "
-"constat est une erreur. <1/> signale les règles de rédaction des pages "
-"Markdown et MDX : <2/>, <3/>, <4/>, <5/> et <6/>. Les constats sont des "
-"avertissements ; seules les règles que <7><8/></7> passe à <9/> font "
-"échouer la commande avec le code 1. Les pages désactivent des règles avec "
-"<10><11/></10> dans leur frontmatter. Les deux commandes affichent du texte "
-"par défaut et acceptent <12/> pour un tableau d’objets <13/>, ainsi que "
-"<14/> pour charger un fichier de configuration Vite précis."
+"<0/> vérifie la version de Node.js, la configuration du projet et son thème "
+"de coloration syntaxique, les URL de route et leurs traductions, le "
+"frontmatter et la compilation des pages. Ajoutez <1/> pour générer le site "
+"dans un dossier temporaire et vérifier les liens internes, les ancres et les "
+"images. La commande renvoie le code 1 si elle trouve une erreur. <2/> applique"
+" des règles de rédaction aux pages Markdown et MDX : <3/>, <4/>, <5/>, <6/> "
+"et <7/>. Les résultats sont des avertissements. La commande ne renvoie le "
+"code 1 que si <8><9/></8> relève une règle au niveau <10/>. Les pages "
+"peuvent désactiver des règles avec <11><12/></11>. Les deux commandes "
+"affichent du texte par défaut, acceptent <13/> pour obtenir un tableau de "
+"<14/> et acceptent <15/> pour charger un fichier de configuration Vite "
+"précis."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "<0/> validates the Node.js version, the project config, and every page's "
+#~ "frontmatter without building. Its exit code is 1 when a finding is an error. "
+#~ "<1/> reports authoring rules for Markdown and MDX pages: <2/>, <3/>, <4/>, "
+#~ "<5/>, and <6/>. Its findings are warnings, and only rules that <7><8/></7> "
+#~ "raises to <9/> make it exit with 1. Pages opt out with <10><11/></10>. Both "
+#~ "commands print text by default, accept <12/> for an array of <13/>, and accept"
+#~ " <14/> to load a specific Vite config file."
+#~ msgstr ""
+#~ "<0/> vérifie la version de Node.js, la configuration du projet et le "
+#~ "frontmatter de chaque page, sans build. Son code de sortie vaut 1 lorsqu’un "
+#~ "constat est une erreur. <1/> signale les règles de rédaction des pages "
+#~ "Markdown et MDX : <2/>, <3/>, <4/>, <5/> et <6/>. Les constats sont des "
+#~ "avertissements ; seules les règles que <7><8/></7> passe à <9/> font "
+#~ "échouer la commande avec le code 1. Les pages désactivent des règles avec "
+#~ "<10><11/></10> dans leur frontmatter. Les deux commandes affichent du texte "
+#~ "par défaut et acceptent <12/> pour un tableau d’objets <13/>, ainsi que "
+#~ "<14/> pour charger un fichier de configuration Vite précis."
 
 #~ #@ obsolete-since: 2026-12-10
 #~ #: docs/app/content/guide/getting-started.mdx
@@ -2775,6 +2801,12 @@ msgstr ""
 " divergences d’hydratation récupérables restent gérées par React et ne "
 "déclenchent pas cette vue."
 
+#: docs/app/content/compare/nimbus.mdx
+msgid "ardo check, authoring ardo lint, and build-time internal-link checks."
+msgstr ""
+"ardo check pour valider le projet, ardo lint pour les contenus et "
+"vérification des liens internes à la compilation."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "Ardo chrome and elements alongside the page. Use <0/> to position the page "
@@ -4035,13 +4067,14 @@ msgstr ""
 "en-tête et pied de page, les lit. <6>Composants</6> présente leurs props, et"
 " <7>Premiers pas</7> fournit une route complète."
 
-#: docs/app/content/compare/nimbus.mdx
-msgid ""
-"Build-free ardo check, authoring ardo lint, and build-time internal-link "
-"checks."
-msgstr ""
-"ardo check sans build, ardo lint pour la rédaction et vérification des liens"
-" internes au build."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/compare/nimbus.mdx
+#~ msgid ""
+#~ "Build-free ardo check, authoring ardo lint, and build-time internal-link "
+#~ "checks."
+#~ msgstr ""
+#~ "ardo check sans build, ardo lint pour la rédaction et vérification des liens"
+#~ " internes au build."
 
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
@@ -4062,6 +4095,12 @@ msgstr ""
 #: docs/app/content/guide/configuration.mdx
 msgid "buildHash"
 msgstr "buildHash"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid "Builds into a temporary directory and checks internal links and images"
+msgstr ""
+"Génère le site dans un dossier temporaire et vérifie les liens internes et "
+"les images"
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "Builds the site into static HTML under <0/>"
@@ -4289,11 +4328,16 @@ msgstr ""
 " sources de redirection sont valides puisqu’Ardo génère leurs pages."
 
 #: docs/app/content/guide/getting-started.mdx
-msgid ""
-"Checks the Node.js version, the config, and page frontmatter without building"
-msgstr ""
-"Vérifie la version de Node.js, la configuration et le frontmatter des pages, "
-"sans build"
+msgid "Checks the config, route tree, and page sources"
+msgstr "Vérifie la configuration, les routes et les fichiers source des pages"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Checks the Node.js version, the config, and page frontmatter without building"
+#~ msgstr ""
+#~ "Vérifie la version de Node.js, la configuration et le frontmatter des pages, "
+#~ "sans build"
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -10195,6 +10239,10 @@ msgid "Shows the saved choice and effective restrictions as JSON"
 msgstr "Affiche le choix enregistré et les restrictions effectives en JSON"
 
 #: docs/app/content/guide/getting-started.mdx
+msgid "Shows underlying error stacks"
+msgstr "Affiche les traces de pile des erreurs"
+
+#: docs/app/content/guide/getting-started.mdx
 msgid "Shows unsent reports as JSON"
 msgstr "Affiche les rapports non envoyés en JSON"
 
@@ -10390,23 +10438,46 @@ msgstr "Lancez le serveur de développement :"
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"Start with <0/>, the fast health check. It validates the Node.js version, the "
-"project config, and page frontmatter without building, and exits with 1 on "
-"errors; <1/> gives agents the findings as data. Install dependencies with the "
-"repository's package manager. Run its applicable typecheck and tests, then "
-"build the site. For an existing application, also run the checks that protect "
-"its existing routes. If a check is unavailable, say which behavior remains "
-"unverified. Use <2/> for non-interactive pnpm environments."
+"Start with <0/>, the fast health check. It validates the Node.js version, "
+"config, route tree, and page sources, and exits with 1 on errors. Use <1/> for"
+" structured findings and <2/> to check internal links and images in a "
+"temporary build. Install dependencies with the repository's package manager. "
+"Run its applicable typecheck and tests, then build the site. For an existing "
+"application, also run the checks that protect its existing routes. If a check "
+"is unavailable, say which behavior remains unverified. Use <3/> for "
+"non-interactive pnpm environments."
 msgstr ""
-"Commencez par <0/>, le contrôle de santé rapide. Il vérifie la version de "
-"Node.js, la configuration du projet et le frontmatter des pages sans build, et"
-" se termine avec le code 1 en cas d’erreur ; <1/> fournit aux agents les "
-"constats sous forme de données. Installez les dépendances avec le "
-"gestionnaire du dépôt. Lancez les vérifications de types et tests "
-"pertinents, puis construisez le site. Pour une application existante, "
-"vérifiez aussi ses routes actuelles. Si un contrôle est indisponible, "
-"indiquez le comportement non vérifié. Utilisez <2/> pour pnpm en "
-"environnement non interactif."
+"Commencez par <0/>, la vérification rapide du projet. Elle contrôle la "
+"version de Node.js, la configuration, les routes et les fichiers source des "
+"pages. Elle renvoie le code 1 en cas d’erreur. Utilisez <1/> pour obtenir "
+"des résultats structurés et <2/> pour vérifier les liens internes et les "
+"images dans une compilation temporaire. Installez les dépendances avec le "
+"gestionnaire de paquets du dépôt. Lancez les vérifications de types et les "
+"tests applicables, puis générez le site. Pour une application existante, "
+"lancez également les vérifications qui protègent ses routes. Si une "
+"vérification est indisponible, indiquez le comportement qui reste à "
+"vérifier. Utilisez <3/> dans les environnements pnpm non interactifs."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "Start with <0/>, the fast health check. It validates the Node.js version, the "
+#~ "project config, and page frontmatter without building, and exits with 1 on "
+#~ "errors; <1/> gives agents the findings as data. Install dependencies with the "
+#~ "repository's package manager. Run its applicable typecheck and tests, then "
+#~ "build the site. For an existing application, also run the checks that protect "
+#~ "its existing routes. If a check is unavailable, say which behavior remains "
+#~ "unverified. Use <2/> for non-interactive pnpm environments."
+#~ msgstr ""
+#~ "Commencez par <0/>, le contrôle de santé rapide. Il vérifie la version de "
+#~ "Node.js, la configuration du projet et le frontmatter des pages sans build, et"
+#~ " se termine avec le code 1 en cas d’erreur ; <1/> fournit aux agents les "
+#~ "constats sous forme de données. Installez les dépendances avec le "
+#~ "gestionnaire du dépôt. Lancez les vérifications de types et tests "
+#~ "pertinents, puis construisez le site. Pour une application existante, "
+#~ "vérifiez aussi ses routes actuelles. Si un contrôle est indisponible, "
+#~ "indiquez le comportement non vérifié. Utilisez <2/> pour pnpm en "
+#~ "environnement non interactif."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid ""

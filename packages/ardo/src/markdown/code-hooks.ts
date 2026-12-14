@@ -34,36 +34,18 @@ export async function getArdoCodeHooks(
   input: { languages: Iterable<string | undefined>; source: string; sourcePath?: string }
 ): Promise<CodeHooks> {
   const theme = markdownConfig.theme ?? defaultTheme
-  const highlighter = await getHighlighter(theme)
   const mermaid = markdownConfig.mermaid ?? false
+  const fences = [...input.languages]
   const languages = new Set(
-    [...input.languages].filter(
+    fences.filter(
       (language): language is string =>
         language != null &&
         !plainLanguages.has(language) &&
         !(mermaid !== false && language === "mermaid")
     )
   )
-  await Promise.all(
-    [...languages].map((language) => loadLanguage(highlighter, language, input.sourcePath))
-  )
-  const loaded = new Set(highlighter.getLoadedLanguages())
-  const highlight = createLineHighlighter(highlighter, {
-    ...themeOption(theme),
-    onHighlightError(error, { lang }) {
-      warnHighlightFailure(error, lang, input.sourcePath)
-    },
-  })
-  const hooks: CodeHooks = {
-    // Unloaded languages were reported while loading; keep them as plain code.
-    highlightCodeBlock(...block) {
-      const language = block[1]
-      return language != null && loaded.has(highlighter.resolveLangAlias(language))
-        ? highlight(...block)
-        : null
-    },
-  }
-  if (mermaid === false) return hooks
+  const hooks = languages.size === 0 ? {} : await highlightHooks(theme, languages, input.sourcePath)
+  if (mermaid === false || !fences.includes("mermaid")) return hooks
   // `auto` writes `light-dark()` colors, which follow the `color-scheme` that
   // Ardo's theme sets on the root element.
   const diagrams = createDiagramCodeRenderer(await getDiagramRenderer(mermaid), {
@@ -78,6 +60,33 @@ export async function getArdoCodeHooks(
     },
   })
   return composeCodeHooks(diagrams, hooks)
+}
+
+async function highlightHooks(
+  theme: FerrikiTheme,
+  languages: Set<string>,
+  sourcePath?: string
+): Promise<CodeHooks> {
+  const highlighter = await getHighlighter(theme)
+  await Promise.all(
+    [...languages].map((language) => loadLanguage(highlighter, language, sourcePath))
+  )
+  const loaded = new Set(highlighter.getLoadedLanguages())
+  const highlight = createLineHighlighter(highlighter, {
+    ...themeOption(theme),
+    onHighlightError(error, { lang }) {
+      warnHighlightFailure(error, lang, sourcePath)
+    },
+  })
+  return {
+    // Unloaded languages were reported while loading; keep them as plain code.
+    highlightCodeBlock(...block) {
+      const language = block[1]
+      return language != null && loaded.has(highlighter.resolveLangAlias(language))
+        ? highlight(...block)
+        : null
+    },
+  }
 }
 
 function themeOption(theme: FerrikiTheme) {

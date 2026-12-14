@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs"
-import { readFile } from "node:fs/promises"
+import { inspect } from "node:util"
 
-import type { ResolvedConfig } from "../config/types"
 import type { CliOutcome } from "./run"
-import type { DiagnosticFinding, DiagnosticRuntime, ProjectSnapshot } from "./diagnostics"
+import type {
+  DiagnosticFinding,
+  DiagnosticRuntime,
+  ParsedDiagnosticArguments,
+  ProjectSnapshot,
+} from "./diagnostics"
 
-import { resolveDiagnosticLevel } from "../vite/frontmatter-diagnostics"
 import { ARDO_CONFIG_NAMES, findProjectConfig } from "./project-config"
 import {
   createFinding,
@@ -15,13 +18,11 @@ import {
   readDiagnosticRequest,
   renderDiagnostics,
   toProjectPath,
-  toSeverity,
 } from "./diagnostics"
 
 /**
- * `ardo check`: a build-free preflight. It validates the environment against Ardo's declared
- * engines, loads and validates the project config the way `ardo build` does, and runs the build's
- * frontmatter validation over every route page. Only error findings change the exit code.
+ * `ardo check`: validate the config, routes, and page sources. Run the server renderer when a
+ * page relies on custom MDX components, or build into temporary output to check links.
  */
 export async function runCheckCommand(
   args: readonly string[],
@@ -40,7 +41,7 @@ export async function runCheckCommand(
 
 /** Findings from the project: its config, then its pages. A config that fails to load is one finding. */
 async function projectFindings(
-  parsed: { config?: string; root: string },
+  parsed: ParsedDiagnosticArguments,
   runtime: DiagnosticRuntime
 ): Promise<DiagnosticFinding[]> {
   let snapshot: ProjectSnapshot
@@ -52,16 +53,33 @@ async function projectFindings(
       stderr: runtime.stderr,
     })
   } catch (error) {
+    logDebug(parsed, runtime, error)
     return [
       createFinding({
-        file: await describeConfigFile(parsed.root),
+        file: await describeConfigFile(parsed),
         message: errorMessage(error),
         rule: "config",
         severity: "error",
       }),
     ]
   }
-  return frontmatterFindings(snapshot)
+  const { pageFindings } = await import("./check-pages")
+  const { findings, customComponents, needsBundle } = await pageFindings(snapshot, (error) =>
+    logDebug(parsed, runtime, error)
+  )
+  if (!hasErrors(findings) && (parsed.links === true || needsBundle)) {
+    const { checkSite } = await import("./check-site")
+    findings.push(
+      ...(await checkSite({
+        snapshot,
+        customComponents,
+        links: parsed.links === true,
+        runtime,
+        debug: parsed.debug === true,
+      }))
+    )
+  }
+  return findings
 }
 
 /** Compare the running Node.js with `engines.node` in Ardo's package manifest. */
@@ -108,7 +126,7 @@ export function satisfiesMinimumVersion(version: string, range: string): boolean
 /** The engines.node range declared by the installed Ardo package. */
 function readArdoNodeEngine(): string | undefined {
   const packageJson: unknown = JSON.parse(
-    readFileSync(new URL("../../package.json", import.meta.url), "utf8")
+    readFileSync(new URL(import.meta.resolve("ardo/package.json")), "utf8")
   )
   if (typeof packageJson !== "object" || packageJson === null || !("engines" in packageJson)) {
     return undefined
@@ -119,84 +137,14 @@ function readArdoNodeEngine(): string | undefined {
 }
 
 /** The config file a config failure should name, relative to the project root. */
-async function describeConfigFile(root: string): Promise<string> {
+async function describeConfigFile({
+  root,
+  config,
+}: Pick<ParsedDiagnosticArguments, "root" | "config">): Promise<string> {
   const found = await findProjectConfig(root, ARDO_CONFIG_NAMES)
-  return found === undefined ? "." : toProjectPath(root, found)
+  return found == null ? (config ?? ".") : toProjectPath(root, found)
 }
 
-/**
- * Frontmatter diagnostics for every route page, using the build's manifest entries and its
- * severity policy. Pages whose frontmatter cannot be parsed become errors.
- */
-async function frontmatterFindings(snapshot: ProjectSnapshot): Promise<DiagnosticFinding[]> {
-  // Loaded lazily with the other build modules that the CLI does not need for every command.
-  const {
-    createManifestEntry,
-    createRouteManifestOptions,
-    listRouteFiles,
-    isDynamicRoutePath,
-    DYNAMIC_ROUTE_WARNING,
-  } = await import("../vite/route-manifest")
-  const findings: DiagnosticFinding[] = []
-  const options = createRouteManifestOptions(snapshot.resolvedConfig)
-  for (const filePath of await listRouteFiles(snapshot.routesDir)) {
-    const file = toProjectPath(snapshot.root, filePath)
-    const entry = await createManifestEntry(filePath, snapshot.routesDir, options).catch(
-      (error: unknown) => {
-        findings.push(
-          createFinding({
-            file,
-            message: `Could not read page metadata: ${errorMessage(error)}`,
-            rule: "page",
-            severity: "error",
-          })
-        )
-        return null
-      }
-    )
-    if (entry && isDynamicRoutePath(entry.routePath))
-      findings.push(
-        createFinding({
-          file,
-          message: DYNAMIC_ROUTE_WARNING,
-          rule: "dynamic-route",
-          severity: "warning",
-        })
-      )
-    for (const diagnostic of entry?.frontmatterDiagnostics ?? []) {
-      const severity = toSeverity(
-        resolveDiagnosticLevel(diagnostic.kind, frontmatterPolicy(snapshot.resolvedConfig))
-      )
-      if (severity === undefined) continue
-      findings.push(
-        createFinding({
-          file,
-          line: await frontmatterFieldLine(filePath, diagnostic.field),
-          message: diagnostic.message,
-          rule: "frontmatter",
-          severity,
-        })
-      )
-    }
-  }
-  return findings
-}
-
-function frontmatterPolicy(config: ResolvedConfig) {
-  return config.validation?.frontmatter
-}
-
-/** The line that declares a frontmatter field, or undefined when the field is not written there. */
-async function frontmatterFieldLine(filePath: string, field: string): Promise<number | undefined> {
-  const source = await readFile(filePath, "utf8")
-  const lines = source.split(/\r?\n/u)
-  if (lines[0]?.trimEnd() !== "---") return undefined
-  const escaped = field.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)
-  const declaration = new RegExp(`^${escaped}\\s*:`, "u")
-  for (let index = 1; index < lines.length; index += 1) {
-    const line = lines[index] ?? ""
-    if (line.trimEnd() === "---") break
-    if (declaration.test(line)) return index + 1
-  }
-  return undefined
+function logDebug(parsed: ParsedDiagnosticArguments, runtime: DiagnosticRuntime, error: unknown) {
+  if (parsed.debug === true) runtime.stderr.write(`${inspect(error)}\n`)
 }

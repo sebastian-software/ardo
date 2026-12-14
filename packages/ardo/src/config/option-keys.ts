@@ -218,9 +218,12 @@ function unknownOptionMessage(option: string, name: string, known: string[]): st
 }
 
 /** The closest known name within a few edits, ignoring case, if there is one. */
-export function suggestOptionName(name: string, candidates: string[]): string | undefined {
+export function suggestOptionName(
+  name: string,
+  candidates: string[],
+  limit = Math.max(2, Math.floor(name.length / 3))
+): string | undefined {
   const lower = name.toLowerCase()
-  const limit = Math.max(2, Math.floor(name.length / 3))
   let best: string | undefined
   let bestDistance = Infinity
   for (const candidate of candidates) {
@@ -234,13 +237,19 @@ export function suggestOptionName(name: string, candidates: string[]): string | 
 }
 
 function editDistance(a: string, b: string): number {
+  let twoRowsBack: number[] | undefined
   let previous = Array.from({ length: b.length + 1 }, (_, index) => index)
   for (let i = 1; i <= a.length; i++) {
     const current = [i]
     for (let j = 1; j <= b.length; j++) {
       const substitution = (previous[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1)
       current[j] = Math.min((previous[j] ?? 0) + 1, (current[j - 1] ?? 0) + 1, substitution)
+      // Two adjacent letters typed in reverse order count as one edit.
+      if (twoRowsBack && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        current[j] = Math.min(current[j], twoRowsBack[j - 2] + 1)
+      }
     }
+    twoRowsBack = previous
     previous = current
   }
   return previous[b.length] ?? 0

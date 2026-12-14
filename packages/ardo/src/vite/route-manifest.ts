@@ -312,7 +312,7 @@ function readRouteMetadata({
   const cache = options.cacheRoot == null ? undefined : getBuildCache(options.cacheRoot)
   let metadata = cache?.read<RouteMetadata>("route-metadata", key)
   if (metadata == null) {
-    metadata = readNativeMarkdownMetadata(content, format, options.markdown)
+    metadata = readNativeMarkdownMetadata(content, format, { ...options.markdown, file: filePath })
     cache?.write("route-metadata", key, metadata)
   }
   parsedRoutes.set(filePath, { key, metadata })

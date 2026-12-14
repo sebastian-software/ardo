@@ -226,7 +226,7 @@ pnpm preview
 
 ## Check and Lint
 
-`ardo check` validates the Node.js version, the project config, and every page's frontmatter without building. Its exit code is 1 when a finding is an error. `ardo lint` reports authoring rules for Markdown and MDX pages: `missing-description`, `multiple-h1`, `heading-skip`, `code-language`, and `shell-prompt`. Its findings are warnings, and only rules that [`validation.lint`](/en/guide/configuration#validation) raises to `error` make it exit with 1. Pages opt out with [`lint`](/en/guide/frontmatter#lint). Both commands print text by default, accept `--format json` for an array of `{ file, line, column, rule, severity, message }`, and accept `--config <file>` to load a specific Vite config file.
+`ardo check` validates the Node.js version, the project config and its syntax theme, route URLs and translations, page frontmatter, and compilation. Add `--links` to build in a temporary directory and check internal links, anchors, and images. The command exits with 1 when a finding is an error. `ardo lint` reports authoring rules for Markdown and MDX pages: `missing-description`, `multiple-h1`, `heading-skip`, `code-language`, and `shell-prompt`. Its findings are warnings, and only rules that [`validation.lint`](/en/guide/configuration#validation) raises to `error` make it exit with 1. Pages opt out with [`lint`](/en/guide/frontmatter#lint). Both commands print text by default, accept `--format json` for an array of `{ file, line, column, rule, severity, message, frame }`, and accept `--config <file>` to load a specific Vite config file.
 
 ```bash
 pnpm exec ardo check
@@ -259,7 +259,7 @@ Before `ardo dev`, `ardo build`, and `ardo preview` start, Ardo asks a public re
 | `ardo dev [root] [options]`     | Starts the development server                                                                                 |
 | `ardo build [root] [options]`   | Builds the site into static HTML under `build/client`                                                         |
 | `ardo preview [root] [options]` | Serves the built site                                                                                         |
-| `ardo check [root] [options]`   | Checks the Node.js version, the config, and page frontmatter without building                                 |
+| `ardo check [root] [options]`   | Checks the config, route tree, and page sources                                                               |
 | `ardo lint [root] [options]`    | Reports authoring rules for Markdown and MDX pages                                                            |
 | `ardo add [recipe]`             | Lists the agent recipes, or prints one as Markdown                                                            |
 | `ardo telemetry <action>`       | Manages optional usage reporting; see [Update Checks and Usage Reporting](#update-checks-and-usage-reporting) |
@@ -285,6 +285,8 @@ Before `ardo dev`, `ardo build`, and `ardo preview` start, Ardo asks a public re
 | `--mode <mode>`, `-m`               | `dev`, `build`, `preview`                  | Sets the Vite mode. Default: `development` for `dev`, `production` for `build` and `preview`                           |
 | `--logLevel <level>`, `-l`          | `dev`, `build`                             | Sets the log level: `info`, `warn`, `error`, or `silent`                                                               |
 | `--clearScreen`                     | `dev`, `build`                             | Clears the screen before logging                                                                                       |
+| `--links`                           | `check`                                    | Builds into a temporary directory and checks internal links and images                                                 |
+| `--debug`                           | `dev`, `build`, `check`                    | Shows underlying error stacks                                                                                          |
 | `--format <format>`                 | `check`, `lint`                            | Prints `text` (default) or `json`                                                                                      |
 
 ## Environment Variables

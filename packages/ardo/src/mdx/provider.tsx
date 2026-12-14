@@ -1,5 +1,6 @@
 import { use } from "react"
 
+import type { builtInMdxNames } from "./built-in-names"
 import { ArdoMDXComponentsContext, type ArdoMDXComponents } from "./components-context"
 import { MarkdownListItem } from "./MarkdownListItem"
 import { SmartLink } from "./SmartLink"
@@ -27,45 +28,51 @@ import { ArdoMarkdownContent } from "../ui/PostContent"
  */
 export type { ArdoMDXComponents } from "./components-context"
 
+const builtIns = {
+  // Wrapper for the entire MDX content - renders content + TOC via DocContent.
+  // Generated route modules wrap this with ArdoPageDataProvider, which makes
+  // frontmatter and the outline available throughout the page content.
+  wrapper: ArdoMarkdownContent,
+
+  // MDX element overrides — styled via tag selectors in content.css.ts
+  a: SmartLink,
+  li: MarkdownListItem,
+  table: ArdoContentTable,
+  img: ArdoImage,
+  Image: ArdoImage,
+
+  // Custom Ardo components available in MDX (mapped as short names)
+  Accordion: ArdoAccordion,
+  AccordionGroup: ArdoAccordionGroup,
+  Badge: ArdoBadge,
+  Banner: ArdoBanner,
+  Card: ArdoCard,
+  CardGroup: ArdoCardGroup,
+  Icon: ArdoIcon,
+  Tip: ArdoTip,
+  Warning: ArdoWarning,
+  Danger: ArdoDanger,
+  Info: ArdoInfo,
+  Note: ArdoNote,
+  Steps: ArdoSteps,
+  Tabs: ArdoTabs,
+  TabList: ArdoTabList,
+  Tab: ArdoTab,
+  TabPanel: ArdoTabPanel,
+  TabPanels: ArdoTabPanels,
+  CodeBlock: ArdoCodeBlock,
+  CodeGroup: ArdoCodeGroup,
+  CompareSlider: ArdoCompareSlider,
+  Embed: ArdoEmbed,
+  FileTree: ArdoFileTree,
+  PackageManagers: ArdoPackageManagers,
+} satisfies Record<
+  (typeof builtInMdxNames)[number] | "wrapper" | "a" | "li" | "table" | "img",
+  unknown
+>
+
 export function useMDXComponents(): ArdoMDXComponents {
-  return {
-    // Wrapper for the entire MDX content - renders content + TOC via DocContent.
-    // Generated route modules wrap this with ArdoPageDataProvider, which makes
-    // frontmatter and the outline available throughout the page content.
-    wrapper: ArdoMarkdownContent,
-
-    // MDX element overrides — styled via tag selectors in content.css.ts
-    a: SmartLink,
-    li: MarkdownListItem,
-    table: ArdoContentTable,
-    img: ArdoImage,
-    Image: ArdoImage,
-
-    // Custom Ardo components available in MDX (mapped as short names)
-    Accordion: ArdoAccordion,
-    AccordionGroup: ArdoAccordionGroup,
-    Badge: ArdoBadge,
-    Banner: ArdoBanner,
-    Card: ArdoCard,
-    CardGroup: ArdoCardGroup,
-    Icon: ArdoIcon,
-    Tip: ArdoTip,
-    Warning: ArdoWarning,
-    Danger: ArdoDanger,
-    Info: ArdoInfo,
-    Note: ArdoNote,
-    Steps: ArdoSteps,
-    Tabs: ArdoTabs,
-    TabList: ArdoTabList,
-    Tab: ArdoTab,
-    TabPanel: ArdoTabPanel,
-    TabPanels: ArdoTabPanels,
-    CodeBlock: ArdoCodeBlock,
-    CodeGroup: ArdoCodeGroup,
-    CompareSlider: ArdoCompareSlider,
-    Embed: ArdoEmbed,
-    FileTree: ArdoFileTree,
-    PackageManagers: ArdoPackageManagers,
-    ...use(ArdoMDXComponentsContext),
-  }
+  return { ...builtIns, ...use(ArdoMDXComponentsContext) }
 }
+
+export { missingMdxReference } from "./missing-reference"

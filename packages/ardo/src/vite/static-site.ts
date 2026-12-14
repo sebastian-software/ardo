@@ -33,6 +33,7 @@ type ManifestChunk = {
 }
 
 type ServerEntry = {
+  routes: Array<{ id: string; path: string }>
   getStaticPaths: () => string[]
   renderPage: (path: string, options: ArdoRenderOptions) => Promise<ArdoRenderResult>
 }
@@ -157,17 +158,10 @@ export async function prerenderSite(options: {
   const pageDir = resolvePageDirectory(clientDir, base, options.deploymentBase)
   moveAssets(clientDir, pageDir, options)
 
-  // The server build is plain ESM that Vite just wrote.
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  const server = (await import(pathToFileURL(options.serverEntry).href)) as ServerEntry
+  const server = await importBuiltServer(options.serverEntry)
   const paths = uniquePrerenderPaths(server)
   const write = async (pagePath: string, notFound = false) => {
-    const result = await server.renderPage(pagePath, { assets, base, notFound })
-    if (!notFound && (result.status < 200 || result.status >= 300)) {
-      throw new Error(
-        `[ardo] Could not prerender "${pagePath}": renderer returned HTTP ${result.status}.`
-      )
-    }
+    const result = await prerenderPage(server, pagePath, { assets, base, notFound })
     const file = path.join(pageDir, notFound ? "404.html" : toHtmlFile(pagePath))
     mkdirSync(path.dirname(file), { recursive: true })
     writeFileSync(file, result.html)
@@ -180,6 +174,46 @@ export async function prerenderSite(options: {
   rmSync(path.dirname(manifestPath), { recursive: true, force: true })
   logger.info(`[ardo] Prerendered ${paths.length} pages`)
   return paths.length
+}
+
+/** The built SSR module uses the same component map and authored imports as production. */
+export async function importBuiltServer(entry: string): Promise<ServerEntry> {
+  // The server build is plain ESM that Vite just wrote.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+  return (await import(pathToFileURL(entry).href)) as ServerEntry
+}
+
+export class PrerenderError extends Error {
+  readonly file: string | undefined
+
+  constructor(routePath: string, file: string | undefined, cause: unknown) {
+    const reason = cause instanceof Error ? cause.message : String(cause)
+    super(
+      `[ardo] Could not prerender "${routePath}"${file == null ? "" : ` (${file})`}: ${reason}`,
+      { cause }
+    )
+    this.file = file
+  }
+}
+
+export async function prerenderPage(
+  server: ServerEntry,
+  pagePath: string,
+  options: ArdoRenderOptions
+) {
+  try {
+    const result = await server.renderPage(pagePath, options)
+    if (options.notFound !== true && (result.status < 200 || result.status >= 300)) {
+      throw new Error(`Renderer returned HTTP ${result.status}.`)
+    }
+    return result
+  } catch (error) {
+    const file =
+      options.notFound === true
+        ? undefined
+        : server.routes.find((route) => route.path === pagePath)?.id
+    throw new PrerenderError(pagePath, file, error)
+  }
 }
 
 /**

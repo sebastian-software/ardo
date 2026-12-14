@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import {
   createBuilder,
@@ -11,6 +10,7 @@ import {
   type LogLevel,
 } from "vite"
 
+import { type ContentError, isContentError } from "../markdown/content-error"
 import { prepareProjectConfig } from "./project-config"
 
 export type ViteCommand = "build" | "dev"
@@ -40,6 +40,7 @@ type ParsedViteArguments = {
 const commonOptions = {
   clearScreen: { type: "boolean" },
   config: { type: "string", short: "c" },
+  debug: { type: "boolean" },
   help: { type: "boolean", short: "h" },
   logLevel: { type: "string", short: "l" },
   mode: { type: "string", short: "m" },
@@ -76,6 +77,7 @@ Options:
                        Clear or retain existing output files (default: clear)
   --sourcemap           Emit source maps for the client build
   --clearScreen         Clear the screen before logging
+  --debug              Show underlying error stacks
   --help, -h            Show this help
 `,
   dev: `Usage: ardo dev [root] [options]
@@ -93,6 +95,7 @@ Options:
   --mode, -m <mode>     Set the Vite mode (default: development)
   --logLevel, -l <lvl>  info | warn | error | silent
   --clearScreen         Clear the screen before logging
+  --debug              Show underlying error stacks
   --help, -h            Show this help
 `,
 }
@@ -125,13 +128,36 @@ export async function runViteCommand(
     customLogger: createProjectConfigLogger(configFile, parsed.inline),
   }
 
-  if (command === "build") {
-    const builder = await createBuilder(inline)
-    await builder.buildApp()
-    return { code: 0 }
-  }
+  return command === "build" ? buildProject(inline, parsed.root) : startDevServer(inline)
+}
 
-  return startDevServer(inline)
+async function buildProject(inline: InlineConfig, root: string): Promise<ViteCommandResult> {
+  const builder = await createBuilder(inline)
+  try {
+    await builder.buildApp()
+  } catch (error) {
+    const errors = viteBuildErrors(error)
+    if (!errors.every((cause): cause is ContentError => isContentError(cause))) throw error
+    const messages = errors.map(
+      ({ loc, frame, message }) =>
+        `${path.relative(root, loc.file)}:${loc.line}:${loc.column + 1} ${message}\n${frame}`
+    )
+    throw new Error([...new Set(messages)].join("\n"), { cause: error })
+  }
+  return { code: 0 }
+}
+
+/** Rolldown's aggregate message embeds stacks, while its individual errors retain source fields. */
+export function viteBuildErrors(error: unknown): unknown[] {
+  if (
+    error instanceof Error &&
+    "errors" in error &&
+    Array.isArray(error.errors) &&
+    error.errors.length > 0
+  ) {
+    return error.errors as unknown[]
+  }
+  return [error]
 }
 
 /** Serve until the dev server closes, for example through its `q` shortcut. */
@@ -225,7 +251,7 @@ export function createProjectConfigLogger(
 }
 
 export function resolveArdoVersion(): string {
-  const packageJsonPath = fileURLToPath(new URL("../../package.json", import.meta.url))
+  const packageJsonPath = new URL(import.meta.resolve("ardo/package.json"))
   const packageJson: unknown = JSON.parse(readFileSync(packageJsonPath, "utf8"))
   if (typeof packageJson !== "object" || packageJson === null || !("version" in packageJson)) {
     return "unknown"

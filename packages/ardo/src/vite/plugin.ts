@@ -8,6 +8,7 @@ import type { ArdoPluginOptions, SiteConfigOptions } from "./plugin-options"
 import { reportPinnedBuildTime, resolvePinnedBuildTime } from "../config/build-time"
 import { resolveImagesConfig } from "../config/images"
 import { resolveConfig } from "../config/index"
+import { validateMarkdownTheme } from "../markdown/ferriki"
 import { validateArdoOptionNames } from "../config/plugin-options"
 import { createAgentOutputs } from "./agent-outputs"
 import { addApiPlugin, apiOutputDirectories } from "./api-plugin"
@@ -203,6 +204,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
         buildTime: state.buildTime,
       })
       assertSourceRoot(state.resolvedConfig)
+      return validateMarkdownTheme(options.siteConfig.markdown?.theme)
     },
     ...createVirtualModuleHooks(state),
     transform: {
@@ -293,7 +295,7 @@ function createMainConfig(
     console.log(message)
   }
 
-  return siteConfig.vite == null ? config : mergeConfig(config, siteConfig.vite as UserConfig)
+  return siteConfig.vite == null ? config : mergeConfig(config, siteConfig.vite)
 }
 
 function resolveArdoConfig({
@@ -309,8 +311,7 @@ function resolveArdoConfig({
   root: string
   viteBase: string
 }): ResolvedConfig {
-  const detectedProject = readProjectMeta(root)
-  const project: ProjectMeta = { ...detectedProject, ...siteConfig.project }
+  const project: ProjectMeta = { ...readProjectMeta(root), ...siteConfig.project }
   const deploymentBase =
     deploymentBaseOverride ?? siteConfig.base ?? normalizeViteBaseForArdo(viteBase)
   const configWithDefaults: ArdoConfig = {

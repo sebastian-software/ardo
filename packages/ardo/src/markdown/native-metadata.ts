@@ -10,9 +10,12 @@ import { parse as parseYaml } from "yaml"
 
 import type { MarkdownConfig } from "../config/types"
 
+import { contentErrorAtByte, locateContentError } from "./content-error"
 import { getCodeCompiler } from "./code-compiler"
 
 export type NativeMarkdownFormat = "md" | "mdx"
+
+type MarkdownSourceOptions = MarkdownConfig & { file?: string; trackReferences?: boolean }
 
 export type NativeMarkdownHeading = {
   end: number
@@ -113,7 +116,7 @@ export function getNativeMarkdownCompileOptions(
 export function readNativeMarkdownMetadata(
   source: string,
   format: NativeMarkdownFormat,
-  markdownConfig: MarkdownConfig = {}
+  markdownConfig: MarkdownSourceOptions = {}
 ): NativeMarkdownMetadata & { searchText: TextExtraction } {
   const { prepared, frontmatter, renderOptions } = prepareNativeMarkdown(
     source,
@@ -141,7 +144,43 @@ export function readNativeMarkdownMetadata(
 export function prepareNativeMarkdown(
   source: string,
   format: NativeMarkdownFormat,
-  markdownConfig: MarkdownConfig & { trackReferences?: boolean } = {}
+  { file, ...markdownConfig }: MarkdownSourceOptions = {}
+) {
+  try {
+    const route = prepareMarkdown(source, format, markdownConfig)
+    if (file != null && format === "md" && source.includes("<"))
+      assertMarkdownHtmlPolicy(file, source, route.prepared)
+    return route
+  } catch (error) {
+    throw file == null ? error : locateContentError(file, source, error)
+  }
+}
+
+function assertMarkdownHtmlPolicy(
+  file: string,
+  source: string,
+  prepared: ReturnType<typeof prepareMarkdown>["prepared"]
+) {
+  const bytes = Buffer.from(source)
+  const diagnostic = prepared.projectMarkdown().diagnostics.find(({ code, start, end }) => {
+    if (code !== "raw-html-omitted") return false
+    const html = bytes.toString("utf8", start, end).trim()
+    return !/^<br\s*\/?>$/iu.test(html) && !/^<!--(?:(?!-->)[\s\S])*-->$/u.test(html)
+  })
+  if (diagnostic != null) {
+    throw contentErrorAtByte({
+      file,
+      source,
+      offset: diagnostic.start,
+      message: "raw HTML in Markdown requires a trusted .mdx route.",
+    })
+  }
+}
+
+function prepareMarkdown(
+  source: string,
+  format: NativeMarkdownFormat,
+  markdownConfig: MarkdownConfig & { trackReferences?: boolean }
 ) {
   const {
     calloutComponents,
@@ -238,7 +277,7 @@ export function parseNativeFrontmatter(
   }
   if (source.trim() === "") return {}
 
-  const value: unknown = parseYaml(source)
+  const value: unknown = parseYaml(source, { prettyErrors: false })
   if (!isRecord(value)) {
     throw new Error("[ardo] YAML frontmatter must contain a mapping of fields.")
   }
