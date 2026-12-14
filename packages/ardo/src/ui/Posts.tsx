@@ -9,7 +9,7 @@ import type {
 import { useArdoConfig, useArdoLabels } from "../runtime/hooks"
 import { useArdoPath } from "../runtime/page-context"
 import { ArdoLink } from "../runtime/page"
-import { ardoContent } from "./content.css"
+import { ardoContent, contentLinks } from "./content.css"
 import { ArdoImage } from "./PostImage"
 import { taggedPosts } from "../publication/tags"
 import { useArdoPublicationTags } from "./publication-tags-context"
@@ -49,7 +49,7 @@ export function ArdoPost({ post, children }: ArdoPostProps) {
       <div className={`ardo-post-body ${ardoContent} ${styles.body}`}>{children}</div>
       <footer className={styles.postFooter}>
         {post.tags.length > 0 && (
-          <ul className={styles.tags} aria-label={labels.tags}>
+          <ul className={`${styles.tags} ${contentLinks}`} aria-label={labels.tags}>
             {post.tags.map((tag) => (
               <li key={tag}>
                 {tags.path == null ? (
@@ -164,7 +164,7 @@ function Byline({
 }) {
   const labels = useArdoLabels().publication
   return (
-    <ul className={styles.authors} aria-label={labels.authors}>
+    <ul className={`${styles.authors} ${contentLinks}`} aria-label={labels.authors}>
       {authors.map((author) => (
         <li className={styles.author} key={author.id ?? author.did ?? author.url ?? author.name}>
           {!compact && author.avatar && (
@@ -203,7 +203,7 @@ function Byline({
 function FeedLinks({ atom, rss }: { atom: string; rss: string }) {
   const labels = useArdoLabels().publication
   return (
-    <p className={styles.feeds}>
+    <p className={`${styles.feeds} ${contentLinks}`}>
       {labels.subscribeVia}{" "}
       <a href={atom} type="application/atom+xml">
         Atom
