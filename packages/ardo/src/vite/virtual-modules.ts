@@ -220,7 +220,17 @@ function searchIndexModule(id: string, searchIndex: SearchDoc[]): string {
     ? decodeURIComponent(id.slice(id.indexOf("?locale=") + "?locale=".length))
     : undefined
   const docs = locale == null ? searchIndex : searchIndex.filter((doc) => doc.localeId === locale)
-  return `export default ${JSON.stringify(docs.map(({ id: documentId, title, pageTitle, content, excerpt, path, section }) => ({ id: documentId, title, pageTitle, content, excerpt, path, section })))}`
+  // Group page-level fields before section text so repeated prefixes compress together.
+  const records = docs.map(({ path, section, pageTitle, id, title, content, excerpt }) => ({
+    path,
+    section,
+    pageTitle,
+    id,
+    title,
+    content,
+    excerpt,
+  }))
+  return `export default ${JSON.stringify(records)}`
 }
 
 function searchLoadersModule(config: ResolvedConfig): string {
