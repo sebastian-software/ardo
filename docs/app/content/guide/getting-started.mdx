@@ -20,7 +20,7 @@ You'll need:
 
 - [Node.js](https://nodejs.org/) version 22.22.0 or higher
 - Linux or Windows on x64/arm64, or macOS on Apple Silicon, with optional native package dependencies enabled
-- [pnpm](https://pnpm.io/) 12 for the steps below
+- A package manager such as npm, pnpm, Yarn, or Bun
 
 ## Project Structure
 
@@ -69,7 +69,7 @@ Create `package.json` with the project settings and Ardo's scripts for developme
 }
 ```
 
-Create `pnpm-workspace.yaml` before installing dependencies so pnpm can run esbuild's build script. In a pnpm workspace, add the `esbuild` entry to the existing root policy.
+If you use pnpm, create `pnpm-workspace.yaml` before installing dependencies to allow esbuild's build script. In a pnpm workspace, add the `esbuild` entry to the existing root policy.
 
 **`pnpm-workspace.yaml`**
 
@@ -83,10 +83,9 @@ allowBuilds:
 
 ### 2. Install dependencies
 
-```bash
-pnpm add ardo@6
-pnpm add -D typescript@6
-```
+<PackageManagers pkg="ardo@6" />
+
+<PackageManagers pkg="typescript@6" dev />
 
 Ardo manages React, React DOM, and Vite as its own dependencies. Any TypeScript 6 or newer typechecks an Ardo site. The optional [API documentation](/en/guide/api-documentation#installation) needs a pinned TypeScript 7.1 nightly; switch to it when you add `api`.
 
@@ -194,7 +193,7 @@ description: Learn how to use this documentation site.
 Welcome to your documentation site!
 ```
 
-Run `pnpm dev` and open `http://localhost:5173`. You should see your home page; choose **Get started** to open the guide.
+Start the [development server](#development) and open `http://localhost:5173`. You should see your home page. Choose **Get started** to open the guide.
 
 <Tip>
   The [Basic example](/en/guide/agent-instructions#the-basic-example) is this setup plus a markdown
@@ -205,9 +204,25 @@ Run `pnpm dev` and open `http://localhost:5173`. You should see your home page; 
 
 Start the development server:
 
+<CodeGroup labels="npm,pnpm,yarn,bun" syncKey="package-manager">
+
+```bash
+npm run dev
+```
+
 ```bash
 pnpm dev
 ```
+
+```bash
+yarn dev
+```
+
+```bash
+bun run dev
+```
+
+</CodeGroup>
 
 Your site will be running at `http://localhost:5173`. Changes to MDX and TSX routes flow through Vite's development server.
 
@@ -215,15 +230,47 @@ Your site will be running at `http://localhost:5173`. Changes to MDX and TSX rou
 
 When you're ready to publish:
 
+<CodeGroup labels="npm,pnpm,yarn,bun" syncKey="package-manager">
+
+```bash
+npm run build
+```
+
 ```bash
 pnpm build
 ```
 
+```bash
+yarn build
+```
+
+```bash
+bun run build
+```
+
+</CodeGroup>
+
 The output lands in `build/client/`: one prerendered `index.html` per page, a `404.html`, and the hashed assets, ready for any static host. The build should report two prerendered pages and no broken internal links. It checks every internal link and anchor in the generated HTML. Preview it locally before deploying:
+
+<CodeGroup labels="npm,pnpm,yarn,bun" syncKey="package-manager">
+
+```bash
+npm run preview
+```
 
 ```bash
 pnpm preview
 ```
+
+```bash
+yarn preview
+```
+
+```bash
+bun run preview
+```
+
+</CodeGroup>
 
 ## Check and Lint
 
@@ -233,10 +280,29 @@ pnpm preview
 
 Both commands print text by default and accept `--config <file>` to load a specific Vite config file. With `--format json`, each finding includes `file`, `rule`, `severity`, and `message`. Findings can include `line`, `column`, and a source `frame` when available. Invalid frontmatter findings include `expected`.
 
+<CodeGroup labels="npm,pnpm,yarn,bun" syncKey="package-manager">
+
+```bash
+npm exec -- ardo check
+npm exec -- ardo lint
+```
+
 ```bash
 pnpm exec ardo check
 pnpm exec ardo lint
 ```
+
+```bash
+yarn ardo check
+yarn ardo lint
+```
+
+```bash
+bun run ardo check
+bun run ardo lint
+```
+
+</CodeGroup>
 
 Both commands load the project config and run its plugins, as `ardo build` does, so generated pages such as the API reference may be refreshed.
 

@@ -15,7 +15,7 @@ export type ArdoPackageManagersProps = {
 /**
  * Installs or runs a package with each supported package manager, shown as tabs.
  *
- * Each tab is an `ArdoCodeGroup` entry, so the copy button and tab behavior match code groups.
+ * The active package manager is shared by all groups with the `package-manager` sync key.
  * The commands render as plain text. Build-time highlighting only reaches literal code in Markdown
  * fences and in TSX source, and these commands are computed from props at render time.
  *
@@ -35,7 +35,7 @@ export function ArdoPackageManagers(props: ArdoPackageManagersProps) {
   if (commands.length === 0) return null
 
   return (
-    <ArdoCodeGroup>
+    <ArdoCodeGroup syncKey="package-manager">
       {commands.map(({ manager, command }) => (
         <ArdoCodeBlock key={manager} data-label={manager} language="bash" code={command} />
       ))}

@@ -7,13 +7,16 @@ import {
   type ReactNode,
   use,
   useCallback,
+  useEffect,
   useId,
   useMemo,
   useRef,
+  useReducer,
   useState,
 } from "react"
 
 import { handleTabListKeyDown, useHiddenUntilFound } from "./disclosure"
+import { useTabSync } from "./tab-sync"
 import * as styles from "./Tabs.css"
 
 type TabsContextValue = {
@@ -21,6 +24,7 @@ type TabsContextValue = {
   setActiveTab: (tab: string) => void
   getPanelId: (value: string) => string
   getTabId: (value: string) => string
+  registerTab?: (value: string) => () => void
 }
 
 const TabsContext = createContext<null | TabsContextValue>(null)
@@ -37,6 +41,8 @@ function useTabsContext() {
 export type ArdoTabsProps = {
   /** Default active tab value; set explicitly when custom components create the tabs. */
   defaultValue?: string
+  /** Persist and synchronize selection with tab sets sharing this key. */
+  syncKey?: string
   /** Tab components (ArdoTabList and ArdoTabPanels) */
   children: ReactNode
 }
@@ -44,9 +50,18 @@ export type ArdoTabsProps = {
 /**
  * Tabs container component for organizing content into tabbed panels.
  */
-export function ArdoTabs({ defaultValue, children }: ArdoTabsProps) {
+export function ArdoTabs({ defaultValue, syncKey, children }: ArdoTabsProps) {
   const tabsId = useId()
   const [selectedTab, setSelectedTab] = useState(defaultValue)
+  const { selection, select } = useTabSync(syncKey)
+  const { mountedTabs, registerTab } = useMountedTabs()
+  const setActiveTab = useCallback(
+    (value: string) => {
+      setSelectedTab(value)
+      select(value)
+    },
+    [select]
+  )
   const indexes: TabChildIndexes = {
     panels: 0,
     tabs: 0,
@@ -54,7 +69,12 @@ export function ArdoTabs({ defaultValue, children }: ArdoTabsProps) {
     hasCustomComponents: false,
   }
   const indexedChildren = assignImplicitValues(children, indexes)
-  const activeTab = resolveActiveTab(selectedTab, indexes)
+  const syncedTab =
+    selection != null && (indexes.tabValues.includes(selection) || mountedTabs.includes(selection))
+      ? selection
+      : undefined
+  const activeTab = resolveActiveTab(syncedTab ?? selectedTab, indexes)
+  const register = syncKey && indexes.hasCustomComponents ? registerTab : undefined
 
   const getTabId = useCallback(
     (value: string) => `${tabsId}-tab-${toDomIdSegment(value)}`,
@@ -68,11 +88,12 @@ export function ArdoTabs({ defaultValue, children }: ArdoTabsProps) {
   const contextValue = useMemo(
     () => ({
       activeTab,
-      setActiveTab: setSelectedTab,
+      setActiveTab,
+      registerTab: register,
       getPanelId,
       getTabId,
     }),
-    [activeTab, getPanelId, getTabId]
+    [activeTab, getPanelId, getTabId, register, setActiveTab]
   )
 
   return (
@@ -80,6 +101,23 @@ export function ArdoTabs({ defaultValue, children }: ArdoTabsProps) {
       <div className={styles.tabs}>{indexedChildren}</div>
     </TabsContext>
   )
+}
+
+/** Wraps tabs rendered by custom components, which the static child scan cannot see. */
+function useMountedTabs() {
+  const [mountedTabs, updateMountedTabs] = useReducer(reduceMountedTabs, [])
+  const registerTab = useCallback((value: string) => {
+    updateMountedTabs({ value, mounted: true })
+    return () => updateMountedTabs({ value, mounted: false })
+  }, [])
+  return { mountedTabs, registerTab }
+}
+
+function reduceMountedTabs(
+  tabs: string[],
+  { value, mounted }: { value: string; mounted: boolean }
+) {
+  return mounted ? [...tabs, value] : tabs.filter((tab) => tab !== value)
 }
 
 export type ArdoTabListProps = {
@@ -112,9 +150,10 @@ export type ArdoTabProps = {
  * Individual tab button.
  */
 export function ArdoTab({ value, children }: ArdoTabProps) {
-  const { activeTab, setActiveTab, getPanelId, getTabId } = useTabsContext()
+  const { activeTab, setActiveTab, getPanelId, getTabId, registerTab } = useTabsContext()
   const resolvedValue = value ?? `${AUTO_TAB_PREFIX}0`
   const isActive = activeTab === resolvedValue
+  useEffect(() => registerTab?.(resolvedValue), [registerTab, resolvedValue])
 
   return (
     <button

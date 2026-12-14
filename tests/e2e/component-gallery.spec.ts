@@ -18,35 +18,36 @@ test.afterEach(async ({ page }) => {
 
 test("gallery tabs switch panels with the pointer and keyboard", async ({ page }) => {
   const tabs = page.locator("#gallery-tabs")
-  const pnpm = tabs.getByRole("tab", { name: "pnpm", exact: true })
   const npm = tabs.getByRole("tab", { name: "npm", exact: true })
+  const pnpm = tabs.getByRole("tab", { name: "pnpm", exact: true })
   const yarn = tabs.getByRole("tab", { name: "yarn", exact: true })
+  const bun = tabs.getByRole("tab", { name: "bun", exact: true })
 
-  await expect(pnpm).toHaveAttribute("aria-selected", "true")
-  await expect(tabs.getByRole("tabpanel", { name: "pnpm", exact: true })).toContainText(
-    "pnpm add ardo"
-  )
-
-  await npm.click()
   await expect(npm).toHaveAttribute("aria-selected", "true")
   await expect(tabs.getByRole("tabpanel", { name: "npm", exact: true })).toContainText(
     "npm install ardo"
   )
-  await expect(tabs.getByRole("tabpanel", { name: "pnpm", exact: true })).toBeHidden()
 
-  await npm.press("ArrowRight")
+  await pnpm.click()
+  await expect(pnpm).toHaveAttribute("aria-selected", "true")
+  await expect(tabs.getByRole("tabpanel", { name: "pnpm", exact: true })).toContainText(
+    "pnpm add ardo"
+  )
+  await expect(tabs.getByRole("tabpanel", { name: "npm", exact: true })).toBeHidden()
+
+  await pnpm.press("ArrowRight")
   await expect(yarn).toBeFocused()
   await expect(tabs.getByRole("tabpanel", { name: "yarn", exact: true })).toContainText(
     "yarn add ardo"
   )
 
   await yarn.press("Home")
-  await expect(pnpm).toBeFocused()
-  await expect(pnpm).toHaveAttribute("aria-selected", "true")
+  await expect(npm).toBeFocused()
+  await expect(npm).toHaveAttribute("aria-selected", "true")
 
-  await pnpm.press("End")
-  await expect(yarn).toBeFocused()
-  await expect(yarn).toHaveAttribute("aria-selected", "true")
+  await npm.press("End")
+  await expect(bun).toBeFocused()
+  await expect(bun).toHaveAttribute("aria-selected", "true")
 })
 
 test("gallery accordions expand by pointer and keyboard and keep one grouped item open", async ({
