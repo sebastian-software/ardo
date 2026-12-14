@@ -232,7 +232,7 @@ export function ArdoFooter({
   if (children != null) {
     return (
       <footer
-        className={joinClassNames("ardo-footer", className ?? styles.footer)}
+        className={joinClassNames("ardo-footer", styles.footer, className)}
         role="contentinfo"
       >
         <div className={styles.footerContainer}>{children}</div>
@@ -241,10 +241,7 @@ export function ArdoFooter({
   }
 
   return (
-    <footer
-      className={joinClassNames("ardo-footer", className ?? styles.footer)}
-      role="contentinfo"
-    >
+    <footer className={joinClassNames("ardo-footer", styles.footer, className)} role="contentinfo">
       <div className={styles.footerContainer}>
         <FooterPrimaryLine
           project={project}

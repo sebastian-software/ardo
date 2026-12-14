@@ -97,7 +97,7 @@ const structuredFrontmatterExpectations: Record<string, string> = {
   outline: "a boolean, a heading level from 1 to 6, or an ascending [min, max] range of levels",
   prev: paginationExpectation,
   redirectFrom: 'an absolute site path such as "/old-page/" or an array of site paths',
-  sidebar: 'a boolean or "leaf"',
+  sidebar: 'a boolean, "leaf", or an object with a text label or badge',
   tags: "an array of strings",
   twitterCard: '"summary" or "summary_large_image"',
 }

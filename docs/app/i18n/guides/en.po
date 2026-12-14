@@ -180,21 +180,22 @@ msgstr ""
 #~ "broken chrome cannot hide the error. Without the export, Ardo uses <2/> from "
 #~ "<3/>."
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid ""
-"<0/> can own its open state when <1/> is omitted. Its <2/>, <3/>, <4/>, <5/>, "
-"and <6/> props customize the panel; <7/>, <8/> (button content), and <9/> "
-"customize the trigger. The trigger follows Ardo's 1024px mobile breakpoint. "
-"Use controlled state, as above, to close navigation before activating search. "
-"Both dialogs handle Escape and restore focus. <10/> accepts <11/> for the "
-"standard responsive field or <12/> for an icon at every width."
-msgstr ""
-"<0/> can own its open state when <1/> is omitted. Its <2/>, <3/>, <4/>, <5/>, "
-"and <6/> props customize the panel; <7/>, <8/> (button content), and <9/> "
-"customize the trigger. The trigger follows Ardo's 1024px mobile breakpoint. "
-"Use controlled state, as above, to close navigation before activating search. "
-"Both dialogs handle Escape and restore focus. <10/> accepts <11/> for the "
-"standard responsive field or <12/> for an icon at every width."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "<0/> can own its open state when <1/> is omitted. Its <2/>, <3/>, <4/>, <5/>, "
+#~ "and <6/> props customize the panel; <7/>, <8/> (button content), and <9/> "
+#~ "customize the trigger. The trigger follows Ardo's 1024px mobile breakpoint. "
+#~ "Use controlled state, as above, to close navigation before activating search. "
+#~ "Both dialogs handle Escape and restore focus. <10/> accepts <11/> for the "
+#~ "standard responsive field or <12/> for an icon at every width."
+#~ msgstr ""
+#~ "<0/> can own its open state when <1/> is omitted. Its <2/>, <3/>, <4/>, <5/>, "
+#~ "and <6/> props customize the panel; <7/>, <8/> (button content), and <9/> "
+#~ "customize the trigger. The trigger follows Ardo's 1024px mobile breakpoint. "
+#~ "Use controlled state, as above, to close navigation before activating search. "
+#~ "Both dialogs handle Escape and restore focus. <10/> accepts <11/> for the "
+#~ "standard responsive field or <12/> for an icon at every width."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/configuration.mdx
@@ -547,15 +548,45 @@ msgstr ""
 msgid "<0/> renders a registered icon by name, for example inside a link:"
 msgstr "<0/> renders a registered icon by name, for example inside a link:"
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "<0/> renders the Markdown and API navigation generated from route files for "
+#~ "the given top-level section. For fully manual navigation, compose links and "
+#~ "groups directly:"
+#~ msgstr ""
+#~ "<0/> renders the Markdown and API navigation generated from route files for "
+#~ "the given top-level section. For fully manual navigation, compose links and "
+#~ "groups directly:"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "<0/> renders the Markdown and API navigation generated from route files for "
+#~ "the given top-level section. Set <1/> or <2/> in a page's <3>frontmatter</3> "
+#~ "to rename or badge one entry. Use <4/> to filter, reorder, or add entries. "
+#~ "Return a new tree and leave the input unchanged. The resulting order and "
+#~ "labels also drive previous and next links and breadcrumbs."
+#~ msgstr ""
+#~ "<0/> renders the Markdown and API navigation generated from route files for "
+#~ "the given top-level section. Set <1/> or <2/> in a page's <3>frontmatter</3> "
+#~ "to rename or badge one entry. Use <4/> to filter, reorder, or add entries. "
+#~ "Return a new tree and leave the input unchanged. The resulting order and "
+#~ "labels also drive previous and next links and breadcrumbs."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "<0/> renders the Markdown and API navigation generated from route files for "
-"the given top-level section. For fully manual navigation, compose links and "
-"groups directly:"
+"the given top-level section. Set <1/> or <2/> in a page's <3>frontmatter</3> "
+"to rename or badge one entry. Use <4/> to filter, reorder, or add entries. The"
+" resulting order and labels also drive previous and next links and "
+"breadcrumbs."
 msgstr ""
 "<0/> renders the Markdown and API navigation generated from route files for "
-"the given top-level section. For fully manual navigation, compose links and "
-"groups directly:"
+"the given top-level section. Set <1/> or <2/> in a page's <3>frontmatter</3> "
+"to rename or badge one entry. Use <4/> to filter, reorder, or add entries. The"
+" resulting order and labels also drive previous and next links and "
+"breadcrumbs."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/theming.mdx
@@ -799,6 +830,26 @@ msgstr ""
 #: docs/app/content/guide/getting-started.mdx
 msgid "<0/> turns off update checks, both the automatic notice and <1/>."
 msgstr "<0/> turns off update checks, both the automatic notice and <1/>."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"<0/> uses the resolved <1/> sidebar, which is empty on bare pages. Pass <2/> "
+"to supply your own panel content. Omit <3/> to let the component manage its "
+"open state. The theme toggle defaults to <4/>, just as it does in <5/>. Use "
+"<6/>, <7/>, <8/>, and <9/> to customize the panel, and <10/>, <11/>, and <12/>"
+" to customize the trigger. The trigger appears when the page frame is below "
+"<13/>. Use controlled state, as above, to close navigation before activating "
+"search. Both dialogs handle Escape and restore focus. <14/> accepts <15/> for "
+"the standard responsive field or <16/> for an icon at every width."
+msgstr ""
+"<0/> uses the resolved <1/> sidebar, which is empty on bare pages. Pass <2/> "
+"to supply your own panel content. Omit <3/> to let the component manage its "
+"open state. The theme toggle defaults to <4/>, just as it does in <5/>. Use "
+"<6/>, <7/>, <8/>, and <9/> to customize the panel, and <10/>, <11/>, and <12/>"
+" to customize the trigger. The trigger appears when the page frame is below "
+"<13/>. Use controlled state, as above, to close navigation before activating "
+"search. Both dialogs handle Escape and restore focus. <14/> accepts <15/> for "
+"the standard responsive field or <16/> for an icon at every width."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
@@ -2286,6 +2337,14 @@ msgstr "Add a Sidebar Section"
 #: docs/app/content/guide/markdown.mdx
 msgid "Add a title to your code block. It combines with line highlighting:"
 msgstr "Add a title to your code block. It combines with line highlighting:"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid "Add classes to the default header."
+msgstr "Add classes to the default header."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid "Add classes to the default layout."
+msgstr "Add classes to the default layout."
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid ""
@@ -3933,13 +3992,24 @@ msgstr ""
 "Bare pages (<0/>, including the home page) show a search icon, so the hero's "
 "call to action has the stage."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "Bare routes that retain Ardo's header keep its offset and built-in skip link. "
+#~ "Documentation routes retain the existing inner-scroll layout."
+#~ msgstr ""
+#~ "Bare routes that retain Ardo's header keep its offset and built-in skip link. "
+#~ "Documentation routes retain the existing inner-scroll layout."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "Bare routes that retain Ardo's header keep its offset and built-in skip link. "
-"Documentation routes retain the existing inner-scroll layout."
+"On documentation routes, wide frames use a scrolling main panel and compact "
+"frames below <0/> use document scrolling."
 msgstr ""
 "Bare routes that retain Ardo's header keep its offset and built-in skip link. "
-"Documentation routes retain the existing inner-scroll layout."
+"On documentation routes, wide frames use a scrolling main panel and compact "
+"frames below <0/> use document scrolling."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Bare routes with custom chrome"
@@ -4309,6 +4379,32 @@ msgstr ""
 "By default, <0/> uses <1/>: it applies a stored <2/> preference first and "
 "falls back to <3/>. Set an explicit color scheme when a site should not be "
 "user-selectable:"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"By default, the main panel scrolls on wide documentation frames. Compact "
+"frames below <0/> (1024px at the default text size) use document scrolling. "
+"Set <1/> to use one document scrollbar at every width, including when a "
+"site-owned header or footer sits outside Ardo's layout. The sidebar and page "
+"rail stick below the configured header height, and an external footer remains "
+"reachable after the documentation content. <2/> adds classes to the layout and"
+" works with either scroll mode."
+msgstr ""
+"By default, the main panel scrolls on wide documentation frames. Compact "
+"frames below <0/> (1024px at the default text size) use document scrolling. "
+"Set <1/> to use one document scrollbar at every width, including when a "
+"site-owned header or footer sits outside Ardo's layout. The sidebar and page "
+"rail stick below the configured header height, and an external footer remains "
+"reachable after the documentation content. <2/> adds classes to the layout and"
+" works with either scroll mode."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"By default, the main panel scrolls on wide frames and the document scrolls "
+"below <0/>. Use <1/> at every width."
+msgstr ""
+"By default, the main panel scrolls on wide frames and the document scrolls "
+"below <0/>. Use <1/> at every width."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -6401,6 +6497,10 @@ msgstr ""
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "For fully dynamic code, use the <0/> utility from <1/> at build time:"
 msgstr "For fully dynamic code, use the <0/> utility from <1/> at build time:"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid "For fully manual navigation, compose links and groups directly:"
+msgstr "For fully manual navigation, compose links and groups directly:"
 
 #: docs/app/content/guide/images.mdx
 msgid ""
@@ -9794,13 +9894,15 @@ msgstr ""
 "Replace the compiler options with Ardo's preset. It sets <0/>, <1/>, <2/>, "
 "strict mode, and Ardo's type declarations:"
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid "Replace the default header class."
-msgstr "Replace the default header class."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid "Replace the default header class."
+#~ msgstr "Replace the default header class."
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid "Replace the default layout class."
-msgstr "Replace the default layout class."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid "Replace the default layout class."
+#~ msgstr "Replace the default layout class."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Replace the page content. Use <0/> to leave the page slot empty."
@@ -10539,25 +10641,26 @@ msgstr ""
 msgid "Set <0/> when <1/> should be metadata-only."
 msgstr "Set <0/> when <1/> should be metadata-only."
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid ""
-"Set <0/> when the site's header or footer lives outside Ardo's layout, or when"
-" the page should use normal document scrolling. Ardo keeps the existing "
-"viewport shell by default. In document mode, the document scrolls, the sidebar"
-" and page rail stick below the configured header height, and an external "
-"footer remains reachable after the documentation content. The mode also "
-"applies when <1/> replaces Ardo's default layout class. Since that prop still "
-"replaces the default class, provide any root display or width rules your "
-"custom layout needs."
-msgstr ""
-"Set <0/> when the site's header or footer lives outside Ardo's layout, or when"
-" the page should use normal document scrolling. Ardo keeps the existing "
-"viewport shell by default. In document mode, the document scrolls, the sidebar"
-" and page rail stick below the configured header height, and an external "
-"footer remains reachable after the documentation content. The mode also "
-"applies when <1/> replaces Ardo's default layout class. Since that prop still "
-"replaces the default class, provide any root display or width rules your "
-"custom layout needs."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "Set <0/> when the site's header or footer lives outside Ardo's layout, or when"
+#~ " the page should use normal document scrolling. Ardo keeps the existing "
+#~ "viewport shell by default. In document mode, the document scrolls, the sidebar"
+#~ " and page rail stick below the configured header height, and an external "
+#~ "footer remains reachable after the documentation content. The mode also "
+#~ "applies when <1/> replaces Ardo's default layout class. Since that prop still "
+#~ "replaces the default class, provide any root display or width rules your "
+#~ "custom layout needs."
+#~ msgstr ""
+#~ "Set <0/> when the site's header or footer lives outside Ardo's layout, or when"
+#~ " the page should use normal document scrolling. Ardo keeps the existing "
+#~ "viewport shell by default. In document mode, the document scrolls, the sidebar"
+#~ " and page rail stick below the configured header height, and an external "
+#~ "footer remains reachable after the documentation content. The mode also "
+#~ "applies when <1/> replaces Ardo's default layout class. Since that prop still "
+#~ "replaces the default class, provide any root display or width rules your "
+#~ "custom layout needs."
 
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
 msgid "Set the same basename in <0/>:"
@@ -12912,6 +13015,16 @@ msgstr ""
 #~ "Use <0/> to return a route to the shared frame on a full-width site. An "
 #~ "explicitly authored MDX <1/> export takes precedence over frontmatter."
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"Use <0/> to set the navigation label while keeping the page title. Use <1/> to"
+" show a short label beside the entry. You can set either field on its own or "
+"use both."
+msgstr ""
+"Use <0/> to set the navigation label while keeping the page title. Use <1/> to"
+" show a short label beside the entry. You can set either field on its own or "
+"use both."
+
 #: docs/app/content/guide/components.mdx
 msgid ""
 "Use <0/> to show a project layout. Write the tree as a nested list, with a "
@@ -13113,9 +13226,10 @@ msgid ""
 msgstr ""
 "Use the corresponding <0/> fields. <1/> is required in object configuration."
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid "Use the viewport shell (default) or let the document scroll."
-msgstr "Use the viewport shell (default) or let the document scroll."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid "Use the viewport shell (default) or let the document scroll."
+#~ msgstr "Use the viewport shell (default) or let the document scroll."
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid "Use the Vite integration for initial generation and development updates."

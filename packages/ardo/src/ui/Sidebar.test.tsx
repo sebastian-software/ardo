@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 
 import type { ReactNode } from "react"
+import type { SidebarItem } from "../config/types"
 
 import { renderToStaticMarkup } from "react-dom/server"
 import { ArdoPageProvider } from "../runtime/page"
 import { describe, expect, it, vi } from "vitest"
 
 import { ArdoProvider, ArdoSiteConfigProvider } from "../runtime/hooks"
+import { getPrevNextLinks } from "../runtime/sidebar-utils"
 import { createGeneratedSidebarSections } from "./generated-sections"
 import { ArdoGeneratedSidebar } from "./GeneratedSidebar"
 import {
@@ -419,4 +421,37 @@ it("uses the same localized generated items for the visible sidebar and page nav
   const html = renderSidebar(children, currentPath)
   expect(html).toContain("Einstieg")
   expect(html).not.toContain('href="/en/guide/start/"')
+})
+
+it("uses transformed labels, badges, and ordering in the sidebar and page navigation", () => {
+  const child = (
+    <ArdoGeneratedSidebar
+      section="flat"
+      transform={(items) => [
+        { ...items[1], text: "Configure", badge: "Beta", className: "setup-item" },
+        { text: "Roadmap", link: "https://example.com/roadmap" },
+      ]}
+    />
+  )
+  const html = renderSidebar(child, "/setup")
+  expect(html).toContain("Configure")
+  expect(html).toContain("Beta")
+  expect(html).toContain("setup-item")
+  expect(html).not.toContain("Intro")
+  expect(html).toContain('href="https://example.com/roadmap"')
+  const resolved = resolveArdoSidebarItems(<ArdoSidebar>{child}</ArdoSidebar>, "/setup")
+  expect(getPrevNextLinks(resolved, "/setup")).toMatchObject({ next: { text: "Roadmap" } })
+})
+
+function decorateFirstChild(items: readonly SidebarItem[]) {
+  const child = items[0].items?.[0]
+  if (child != null) child.badge = "Preview"
+  return items
+}
+
+it("isolates nested edits made by a transform from later sidebar renders", () => {
+  expect(
+    renderSidebar(<ArdoGeneratedSidebar section="guide" transform={decorateFirstChild} />)
+  ).toContain("Preview")
+  expect(renderSidebar(<ArdoGeneratedSidebar section="guide" />)).not.toContain("Preview")
 })

@@ -1,6 +1,5 @@
 import {
   Children,
-  cloneElement,
   Fragment,
   isValidElement,
   type ReactElement,
@@ -28,7 +27,6 @@ import { ArdoHeader, type ArdoHeaderProps } from "./Header"
 import type { ArdoLogo } from "./HeaderLogo"
 import { type ArdoLabelsInput, resolveArdoLabels } from "./labels"
 import { ArdoLayout, type ArdoScrollMode } from "./Layout"
-import * as layoutStyles from "./Layout.css"
 import { ArdoRootContext } from "./layout-context"
 import { ArdoSidebar, isArdoSidebarElement, resolveArdoSidebarItems } from "./Sidebar"
 import { warnForeignSidebar, warnSidebarLikeChild } from "./sidebar-warnings"
@@ -76,7 +74,7 @@ export type ArdoRootProps = {
   tocLabel?: string
   /** Additional CSS classes for the layout */
   className?: string
-  /** Use document scrolling at every width. By default, only compact frames use it. */
+  /** Use document scrolling at every width. The default viewport mode does so below 64rem. */
   scrollMode?: ArdoScrollMode
   /** Use a viewport-wide shell (default). A route's handle.fullWidth takes precedence. */
   fullWidth?: boolean
@@ -102,11 +100,6 @@ export type ArdoRootProps = {
   content?: ReactNode
   /** Ardo chrome and extra elements. An explicit `ArdoOutlet` sets the page's position. */
   children?: ReactNode
-}
-
-function resolveLayoutClassName(className: string | undefined, isBareLayout: boolean): string {
-  if (className != null) return className
-  return isBareLayout ? `${layoutStyles.layout} ${layoutStyles.home}` : layoutStyles.layout
 }
 
 /**
@@ -182,8 +175,8 @@ function isArdoHeaderElement(child: ReactNode): child is ReactElement<ArdoHeader
 }
 
 /** A `header` prop wins over an `ArdoHeader` child; `false` leaves the header out. */
-function resolveHeaderSlot(header: false | ReactNode, mobileMenuContent: ReactNode): ReactNode {
-  return header === false ? null : resolveRootHeader(header, mobileMenuContent)
+function resolveHeaderSlot(header: ReactNode): ReactNode {
+  return header === undefined ? <ArdoHeader /> : header
 }
 
 /** A `footer` prop wins over an `ArdoFooter` child; without either, Ardo renders its default. */
@@ -205,13 +198,6 @@ function resolveRootConfig(config: ArdoConfig | null | undefined): ArdoConfig {
   throw new Error(
     "[ardo] ArdoRoot has no site config. Render it inside Ardo's app, or pass the config prop."
   )
-}
-
-function resolveRootHeader(header: ReactNode, mobileMenuContent: ReactNode): ReactNode {
-  if (header !== undefined) {
-    return enhanceHeader(header, mobileMenuContent)
-  }
-  return <ArdoHeader mobileMenuContent={mobileMenuContent} />
 }
 
 /**
@@ -285,9 +271,7 @@ export function ArdoRoot({
   const sidebarItems = useSidebarItems(sidebar, pathname)
   // Search lives in the header now. The sidebar no longer carries it.
   const resolvedSidebar = isBareLayout ? undefined : sidebar
-  const resolvedHeader = showChrome
-    ? resolveHeaderSlot(header ?? chrome.header, resolvedSidebar)
-    : null
+  const resolvedHeader = showChrome ? resolveHeaderSlot(header ?? chrome.header) : null
 
   const siteConfig = useRootSiteConfig({
     editLink,
@@ -303,7 +287,7 @@ export function ArdoRoot({
       {theme != null && <ArdoTheme {...theme} />}
       <ArdoProvider config={config} sidebar={sidebarItems}>
         <ArdoLayout
-          className={resolveLayoutClassName(className, isBareLayout)}
+          className={className}
           scrollMode={scrollMode}
           fullWidth={resolvedFullWidth}
           bare={isBareLayout}
@@ -390,17 +374,4 @@ function withGeneratedSections(
   return (
     <ArdoSidebar {...sidebar.props}>{createGeneratedSidebarSections(config, pathname)}</ArdoSidebar>
   )
-}
-
-function enhanceHeader(header: ReactNode, mobileMenuContent: ReactNode): ReactNode {
-  if (!isValidElement<ArdoHeaderProps>(header) || header.type !== ArdoHeader) {
-    return header
-  }
-
-  const existingMobileMenuContent = header.props.mobileMenuContent
-  if (existingMobileMenuContent !== undefined) {
-    return header
-  }
-
-  return cloneElement(header, { mobileMenuContent })
 }

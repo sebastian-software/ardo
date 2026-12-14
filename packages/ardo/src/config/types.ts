@@ -13,6 +13,10 @@ export type { MarkdownConfig } from "./markdown"
 
 export type SidebarItem = {
   text: string
+  /** Short text displayed beside the item label. */
+  badge?: string
+  /** Additional CSS classes for the item row. */
+  className?: string
   link?: string
   routePath?: string
   publicPath?: string
@@ -434,7 +438,8 @@ export type PageFrontmatter = {
   fullWidth?: boolean
   /** Use a reading column (default) or a wider page container for article content. */
   contentWidth?: "reading" | "page"
-  sidebar?: "leaf" | boolean
+  /** Hide the sidebar entry, show a folder as one link, or override the entry's display. */
+  sidebar?: "leaf" | boolean | { label?: string; badge?: string }
   /**
    * False hides the outline. A heading level (1–6) lists only that level, `[min, max]` that range;
    * true keeps `markdown.toc.level`.

@@ -4,6 +4,7 @@ import {
   isValidElement,
   type ReactElement,
   type ReactNode,
+  use,
   useCallback,
   useRef,
   useState,
@@ -22,7 +23,7 @@ import * as styles from "./Header.css"
 import { type ArdoLogo, HeaderLogo } from "./HeaderLogo"
 import { GithubIcon, LinkedinIcon, NpmIcon, TwitterIcon, YoutubeIcon } from "./brand-icons"
 import { MessageCircle } from "./content-icons"
-import { useArdoLayoutVariant } from "./layout-context"
+import { ArdoMobileSidebarContext, useArdoLayoutVariant } from "./layout-context"
 import { MobileSlidePanel } from "./MobileSlidePanel"
 import * as navStyles from "./Nav.css"
 import { ArdoLocaleSwitcher } from "./site-controls"
@@ -48,7 +49,7 @@ export type ArdoHeaderProps = {
   searchPlaceholder?: string
   /** Show theme toggle (default: true) */
   themeToggle?: boolean
-  /** Additional content rendered in the mobile menu (e.g. sidebar) */
+  /** Override the sidebar content in the mobile menu. Defaults to the root sidebar. */
   mobileMenuContent?: ReactNode
   /** Additional CSS classes */
   className?: string
@@ -121,6 +122,22 @@ function useMobileMenu(): [boolean, (open: boolean) => void] {
  * On narrow screens the header keeps only the menu, the logo and search, so
  * the menu also carries the version, language, appearance and links.
  */
+function useHeaderIdentity(
+  logo: ArdoLogo | undefined,
+  title: string | undefined,
+  fallback: string
+) {
+  const config = useArdoConfig()
+  const siteLogo = useArdoSiteConfig().logo
+  const resolvedTitle = title ?? config.title
+  return { resolvedLogo: logo ?? siteLogo, resolvedTitle, homeLabel: resolvedTitle || fallback }
+}
+
+function useMobileMenuContent(content: ReactNode): ReactNode {
+  const sidebar = use(ArdoMobileSidebarContext)
+  return content === undefined ? sidebar : content
+}
+
 function useHasMobileMenu(content: ReactNode[], themeToggle: boolean): boolean {
   const hasVersions = useHasVersionSwitcher()
   const hasLocales = useHasLocaleSwitcher()
@@ -141,9 +158,12 @@ export function ArdoHeader({
   mobileMenuContent,
   className,
 }: ArdoHeaderProps) {
-  const config = useArdoConfig()
-  const siteLogo = useArdoSiteConfig().logo
   const labels = useArdoLabels()
+  const { resolvedLogo, resolvedTitle, homeLabel } = useHeaderIdentity(
+    logo,
+    title,
+    labels.mobilePanel.home
+  )
   const homePath = useArdoHomePath()
   const [mobileMenuOpen, setMobileMenuOpen] = useMobileMenu()
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null)
@@ -151,17 +171,15 @@ export function ArdoHeader({
   const layout = useArdoLayoutVariant()
   const searchMode = resolveHeaderSearch(search, layout)
 
-  const resolvedLogo = logo ?? siteLogo
-  const resolvedTitle = title ?? config.title
-  const homeLabel = resolvedTitle || labels.mobilePanel.home
-  const hasMobileMenu = useHasMobileMenu([mobileMenuContent, nav, actions], themeToggle)
+  const mobileContent = useMobileMenuContent(mobileMenuContent)
+  const hasMobileMenu = useHasMobileMenu([mobileContent, nav, actions], themeToggle)
   const closeMobileMenu = useCallback(() => {
     setMobileMenuOpen(false)
   }, [setMobileMenuOpen])
 
   return (
     <>
-      <header className={joinClassNames("ardo-header", className ?? styles.header)}>
+      <header className={joinClassNames("ardo-header", styles.header, className)}>
         <div
           className={joinClassNames(
             styles.headerContainer,
@@ -223,7 +241,7 @@ export function ArdoHeader({
           triggerRef={mobileMenuButtonRef}
           onClose={closeMobileMenu}
         >
-          {mobileMenuContent}
+          {mobileContent}
         </MobileSlidePanel>
       )}
     </>
@@ -252,7 +270,7 @@ export function ArdoSocialLink({ href, icon, ariaLabel, className }: ArdoSocialL
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={className ?? navStyles.socialLink}
+      className={joinClassNames(navStyles.socialLink, className)}
       aria-label={ariaLabel ?? icon}
     >
       <SocialIcon icon={icon} />

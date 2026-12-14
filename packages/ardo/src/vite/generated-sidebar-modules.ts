@@ -83,6 +83,7 @@ export function generatedSidebarSectionModule(data: GeneratedSidebarData, key: s
 function toClientSidebarItem(item: SidebarItem): SidebarItem {
   return {
     text: item.text,
+    ...(item.badge == null ? {} : { badge: item.badge }),
     ...(item.link == null ? {} : { link: item.link }),
     ...(item.collapsed == null ? {} : { collapsed: item.collapsed }),
     ...(item.items == null ? {} : { items: item.items.map((child) => toClientSidebarItem(child)) }),

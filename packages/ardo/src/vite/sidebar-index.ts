@@ -24,6 +24,7 @@ import { sortNodesBySectionOrder } from "./sidebar-order"
 
 type SidebarNode = {
   text: string
+  badge?: string
   link?: string
   items?: SidebarNode[]
   collapsed?: boolean
@@ -167,7 +168,7 @@ async function createDirectoryNode(
     // Requires an index page to provide a valid link.
     if (identity == null) return null
     return {
-      text: metadata.title ?? formatTitleFromName(entry.name),
+      ...sidebarNodeDisplay(metadata, entry.name),
       ...toSidebarRouteFields(identity, context.localePrefix),
       order: metadata.order,
       sectionId: entry.name,
@@ -180,7 +181,7 @@ async function createDirectoryNode(
   }
 
   return {
-    text: metadata?.title ?? formatTitleFromName(entry.name),
+    ...sidebarNodeDisplay(metadata, entry.name),
     link,
     ...(identity == null ? {} : toSidebarRouteFields(identity, context.localePrefix)),
     items: children,
@@ -205,17 +206,27 @@ async function createMarkdownNode(
     return null
   }
 
-  const title =
-    frontmatter.title ?? formatTitleFromName(stripTrailingExtension(entry.name, extension))
+  const name = stripTrailingExtension(entry.name, extension)
   const relativePath = path.relative(context.rootDir, fullPath)
   const routePath = `/${routeFileStem(relativePath, extension)}`
   const identity = createSidebarRouteIdentity(routePath, context.options)
 
   return {
-    text: title,
+    ...sidebarNodeDisplay(frontmatter, name),
     ...toSidebarRouteFields(identity, context.localePrefix),
     order: frontmatter.order,
-    sectionId: stripTrailingExtension(entry.name, extension),
+    sectionId: name,
+  }
+}
+
+function sidebarNodeDisplay(
+  metadata: null | SidebarFrontmatter,
+  fallback: string
+): Pick<SidebarNode, "text" | "badge"> {
+  const options = typeof metadata?.sidebar === "object" ? metadata.sidebar : undefined
+  return {
+    text: options?.label ?? metadata?.title ?? formatTitleFromName(fallback),
+    ...(options?.badge == null ? {} : { badge: options.badge }),
   }
 }
 
@@ -282,6 +293,7 @@ function isSidebarMarkdownFile(fileName: string): boolean {
 function stripOrderFromNode(node: SidebarNode): SidebarItem {
   return {
     text: node.text,
+    ...(node.badge == null ? {} : { badge: node.badge }),
     ...(node.link == null ? {} : { link: node.link }),
     ...(node.routePath == null ? {} : { routePath: node.routePath }),
     ...(node.publicPath == null ? {} : { publicPath: node.publicPath }),

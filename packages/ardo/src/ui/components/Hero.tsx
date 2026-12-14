@@ -2,6 +2,7 @@ import { isValidElement, type ReactElement, type ReactNode } from "react"
 import { ArdoLink } from "../../runtime/page"
 import { isExternalUrl } from "../../shared/url"
 
+import { joinClassNames } from "../classnames"
 import * as styles from "./Hero.css"
 
 /** Internal route path */
@@ -119,7 +120,7 @@ export function ArdoHero({
   version,
 }: ArdoHeroProps) {
   return (
-    <section className={className ?? styles.hero}>
+    <section className={joinClassNames(styles.hero, className)}>
       <div className={`${styles.heroContainer} ${styles.heroAnimate}`}>
         <HeroImage image={image} name={name} />
         <div>

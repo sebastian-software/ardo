@@ -53,6 +53,16 @@ describe("sidebar frontmatter cache", () => {
     expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(true)
   })
 
+  it("compares sidebar labels and badges by value when checking for invalidation", async () => {
+    const metadata = "---\ntitle: One\nsidebar:\n  label: First steps\n  badge: New\n---\n"
+    await writeRoute("guide/one.md", metadata)
+    await generateContextSidebars(routesDir)
+    await writeRoute("guide/one.md", `${metadata}Changed body.`)
+    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(false)
+    await writeRoute("guide/one.md", metadata.replace("New", "Updated"))
+    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(true)
+  })
+
   it("reports a file it has not read, or one that is gone, as a change", async () => {
     await writeRoute("guide/three.md", "---\ntitle: Three\n---\n")
 

@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react"
+import { type ReactNode, use, useCallback, useEffect, useId, useRef, useState } from "react"
 
 import { useArdoConfig, useArdoLabels, useArdoSiteConfig } from "../runtime/hooks"
 import { useArdoPath } from "../runtime/page-context"
@@ -6,15 +6,17 @@ import { ChromeIcon } from "./chrome-icons"
 import { joinClassNames } from "./classnames"
 import * as styles from "./Header.css"
 import type { ArdoLogo } from "./HeaderLogo"
+import { ArdoMobileSidebarContext } from "./layout-context"
 import { MobileSlidePanel } from "./MobileSlidePanel"
 
 export type ArdoMobileNavigationProps = {
-  /** Sidebar or other navigation shown inside the mobile dialog. */
-  children: ReactNode
+  /** Custom panel content. Omit to use the root sidebar. Bare pages have no inherited sidebar. */
+  children?: ReactNode
   title?: string
   logo?: ArdoLogo
   nav?: ReactNode
   actions?: ReactNode
+  /** Show the theme toggle (default: true). */
   themeToggle?: boolean
   /** Controlled state, for example to close navigation before opening search. */
   open?: boolean
@@ -34,7 +36,7 @@ export function ArdoMobileNavigation({
   logo,
   nav,
   actions,
-  themeToggle = false,
+  themeToggle = true,
   open: controlledOpen,
   onOpenChange,
   label,
@@ -44,6 +46,7 @@ export function ArdoMobileNavigation({
   const config = useArdoConfig()
   const labels = useArdoLabels()
   const siteConfig = useArdoSiteConfig()
+  const sidebar = use(ArdoMobileSidebarContext)
   const id = useId()
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [localOpen, setLocalOpen] = useState(false)
@@ -88,7 +91,7 @@ export function ArdoMobileNavigation({
           triggerRef={triggerRef}
           onClose={close}
         >
-          {children}
+          {children === undefined ? sidebar : children}
         </MobileSlidePanel>
       )}
     </>

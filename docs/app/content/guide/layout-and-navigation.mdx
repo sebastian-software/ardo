@@ -196,26 +196,26 @@ children. It is the part of the page that hydrates in the browser.
 
 `ArdoRoot` takes site-wide content settings as props and the chrome as children.
 
-| Prop             | Type                                                                               | Purpose                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `theme`          | `ArdoThemeProps`                                                                   | Hues, saturation, callout colors, fonts, and tokens; see [Theming](/en/guide/theming).                   |
-| `logo`           | `string \| { light: string; dark: string } \| ReactElement`                        | Header and mobile menu logo, usually an imported file.                                                   |
-| `icon`           | `string`                                                                           | Favicon, usually an imported SVG or PNG. Defaults to the generated owl icons.                            |
-| `appleTouchIcon` | `string`                                                                           | 180×180 PNG for iOS home screens.                                                                        |
-| `header`         | `ReactNode \| false`                                                               | Your own header in place of `ArdoHeader`, or `false` for none.                                           |
-| `sidebar`        | `ReactNode \| false`                                                               | Your own sidebar in place of `ArdoSidebar`, or `false` for none.                                         |
-| `footer`         | `ReactNode \| false`                                                               | Your own footer in place of `ArdoFooter`, or `false` for none.                                           |
-| `editLink`       | `ArdoEditLink`                                                                     | Site-wide edit-link pattern for Markdown pages.                                                          |
-| `lastUpdated`    | `{ enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }` | Site-wide last-updated display settings.                                                                 |
-| `pageActions`    | `boolean`                                                                          | Copy page and View as Markdown on Markdown pages. Defaults to `true`; see [Page Actions](#page-actions). |
-| `labels`         | `ArdoLabelsInput`                                                                  | Override default UI chrome strings.                                                                      |
-| `scrollMode`     | `"viewport" \| "document"`                                                         | Use the viewport shell (default) or let the document scroll.                                             |
-| `tocLabel`       | `string`                                                                           | Label for the table-of-contents panel.                                                                   |
-| `className`      | `string`                                                                           | Replace the default layout class.                                                                        |
-| `config`         | `ArdoConfig`                                                                       | The site config. Ardo's entries provide it from `ardo.config.ts`; pass it in tests and previews.         |
-| `components`     | `ArdoMDXComponents`                                                                | Add to or replace the default Markdown component set, including its wrapper.                             |
-| `content`        | `ReactNode`                                                                        | Replace the page content. Use `null` to leave the page slot empty.                                       |
-| `children`       | `ReactNode`                                                                        | Ardo chrome and elements alongside the page. Use `ArdoOutlet` to position the page among them.           |
+| Prop             | Type                                                                               | Purpose                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `theme`          | `ArdoThemeProps`                                                                   | Hues, saturation, callout colors, fonts, and tokens; see [Theming](/en/guide/theming).                                     |
+| `logo`           | `string \| { light: string; dark: string } \| ReactElement`                        | Header and mobile menu logo, usually an imported file.                                                                     |
+| `icon`           | `string`                                                                           | Favicon, usually an imported SVG or PNG. Defaults to the generated owl icons.                                              |
+| `appleTouchIcon` | `string`                                                                           | 180×180 PNG for iOS home screens.                                                                                          |
+| `header`         | `ReactNode \| false`                                                               | Your own header in place of `ArdoHeader`, or `false` for none.                                                             |
+| `sidebar`        | `ReactNode \| false`                                                               | Your own sidebar in place of `ArdoSidebar`, or `false` for none.                                                           |
+| `footer`         | `ReactNode \| false`                                                               | Your own footer in place of `ArdoFooter`, or `false` for none.                                                             |
+| `editLink`       | `ArdoEditLink`                                                                     | Site-wide edit-link pattern for Markdown pages.                                                                            |
+| `lastUpdated`    | `{ enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }` | Site-wide last-updated display settings.                                                                                   |
+| `pageActions`    | `boolean`                                                                          | Copy page and View as Markdown on Markdown pages. Defaults to `true`; see [Page Actions](#page-actions).                   |
+| `labels`         | `ArdoLabelsInput`                                                                  | Override default UI chrome strings.                                                                                        |
+| `scrollMode`     | `"viewport" \| "document"`                                                         | By default, the main panel scrolls on wide frames and the document scrolls below `64rem`. Use `"document"` at every width. |
+| `tocLabel`       | `string`                                                                           | Label for the table-of-contents panel.                                                                                     |
+| `className`      | `string`                                                                           | Add classes to the default layout.                                                                                         |
+| `config`         | `ArdoConfig`                                                                       | The site config. Ardo's entries provide it from `ardo.config.ts`; pass it in tests and previews.                           |
+| `components`     | `ArdoMDXComponents`                                                                | Add to or replace the default Markdown component set, including its wrapper.                                               |
+| `content`        | `ReactNode`                                                                        | Replace the page content. Use `null` to leave the page slot empty.                                                         |
+| `children`       | `ReactNode`                                                                        | Ardo chrome and elements alongside the page. Use `ArdoOutlet` to position the page among them.                             |
 
 ## Header
 
@@ -252,7 +252,7 @@ own `logo`.
 | `search`            | `"auto"`, `"field"`, `"icon"`, or `false` to hide search. Default `"auto"`. |
 | `searchPlaceholder` | Placeholder for the search input.                                           |
 | `themeToggle`       | Set to `false` to hide the theme toggle. Defaults to `true`.                |
-| `className`         | Replace the default header class.                                           |
+| `className`         | Add classes to the default header.                                          |
 
 ### Search in the header
 
@@ -391,7 +391,21 @@ export function SiteSidebar() {
 ```
 
 `ArdoGeneratedSidebar` renders the Markdown and API navigation generated from route files for the
-given top-level section. For fully manual navigation, compose links and groups directly:
+given top-level section. Set `sidebar.label` or `sidebar.badge` in a page's [frontmatter](/en/guide/frontmatter#sidebar)
+to rename or badge one entry. Use `transform` to filter, reorder, or add entries. The resulting order and labels also drive previous and next links
+and breadcrumbs.
+
+```tsx title="JSX excerpt"
+<ArdoGeneratedSidebar
+  section="guide"
+  transform={(items) => [
+    ...items.filter((item) => item.link !== "/guide/experimental"),
+    { text: "Project roadmap", link: "https://example.com/roadmap", badge: "New" },
+  ]}
+/>
+```
+
+For fully manual navigation, compose links and groups directly:
 
 ```tsx title="JSX excerpt"
 <ArdoSidebarSection id="guide" label="Guide" to="/guide/getting-started">
@@ -496,7 +510,7 @@ no additional skip link, and leaves the main element's padding, background, and
 overflow to your site. Provide your own skip link for keyboard navigation.
 
 Bare routes that retain Ardo's header keep its offset and built-in skip link.
-Documentation routes retain the existing inner-scroll layout.
+On documentation routes, wide frames use a scrolling main panel and compact frames below `64rem` use document scrolling.
 
 ## Replace Parts of the Chrome
 
@@ -544,27 +558,14 @@ site providers.
 
 ```tsx
 import { useState } from "ardo/react"
-import {
-  ArdoGeneratedSidebar,
-  ArdoHeaderSearch,
-  ArdoMobileNavigation,
-  ArdoRoot,
-  ArdoSidebar,
-  ArdoSidebarSection,
-} from "ardo/ui"
+import { ArdoHeaderSearch, ArdoMobileNavigation, ArdoRoot } from "ardo/ui"
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   return (
     <header className="site-header">
       <a href="/">My project</a>
-      <ArdoMobileNavigation open={menuOpen} onOpenChange={setMenuOpen}>
-        <ArdoSidebar>
-          <ArdoSidebarSection id="guide" label="Guide" to="/guide/install/">
-            <ArdoGeneratedSidebar section="guide" />
-          </ArdoSidebarSection>
-        </ArdoSidebar>
-      </ArdoMobileNavigation>
+      <ArdoMobileNavigation open={menuOpen} onOpenChange={setMenuOpen} />
       <ArdoHeaderSearch variant="icon" onActivate={() => setMenuOpen(false)} />
     </header>
   )
@@ -575,9 +576,11 @@ export default function Root() {
 }
 ```
 
-`ArdoMobileNavigation` can own its open state when `open` is omitted. Its `nav`, `actions`,
-`logo`, `title`, and `themeToggle` props customize the panel; `label`, `trigger` (button content),
-and `className` customize the trigger. The trigger follows Ardo's 1024px mobile breakpoint.
+`ArdoMobileNavigation` uses the resolved `ArdoRoot` sidebar, which is empty on bare pages. Pass
+`children` to supply your own panel content. Omit `open` to let the component manage its open state.
+The theme toggle defaults to `true`, just as it does in `ArdoHeader`. Use `nav`, `actions`, `logo`,
+and `title` to customize the panel, and `label`, `trigger`, and `className` to customize the trigger.
+The trigger appears when the page frame is below `64rem`.
 Use controlled state, as above, to close navigation before activating search. Both dialogs
 handle Escape and restore focus. `ArdoHeaderSearch` accepts `variant="field"` for the standard
 responsive field or `variant="icon"` for an icon at every width.
@@ -904,12 +907,12 @@ without a theme toggle on the page.
 
 ## Document Scrolling with Site-Owned Chrome
 
-Set `scrollMode="document"` when the site's header or footer lives outside Ardo's layout, or when
-the page should use normal document scrolling. Ardo keeps the existing viewport shell by default.
-In document mode, the document scrolls, the sidebar and page rail stick below the configured header
-height, and an external footer remains reachable after the documentation content. The mode also
-applies when `className` replaces Ardo's default layout class. Since that prop still replaces the
-default class, provide any root display or width rules your custom layout needs.
+By default, the main panel scrolls on wide documentation frames. Compact frames below `64rem`
+(1024px at the default text size) use document scrolling. Set `scrollMode="document"` to use
+one document scrollbar at every width, including when a site-owned header or footer sits outside
+Ardo's layout. The sidebar and page rail stick below the configured header height, and an external
+footer remains reachable after the documentation content. `className` adds classes to the layout
+and works with either scroll mode.
 
 Place a sticky custom header and footer beside `ArdoRoot`. When both are external, disable Ardo's
 header and footer so the page has one of each:

@@ -203,7 +203,16 @@ function normalizeLayout(value: unknown): PageFrontmatterMetadata | undefined {
 }
 
 function normalizeSidebar(value: unknown): PageFrontmatterMetadata | undefined {
-  return value === "leaf" || typeof value === "boolean" ? { sidebar: value } : undefined
+  if (value === "leaf" || typeof value === "boolean") return { sidebar: value }
+  if (!isRecord(value)) return undefined
+  const { label, badge } = value
+  if (!isSidebarText(label) || !isSidebarText(badge) || (label == null && badge == null))
+    return undefined
+  return { sidebar: { ...(label == null ? {} : { label }), ...(badge == null ? {} : { badge }) } }
+}
+
+function isSidebarText(value: unknown): value is string | undefined {
+  return value === undefined || (typeof value === "string" && value.trim() !== "")
 }
 
 function normalizeTwitterCard(value: unknown): PageFrontmatterMetadata | undefined {
