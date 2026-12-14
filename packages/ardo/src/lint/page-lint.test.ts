@@ -173,6 +173,40 @@ describe("per-page disable", () => {
   })
 })
 
+describe("colon-callout", () => {
+  it("reports spaced and titled containers with the matching alert type", () => {
+    const source = `${described}:::tip Pro tip\nUse this.\n:::\n\n ::: warning\nTake care.\n:::\n\n:::danger[Title]\nWatch out.\n:::\n`
+    expect(lintPage(source)).toStrictEqual([
+      expect.objectContaining({
+        column: 1,
+        line: 4,
+        message: expect.stringContaining("> [!TIP]"),
+        rule: "colon-callout",
+      }),
+      expect.objectContaining({
+        column: 2,
+        line: 8,
+        message: expect.stringContaining("> [!WARNING]"),
+        rule: "colon-callout",
+      }),
+      expect.objectContaining({
+        column: 1,
+        line: 12,
+        message: expect.stringContaining("> [!CAUTION]"),
+        rule: "colon-callout",
+      }),
+    ])
+  })
+
+  it("ignores examples inside either kind of code fence", () => {
+    const example = ":::tip\nUse this.\n:::\n"
+    const ticks = "```"
+    expect(
+      summarize(`${described}${ticks}md\n${example}${ticks}\n\n~~~md\n${example}~~~\n`)
+    ).toStrictEqual([])
+  })
+})
+
 describe("unreadable frontmatter", () => {
   it("yields no lint findings, leaving the report to ardo check", () => {
     expect(lintPage("---\ntitle: [unclosed\n---\n# One\n")).toStrictEqual([])

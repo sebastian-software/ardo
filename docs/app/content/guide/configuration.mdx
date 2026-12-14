@@ -401,7 +401,7 @@ defineArdoConfig({
 ### validation
 
 - **Type:** `{ frontmatter?: { invalid?: "warn" | "error" | "ignore"; unknown?: "warn" | "error" | "ignore" }; lint?: { [rule: string]: "warn" | "error" | "ignore" } }`
-- **Default:** invalid documented fields warn; unknown fields are ignored for compatibility; every `lint` rule warns.
+- **Default:** Invalid documented fields warn. Unknown fields warn in `ardo check` and are ignored in `ardo build`. Every `lint` rule warns.
 
 Ardo validates its documented frontmatter fields once while it scans route metadata. Diagnostics name
 the source file and never feed malformed values into sidebar, search, sitemap, redirect, or LLM
@@ -419,8 +419,7 @@ defineArdoConfig({
 })
 ```
 
-Use `unknown: "warn"` while adopting strict mode in an established documentation set. Keep it at
-the default only when another tool intentionally owns custom frontmatter fields.
+Set `unknown: "warn"` to report unknown fields during builds. Set `unknown: "ignore"` to silence the warning in both commands when another tool owns custom frontmatter fields.
 
 `lint` sets the severity of each [`ardo lint`](/en/guide/getting-started#check-and-lint) rule. Only
 `error` makes `ardo lint` exit with 1. Lint never affects `ardo build`.

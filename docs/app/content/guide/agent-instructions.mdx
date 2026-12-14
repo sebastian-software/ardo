@@ -80,7 +80,7 @@ For an **upgrade**, update the dependency and the documented integration changes
 
 `ardo add` prints a Markdown recipe for one common change. The recipes ship inside the installed package, so they match its version. Run `pnpm exec ardo add` to list them and `pnpm exec ardo add <name>` to print one. The command writes no files; hand its output to your agent.
 
-The recipes are `version`, `locale`, and `api-reference`. Each one checks for an existing setup, inspects the project, confirms the plan with you, applies the change, and verifies the build.
+Use `version`, `locale`, and `api-reference` to add features. Use `migrate-docs` to map callouts, sidebars, and frontmatter from Docusaurus, VitePress, or Starlight to Ardo. Each recipe walks through the existing setup, planned changes, and build verification.
 
 ## Validate and Report
 

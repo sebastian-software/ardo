@@ -33,6 +33,8 @@ Delete these files. Ardo now provides what they did:
 
 Also remove `react-router`, `@react-router/dev`, `@react-router/node`, and `isbot` from `package.json` if the project declared them. Ardo manages React, React DOM, and Vite as its own dependencies. If `tsconfig.json` lists `.react-router/types` in `include` or `rootDirs`, remove it.
 
+In `vite.config.ts`, change `import { defineConfig } from "vite"` to `import { defineConfig } from "ardo/vite"` before removing a direct Vite dependency. Run `ardo check` to find leftover files and config errors.
+
 Move provider setup into the root component, and document-level markup into a `Layout` export (see below). For request-scoped server context, export `withRenderContext` from `app/server.ts`; [Internationalization](/en/guide/internationalization) shows a Palamedes integration that keeps concurrent renders isolated.
 
 ## Update content icons

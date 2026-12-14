@@ -52,7 +52,7 @@ function formatGeneratedPage(doc: GeneratedDoc): string {
   if (doc.frontmatter.description != null)
     lines.push(`description: ${JSON.stringify(doc.frontmatter.description)}`)
   if (doc.frontmatter.sidebar_position != null)
-    lines.push(`sidebar_position: ${doc.frontmatter.sidebar_position}`)
+    lines.push(`order: ${doc.frontmatter.sidebar_position}`)
   if (doc.frontmatter.sidebar === false) lines.push("sidebar: false")
   else if (doc.frontmatter.sidebar === "leaf") lines.push("sidebar: leaf")
   lines.push("---", "", doc.content)

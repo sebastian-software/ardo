@@ -30,6 +30,14 @@ const shellLanguages = new Set(["bash", "sh", "shell", "zsh"])
 const openingFence = /^\s*(`{3,}|~{3,})(.*)$/u
 const closingFence = /^\s*(`{3,}|~{3,})\s*$/u
 const atxHeading = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*$/u
+const colonFence = /^( {0,3}):{3,}[ \t]*(?:([\w-]+)(?=[ \t]|\[|$)|$)/u
+const alertTypes = new Map([
+  ["tip", "TIP"],
+  ["important", "IMPORTANT"],
+  ["warning", "WARNING"],
+  ["danger", "CAUTION"],
+  ["caution", "CAUTION"],
+])
 
 /**
  * Run the authoring rules over one Markdown or MDX page's source. Headings and code fences are
@@ -47,7 +55,7 @@ export function lintPage(source: string): LintFinding[] {
   if (lintSetting === false) return []
   const disabled = typeof lintSetting === "object" ? (lintSetting.disable ?? []) : []
 
-  const { codeBlocks, headings } = scanBody(lines, page.bodyIndex)
+  const { codeBlocks, headings, callouts } = scanBody(lines, page.bodyIndex)
   const title =
     typeof frontmatter.title === "string" && frontmatter.title !== ""
       ? frontmatter.title
@@ -59,6 +67,7 @@ export function lintPage(source: string): LintFinding[] {
     ...headingSkip(headings, title),
     ...codeLanguage(codeBlocks),
     ...shellPrompt(codeBlocks),
+    ...callouts,
   ]
     .filter((finding) => !disabled.includes(finding.rule))
     .sort((left, right) => left.line - right.line)
@@ -161,21 +170,25 @@ function readPageSource(source: string): PageSource | undefined {
 }
 
 type BodyScan = {
+  callouts: LintFinding[]
   codeBlocks: CodeBlock[]
   headings: Heading[]
+  openCallouts: number
   open: OpenFence | undefined
 }
 
-/** Headings and code blocks of the body, with headings inside code fences left out. */
-function scanBody(
-  lines: string[],
-  start: number
-): { codeBlocks: CodeBlock[]; headings: Heading[] } {
-  const scan: BodyScan = { codeBlocks: [], headings: [], open: undefined }
+function scanBody(lines: string[], start: number): BodyScan {
+  const scan: BodyScan = {
+    callouts: [],
+    codeBlocks: [],
+    headings: [],
+    openCallouts: 0,
+    open: undefined,
+  }
   for (const [offset, text] of lines.slice(start).entries()) {
     scanLine(scan, text, start + offset + 1)
   }
-  return { codeBlocks: scan.codeBlocks, headings: scan.headings }
+  return scan
 }
 
 function scanLine(scan: BodyScan, text: string, line: number): void {
@@ -194,6 +207,29 @@ function scanLine(scan: BodyScan, text: string, line: number): void {
 
   const heading = readHeading(text, line)
   if (heading != null) scan.headings.push(heading)
+  scanColonCallout(scan, text, line)
+}
+
+function scanColonCallout(scan: BodyScan, text: string, line: number): void {
+  const match = colonFence.exec(text)
+  if (match == null) return
+  const [, indent, type] = match
+  if (type === undefined && scan.openCallouts > 0) {
+    // The opening fence already reported this container.
+    scan.openCallouts -= 1
+    return
+  }
+  if (type !== undefined) scan.openCallouts += 1
+  const alert = type === undefined ? "NOTE" : (alertTypes.get(type.toLowerCase()) ?? "NOTE")
+  scan.callouts.push({
+    column: indent.length + 1,
+    line,
+    message:
+      type === undefined
+        ? 'Remove this ::: marker. Use a GitHub alert such as "> [!NOTE]" for a callout.'
+        : `Replace this callout with "> [!${alert}]". Prefix its content lines with "> " and remove the closing fence.`,
+    rule: "colon-callout",
+  })
 }
 
 function openFence(text: string, line: number): OpenFence | undefined {

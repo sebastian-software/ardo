@@ -5,8 +5,10 @@ import { resolveConfig as resolveViteConfig } from "vite"
 import type { DiagnosticLevel, ResolvedConfig } from "../config/types"
 import type { ProjectConfigPreparer } from "./vite-command"
 
+import { lintRuleIds } from "../config/lint-rules"
 import { readArdoProjectState } from "../vite/project-state"
 import { CliUsageError } from "./preview"
+import { configLoadError } from "./project-config"
 import { createProjectConfigLogger } from "./vite-command"
 
 export type DiagnosticsCommand = "check" | "lint"
@@ -16,6 +18,7 @@ export type DiagnosticSeverity = "error" | "warning" | "info"
 /** A problem that `ardo check` or `ardo lint` reports. `file` is relative to the project root. */
 export type DiagnosticFinding = {
   column?: number
+  expected?: string
   file: string
   frame?: string
   line?: number
@@ -59,7 +62,7 @@ const diagnosticOptions = {
 const diagnosticHelp: Record<DiagnosticsCommand, string> = {
   check: `Usage: ardo check [root] [options]
 
-Checks the Node.js version, config, route URLs and translations, page frontmatter, and compilation.
+Checks the Node.js version, config, Ardo 5 files, route URLs and translations, page frontmatter, and compilation.
 Generated pages may be refreshed while loading the config. Exits 1 when any finding is an error.
 
 Options:
@@ -72,7 +75,7 @@ Options:
   lint: `Usage: ardo lint [root] [options]
 
 Reports opt-in authoring rules for Markdown and MDX pages in the routes directory:
-missing-description, multiple-h1, heading-skip, code-language, shell-prompt.
+${lintRuleIds.join(", ")}.
 
 Findings are warnings unless validation.lint raises a rule to "error". Only errors make the
 command exit 1, and so does a project that cannot be loaded. A page can turn rules off with
@@ -178,7 +181,9 @@ export async function loadProjectSnapshot(input: {
       "production",
       "production"
     )
-  )
+  ).catch((error: unknown) => {
+    throw configLoadError(error)
+  })
   const state = readArdoProjectState(resolved.plugins)
   if (state == null) {
     throw new Error("Ardo's Vite plugin did not resolve for this project.")
@@ -216,6 +221,7 @@ export async function withLogsOnStderr<T>(
 
 export function createFinding(input: {
   column?: number
+  expected?: string
   file: string
   frame?: string
   line?: number
@@ -227,6 +233,7 @@ export function createFinding(input: {
     file: input.file,
     ...(input.line === undefined ? {} : { line: input.line }),
     ...(input.column === undefined ? {} : { column: input.column }),
+    ...(input.expected === undefined ? {} : { expected: input.expected }),
     ...(input.frame === undefined ? {} : { frame: input.frame }),
     rule: input.rule,
     severity: input.severity,

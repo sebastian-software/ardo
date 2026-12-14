@@ -1,4 +1,5 @@
 import { prepareDocument } from "ferromark"
+import { isMap, isScalar, LineCounter, parseDocument } from "yaml"
 
 import { parseNativeFrontmatter } from "./native-metadata"
 
@@ -42,4 +43,21 @@ export function readMarkdownFrontmatter(source: string): {
     bodyStart: block?.bodyStart ?? 0,
     data: parseNativeFrontmatter(block?.source, block?.kind),
   }
+}
+
+/** Source positions of authored top-level YAML keys, relative to the Markdown file. */
+export function frontmatterFieldLocations(
+  yaml: string
+): Map<string, { line: number; column: number }> {
+  const lineCounter = new LineCounter()
+  const { contents } = parseDocument(yaml, { lineCounter })
+  const locations = new Map<string, { line: number; column: number }>()
+  if (!isMap(contents)) return locations
+  for (const { key } of contents.items) {
+    if (!isScalar(key) || key.range == null) continue
+    const { line, col } = lineCounter.linePos(key.range[0])
+    // The opening frontmatter fence is on the first line of the Markdown file.
+    locations.set(String(key.value), { line: line + 1, column: col })
+  }
+  return locations
 }

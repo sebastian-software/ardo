@@ -9,6 +9,7 @@ import type { DocumentationVersioningConfig, MarkdownConfig, ResolvedConfig } fr
 
 import { getDefaultLocaleId } from "../config/i18n"
 import { getCurrentVersion, isVersionedRoute } from "../config/versioning"
+import { frontmatterFieldLocations } from "../markdown/frontmatter"
 import { type NativeMarkdownFormat, readNativeMarkdownMetadata } from "../markdown/native-metadata"
 import { buildCacheKey, getBuildCache } from "./build-cache"
 import {
@@ -168,7 +169,13 @@ export async function createManifestEntry(
   const content = await fs.readFile(filePath, "utf8")
   const parsed =
     extension === ".tsx"
-      ? { content, frontmatter: {}, headings: [], searchText: undefined }
+      ? {
+          content,
+          frontmatter: {},
+          frontmatterSource: undefined,
+          headings: [],
+          searchText: undefined,
+        }
       : readRouteMetadata({
           filePath,
           content,
@@ -183,8 +190,11 @@ export async function createManifestEntry(
     options,
     routesDir,
   })
-  const frontmatterResult = validatePageFrontmatter(data)
-  const frontmatter = frontmatterResult.frontmatter
+  const { diagnostics, frontmatter } = validatePageFrontmatter(data)
+  const locations =
+    diagnostics.length > 0 && parsed.frontmatterSource !== undefined
+      ? frontmatterFieldLocations(parsed.frontmatterSource)
+      : undefined
 
   return {
     anchors: parsed.headings.flatMap((heading) => (heading.id == null ? [] : [heading.id])),
@@ -193,7 +203,10 @@ export async function createManifestEntry(
     ...(parsed.searchText == null ? {} : { searchText: parsed.searchText }),
     filePath,
     frontmatter,
-    frontmatterDiagnostics: frontmatterResult.diagnostics,
+    frontmatterDiagnostics: diagnostics.map((diagnostic) => ({
+      ...diagnostic,
+      ...locations?.get(diagnostic.field),
+    })),
     identity,
     lastmod:
       typeof frontmatter.publishedAt === "string" &&
@@ -306,7 +319,7 @@ function readRouteMetadata({
   format: NativeMarkdownFormat
   options: RouteManifestOptions
 }): RouteMetadata {
-  const key = buildCacheKey("route-metadata", format, options.markdown ?? null, content)
+  const key = buildCacheKey("route-metadata", 2, format, options.markdown ?? null, content)
   const parsed = parsedRoutes.get(filePath)
   if (parsed?.key === key) return parsed.metadata
   const cache = options.cacheRoot == null ? undefined : getBuildCache(options.cacheRoot)

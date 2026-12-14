@@ -38,51 +38,38 @@ describe("validatePageFrontmatter banner", () => {
   })
 
   it.each([
-    [
-      "an empty string",
-      "   ",
-      'Invalid value for frontmatter field "banner": the banner text is empty.',
-    ],
-    [
-      "a list",
-      ["Notice"],
-      'Invalid value for frontmatter field "banner": use a string or an object with a content key.',
-    ],
-    [
-      "a number",
-      3,
-      'Invalid value for frontmatter field "banner": use a string or an object with a content key.',
-    ],
-    [
-      "a missing content key",
-      { variant: "tip" },
-      'Invalid value for frontmatter field "banner": content must be a non-empty string.',
-    ],
+    ["an empty string", "   ", "the banner text is empty"],
+    ["a list", ["Notice"], "use a string or an object with a content key"],
+    ["a number", 3, "use a string or an object with a content key"],
+    ["a missing content key", { variant: "tip" }, "content must be a non-empty string"],
     [
       "an unknown variant",
       { content: "Notice", variant: "success" },
-      'Invalid value for frontmatter field "banner": variant must be one of tip, warning, danger, info, or note.',
+      "variant must be one of tip, warning, danger, info, or note",
     ],
     [
       "a misspelled key",
       { content: "Notice", dismisable: true },
-      'Invalid value for frontmatter field "banner": unsupported key "dismisable". Allowed keys are content, variant, id, and dismissible.',
+      'unsupported key "dismisable". Allowed keys are content, variant, id, and dismissible',
     ],
     [
       "a non-boolean dismissible",
       { content: "Notice", dismissible: "yes" },
-      'Invalid value for frontmatter field "banner": dismissible must be true or false.',
+      "dismissible must be true or false",
     ],
-    [
-      "an empty id",
-      { content: "Notice", id: " " },
-      'Invalid value for frontmatter field "banner": id must be a non-empty string.',
-    ],
+    ["an empty id", { content: "Notice", id: " " }, "id must be a non-empty string"],
   ])("reports %s with a specific message", (_label, banner, message) => {
     const result = validatePageFrontmatter({ banner })
 
     expect(result.frontmatter).toStrictEqual({})
-    expect(result.diagnostics).toStrictEqual([{ field: "banner", kind: "invalid", message }])
+    expect(result.diagnostics).toStrictEqual([
+      {
+        field: "banner",
+        kind: "invalid",
+        expected: 'a non-empty string or an object with a non-empty "content" string',
+        message: expect.stringContaining(message),
+      },
+    ])
   })
 
   it("requires an id when the banner is dismissible", () => {
@@ -90,12 +77,11 @@ describe("validatePageFrontmatter banner", () => {
 
     expect(result.frontmatter).toStrictEqual({})
     expect(result.diagnostics).toStrictEqual([
-      {
+      expect.objectContaining({
         field: "banner",
         kind: "invalid",
-        message:
-          'Invalid value for frontmatter field "banner": dismissible needs an id. The id keys the dismissal in localStorage, so use a stable value such as "release-7".',
-      },
+        message: expect.stringContaining("dismissible needs an id"),
+      }),
     ])
   })
 })
@@ -110,7 +96,8 @@ describe("validatePageFrontmatter", () => {
     expect(validatePageFrontmatter({ contentWidth: "viewport" }).diagnostics).toContainEqual({
       field: "contentWidth",
       kind: "invalid",
-      message: 'Invalid value for frontmatter field "contentWidth".',
+      expected: '"reading" or "page"',
+      message: 'contentWidth: expected "reading" or "page", got "viewport".',
     })
   })
   it("accepts boolean full-width exceptions and rejects other values", () => {
@@ -123,7 +110,8 @@ describe("validatePageFrontmatter", () => {
     expect(validatePageFrontmatter({ fullWidth: "true" }).diagnostics).toContainEqual({
       field: "fullWidth",
       kind: "invalid",
-      message: 'Invalid value for frontmatter field "fullWidth".',
+      expected: "a boolean",
+      message: 'fullWidth: expected a boolean, got "true".',
     })
   })
   it("normalizes the documented page metadata contract", () => {
@@ -162,11 +150,11 @@ describe("validatePageFrontmatter", () => {
       expect(validatePageFrontmatter({ outline }).frontmatter).toStrictEqual({ outline })
     for (const outline of [0, 7, 2.5, [4, 2], [2, 9], [2], "deep"])
       expect(validatePageFrontmatter({ outline }).diagnostics).toStrictEqual([
-        {
+        expect.objectContaining({
           field: "outline",
           kind: "invalid",
-          message: 'Invalid value for frontmatter field "outline".',
-        },
+          expected: expect.stringContaining("a heading level from 1 to 6"),
+        }),
       ])
   })
 
@@ -176,7 +164,8 @@ describe("validatePageFrontmatter", () => {
         {
           field: "layout",
           kind: "invalid",
-          message: 'Invalid value for frontmatter field "layout".',
+          expected: '"bare" or "default"',
+          message: `layout: expected "bare" or "default", got "${layout}".`,
         },
       ])
     }
@@ -195,12 +184,13 @@ describe("validatePageFrontmatter", () => {
       {
         field: "order",
         kind: "invalid",
-        message: 'Invalid value for frontmatter field "order".',
+        expected: "a number",
+        message: 'order: expected a number, got "first".',
       },
       {
         field: "titlle",
         kind: "unknown",
-        message: 'Unsupported frontmatter field "titlle".',
+        message: 'Unknown field "titlle". Did you mean "title"?',
       },
     ])
   })
@@ -213,8 +203,9 @@ describe("validatePageFrontmatter", () => {
       {
         field: "draft",
         kind: "invalid",
+        expected: "a publication post",
         message:
-          'Frontmatter field "draft" is supported only for publication posts; this page is published.',
+          "draft: expected a publication post, got true on a regular page. This page is published.",
       },
     ])
   })
@@ -242,11 +233,11 @@ describe("validatePageFrontmatter", () => {
     ).toStrictEqual({ lint: { disable: ["missing-description"] } })
     for (const lint of [{ disable: ["missing-title"] }, { only: [] }, "off"]) {
       expect(validatePageFrontmatter({ lint }).diagnostics).toStrictEqual([
-        {
+        expect.objectContaining({
           field: "lint",
           kind: "invalid",
-          message: 'Invalid value for frontmatter field "lint".',
-        },
+          expected: expect.stringContaining('an object with a "disable" array of rule names'),
+        }),
       ])
     }
   })

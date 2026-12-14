@@ -85,6 +85,48 @@ const slow = 120_000
 const cleanPage = "---\ntitle: Home\ndescription: Start here.\n---\n\n## Install\n"
 
 describe("ardo check", () => {
+  it("reports all Ardo 5 paths even when an old Vite import prevents loading the config", async () => {
+    const obsolete = [
+      "react-router.config.ts",
+      "app/entry.server.tsx",
+      "app/entry.client.tsx",
+      "app/routes.ts",
+      ".react-router/",
+    ]
+    const root = createProject({
+      ...Object.fromEntries(obsolete.slice(0, -1).map((file) => [file, ""])),
+      ".react-router/types/example.ts": "",
+    })
+    writeFileSync(
+      path.join(root, "vite.config.mjs"),
+      'import { defineConfig } from "vite"\nexport default defineConfig({})\n'
+    )
+    const io = capture()
+    const outcome = await runCli(["check", "--format", "json"], {
+      cwd: root,
+      prepareProjectConfig: prepare(root),
+      ...io,
+    })
+
+    expect(outcome).toStrictEqual({ type: "exit", code: 1 })
+    expect(JSON.parse(io.text())).toStrictEqual([
+      ...obsolete.map((file) =>
+        expect.objectContaining({
+          file,
+          rule: "removed-file",
+          severity: "warning",
+          message: expect.stringContaining("upgrade-to-v6/#delete-the-removed-files"),
+        })
+      ),
+      {
+        file: "vite.config.mjs",
+        message: 'Cannot load the project config. Import defineConfig from "ardo/vite".',
+        rule: "config",
+        severity: "error",
+      },
+    ])
+  })
+
   it(
     "prints a clean project as a JSON array, with only the report on stdout",
     async () => {
@@ -117,7 +159,7 @@ describe("ardo check", () => {
     expect(outcome).toStrictEqual({ type: "exit", code: 0 })
     expect(JSON.parse(io.text())).toStrictEqual([
       expect.objectContaining({
-        file: ".",
+        file: "vite.config.mjs",
         message: expect.stringMatching(
           /siteUrl.*canonical.*sitemap\.xml.*robots\.txt.*ard\.json.*relative URLs/u
         ),
@@ -131,7 +173,8 @@ describe("ardo check", () => {
     "reports invalid frontmatter at the declaring line and keeps the default warn policy exit 0",
     async () => {
       const root = createProject({
-        "app/routes/broken.md": "---\ntitle: 42\ndescription: Broken.\n---\n\n# Broken\n",
+        "app/routes/broken.md":
+          '\uFEFF---\t\r\n\r\n  "order": first\r\n  titel: Broken\r\n  descripton: Broken.\r\n  ordr: 3\r\n---\r\n\r\n# Broken\r\n',
       })
       const io = capture()
       const outcome = await runCli(["check", "--format", "json"], {
@@ -144,14 +187,52 @@ describe("ardo check", () => {
       expect(JSON.parse(io.text())).toStrictEqual([
         {
           file: "app/routes/broken.md",
-          line: 2,
+          line: 3,
+          column: 3,
+          expected: "a number",
           rule: "frontmatter",
           severity: "warning",
-          message: 'Invalid value for frontmatter field "title".',
+          message: 'order: expected a number, got "first".',
         },
+        ...[
+          ["titel", "title"],
+          ["descripton", "description"],
+          ["ordr", "order"],
+        ].map(([field, suggestion], index) => ({
+          file: "app/routes/broken.md",
+          line: 4 + index,
+          column: 3,
+          rule: "frontmatter",
+          severity: "warning",
+          message: `Unknown field "${field}". Did you mean "${suggestion}"?`,
+        })),
       ])
     },
     slow
+  )
+
+  it.each(["ignore", "warn", "error"] as const)(
+    "honors an explicit %s policy for unknown frontmatter",
+    async (unknown) => {
+      const root = createProject(
+        { "app/routes/page.md": "---\ntitle: Page\ncustomField: true\n---\n" },
+        { title: "Fixture", validation: { frontmatter: { unknown } } }
+      )
+      const io = capture()
+      const outcome = await runCli(["check", "--format", "json"], {
+        cwd: root,
+        prepareProjectConfig: prepare(root),
+        ...io,
+      })
+
+      expect(outcome).toStrictEqual({ type: "exit", code: unknown === "error" ? 1 : 0 })
+      const findings = (JSON.parse(io.text()) as Array<{ rule: string; severity: string }>).filter(
+        ({ rule }) => rule === "frontmatter"
+      )
+      expect(findings.map(({ severity }) => severity)).toStrictEqual(
+        { ignore: [], warn: ["warning"], error: ["error"] }[unknown]
+      )
+    }
   )
 
   it(
@@ -214,7 +295,7 @@ describe("ardo check", () => {
 
       expect(outcome).toStrictEqual({ type: "exit", code: 1 })
       const [finding] = JSON.parse(io.text()) as Array<Record<string, unknown>>
-      expect(finding).toMatchObject({ file: ".", rule: "config", severity: "error" })
+      expect(finding).toMatchObject({ file: "vite.config.mjs", rule: "config", severity: "error" })
       expect(finding).not.toHaveProperty("line")
       expect(String(finding?.message)).toContain("siteUrl must be an absolute URL")
     },
@@ -229,7 +310,7 @@ describe("ardo check", () => {
     await runCli(["check", root], { prepareProjectConfig: prepare(root), ...io })
 
     expect(io.text()).toContain(
-      'app/routes/broken.md:2  warning  frontmatter  Invalid value for frontmatter field "title".'
+      "app/routes/broken.md:2:1  warning  frontmatter  title: expected a string, got 42."
     )
     expect(io.text()).toContain("ardo check: 0 errors, 1 warning.")
   })
@@ -286,6 +367,31 @@ describe("environment check", () => {
 
 describe("ardo lint", () => {
   const sloppyPage = "---\ntitle: Setup\n---\n\n## Install\n\n```\nnpm i\n```\n"
+
+  it("warns about a Docusaurus callout and suggests its GitHub alert", async () => {
+    const root = createProject({
+      "app/routes/setup.md": `${cleanPage}\n:::tip Pro tip\nInstall the package first.\n:::\n`,
+    })
+    const io = capture()
+    const outcome = await runCli(["lint", "--format", "json"], {
+      cwd: root,
+      prepareProjectConfig: prepare(root),
+      ...io,
+    })
+
+    expect(outcome).toStrictEqual({ type: "exit", code: 0 })
+    expect(JSON.parse(io.text())).toStrictEqual([
+      {
+        file: "app/routes/setup.md",
+        line: 8,
+        column: 1,
+        rule: "colon-callout",
+        severity: "warning",
+        message:
+          'Replace this callout with "> [!TIP]". Prefix its content lines with "> " and remove the closing fence.',
+      },
+    ])
+  })
 
   it(
     "reports warnings as JSON with project-relative paths and exits 0",

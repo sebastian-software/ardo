@@ -117,7 +117,7 @@ export function readNativeMarkdownMetadata(
   source: string,
   format: NativeMarkdownFormat,
   markdownConfig: MarkdownSourceOptions = {}
-): NativeMarkdownMetadata & { searchText: TextExtraction } {
+): NativeMarkdownMetadata & { frontmatterSource?: string; searchText: TextExtraction } {
   const { prepared, frontmatter, renderOptions } = prepareNativeMarkdown(
     source,
     format,
@@ -128,6 +128,9 @@ export function readNativeMarkdownMetadata(
   const { headingIds, headingOffset, headingIdPrefix, omitTitleHeading, callouts } = renderOptions
   return {
     ...createNativeMarkdownMetadata(source, frontmatter, result),
+    ...(prepared.metadata.frontMatter == null
+      ? {}
+      : { frontmatterSource: prepared.metadata.frontMatter }),
     // Analyze the complete prepared tree; heading slices can contain unmatched JSX wrappers.
     searchText: prepared.extractText({
       includeBlockCode: false,

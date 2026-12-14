@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
+import path from "node:path"
 import { inspect } from "node:util"
 
 import type { CliOutcome } from "./run"
@@ -10,7 +11,7 @@ import type {
 } from "./diagnostics"
 
 import { missingSiteUrlNotice } from "../config/seo"
-import { ARDO_CONFIG_NAMES, findProjectConfig } from "./project-config"
+import { ARDO_CONFIG_NAMES, findProjectConfig, VITE_CONFIG_NAMES } from "./project-config"
 import {
   createFinding,
   errorMessage,
@@ -34,10 +35,33 @@ export async function runCheckCommand(
 
   const findings = [
     ...environmentFindings(process.versions.node, readArdoNodeEngine()),
+    ...removedFileFindings(request.parsed.root),
     ...(await projectFindings(request.parsed, runtime)),
   ]
   runtime.stdout.write(renderDiagnostics("check", findings, request.parsed.format))
   return { type: "exit", code: hasErrors(findings) ? 1 : 0 }
+}
+
+const removedFiles = [
+  "react-router.config.ts",
+  "app/entry.server.tsx",
+  "app/entry.client.tsx",
+  "app/routes.ts",
+  ".react-router/",
+]
+
+function removedFileFindings(root: string): DiagnosticFinding[] {
+  return removedFiles
+    .filter((file) => existsSync(path.join(root, file)))
+    .map((file) =>
+      createFinding({
+        file,
+        message:
+          "Remove this Ardo 5 file or directory. See https://ardo-docs.dev/v6/en/guide/releases/upgrade-to-v6/#delete-the-removed-files",
+        rule: "removed-file",
+        severity: "warning",
+      })
+    )
 }
 
 /** Findings from the project: its config, then its pages. A config that fails to load is one finding. */
@@ -152,8 +176,9 @@ async function describeConfigFile({
   root,
   config,
 }: Pick<ParsedDiagnosticArguments, "root" | "config">): Promise<string> {
-  const found = await findProjectConfig(root, ARDO_CONFIG_NAMES)
-  return found == null ? (config ?? ".") : toProjectPath(root, found)
+  if (config !== undefined) return toProjectPath(root, path.resolve(root, config))
+  const found = await findProjectConfig(root, [...ARDO_CONFIG_NAMES, ...VITE_CONFIG_NAMES])
+  return found == null ? "." : toProjectPath(root, found)
 }
 
 function logDebug(parsed: ParsedDiagnosticArguments, runtime: DiagnosticRuntime, error: unknown) {

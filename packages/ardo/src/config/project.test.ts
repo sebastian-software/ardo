@@ -49,6 +49,7 @@ describe("Ardo configuration option names", () => {
     [{ typedoc: true }, "/v6/guide/releases/migrate-from-typedoc"],
     [{ srcDir: "content" }, "/v6/guide/configuration#routesdir"],
     [{ head: [] }, "/v6/guide/configuration#head"],
+    [{ githubPages: false }, 'Set base: "/repo/"'],
     [{ icons: { source: "./icon.svg" } }, "/v6/guide/theming#colors-logo-and-favicon"],
     [{ icons: true }, "<ArdoRoot icon={icon} />"],
   ])("rejects the removed option %j with a link to its migration", (removed, guide) => {

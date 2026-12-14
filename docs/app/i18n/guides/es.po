@@ -557,6 +557,27 @@ msgstr ""
 #~ "renderiza <3/> con las mismas props, pasa <5/> a <4/> y el favicon al shell "
 #~ "<6/>:"
 
+#: docs/app/content/guide/markdown.mdx
+msgid ""
+"<0/> reports <1/> callouts from other Markdown generators and suggests the "
+"matching GitHub alert."
+msgstr ""
+"<0/> detecta los avisos <1/> de otros generadores de Markdown y sugiere la "
+"alerta de GitHub equivalente."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"<0/> reports authoring rules for Markdown and MDX pages, including <1/>, <2/>,"
+" <3/>, <4/>, <5/>, and <6/>. Its findings warn by default. Raise a rule to "
+"<7/> with <8><9/></8> to make the command exit with 1 when the rule reports a "
+"finding. Pages opt out with <10><11/></10>."
+msgstr ""
+"<0/> aplica reglas de redacción a las páginas Markdown y MDX, entre ellas "
+"<1/>, <2/>, <3/>, <4/>, <5/> y <6/>. Por defecto, los diagnósticos son "
+"avisos. Configura una regla como <7/> con <8><9/></8> para que el comando "
+"devuelva el código 1 si la regla detecta un problema. Cada página puede "
+"desactivar reglas con <10><11/></10>."
+
 #: docs/app/content/guide/content-sources.mdx
 msgid ""
 "<0/> resolves against the project root. For a private repository, pass a token"
@@ -772,26 +793,41 @@ msgstr ""
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
-"<0/> validates the Node.js version, the project config and its syntax theme, "
-"route URLs and translations, page frontmatter, and compilation. Add <1/> to "
-"build in a temporary directory and check internal links, anchors, and images. "
-"The command exits with 1 when a finding is an error. <2/> reports authoring "
-"rules for Markdown and MDX pages: <3/>, <4/>, <5/>, <6/>, and <7/>. Its "
-"findings are warnings, and only rules that <8><9/></8> raises to <10/> make it"
-" exit with 1. Pages opt out with <11><12/></11>. Both commands print text by "
-"default, accept <13/> for an array of <14/>, and accept <15/> to load a "
-"specific Vite config file."
+"<0/> validates the Node.js version, project config, route URLs and "
+"translations, page frontmatter, and compilation. It also reports files left "
+"over from Ardo 5. Add <1/> to build in a temporary directory and check "
+"internal links, anchors, and images. The command exits with 1 when a finding "
+"is an error."
 msgstr ""
-"<0/> comprueba la versión de Node.js, la configuración del proyecto y su "
-"tema de resaltado, las URL de las rutas y sus traducciones, el frontmatter y "
-"la compilación de las páginas. Añade <1/> para generar el sitio en un "
-"directorio temporal y revisar enlaces internos, anclas e imágenes. El comando"
-" devuelve 1 si encuentra algún error. <2/> aplica reglas de redacción a las "
-"páginas Markdown y MDX: <3/>, <4/>, <5/>, <6/> y <7/>. Los avisos solo hacen "
-"que el comando devuelva 1 cuando <8><9/></8> eleva la regla a <10/>. Puedes "
-"desactivar reglas por página con <11><12/></11>. Ambos comandos muestran "
-"texto por defecto, aceptan <13/> para obtener un array de <14/> y aceptan "
-"<15/> para cargar un archivo de configuración de Vite concreto."
+"<0/> comprueba la versión de Node.js, la configuración del proyecto, las URL"
+" de las rutas y las traducciones, el frontmatter y la compilación. También "
+"detecta archivos que quedan de Ardo 5. Añade <1/> para compilar en un "
+"directorio temporal y revisar los enlaces internos, las anclas y las "
+"imágenes. El comando devuelve el código 1 si detecta un error."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "<0/> validates the Node.js version, the project config and its syntax theme, "
+#~ "route URLs and translations, page frontmatter, and compilation. Add <1/> to "
+#~ "build in a temporary directory and check internal links, anchors, and images. "
+#~ "The command exits with 1 when a finding is an error. <2/> reports authoring "
+#~ "rules for Markdown and MDX pages: <3/>, <4/>, <5/>, <6/>, and <7/>. Its "
+#~ "findings are warnings, and only rules that <8><9/></8> raises to <10/> make it"
+#~ " exit with 1. Pages opt out with <11><12/></11>. Both commands print text by "
+#~ "default, accept <13/> for an array of <14/>, and accept <15/> to load a "
+#~ "specific Vite config file."
+#~ msgstr ""
+#~ "<0/> comprueba la versión de Node.js, la configuración del proyecto y su "
+#~ "tema de resaltado, las URL de las rutas y sus traducciones, el frontmatter y "
+#~ "la compilación de las páginas. Añade <1/> para generar el sitio en un "
+#~ "directorio temporal y revisar enlaces internos, anclas e imágenes. El comando"
+#~ " devuelve 1 si encuentra algún error. <2/> aplica reglas de redacción a las "
+#~ "páginas Markdown y MDX: <3/>, <4/>, <5/>, <6/> y <7/>. Los avisos solo hacen "
+#~ "que el comando devuelva 1 cuando <8><9/></8> eleva la regla a <10/>. Puedes "
+#~ "desactivar reglas por página con <11><12/></11>. Ambos comandos muestran "
+#~ "texto por defecto, aceptan <13/> para obtener un array de <14/> y aceptan "
+#~ "<15/> para cargar un archivo de configuración de Vite concreto."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/getting-started.mdx
@@ -1257,13 +1293,14 @@ msgstr ""
 "<0>Valor predeterminado:</0> se comprueban los enlaces y los anclajes. El "
 "nivel es <1/> si se ha definido <2/> y <3/> en los demás casos."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"<0>Default:</0> invalid documented fields warn; unknown fields are ignored for"
-" compatibility; every <1/> rule warns."
-msgstr ""
-"<0>Por defecto:</0> los campos documentados no válidos avisan; los campos "
-"desconocidos se ignoran por compatibilidad; cada regla de <1/> avisa."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "<0>Default:</0> invalid documented fields warn; unknown fields are ignored for"
+#~ " compatibility; every <1/> rule warns."
+#~ msgstr ""
+#~ "<0>Por defecto:</0> los campos documentados no válidos avisan; los campos "
+#~ "desconocidos se ignoran por compatibilidad; cada regla de <1/> avisa."
 
 #~ #@ obsolete-since: 2026-11-03
 #~ #: docs/app/content/guide/configuration.mdx
@@ -1273,6 +1310,15 @@ msgstr ""
 #~ msgstr ""
 #~ "<0>Predeterminado:</0> aviso para campos inválidos; campos desconocidos "
 #~ "ignorados por compatibilidad."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"<0>Default:</0> Invalid documented fields warn. Unknown fields warn in <1/> "
+"and are ignored in <2/>. Every <3/> rule warns."
+msgstr ""
+"<0>Por defecto:</0> Los valores no válidos de campos documentados generan "
+"avisos. <1/> avisa de los campos desconocidos y <2/> los ignora. Todas las "
+"reglas de <3/> generan avisos."
 
 #: docs/app/content/guide/configuration.mdx
 msgid "<0>Default:</0> none"
@@ -3060,16 +3106,32 @@ msgstr ""
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
-"Ardo normalizes documented frontmatter once for route metadata, sidebars, "
-"search, redirects, sitemap, and LLM output. Invalid values are reported with "
-"the source file during production builds. Unknown fields remain compatible by "
-"default, but can be made visible or blocking in <0>Configuration</0>."
+"Ardo normalizes documented frontmatter for route metadata, sidebars, search, "
+"redirects, sitemap, and LLM output. Both <0/> and <1/> report invalid values "
+"with their source location and what the field accepts. <2/> also warns about "
+"unknown fields and suggests the closest known spelling when it finds one. Set "
+"the policy for both commands in <3>Configuration</3>."
 msgstr ""
-"Ardo normaliza los campos documentados una sola vez para metadatos, barras "
-"laterales, búsqueda, redirecciones, sitemap y exportaciones LLM. La "
-"compilación de producción indica los valores no válidos y su archivo. Los "
-"campos desconocidos se aceptan por defecto, pero puedes señalarlos o "
-"bloquearlos en la <0>configuración</0>."
+"Ardo normaliza el frontmatter documentado para los metadatos de las rutas, las"
+" barras laterales, la búsqueda, las redirecciones, el mapa del sitio y la "
+"salida para LLM. <0/> y <1/> indican dónde se encuentra un valor no válido y"
+" qué valores admite el campo. <2/> también avisa de los campos desconocidos "
+"y sugiere el nombre válido más parecido cuando lo encuentra. Ajusta la "
+"política de ambos comandos en la <3>configuración</3>."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/frontmatter.mdx
+#~ msgid ""
+#~ "Ardo normalizes documented frontmatter once for route metadata, sidebars, "
+#~ "search, redirects, sitemap, and LLM output. Invalid values are reported with "
+#~ "the source file during production builds. Unknown fields remain compatible by "
+#~ "default, but can be made visible or blocking in <0>Configuration</0>."
+#~ msgstr ""
+#~ "Ardo normaliza los campos documentados una sola vez para metadatos, barras "
+#~ "laterales, búsqueda, redirecciones, sitemap y exportaciones LLM. La "
+#~ "compilación de producción indica los valores no válidos y su archivo. Los "
+#~ "campos desconocidos se aceptan por defecto, pero puedes señalarlos o "
+#~ "bloquearlos en la <0>configuración</0>."
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid ""
@@ -3880,6 +3942,19 @@ msgstr ""
 "Ambos comandos cargan la configuración del proyecto y ejecutan sus plugins, "
 "igual que lo hace <0/>. Así, las páginas generadas, como la referencia de la"
 " API, pueden actualizarse."
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Both commands print text by default and accept <0/> to load a specific Vite "
+"config file. With <1/>, each finding includes <2/>, <3/>, <4/>, and <5/>. "
+"Findings can include <6/>, <7/>, and a source <8/> when available. Invalid "
+"frontmatter findings include <9/>."
+msgstr ""
+"Ambos comandos muestran texto por defecto y aceptan <0/> para cargar un "
+"archivo de configuración de Vite concreto. Con <1/>, cada diagnóstico "
+"incluye <2/>, <3/>, <4/> y <5/>. Si están disponibles, puede incluir <6/>, "
+"<7/> y un fragmento del código fuente en <8/>. Los diagnósticos de "
+"frontmatter no válido incluyen <9/>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -6985,6 +7060,14 @@ msgstr ""
 "Importa el archivo en <0/>. Ardo carga su hoja después, así que se aplica "
 "este orden. Pon <1/> antes de <2/> y <3/> para priorizar las utilidades."
 
+#: docs/app/content/guide/releases/upgrade-to-v6.mdx
+msgid ""
+"In <0/>, change <1/> to <2/> before removing a direct Vite dependency. Run "
+"<3/> to find leftover files and config errors."
+msgstr ""
+"En <0/>, cambia <1/> por <2/> antes de quitar la dependencia directa de Vite. "
+"Ejecuta <3/> para detectar archivos sobrantes y errores de configuración."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "In frames narrower than <0/>, the outline appears as an expandable \"On this "
@@ -9915,6 +9998,15 @@ msgstr ""
 msgid "Set <0/> to publish nothing."
 msgstr "Establece <0/> para no publicar nada."
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Set <0/> to report unknown fields during builds. Set <1/> to silence the "
+"warning in both commands when another tool owns custom frontmatter fields."
+msgstr ""
+"Configura <0/> para avisar de los campos desconocidos durante la compilación."
+" Configura <1/> para desactivar el aviso en ambos comandos si otra herramienta"
+" gestiona campos de frontmatter personalizados."
+
 #: docs/app/content/guide/images.mdx
 msgid ""
 "Set <0/> to show a small preview while a prepared local raster image loads. "
@@ -11336,15 +11428,16 @@ msgstr ""
 "personalizados del tema pueden sustituir estos valores, incluso por tamaños "
 "fijos:"
 
-#: docs/app/content/guide/agent-instructions.mdx
-msgid ""
-"The recipes are <0/>, <1/>, and <2/>. Each one checks for an existing setup, "
-"inspects the project, confirms the plan with you, applies the change, and "
-"verifies the build."
-msgstr ""
-"Las recetas son <0/>, <1/> y <2/>. Cada una comprueba si la configuración ya "
-"existe, examina el proyecto, confirma el plan contigo, aplica el cambio y "
-"verifica la compilación."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "The recipes are <0/>, <1/>, and <2/>. Each one checks for an existing setup, "
+#~ "inspects the project, confirms the plan with you, applies the change, and "
+#~ "verifies the build."
+#~ msgstr ""
+#~ "Las recetas son <0/>, <1/> y <2/>. Cada una comprueba si la configuración ya "
+#~ "existe, examina el proyecto, confirma el plan contigo, aplica el cambio y "
+#~ "verifica la compilación."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -12348,18 +12441,30 @@ msgstr ""
 "estar disponibles como datos tipados de compilación en una ruta React "
 "personalizada:"
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Use <0/> while adopting strict mode in an established documentation set. Keep "
-"it at the default only when another tool intentionally owns custom frontmatter"
-" fields."
-msgstr ""
-"Usa <0/> al adoptar el modo estricto. Mantén el valor predeterminado solo si "
-"otra herramienta gestiona campos personalizados."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Use <0/> while adopting strict mode in an established documentation set. Keep "
+#~ "it at the default only when another tool intentionally owns custom frontmatter"
+#~ " fields."
+#~ msgstr ""
+#~ "Usa <0/> al adoptar el modo estricto. Mantén el valor predeterminado solo si "
+#~ "otra herramienta gestiona campos personalizados."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "Use <0/>, <1/>, and <2/> as package scripts."
 msgstr "Usa los scripts <0/>, <1/> y <2/>."
+
+#: docs/app/content/guide/agent-instructions.mdx
+msgid ""
+"Use <0/>, <1/>, and <2/> to add features. Use <3/> to map callouts, sidebars, "
+"and frontmatter from Docusaurus, VitePress, or Starlight to Ardo. Each recipe "
+"walks through the existing setup, planned changes, and build verification."
+msgstr ""
+"Usa <0/>, <1/> y <2/> para añadir funciones. Usa <3/> para adaptar a Ardo los"
+" avisos, las barras laterales y el frontmatter de Docusaurus, VitePress o "
+"Starlight. Cada receta recorre la configuración actual, los cambios previstos"
+" y la verificación de la compilación."
 
 #: docs/app/content/guide/components.mdx
 msgid ""

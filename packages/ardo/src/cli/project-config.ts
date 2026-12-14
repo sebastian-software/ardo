@@ -3,7 +3,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 
-const VITE_CONFIG_NAMES = [
+export const VITE_CONFIG_NAMES = [
   "vite.config.js",
   "vite.config.mjs",
   "vite.config.ts",
@@ -20,6 +20,19 @@ export const ARDO_CONFIG_NAMES = [
   "ardo.config.cjs",
   "ardo.config.cts",
 ] as const
+
+/** Replace the loader's deep-import suggestion when an old config still imports Vite directly. */
+export function configLoadError(error: unknown): unknown {
+  if (
+    error instanceof Error &&
+    /^(?:Cannot find (?:package|module)|Could not resolve) ["']vite["']/u.test(error.message)
+  ) {
+    return new Error('Cannot load the project config. Import defineConfig from "ardo/vite".', {
+      cause: error,
+    })
+  }
+  return error
+}
 
 type ProjectConfigIdentity = {
   root: string

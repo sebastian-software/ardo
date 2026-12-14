@@ -227,7 +227,11 @@ pnpm preview
 
 ## Check and Lint
 
-`ardo check` validates the Node.js version, the project config and its syntax theme, route URLs and translations, page frontmatter, and compilation. Add `--links` to build in a temporary directory and check internal links, anchors, and images. The command exits with 1 when a finding is an error. `ardo lint` reports authoring rules for Markdown and MDX pages: `missing-description`, `multiple-h1`, `heading-skip`, `code-language`, and `shell-prompt`. Its findings are warnings, and only rules that [`validation.lint`](/en/guide/configuration#validation) raises to `error` make it exit with 1. Pages opt out with [`lint`](/en/guide/frontmatter#lint). Both commands print text by default, accept `--format json` for an array of `{ file, line, column, rule, severity, message, frame }`, and accept `--config <file>` to load a specific Vite config file.
+`ardo check` validates the Node.js version, project config, route URLs and translations, page frontmatter, and compilation. It also reports files left over from Ardo 5. Add `--links` to build in a temporary directory and check internal links, anchors, and images. The command exits with 1 when a finding is an error.
+
+`ardo lint` reports authoring rules for Markdown and MDX pages, including `missing-description`, `multiple-h1`, `heading-skip`, `code-language`, `shell-prompt`, and `colon-callout`. Its findings warn by default. Raise a rule to `error` with [`validation.lint`](/en/guide/configuration#validation) to make the command exit with 1 when the rule reports a finding. Pages opt out with [`lint`](/en/guide/frontmatter#lint).
+
+Both commands print text by default and accept `--config <file>` to load a specific Vite config file. With `--format json`, each finding includes `file`, `rule`, `severity`, and `message`. Findings can include `line`, `column`, and a source `frame` when available. Invalid frontmatter findings include `expected`.
 
 ```bash
 pnpm exec ardo check

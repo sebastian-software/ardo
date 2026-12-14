@@ -3,9 +3,12 @@ import type { RouteIdentity } from "./route-identity"
 import { parsePageBanner } from "./page-banner"
 
 import { normalizeLintFrontmatter } from "../config/lint-rules"
+import { suggestOptionName } from "../config/option-keys"
 import { isOutlineSetting } from "../markdown/toc"
 import {
   booleanFrontmatterFields,
+  describeFrontmatterValue,
+  expectedFrontmatterValue,
   knownFrontmatterFields,
   stringFrontmatterFields,
 } from "./page-frontmatter-fields"
@@ -21,10 +24,11 @@ export type PageMetadata = {
 export type PageFrontmatterMetadata = PageFrontmatter
 
 export type PageMetadataDiagnostic = {
+  column?: number
   field: string
-  kind: "invalid" | "unknown"
+  line?: number
   message: string
-}
+} & ({ kind: "invalid"; expected: string } | { kind: "unknown"; expected?: undefined })
 
 export type PageMetadataValidationResult = {
   diagnostics: PageMetadataDiagnostic[]
@@ -49,6 +53,8 @@ const structuredFrontmatterNormalizers: Record<
   sidebar: normalizeSidebar,
   twitterCard: normalizeTwitterCard,
 }
+
+const knownFieldNames = [...knownFrontmatterFields]
 
 export function toFrontmatterRecord(value: unknown): Record<string, unknown> {
   if (!isRecord(value)) {
@@ -84,25 +90,12 @@ export function validatePageFrontmatter(
 
     const normalized = normalizeFrontmatterField(field, value)
     if (normalized == null) {
-      diagnostics.push({
-        field,
-        kind: "invalid",
-        message: describeInvalidFrontmatterField(field, value),
-      })
+      diagnostics.push(invalidFrontmatterField(field, value))
       continue
     }
 
-    if (
-      field === "redirectFrom" &&
-      Array.isArray(value) &&
-      normalized.redirectFrom?.length !== value.length &&
-      value.some((entry) => typeof entry === "string" && normalizeRedirectFrom(entry) == null)
-    ) {
-      diagnostics.push({
-        field,
-        kind: "invalid",
-        message: 'Invalid path in frontmatter field "redirectFrom".',
-      })
+    if (field === "redirectFrom" && Array.isArray(value)) {
+      diagnostics.push(...partialRedirectDiagnostics(value, normalized.redirectFrom?.length))
     }
     Object.assign(frontmatter, normalized)
   }
@@ -114,15 +107,18 @@ function unsupportedFrontmatterField(
   field: string,
   data: Record<string, unknown>
 ): PageMetadataDiagnostic | undefined {
-  if (!knownFrontmatterFields.has(field))
-    return { field, kind: "unknown", message: `Unsupported frontmatter field "${field}".` }
+  if (!knownFrontmatterFields.has(field)) {
+    const suggestion = suggestOptionName(field, knownFieldNames)
+    const hint = suggestion === undefined ? "" : ` Did you mean ${JSON.stringify(suggestion)}?`
+    return { field, kind: "unknown", message: `Unknown field ${JSON.stringify(field)}.${hint}` }
+  }
   // Only the publication pipeline reads `draft`; on a regular page it would hide nothing.
   if (field === "draft" && data._ardoPost == null)
     return {
       field,
       kind: "invalid",
-      message:
-        'Frontmatter field "draft" is supported only for publication posts; this page is published.',
+      expected: "a publication post",
+      message: `draft: expected a publication post, got ${describeFrontmatterValue(data.draft)} on a regular page. This page is published.`,
     }
   return undefined
 }
@@ -142,13 +138,16 @@ export function createPageMetadata(input: {
   }
 }
 
-/** Names the reason for a banner, which has the most detailed rules; other fields use a short message. */
-function describeInvalidFrontmatterField(field: string, value: unknown): string {
+function invalidFrontmatterField(field: string, value: unknown): PageMetadataDiagnostic {
+  const expected = expectedFrontmatterValue(field)
   const parsed = field === "banner" ? parsePageBanner(value) : undefined
-  if (parsed != null && "reason" in parsed) {
-    return `Invalid value for frontmatter field "banner": ${parsed.reason}.`
+  const reason = parsed != null && "reason" in parsed ? ` (${parsed.reason})` : ""
+  return {
+    field,
+    kind: "invalid",
+    expected,
+    message: `${field}: expected ${expected}, got ${describeFrontmatterValue(value)}${reason}.`,
   }
-  return `Invalid value for frontmatter field "${field}".`
 }
 
 function normalizeFrontmatterField(
@@ -236,6 +235,17 @@ function normalizeRedirectFrom(value: unknown): PageFrontmatterMetadata | undefi
   )
   if (redirectFrom.length === 0) return undefined
   return { redirectFrom }
+}
+
+function partialRedirectDiagnostics(
+  values: unknown[],
+  normalizedLength: number | undefined
+): PageMetadataDiagnostic[] {
+  if (normalizedLength === values.length) return []
+  const invalidPath = values.find(
+    (entry) => typeof entry === "string" && normalizeRedirectFrom(entry) == null
+  )
+  return invalidPath === undefined ? [] : [invalidFrontmatterField("redirectFrom", invalidPath)]
 }
 
 function isPaginationLink(value: unknown): value is NonNullable<PageFrontmatter["next"]> {
