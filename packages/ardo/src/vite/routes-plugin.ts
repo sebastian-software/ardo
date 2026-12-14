@@ -10,6 +10,7 @@ import { findArdoPackageRoot } from "./managed-runtime"
 import { getRouteSources, readRouteSources } from "./route-sources"
 import { isPathInsideDirectory, normalizePath, resolveRoutesDir } from "./path-utils"
 import { serializeClientPaths } from "./client-paths"
+import { withRouteFallbacks } from "./i18n-routes"
 import { isDynamicRoutePath, DYNAMIC_ROUTE_WARNING } from "./route-manifest"
 import { type RouteInfo, scanRoutesSync } from "./routes-core"
 
@@ -101,7 +102,10 @@ export function ardoRoutesPlugin(
       if (id === RESOLVED[VIRTUAL_CLIENT_ROUTES_ID]) {
         return createClientRoutesModule({
           routesDir,
-          routes: scan.read(this.environment?.name, id),
+          routes: withRouteFallbacks(
+            scan.read(this.environment?.name, id),
+            state?.resolvedConfig?.i18n
+          ),
         })
       }
       if (id === RESOLVED[VIRTUAL_PAGE_LOADERS_ID]) {
@@ -166,15 +170,17 @@ export function createRoutesModule({
   sources?: ReturnType<typeof getRouteSources>
 }) {
   const publicPaths = new Map<string, string>()
-  const entries = sortRoutes(routes).map((route) => {
+  const entries = sortRoutes(withRouteFallbacks(routes, config?.i18n)).map((route) => {
     const source = sources.get(route.filePath)
     let mountedPath = route.path
-    let identityFields = ""
+    const fields: Record<string, string> = {}
+    if (route.fallbackLocale != null) fields.fallbackLocale = route.fallbackLocale
     // The browser derives the same public path from the logical path for links.
     const publicPath = resolveRoutePublicPath(route.path, config)
     if (config != null && publicPath != null) {
       mountedPath = `/${publicPath.slice(config.base.length)}`.replace(/\/$/u, "") || "/"
-      identityFields = `logicalPath: ${JSON.stringify(route.path)}, publicPath: ${JSON.stringify(publicPath)}, `
+      fields.logicalPath = route.path
+      fields.publicPath = publicPath
     }
     const key = mountedPath.replace(/\/$/u, "") || "/"
     const collision = publicPaths.get(key)
@@ -183,6 +189,9 @@ export function createRoutesModule({
         `[ardo] Multiple routes resolve to the same public URL ${mountedPath}: ${collision} and ${route.filePath}.`
       )
     publicPaths.set(key, route.filePath)
+    const identityFields = Object.entries(fields)
+      .map(([field, value]) => `${field}: ${JSON.stringify(value)}, `)
+      .join("")
     return `  { id: ${JSON.stringify(toRouteId(root, route))}, path: ${JSON.stringify(mountedPath)}, ${identityFields}load: () => import(${JSON.stringify(normalizePath(route.filePath))}), source: ${JSON.stringify(source)} },`
   })
   return `${createRootPrelude(routesDir)}export { rootModule }\nexport const routes = [\n${entries.join("\n")}\n]\n`

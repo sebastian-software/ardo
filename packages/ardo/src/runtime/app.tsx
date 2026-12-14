@@ -1,11 +1,13 @@
-import { type ReactNode, StrictMode, useMemo } from "react"
+import { type ComponentType, type ReactNode, StrictMode, useMemo } from "react"
 
 import type { ArdoConfig } from "../config/types"
 import type { ArdoResolvedPage, LoadedRootModule } from "./routing"
 
 import { createRouteHrefs, getRouteLinks } from "../shared/route-links"
 
-import { ArdoConfigProvider } from "./hooks"
+import { resolveTextDirection } from "../shared/text-direction"
+import { translationNotice } from "../ui/site-controls.css"
+import { ArdoConfigProvider, useArdoLabels } from "./hooks"
 import { ArdoPageProvider } from "./page"
 import { isArdoNotFound } from "./page-context"
 import {
@@ -38,10 +40,14 @@ export function ArdoPageScope({
   page,
   children,
 }: Omit<ArdoAppProps, "root"> & { children: ReactNode }) {
+  const component = useMemo(
+    () => withTranslationNotice(page.component, page.data.fallbackLocale, config?.i18n),
+    [page.component, page.data.fallbackLocale, config?.i18n]
+  )
   const tree = (
     <ArdoPageProvider
       base={page.data.base}
-      component={page.component}
+      component={component}
       error={page.error}
       frontmatter={page.frontmatter}
       handle={page.handle}
@@ -52,6 +58,28 @@ export function ArdoPageScope({
     </ArdoPageProvider>
   )
   return config == null ? tree : <ArdoConfigProvider config={config}>{tree}</ArdoConfigProvider>
+}
+
+function withTranslationNotice(
+  Page: ComponentType,
+  fallbackLocale: string | undefined,
+  i18n: ArdoConfig["i18n"]
+): ComponentType {
+  if (fallbackLocale == null) return Page
+  const dir = resolveTextDirection(fallbackLocale, i18n)
+  return function UntranslatedPage() {
+    const labels = useArdoLabels()
+    return (
+      <>
+        <p className={translationNotice} role="note">
+          {labels.siteControls.untranslatedPage}
+        </p>
+        <div lang={fallbackLocale} dir={dir}>
+          <Page />
+        </div>
+      </>
+    )
+  }
 }
 
 /**

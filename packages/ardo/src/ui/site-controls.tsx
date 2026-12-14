@@ -145,6 +145,7 @@ export function ArdoVersionBanner() {
         href={getVersionHref(pathname, choice.latest.path, {
           locale,
           locales: choice.latest.locales,
+          i18n,
         })}
       >
         {labels.siteControls.latestVersion(versionLabel(choice.latest))}

@@ -159,6 +159,10 @@ function validateLocalizationShapes(
   if (isObject(i18n)) {
     if (typeof i18n.defaultLocale !== "string")
       errors.push("i18n.defaultLocale must be a locale id string.")
+    if (i18n.fallback !== undefined && i18n.fallback !== "defaultLocale")
+      errors.push('i18n.fallback must be "defaultLocale".')
+    if (i18n.prefixDefaultLocale !== undefined && typeof i18n.prefixDefaultLocale !== "boolean")
+      errors.push("i18n.prefixDefaultLocale must be a boolean.")
     if (!Array.isArray(i18n.locales)) {
       errors.push(
         'i18n.locales must be an array of locale objects (for example [{ id: "en", label: "English" }]).'

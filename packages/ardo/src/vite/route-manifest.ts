@@ -5,7 +5,12 @@ import type { Dirent } from "node:fs"
 import fs from "node:fs/promises"
 import path from "node:path"
 
-import type { DocumentationVersioningConfig, MarkdownConfig, ResolvedConfig } from "../config/types"
+import type {
+  DocumentationVersioningConfig,
+  I18nConfig,
+  MarkdownConfig,
+  ResolvedConfig,
+} from "../config/types"
 
 import { getDefaultLocaleId } from "../config/i18n"
 import { getCurrentVersion, isVersionedRoute } from "../config/versioning"
@@ -51,6 +56,7 @@ export type RouteManifestOptions = {
   basePath?: string
   localeIds?: string[]
   localeId?: string
+  i18n?: false | I18nConfig
   versionId?: string
   markdown?: MarkdownConfig
   /** Project root whose persistent build cache keeps parsed route metadata. */
@@ -70,6 +76,7 @@ export function createRouteManifestOptions(
     basePath: config.base,
     localeIds: config.i18n === false ? undefined : config.i18n.locales.map((locale) => locale.id),
     localeId: getDefaultLocaleId(config.i18n),
+    i18n: config.i18n,
     versionId: config.versioning === false ? undefined : config.versioning.current,
     markdown: config.markdown,
   }
@@ -260,6 +267,7 @@ export function createManifestRouteIdentity(
         ? getCurrentVersion(versioning)?.path
         : (options.deploymentBase ?? options.basePath)
       : options.basePath,
+    i18n: options.i18n,
     localeId,
     routePath,
     versionId: scoped && !versioned ? undefined : options.versionId,

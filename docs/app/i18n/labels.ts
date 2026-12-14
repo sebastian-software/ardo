@@ -135,6 +135,7 @@ export function translatedLabels(): ArdoLabels {
       language: t`Language`,
       links: t`Links`,
       version: t`Version`,
+      untranslatedPage: t`This page has not been translated yet.`,
       olderVersion: (version) => t`You are reading the documentation for ${version}.`,
       latestVersion: (version) => t`Go to the latest version (${version})`,
     },

@@ -954,6 +954,10 @@ msgstr ""
 "Names, signatures, and examples match the published package."
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "This page has not been translated yet."
+msgstr "This page has not been translated yet."
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "This page wandered off"
 msgstr "This page wandered off"
 

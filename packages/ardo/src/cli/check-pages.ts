@@ -151,15 +151,31 @@ function frontmatterFindings(entry: RouteManifestEntry, file: string, snapshot: 
 
 function translationFindings(snapshot: ProjectSnapshot, manifest: RouteManifestEntry[]) {
   const localized = findLocalizedRouteDiagnostics(manifest, snapshot.resolvedConfig)
-  if (localized.length === 0) return []
-  return [
-    createFinding({
-      file: toProjectPath(snapshot.root, snapshot.routesDir),
-      message: `i18n requires a complete static route tree for every configured locale:\n${formatLocalizedRouteDiagnostics(localized)}`,
-      rule: "i18n",
-      severity: "error",
-    }),
-  ]
+  const missing = localized.filter((entry) => !entry.fallback)
+  const fallbacks = localized.filter((entry) => entry.fallback)
+  const file = toProjectPath(snapshot.root, snapshot.routesDir)
+  const findings = []
+  if (missing.length > 0) {
+    findings.push(
+      createFinding({
+        file,
+        message: `i18n requires a complete static route tree for every configured locale:\n${formatLocalizedRouteDiagnostics(missing)}`,
+        rule: "i18n",
+        severity: "error",
+      })
+    )
+  }
+  if (fallbacks.length > 0) {
+    findings.push(
+      createFinding({
+        file,
+        message: `i18n will render the default locale for these routes:\n${formatLocalizedRouteDiagnostics(fallbacks)}`,
+        rule: "i18n",
+        severity: "warning",
+      })
+    )
+  }
+  return findings
 }
 
 async function checkPageModule(

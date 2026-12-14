@@ -29,7 +29,15 @@ export default defineArdoConfig({
 })
 ```
 
-Put matching routes under `app/routes/en/`, `app/routes/de/`, `app/routes/fr/`, and `app/routes/es/`. Keep route slugs identical across languages. Ardo requires a complete route tree and reports missing pages during the build. It does not silently substitute another language.
+Put matching routes under `app/routes/en/`, `app/routes/de/`, `app/routes/fr/`, and `app/routes/es/`. Keep route slugs identical across languages. The build requires a complete route tree by default.
+
+### Publish Translations Gradually
+
+Set `i18n.fallback: "defaultLocale"` to publish a locale before every page has been translated. A missing `app/routes/de/guide/install.mdx` serves the English page at `/de/guide/install/` with a notice. Its canonical URL and English `hreflang` link point to the original page. `ardo check` still lists missing translations.
+
+### Keep Existing Default-Language URLs
+
+Set `i18n.prefixDefaultLocale: false` to serve `app/routes/en/guide/install.mdx` at `/guide/install/`. Other languages keep their prefixes. You can use this setting independently of fallback.
 
 The V6 deployment uses `/v6/en/`, `/v6/de/`, `/v6/fr/`, and `/v6/es/`. Older documentation versions retain their original language and URLs.
 

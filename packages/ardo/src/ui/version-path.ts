@@ -1,4 +1,5 @@
-import type { DocumentationVersion } from "../config/types"
+import type { ArdoConfig, DocumentationVersion } from "../config/types"
+import { getLocalePrefix } from "../config/i18n"
 import { spellPagePath } from "../runtime/trailing-slash"
 import { joinUrlPath, normalizeBasePath } from "../shared/url"
 
@@ -6,12 +7,12 @@ import { joinUrlPath, normalizeBasePath } from "../shared/url"
 export function getVersionStartHref(
   version: Pick<DocumentationVersion, "path" | "locales">,
   locale: string | undefined,
-  config: { trailingSlash?: boolean; base?: string; deploymentBase?: string }
+  config: Pick<ArdoConfig, "trailingSlash" | "base" | "i18n"> & { deploymentBase?: string }
 ): string {
   const targetLocale =
     version.locales == null || version.locales.includes(locale ?? "") ? locale : version.locales[0]
   return spellPagePath(
-    joinUrlPath(version.path, targetLocale ?? ""),
+    joinUrlPath(version.path, getLocalePrefix(config.i18n, targetLocale) ?? ""),
     config.trailingSlash,
     config.deploymentBase ?? config.base
   )
@@ -26,15 +27,17 @@ export function getVersionStartHref(
 export function getVersionHref(
   pagePath: string,
   targetVersionPath: string,
-  options: { locale?: string; locales?: string[] } = {}
+  options: { locale?: string; locales?: string[]; i18n?: ArdoConfig["i18n"] } = {}
 ): string {
-  if (options.locales != null) {
+  if (options.locales != null || (options.i18n && options.i18n.prefixDefaultLocale === false)) {
     const segments = pagePath.split("/").filter(Boolean)
     if (options.locale != null && segments[0] === options.locale) segments.shift()
-    const targetLocale = options.locales.includes(options.locale ?? "")
-      ? options.locale
-      : options.locales[0]
-    if (targetLocale != null) segments.unshift(targetLocale)
+    const targetLocale =
+      options.locales == null || options.locales.includes(options.locale ?? "")
+        ? options.locale
+        : options.locales[0]
+    const prefix = getLocalePrefix(options.i18n, targetLocale)
+    if (prefix != null) segments.unshift(prefix)
     pagePath = segments.length === 0 ? "/" : `/${segments.join("/")}`
   }
   const target = normalizeBasePath(targetVersionPath)

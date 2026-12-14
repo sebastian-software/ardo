@@ -3323,6 +3323,14 @@ msgstr ""
 "transitive dependencies. Normal pnpm links to packages in its virtual store "
 "are supported; the store location does not change package ownership."
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ardo prefixes every locale by default, with the version segment first when "
+"versioning is active:"
+msgstr ""
+"Ardo prefixes every locale by default, with the version segment first when "
+"versioning is active:"
+
 #: docs/app/content/guide/agent-ready.mdx
 msgid ""
 "Ardo prefixes the Markdown URLs with your deployment <0/>. Set <1/> for "
@@ -5938,6 +5946,18 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
+"Every configured locale must have the same routes by default. <0/> lists "
+"missing translations. Set <1/> to build missing translations using the "
+"original page and display a notice. Each route still needs a source page in "
+"the default locale. See <2>Internationalization</2> for a complete example."
+msgstr ""
+"Every configured locale must have the same routes by default. <0/> lists "
+"missing translations. Set <1/> to build missing translations using the "
+"original page and display a notice. Each route still needs a source page in "
+"the default locale. See <2>Internationalization</2> for a complete example."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
 "Every descendant of a selected directory is versioned, regardless of file "
 "format or layout. Everything else, including the homepage, news, comparisons, "
 "and benchmark overviews, stays at the deployment root. Directory entries are "
@@ -7749,6 +7769,10 @@ msgstr ""
 #~ "component library. Ardo's own workspace link is supported for framework "
 #~ "development, using its built <1/> files."
 
+#: docs/app/content/guide/internationalization.mdx
+msgid "Keep Existing Default-Language URLs"
+msgstr "Keep Existing Default-Language URLs"
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "Keep explicit, unique heading IDs for durable links. DOM mode supplies a "
@@ -9527,6 +9551,10 @@ msgstr ""
 msgid "Publish static files"
 msgstr "Publish static files"
 
+#: docs/app/content/guide/internationalization.mdx
+msgid "Publish Translations Gradually"
+msgstr "Publish Translations Gradually"
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Publishes <0/> and <1/>, two files with the same content, so agents can find "
@@ -9562,17 +9590,28 @@ msgid ""
 msgstr ""
 "Push to <0/> and the workflow will build and deploy your site automatically."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/internationalization.mdx
+#~ msgid ""
+#~ "Put matching routes under <0/>, <1/>, <2/>, and <3/>. Keep route slugs "
+#~ "identical across languages. Ardo requires a complete route tree and reports "
+#~ "missing pages during the build. It does not silently substitute another "
+#~ "language."
+#~ msgstr ""
+#~ "Put matching routes under <0/>, <1/>, <2/>, and <3/>. Keep route slugs "
+#~ "identical across languages. Ardo requires a complete route tree and reports "
+#~ "missing pages during the build. It does not silently substitute another "
+#~ "language."
+
 #: docs/app/content/guide/internationalization.mdx
 msgid ""
 "Put matching routes under <0/>, <1/>, <2/>, and <3/>. Keep route slugs "
-"identical across languages. Ardo requires a complete route tree and reports "
-"missing pages during the build. It does not silently substitute another "
-"language."
+"identical across languages. The build requires a complete route tree by "
+"default."
 msgstr ""
 "Put matching routes under <0/>, <1/>, <2/>, and <3/>. Keep route slugs "
-"identical across languages. Ardo requires a complete route tree and reports "
-"missing pages during the build. It does not silently substitute another "
-"language."
+"identical across languages. The build requires a complete route tree by "
+"default."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -10555,6 +10594,18 @@ msgstr ""
 "only that heading level, and <5/> lists the levels in that range, for this "
 "page alone. Levels run from 1 to 6."
 
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"Set <0/> to publish a locale before every page has been translated. A missing "
+"<1/> serves the English page at <2/> with a notice. Its canonical URL and "
+"English <3/> link point to the original page. <4/> still lists missing "
+"translations."
+msgstr ""
+"Set <0/> to publish a locale before every page has been translated. A missing "
+"<1/> serves the English page at <2/> with a notice. Its canonical URL and "
+"English <3/> link point to the original page. <4/> still lists missing "
+"translations."
+
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/configuration.mdx
 #~ msgid "Set <0/> to publish nothing."
@@ -10575,6 +10626,14 @@ msgid ""
 msgstr ""
 "Set <0/> to report unknown fields during builds. Set <1/> to silence the "
 "warning in both commands when another tool owns custom frontmatter fields."
+
+#: docs/app/content/guide/internationalization.mdx
+msgid ""
+"Set <0/> to serve <1/> at <2/>. Other languages keep their prefixes. You can "
+"use this setting independently of fallback."
+msgstr ""
+"Set <0/> to serve <1/> at <2/>. Other languages keep their prefixes. You can "
+"use this setting independently of fallback."
 
 #: docs/app/content/guide/images.mdx
 msgid ""
@@ -12511,23 +12570,24 @@ msgstr ""
 " has its own compiler session; TypeScript solution-builder behavior is not "
 "provided."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"This is deliberately strict: every visible route must be present in every "
-"configured locale. The build fails for a missing translation or for a page "
-"outside a locale directory. There is no runtime fallback, so a localized URL "
-"never silently serves a different language. Search loads only the active "
-"locale. Ardo emits canonical and alternate-language links when <0/> is "
-"configured. Translate UI labels through <1/> and read the current locale with "
-"<2/>. See <3>Internationalization</3> for the complete Palamedes example."
-msgstr ""
-"This is deliberately strict: every visible route must be present in every "
-"configured locale. The build fails for a missing translation or for a page "
-"outside a locale directory. There is no runtime fallback, so a localized URL "
-"never silently serves a different language. Search loads only the active "
-"locale. Ardo emits canonical and alternate-language links when <0/> is "
-"configured. Translate UI labels through <1/> and read the current locale with "
-"<2/>. See <3>Internationalization</3> for the complete Palamedes example."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "This is deliberately strict: every visible route must be present in every "
+#~ "configured locale. The build fails for a missing translation or for a page "
+#~ "outside a locale directory. There is no runtime fallback, so a localized URL "
+#~ "never silently serves a different language. Search loads only the active "
+#~ "locale. Ardo emits canonical and alternate-language links when <0/> is "
+#~ "configured. Translate UI labels through <1/> and read the current locale with "
+#~ "<2/>. See <3>Internationalization</3> for the complete Palamedes example."
+#~ msgstr ""
+#~ "This is deliberately strict: every visible route must be present in every "
+#~ "configured locale. The build fails for a missing translation or for a page "
+#~ "outside a locale directory. There is no runtime fallback, so a localized URL "
+#~ "never silently serves a different language. Search loads only the active "
+#~ "locale. Ardo emits canonical and alternate-language links when <0/> is "
+#~ "configured. Translate UI labels through <1/> and read the current locale with "
+#~ "<2/>. See <3>Internationalization</3> for the complete Palamedes example."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -12543,19 +12603,32 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
-"This produces URLs such as <0/>. The root redirect points to the current "
-"version plus the default locale, and the version root redirects to the default"
-" locale root. The default locale is not hidden when i18n is active. The "
-"application shell is <1/>; it is not a locale document. Set <2/> to redirect "
-"existing unprefixed routes to the default locale in development and static "
-"builds."
+"This produces URLs such as <0/>. Set <1/> to keep the default-language page at"
+" <2/>. Routes still live in their locale directories. When the prefix is "
+"enabled, <3/> redirects existing unprefixed URLs to the default locale in "
+"development and static builds."
 msgstr ""
-"This produces URLs such as <0/>. The root redirect points to the current "
-"version plus the default locale, and the version root redirects to the default"
-" locale root. The default locale is not hidden when i18n is active. The "
-"application shell is <1/>; it is not a locale document. Set <2/> to redirect "
-"existing unprefixed routes to the default locale in development and static "
-"builds."
+"This produces URLs such as <0/>. Set <1/> to keep the default-language page at"
+" <2/>. Routes still live in their locale directories. When the prefix is "
+"enabled, <3/> redirects existing unprefixed URLs to the default locale in "
+"development and static builds."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "This produces URLs such as <0/>. The root redirect points to the current "
+#~ "version plus the default locale, and the version root redirects to the default"
+#~ " locale root. The default locale is not hidden when i18n is active. The "
+#~ "application shell is <1/>; it is not a locale document. Set <2/> to redirect "
+#~ "existing unprefixed routes to the default locale in development and static "
+#~ "builds."
+#~ msgstr ""
+#~ "This produces URLs such as <0/>. The root redirect points to the current "
+#~ "version plus the default locale, and the version root redirects to the default"
+#~ " locale root. The default locale is not hidden when i18n is active. The "
+#~ "application shell is <1/>; it is not a locale document. Set <2/> to redirect "
+#~ "existing unprefixed routes to the default locale in development and static "
+#~ "builds."
 
 #: docs/app/content/guide/internationalization.mdx
 msgid ""
@@ -13556,13 +13629,14 @@ msgstr ""
 "When CSS is not enough, replace a part of the chrome with your own React "
 "component. Write the component:"
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"When enabled, Ardo always includes the locale in canonical public URLs. With "
-"versioning active, the version segment comes first:"
-msgstr ""
-"When enabled, Ardo always includes the locale in canonical public URLs. With "
-"versioning active, the version segment comes first:"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "When enabled, Ardo always includes the locale in canonical public URLs. With "
+#~ "versioning active, the version segment comes first:"
+#~ msgstr ""
+#~ "When enabled, Ardo always includes the locale in canonical public URLs. With "
+#~ "versioning active, the version segment comes first:"
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""

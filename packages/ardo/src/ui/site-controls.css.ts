@@ -34,6 +34,8 @@ export const versionBanner = style({
   lineHeight: 1.5,
 })
 
+export const translationNotice = versionBanner
+
 export const versionBannerLink = style({
   color: vars.color.text,
   fontWeight: 600,

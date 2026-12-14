@@ -124,6 +124,7 @@ type ServerExpectation = {
   title?: string
   responseHeader?: { name: string; value: string }
   pathname?: string
+  contains?: string
   args?: string[]
   pages?: Array<{ pathname: string; contains: string[] }>
   /** Requests that must answer with this redirect status and `Location`, unfollowed. */
@@ -202,7 +203,7 @@ async function assertServerResponses(origin: string, expected?: ServerExpectatio
   const html = await response.text()
   expect(response.status, `First server response: ${html.slice(0, 2000)}`).toBe(200)
   const normalizedHtml = html.replaceAll(/<!--.*?-->/gs, "")
-  expect(normalizedHtml).toContain("Count: 0")
+  expect(normalizedHtml).toContain(expected?.contains ?? "Count: 0")
   if (expected?.title != null) expect(normalizedHtml).toContain(expected.title)
   if (expected?.responseHeader != null) {
     expect(response.headers.get(expected.responseHeader.name)).toBe(expected.responseHeader.value)

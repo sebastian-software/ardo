@@ -150,6 +150,8 @@ export type ArdoLabels = {
     language: string
     links: string
     version: string
+    /** Notice above content when a page has no translation in the current locale. */
+    untranslatedPage?: string
     /** Banner text on a version other than the latest. */
     olderVersion: (version: string) => string
     /** Banner link to the latest version. */
@@ -272,6 +274,8 @@ export const defaultArdoLabels: ArdoLabels = {
     language: "Language",
     links: "Links",
     version: "Version",
+    untranslatedPage:
+      "This page has not been translated yet. You are reading the original version.",
     olderVersion: (version) => `You are reading the documentation for ${version}.`,
     latestVersion: (version) => `Go to the latest version (${version})`,
   },

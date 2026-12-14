@@ -550,7 +550,7 @@ full-content Atom and RSS feeds from repository-authored posts. See
 
 ### i18n
 
-- **Type:** `false | { defaultLocale: string; locales: Array<{ id: string; label?: string; dir?: "ltr" | "rtl" }>; redirectUnlocalized?: boolean }`
+- **Type:** `false | { defaultLocale: string; locales: Array<{ id: string; label?: string; dir?: "ltr" | "rtl" }>; fallback?: "defaultLocale"; prefixDefaultLocale?: boolean; redirectUnlocalized?: boolean }`
 - **Default:** `false`
 
 Ardo builds every locale as an explicit static route tree and renders a locale switcher when more
@@ -558,11 +558,9 @@ than one locale is configured. Put the translated documents in `app/routes/<loca
 `app/routes/en/guide/getting-started.mdx` and
 `app/routes/de/guide/getting-started.mdx`.
 
-This is deliberately strict: every visible route must be present in every configured locale. The
-build fails for a missing translation or for a page outside a locale directory. There is no runtime fallback, so a localized URL never silently serves a different language. Search loads only the active locale. Ardo emits canonical and alternate-language links when `siteUrl` is configured. Translate UI labels through `ArdoRoot` and read the current locale with `useArdoLocale()`. See [Internationalization](/en/guide/internationalization) for the complete Palamedes example.
+Every configured locale must have the same routes by default. `ardo check` lists missing translations. Set `fallback: "defaultLocale"` to build missing translations using the original page and display a notice. Each route still needs a source page in the default locale. See [Internationalization](/en/guide/internationalization) for a complete example.
 
-When enabled, Ardo always includes the locale in canonical public URLs. With versioning active, the
-version segment comes first:
+Ardo prefixes every locale by default, with the version segment first when versioning is active:
 
 ```ts
 defineArdoConfig({
@@ -581,9 +579,7 @@ defineArdoConfig({
 })
 ```
 
-This produces URLs such as `/v3/en/guide/getting-started`. The root redirect points to the current
-version plus the default locale, and the version root redirects to the default locale root. The
-default locale is not hidden when i18n is active. The application shell is `app/root.tsx`; it is not a locale document. Set `redirectUnlocalized: true` to redirect existing unprefixed routes to the default locale in development and static builds.
+This produces URLs such as `/v3/en/guide/getting-started`. Set `prefixDefaultLocale: false` to keep the default-language page at `/v3/guide/getting-started`. Routes still live in their locale directories. When the prefix is enabled, `redirectUnlocalized: true` redirects existing unprefixed URLs to the default locale in development and static builds.
 
 Each locale's `dir` sets the `dir` attribute on `<html>`. Omit it to use the direction `Intl.Locale` reports for the ID. See [right-to-left languages](/en/guide/internationalization#right-to-left-languages).
 

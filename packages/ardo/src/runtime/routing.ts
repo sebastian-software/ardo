@@ -44,7 +44,9 @@ export type ArdoRootModule = {
 export type LoadedRootModule = Omit<ArdoRootModule, "default"> & { default?: ComponentType }
 
 export type ArdoRouteEntry = {
-  /** Authored path when the public URL includes a documentation version. */
+  /** Language of the original page when this URL has no translation. */
+  fallbackLocale?: string
+  /** Logical path when it differs from the public URL. */
   logicalPath?: string
   publicPath?: string
   /** Route file relative to the project root, for example `app/routes/guide/intro.mdx`. */
@@ -57,7 +59,7 @@ export type ArdoRouteEntry = {
 
 /** The parts of a route that rendering a page needs. The client knows only these. */
 export type ArdoPageRoute = Pick<ArdoRouteEntry, "id" | "load"> &
-  Partial<Pick<ArdoRouteEntry, "logicalPath" | "source">>
+  Partial<Pick<ArdoRouteEntry, "fallbackLocale" | "logicalPath" | "source">>
 
 /** Lazy page module imports keyed by route id, from `virtual:ardo/page-loaders`. */
 export type ArdoPageLoaders = Record<string, () => Promise<LoadedRouteModule>>
@@ -66,6 +68,7 @@ export type ArdoPageLoaders = Record<string, () => Promise<LoadedRouteModule>>
 export type ArdoPageData = {
   base: string
   error?: { status: number; message?: string }
+  fallbackLocale?: string
   /** URL of the page's own module chunk in a build, the same URL as its `modulepreload`. */
   module?: string
   path: string
@@ -108,6 +111,7 @@ export async function resolvePage(input: {
   root: LoadedRootModule
   route: ArdoPageRoute | undefined
   error?: ArdoPageData["error"]
+  fallbackLocale?: string
   source?: ArdoPage["source"]
   /** `<title>` for pages whose module and root set none, usually the site title. */
   siteTitle?: string
@@ -120,10 +124,12 @@ export async function resolvePage(input: {
     }
     const frontmatter =
       typeof module.frontmatter === "function" ? module.frontmatter() : module.frontmatter
+    const fallbackLocale = input.fallbackLocale ?? route.fallbackLocale
     return {
       component: module.default,
       data: {
         base,
+        ...(fallbackLocale == null ? {} : { fallbackLocale }),
         path: route.logicalPath ?? path,
         routeId: route.id,
         source: input.source ?? route.source,

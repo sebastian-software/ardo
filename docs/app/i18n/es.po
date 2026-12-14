@@ -978,6 +978,10 @@ msgstr ""
 "publicado."
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "This page has not been translated yet."
+msgstr "Esta página aún no se ha traducido."
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "This page wandered off"
 msgstr "Esta página se ha perdido"
 

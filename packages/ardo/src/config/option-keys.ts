@@ -87,6 +87,8 @@ const versionKeys = {
 } satisfies KeyList<DocumentationVersion>
 const i18nKeys = {
   defaultLocale: true,
+  fallback: true,
+  prefixDefaultLocale: true,
   redirectUnlocalized: true,
   locales: true,
 } satisfies KeyList<I18nConfig>

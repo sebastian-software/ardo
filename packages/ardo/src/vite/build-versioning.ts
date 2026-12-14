@@ -1,6 +1,6 @@
 import type { ResolvedConfig } from "../config/types"
 
-import { getDefaultLocaleId } from "../config/i18n"
+import { getDefaultLocaleId, getLocalePrefix } from "../config/i18n"
 import { getCurrentVersion } from "../config/versioning"
 import { spellPagePath } from "../runtime/trailing-slash"
 import { buildPublicPath } from "./route-identity"
@@ -54,7 +54,7 @@ export function getRootVersionRedirect(
     from: "/",
     to: buildPublicPath({
       basePath: currentVersion.path,
-      localeId: getDefaultLocaleId(config.i18n),
+      localeId: getLocalePrefix(config.i18n, getDefaultLocaleId(config.i18n)),
       routePath: "/",
     }),
   }
@@ -65,7 +65,10 @@ export function getVersioningRedirects(
   entries: RouteManifestEntry[] = []
 ): Array<{ from: string; to: string }> {
   const siteLocale =
-    config.i18n !== false && config.versioning !== false && config.versioning.directories != null
+    config.i18n !== false &&
+    config.i18n.prefixDefaultLocale !== false &&
+    config.versioning !== false &&
+    config.versioning.directories != null
       ? {
           from: "/",
           to: buildPublicPath({
@@ -104,6 +107,7 @@ function getDocumentationRootRedirects(
   const locales: Array<string | undefined> =
     config.i18n === false ? [undefined] : config.i18n.locales.map((locale) => locale.id)
   const redirects = locales.map((localeId) => {
+    const localePrefix = getLocalePrefix(config.i18n, localeId)
     const candidates = entries.filter(
       (entry) =>
         entry.identity.versionId === versioning.current && entry.identity.localeId === localeId
@@ -112,11 +116,18 @@ function getDocumentationRootRedirects(
     const first = candidates[0]
     const to =
       first == null
-        ? buildPublicPath({ basePath: config.deploymentBase, localeId, routePath: "/" })
+        ? buildPublicPath({
+            basePath: config.deploymentBase,
+            localeId: localePrefix,
+            routePath: "/",
+          })
         : `${first.publicPath.replace(/\/$/u, "")}/`
-    return { from: buildPublicPath({ basePath: version.path, localeId, routePath: "/" }), to }
+    return {
+      from: buildPublicPath({ basePath: version.path, localeId: localePrefix, routePath: "/" }),
+      to,
+    }
   })
-  if (config.i18n !== false)
+  if (config.i18n !== false && config.i18n.prefixDefaultLocale !== false)
     redirects.push({ from: version.path, to: redirects[locales.indexOf(defaultLocale)].to })
   return redirects
 }
@@ -145,6 +156,7 @@ export function getVersionRootLocaleRedirect(
 ): { from: string; to: string } | null {
   if (
     config.i18n === false ||
+    config.i18n.prefixDefaultLocale === false ||
     (config.versioning !== false &&
       (config.versioning.directories != null || config.versioning.rootRedirect === false))
   )
