@@ -29,17 +29,29 @@ afterEach(async () => {
 })
 
 describe("configureVirtualModuleInvalidation", () => {
-  it("keeps the sidebars for a body-only edit and reloads once", async () => {
+  it("keeps the sidebars and document for a body-only edit", async () => {
     const dev = createDevServer()
     await writeRoute("guide/one.md", "---\ntitle: One\norder: 1\n---\n\nA new body\n")
 
     dev.emit("change", page("guide/one.md"))
 
-    await vi.waitFor(() => {
-      expect(dev.reloads()).toBe(1)
-    })
+    expect(dev.reloads()).toBe(0)
     expect(dev.invalidated()).not.toContain(SIDEBARS)
     expect(dev.invalidated()).not.toContain(GUIDE_SIDEBAR)
+    expect(dev.invalidated()).toContain(SEARCH)
+  })
+
+  it("reloads when frontmatter changes without invalidating the sidebars", async () => {
+    const dev = createDevServer()
+    await writeRoute(
+      "guide/one.md",
+      "---\ntitle: One\norder: 1\ndescription: Updated\n---\n\nBody\n"
+    )
+
+    dev.emit("change", page("guide/one.md"))
+
+    expect(dev.reloads()).toBe(1)
+    expect(dev.invalidated()).not.toContain(SIDEBARS)
     expect(dev.invalidated()).toContain(SEARCH)
   })
 

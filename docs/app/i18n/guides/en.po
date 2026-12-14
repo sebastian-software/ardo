@@ -11290,6 +11290,10 @@ msgstr "Shows underlying error stacks"
 msgid "Shows unsent reports as JSON"
 msgstr "Shows unsent reports as JSON"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Shows Vite build progress and chunk sizes"
+msgstr "Shows Vite build progress and chunk sizes"
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid "sidebar"
 msgstr "sidebar"

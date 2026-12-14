@@ -38,7 +38,10 @@ describe("sidebar frontmatter cache", () => {
     await generateContextSidebars(routesDir)
     await writeRoute("guide/one.md", "---\ntitle: One\norder: 1\n---\n\nA new body\n")
 
-    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(false)
+    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toStrictEqual({
+      metadata: false,
+      sidebar: false,
+    })
   })
 
   it.each([
@@ -50,7 +53,10 @@ describe("sidebar frontmatter cache", () => {
     await generateContextSidebars(routesDir)
     await writeRoute("guide/one.md", content)
 
-    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(true)
+    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toStrictEqual({
+      metadata: true,
+      sidebar: true,
+    })
   })
 
   it("compares sidebar labels and badges by value when checking for invalidation", async () => {
@@ -58,16 +64,28 @@ describe("sidebar frontmatter cache", () => {
     await writeRoute("guide/one.md", metadata)
     await generateContextSidebars(routesDir)
     await writeRoute("guide/one.md", `${metadata}Changed body.`)
-    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(false)
+    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toStrictEqual({
+      metadata: false,
+      sidebar: false,
+    })
     await writeRoute("guide/one.md", metadata.replace("New", "Updated"))
-    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toBe(true)
+    expect(refreshSidebarFrontmatter(page("guide/one.md"), undefined)).toStrictEqual({
+      metadata: true,
+      sidebar: true,
+    })
   })
 
   it("reports a file it has not read, or one that is gone, as a change", async () => {
     await writeRoute("guide/three.md", "---\ntitle: Three\n---\n")
 
-    expect(refreshSidebarFrontmatter(page("guide/three.md"), undefined)).toBe(true)
-    expect(refreshSidebarFrontmatter(page("guide/missing.md"), undefined)).toBe(true)
+    expect(refreshSidebarFrontmatter(page("guide/three.md"), undefined)).toStrictEqual({
+      metadata: true,
+      sidebar: true,
+    })
+    expect(refreshSidebarFrontmatter(page("guide/missing.md"), undefined)).toStrictEqual({
+      metadata: true,
+      sidebar: true,
+    })
   })
 })
 

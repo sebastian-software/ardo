@@ -11416,6 +11416,10 @@ msgstr "Zeigt die Stacktraces der zugrunde liegenden Fehler"
 msgid "Shows unsent reports as JSON"
 msgstr "Zeigt noch nicht gesendete Meldungen als JSON"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Shows Vite build progress and chunk sizes"
+msgstr "Zeigt den Vite-Build-Fortschritt und die Größe der Ausgabedateien"
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid "sidebar"
 msgstr "sidebar"

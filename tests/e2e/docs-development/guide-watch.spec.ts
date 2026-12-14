@@ -5,9 +5,7 @@ import path from "node:path"
 // Set by Playwright after the development server binds its dynamically assigned port.
 test.use({ baseURL: process.env.ARDO_DOCS_DEV_URL })
 
-test("MDX and PO edits regenerate coherent server and browser content without hydration errors", async ({
-  page,
-}) => {
+test("PO changes reload metadata and MDX body edits preserve hydrated state", async ({ page }) => {
   const root = path.resolve(import.meta.dirname, "../../..")
   const sourceFile = path.join(root, "docs/app/content/guide/internationalization.mdx")
   const catalogFile = path.join(root, "docs/app/i18n/guides/de.po")
@@ -17,8 +15,11 @@ test("MDX and PO edits regenerate coherent server and browser content without hy
   ])
   const errors: string[] = []
   let connected = false
+  let navigations = 0
   page.on("framenavigated", (frame) => {
-    if (frame === page.mainFrame()) connected = false
+    if (frame !== page.mainFrame()) return
+    connected = false
+    navigations++
   })
   page.on("pageerror", (error) => errors.push(error.message))
   page.on("console", (message) => {
@@ -52,9 +53,12 @@ test("MDX and PO edits regenerate coherent server and browser content without hy
     await clickCounter()
 
     // Reuse an existing translation unit to isolate source watching from extraction.
+    const afterCatalogEdit = navigations
     await writeFile(sourceFile, `${source}\nInternationalization\n`)
     await expect(extraParagraph).toHaveCount(1)
-    await clickCounter()
+    await page.getByRole("button", { name: "1 Klick", exact: true }).click()
+    await expect(page.getByRole("button", { name: "2 Klicks", exact: true })).toBeVisible()
+    expect(navigations).toBe(afterCatalogEdit)
   } finally {
     await Promise.all([writeFile(sourceFile, source), writeFile(catalogFile, catalog)])
   }
@@ -62,6 +66,7 @@ test("MDX and PO edits regenerate coherent server and browser content without hy
     page.getByRole("heading", { level: 1, name: "Internationalisierung", exact: true })
   ).toBeVisible()
   await expect(extraParagraph).toHaveCount(0)
+  // Restoring the translated title reloads the document again.
   await clickCounter()
   expect(errors).toEqual([])
 })

@@ -1,12 +1,14 @@
 import path from "node:path"
-import { parseArgs } from "node:util"
 import { resolveConfig } from "vite"
 
 import { readArdoProjectState } from "../vite/project-state"
 import { assertSeparateSnapshotDirectory } from "./snapshot-files"
 import { configLoadError } from "./project-config"
+import { suggestOptionName } from "../config/option-keys"
 import type { CliOutcome } from "./run"
-import { createProjectConfigLogger, type ProjectConfigPreparer } from "./vite-command"
+import { helpColumns, parseCliArgs, UnknownOptionError } from "./usage"
+import { createProjectConfigLogger } from "./project-logger"
+import type { ProjectConfigPreparer } from "./vite-command"
 import {
   captureVersionSnapshot,
   defaultSnapshotsDir,
@@ -18,10 +20,12 @@ const help = `Usage: ardo version snapshot <id> [root] [options]
 Archive the current built version. Build the site once with that version active first.
 
 Options:
-  --snapshots <dir>    Save snapshots here (default: version-snapshots)
-  --config, -c <file>  Use a Vite config file
-  --mode, -m <mode>    Set the Vite mode (default: production)
-  --help, -h           Show this help
+${helpColumns([
+  ["--snapshots <dir>", "Save snapshots here (default: version-snapshots)"],
+  ["--config, -c <file>", "Use a Vite config file"],
+  ["--mode, -m <mode>", "Set the Vite mode (default: production)"],
+  ["--help, -h", "Show this help"],
+])}
 `
 
 type Runtime = {
@@ -32,7 +36,7 @@ type Runtime = {
 }
 
 function parseArguments(args: readonly string[]) {
-  const { positionals, values } = parseArgs({
+  const { positionals, values } = parseCliArgs({
     args: [...args],
     allowPositionals: true,
     options: {
@@ -44,7 +48,12 @@ function parseArguments(args: readonly string[]) {
   })
   if (values.help === true) return
   const [action, id, root, ...extra] = positionals
-  if (action !== "snapshot") throw new Error(`Unknown version command "${action}".`)
+  if (action !== "snapshot") {
+    const suggestion = suggestOptionName(action ?? "", ["snapshot"])
+    throw new Error(
+      `Unknown version command "${action ?? ""}".${suggestion == null ? "" : ` Did you mean "${suggestion}"?`}`
+    )
+  }
   if (id == null || id.trim() === "" || extra.length > 0)
     throw new Error("Expected a version id and optional project root.")
   if (values.snapshots === "") throw new Error("--snapshots needs a directory.")
@@ -60,7 +69,9 @@ export async function runVersionCommand(
     parsed = args.length === 0 ? undefined : parseArguments(args)
   } catch (error) {
     runtime.stderr.write(
-      `Ardo version failed: ${error instanceof Error ? error.message : String(error)}\n\n${help}`
+      error instanceof UnknownOptionError
+        ? `${error.message}\n`
+        : `Ardo version failed: ${error instanceof Error ? error.message : String(error)}\n\n${help}`
     )
     return { type: "exit", code: 2 }
   }

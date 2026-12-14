@@ -1,11 +1,11 @@
 import { stat } from "node:fs/promises"
 import path from "node:path"
-import { parseArgs } from "node:util"
 import { type InlineConfig, preview, type PreviewServer, resolveConfig } from "vite"
 
 import type { ProjectConfigPreparer } from "./vite-command"
 
 import { prepareProjectConfig } from "./project-config"
+import { CliUsageError, helpColumns, parseCliArgs } from "./usage"
 
 export type PreviewArguments = {
   root?: string
@@ -35,11 +35,12 @@ type ResolvedPreviewProject = {
   clientBuildDirectory: string
 }
 
-export class CliUsageError extends Error {}
+export { CliUsageError } from "./usage"
 
 const previewParseOptions = {
   base: { type: "string" },
   config: { type: "string", short: "c" },
+  help: { type: "boolean", short: "h" },
   host: { type: "string" },
   mode: { type: "string", short: "m" },
   open: { type: "string" },
@@ -48,25 +49,20 @@ const previewParseOptions = {
   strictPort: { type: "boolean" },
 } as const
 
-type PreviewParseConfig = {
-  args?: readonly string[]
-  allowPositionals: true
-  strict: true
-  options: typeof previewParseOptions
-}
-
 const previewHelp = `Usage: ardo preview [root] [options]
 
 Options:
-  --host [host]       Bind to a host (default: localhost)
-  --port, -p <port>   Port to listen on (default: 4173)
-  --strictPort        Exit if the selected port is already in use
-  --open [path]       Open the preview in a browser
-  --config, -c <file> Use a Vite config file
-  --mode, -m <mode>   Set the Vite mode (default: production)
-  --base <path>       Override the configured base path
-  --outDir <dir>      Override the static client build directory
-  --help, -h          Show this help
+${helpColumns([
+  ["--host [host]", "Bind to a host (default: localhost)"],
+  ["--port, -p <port>", "Port to listen on (default: 4173)"],
+  ["--strictPort", "Exit if the selected port is already in use"],
+  ["--open [path]", "Open the preview in a browser"],
+  ["--config, -c <file>", "Use a Vite config file"],
+  ["--mode, -m <mode>", "Set the Vite mode (default: production)"],
+  ["--base <path>", "Override the configured base path"],
+  ["--outDir <dir>", "Override the static client build directory"],
+  ["--help, -h", "Show this help"],
+])}
 `
 
 export function getPreviewHelp(): string {
@@ -76,19 +72,12 @@ export function getPreviewHelp(): string {
 export function parsePreviewArguments(args: readonly string[]): PreviewArguments {
   const normalizedArgs = normalizeOptionalArguments(args)
 
-  let parsed: ReturnType<typeof parseArgs<PreviewParseConfig>>
-  try {
-    parsed = parseArgs<PreviewParseConfig>({
-      args: normalizedArgs,
-      allowPositionals: true,
-      strict: true,
-      options: previewParseOptions,
-    })
-  } catch (error) {
-    throw new CliUsageError(error instanceof Error ? error.message : String(error), {
-      cause: error,
-    })
-  }
+  const parsed = parseCliArgs({
+    args: normalizedArgs,
+    allowPositionals: true,
+    strict: true,
+    options: previewParseOptions,
+  })
 
   if (parsed.positionals.length > 1) {
     throw new CliUsageError(

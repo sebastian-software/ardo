@@ -11452,6 +11452,12 @@ msgstr "Affiche les traces de pile des erreurs"
 msgid "Shows unsent reports as JSON"
 msgstr "Affiche les rapports non envoyés en JSON"
 
+#: docs/app/content/guide/getting-started.mdx
+msgid "Shows Vite build progress and chunk sizes"
+msgstr ""
+"Affiche la progression de la compilation Vite et la taille des fichiers "
+"générés"
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid "sidebar"
 msgstr "sidebar"

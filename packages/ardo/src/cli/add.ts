@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 
+import { helpColumns, unknownOption } from "./usage"
 import { readMarkdownFrontmatter } from "../markdown/frontmatter"
 
 export type Recipe = {
@@ -48,9 +49,11 @@ export function runAddCommand(
   output: CommandOutput,
   directory: string = recipesDirectory
 ): number {
-  if (args[0] === "--help" || args[0] === "-h") {
-    output.stdout.write(addHelp)
-    return 0
+  if (args[0]?.startsWith("-")) {
+    const help = args[0] === "--help" || args[0] === "-h"
+    if (help) output.stdout.write(addHelp)
+    else output.stderr.write(`${unknownOption(args[0], ["help"]).message}\n`)
+    return help ? 0 : 2
   }
   if (args.length > 1) {
     output.stderr.write(addHelp)
@@ -72,10 +75,9 @@ export function runAddCommand(
 }
 
 function printRecipeList(recipes: Recipe[], stdout: TextOutput): number {
-  const width = Math.max(...recipes.map((entry) => entry.name.length)) + 2
-  const lines = recipes.map((entry) => `  ${entry.name.padEnd(width)}${entry.description}\n`)
+  const lines = helpColumns(recipes.map(({ name, description }) => [name, description]))
   stdout.write(
-    `Available recipes:\n${lines.join("")}\nPrint one with "ardo add <recipe>" and hand it to your coding agent.\n`
+    `Available recipes:\n${lines}\n\nPrint one with "ardo add <recipe>" and hand it to your coding agent.\n`
   )
   return 0
 }

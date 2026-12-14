@@ -117,6 +117,7 @@ export type MdxRouteInput = {
   /** Set for a generated publication post: the frame and modules the route mounts. */
   publicationPost?: PublicationPostBinding
   source: string
+  refresh?: boolean
 }
 
 function prepareMdxRoute(input: MdxRouteInput, trackReferences = input.prepareImages != null) {
@@ -141,8 +142,19 @@ function renderMdxRouteModule(
         providerImportSource: "ardo/mdx-provider",
         filename: input.id,
         defaultExport: false,
-        reservedBindings:
-          input.prepareImages == null ? routeBindings : [...routeBindings, "_ardoImages"],
+        reservedBindings: [
+          ...routeBindings,
+          ...(input.prepareImages == null ? [] : ["_ardoImages"]),
+          ...(input.refresh === true
+            ? [
+                "ArdoMdxRoute",
+                "$RefreshReg$",
+                "$RefreshSig$",
+                "_ardoRefresh",
+                "__ardoRouteMetadata",
+              ]
+            : []),
+        ],
       },
       codeHooks
     )
@@ -155,6 +167,15 @@ function renderMdxRouteModule(
   const metadata = createNativeMarkdownMetadata(input.source, frontmatter, result)
   const pageFrontmatter = parsePageFrontmatterMetadata(metadata.frontmatter)
   const markdownPath = pageFrontmatter.llms === false ? undefined : input.pageMarkdownPath
+  // Ardo edits generated frontmatter through the file watcher. An MDX page can instead
+  // define its own route data in ESM, so make those changes visible to React Refresh too.
+  const authoredRouteMetadata =
+    input.refresh === true &&
+    ["frontmatter", "handle", "meta"].some(
+      (name) => result.exports.includes(name) || result.bindings.includes(name)
+    )
+      ? `\nexport const __ardoRouteMetadata = ${JSON.stringify(JSON.stringify(prepared.metadata.esm.map(({ value }) => value)))};\n`
+      : ""
   return {
     code:
       formatMissingReference(result.code) +
@@ -166,9 +187,11 @@ function renderMdxRouteModule(
         ),
         markdownPath,
         publicationPost: input.publicationPost,
+        refresh: input.refresh,
         result,
         images,
-      }),
+      }) +
+      authoredRouteMetadata,
     map: result.map,
     ...(markdownPath === undefined ? {} : { markdownPath }),
   }
@@ -191,6 +214,7 @@ function createRouteCode(input: {
   markdownPath: string | undefined
   toc: ReturnType<typeof buildToc>
   publicationPost: PublicationPostBinding | undefined
+  refresh?: boolean
   result: JsxModuleResult
   images?: Record<string, PostImage>
 }): string {
@@ -213,6 +237,7 @@ function createRouteCode(input: {
     post == null
       ? "<MDXContent {...props} />"
       : "<_ArdoPublicationTags label={_ardoTagLabel} archive={_ardoTagArchive}><_ArdoPostFrame post={_ardoFrontmatter._ardoPost}><MDXContent {...props} /></_ArdoPostFrame></_ArdoPublicationTags>"
+  const routeName = input.refresh === true ? "ArdoMdxRoute" : "_ardoRoute"
   const lines = [
     `import { ArdoPageDataProvider as _ArdoPageDataProvider } from "ardo/runtime";`,
     ...(post == null ? [] : createPostFrameCode(post)),
@@ -225,10 +250,10 @@ function createRouteCode(input: {
     ...createDataExport("frontmatter", "_ardoFrontmatter", scope),
     ...createDataExport("toc", "_ardoToc", scope),
     ...createHandleExport(input.metadata.frontmatter, scope),
-    `function _ardoRoute(props = {}) {`,
+    `function ${routeName}(props = {}) {`,
     `  return <_ArdoPageDataProvider frontmatter={_ardoFrontmatter} toc={_ardoToc}${markdownPath}${input.images == null || Object.keys(input.images).length === 0 ? "" : " images={_ardoImages}"}>${content}</_ArdoPageDataProvider>;`,
     `}`,
-    `export default _ardoRoute;`,
+    `export default ${routeName};`,
   ]
   return `\n${lines.join("\n")}\n`
 }

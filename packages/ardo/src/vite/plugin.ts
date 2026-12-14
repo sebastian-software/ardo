@@ -32,7 +32,7 @@ import { createMarkdownLinksPlugin, type MarkdownLinkState } from "./markdown-li
 import { createMdxPlugin } from "./mdx-plugin"
 import { createOpenApiPlugin, type OpenApiPluginState } from "./openapi-plugin"
 import { resolvePageMarkdownPath } from "./page-markdown"
-import { normalizePath, resolveRoutesDir } from "./path-utils"
+import { isPathInsideDirectory, normalizePath, resolveRoutesDir } from "./path-utils"
 import { createPublicationPlugin, type PublicationSite } from "./publication-plugin"
 import { readProjectMeta } from "./project-meta"
 import { defineProjectStateReader } from "./project-state"
@@ -117,6 +117,9 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
     imageTransformPlugin(),
     createMarkdownLinksPlugin(state, contentSources),
     createMdxPlugin(siteConfig.markdown, (filePath) => ({
+      frontmatterConfig: isPathInsideDirectory(filePath, state.routesDir)
+        ? state.resolvedConfig?.markdown
+        : undefined,
       pageMarkdownPath: resolvePageMarkdownPath({
         command: state.command,
         config: state.resolvedConfig,
@@ -146,15 +149,11 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
  * links it from outside `node_modules`, so every site ships the same UI code.
  */
 function createReactPlugins(): Plugin[] {
-  const ardoRoot = normalizePath(findArdoPackageRoot())
+  const ardoRoot = normalizePath(findArdoPackageRoot()).replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&")
   return react({
     compiler: true,
-    exclude: [/\/node_modules\//u, new RegExp(`^${escapeRegExp(ardoRoot)}/`, "u")],
+    exclude: [/\/node_modules\//u, new RegExp(`^${ardoRoot}/`, "u")],
   })
-}
-
-function escapeRegExp(value: string): string {
-  return value.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)
 }
 
 function addContentSourcePlugin(

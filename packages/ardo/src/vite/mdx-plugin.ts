@@ -15,6 +15,7 @@ import {
   prepareMdxRouteWithImages,
 } from "./mdx-compile"
 import type { PublicationPostBinding } from "./publication-routes"
+import { readSidebarPageFrontmatter } from "./sidebar-frontmatter"
 
 type CompileInput = {
   prepareImages?: PrepareRouteImages
@@ -26,10 +27,12 @@ type CompileInput = {
   publicationPost: PublicationPostBinding | undefined
   source: string
   sourceName: string
+  refresh: boolean
 }
 
 /** What the plugin knows about one route file. */
 export type RouteContext = {
+  frontmatterConfig?: ArdoConfig["markdown"]
   pageMarkdownPath?: string
   publicationPost?: PublicationPostBinding
   prepareImages?: PrepareRouteImages
@@ -60,11 +63,17 @@ export function createMdxPlugin(
   const configKey = JSON.stringify(markdownConfig ?? null)
   /** The project root, whose persistent build cache keeps compiled routes. */
   let cacheRoot: string | undefined
+  let enableRefresh = false
   return {
     enforce: "pre",
     name: "ardo:ferromark",
     configResolved(config) {
       cacheRoot = config.root
+      enableRefresh =
+        config.command === "serve" &&
+        !config.isProduction &&
+        config.server?.hmr !== false &&
+        config.plugins.some(({ name }) => name === "vite:react-refresh")
     },
     async transform(source, id) {
       const format = getMarkdownFormat(id)
@@ -72,6 +81,10 @@ export function createMdxPlugin(
 
       const sourceName = id.split("?", 1)[0] ?? id
       const context = route?.(sourceName)
+      const refresh = enableRefresh && this.environment?.name === "client"
+      if (enableRefresh && context?.frontmatterConfig != null) {
+        await readSidebarPageFrontmatter(sourceName, context.frontmatterConfig)
+      }
       try {
         const compiled = await compileRouteModuleCached(configKey, cacheRoot, {
           prepareImages: context?.prepareImages,
@@ -79,6 +92,7 @@ export function createMdxPlugin(
           markdownConfig,
           pageMarkdownPath: context?.pageMarkdownPath,
           publicationPost: context?.publicationPost,
+          refresh,
           source,
           sourceName,
         })
@@ -89,7 +103,7 @@ export function createMdxPlugin(
           markdown !== undefined && this?.environment?.name === "ssr"
             ? `${compiled.code}\nexport const _ardoMarkdownPath = ${JSON.stringify(markdown)};\n`
             : compiled.code
-        return { code, map: compiled.map }
+        return { code: refresh ? refreshRouteModule(code, sourceName) : code, map: compiled.map }
       } finally {
         // Also after a failed image, so that fixing the file compiles this route again.
         for (const dependency of context?.imageDependencies ?? []) this.addWatchFile(dependency)
@@ -117,6 +131,7 @@ async function compileRouteModuleCached(
     input.pageMarkdownPath ?? "",
     JSON.stringify(input.publicationPost ?? null),
     input.prepareImages == null ? "" : "images",
+    ...(input.refresh ? ["react-refresh-v2"] : []),
   ].join("\0")
   const cached = compiledRoutes.get(key)
   if (cached?.source === input.source) return cached.result
@@ -154,7 +169,7 @@ async function compileRouteModule(input: CompileInput, prepared?: PreparedMdxRou
     module.code,
     input.sourceName,
     {
-      jsx: { runtime: "automatic" },
+      jsx: { runtime: "automatic", ...(input.refresh ? { refresh: true } : {}) },
       lang: "jsx",
       sourcemap: true,
       sourceType: "module",
@@ -166,6 +181,37 @@ async function compileRouteModule(input: CompileInput, prepared?: PreparedMdxRou
     map: transformed.map ?? module.map,
     markdownPath: module.markdownPath,
   }
+}
+
+/** React Refresh treats generated page data differently from authored module exports. */
+function refreshRouteModule(code: string, id: string): string {
+  return `${code}
+if (import.meta.hot) {
+  const routeId = ${JSON.stringify(id)};
+  // Ferromark's wrapper renders this lowercase helper as a component. Oxc only
+  // registers capitalized components automatically.
+  if (typeof _createMdxContent === "function") $RefreshReg$(_createMdxContent, "_createMdxContent");
+  const exportsForRefresh = (value) => Object.fromEntries(
+    Object.entries(value).filter(([name]) => !["frontmatter", "handle", "meta", "toc"].includes(name))
+  );
+  _ardoRefresh.__hmr_import(import.meta.url).then((current) => {
+    const previous = exportsForRefresh(current);
+    _ardoRefresh.registerExportsForReactRefresh(routeId, previous);
+    import.meta.hot.accept((next) => {
+      if (!next) return;
+      if (!window.$RefreshReg$) {
+        import.meta.hot.invalidate();
+        return;
+      }
+      const message = _ardoRefresh.validateRefreshBoundaryAndEnqueueUpdate(routeId, previous, exportsForRefresh(next));
+      if (message) import.meta.hot.invalidate(message);
+    });
+  });
+}
+import * as _ardoRefresh from "/@react-refresh";
+function $RefreshReg$(type, name) { _ardoRefresh.register(type, ${JSON.stringify(`${id} `)} + name); }
+function $RefreshSig$() { return _ardoRefresh.createSignatureFunctionForTransform(); }
+`
 }
 
 function toMdxRouteInput({ sourceName, ...input }: CompileInput): MdxRouteInput {
