@@ -70,24 +70,39 @@ Content sources intentionally do not fetch remote URLs, act as a CMS, or transfo
 Use `collections` when the same local Markdown set should both materialize into routes and be available to a custom React route as typed build data:
 
 ```ts
-import { defineArdoConfig } from "ardo/config"
-import { defineCollection } from "ardo/vite"
+import { defineArdoConfig, defineCollection } from "ardo/config"
 
-const recipes = defineCollection<{ title: string }>({
-  from: "../../recipes",
-  to: "recipes",
-  schema: (data) => ({ title: String(data.title) }),
-})
+export const collections = {
+  recipes: defineCollection({
+    from: "../../recipes",
+    to: "recipes",
+    schema: (data) => ({ title: String(data.title) }),
+  }),
+}
 
-export default defineArdoConfig({ title: "Docs", collections: { recipes } })
+export default defineArdoConfig({ title: "Docs", collections })
 ```
 
-Import `getCollection<T>()` from `virtual:ardo/collections` in a custom route to read typed generated records:
+Register the types in a declaration file included by your TypeScript configuration.
+`CollectionData` derives the collection names and schema outputs from the exported definitions.
+
+```ts title="app/collections.d.ts"
+import type { CollectionData } from "ardo/config"
+import type { collections as collectionDefinitions } from "../ardo.config"
+
+declare module "virtual:ardo/collections" {
+  interface CollectionRegistry extends CollectionData<typeof collectionDefinitions> {}
+}
+```
+
+Use `getCollection("recipes")` from `virtual:ardo/collections` in a React page.
+TypeScript infers `data.title` as a string and flags unknown collection names. See
+[Custom Pages](/en/guide/custom-pages#collection-data) for a complete component.
 
 ```tsx
 import { getCollection } from "virtual:ardo/collections"
 
-const recipes = getCollection<{ title: string }>("recipes")
+const recipes = getCollection("recipes")
 ```
 
 Collections remain local and static: the schema runs during the build, while the generated route pages continue through the normal sidebar, search, sitemap, redirect, and LLM pipelines. Source paths are project-relative, so the virtual module does not expose an author's absolute filesystem paths.

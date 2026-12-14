@@ -17,6 +17,16 @@ describe("content-sources fixture build", () => {
     })
   }, 180_000)
 
+  it("infers virtual collection names and schema data in the consumer project", () => {
+    expect(() =>
+      execSync("pnpm --config.verifyDepsBeforeRun=false exec tsc --noEmit", {
+        cwd: directory,
+        stdio: "inherit",
+        timeout: 30_000,
+      })
+    ).not.toThrow()
+  })
+
   it("materializes the external collection as a static route", () => {
     expect(fs.existsSync(path.join(directory, "build/client/recipes/quickstart/index.html"))).toBe(
       true

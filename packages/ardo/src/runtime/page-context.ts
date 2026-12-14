@@ -1,5 +1,7 @@
 import { type ComponentType, createContext, use } from "react"
 
+import type { ArdoRouteHandle } from "./route-handle"
+
 import {
   ArdoRouteHrefsContext,
   ArdoRoutePathsContext,
@@ -45,7 +47,7 @@ export type ArdoPage = {
   /** Error that replaced the page content. */
   error?: ArdoPageError
   /** The route module's `handle` export. */
-  handle?: unknown
+  handle?: ArdoRouteHandle & Readonly<Record<string, unknown>>
   /**
    * The route module's `frontmatter` export: a Markdown page's frontmatter, including fields Ardo
    * does not read, such as a site's own `counterpart`. On a generated publication index or tag

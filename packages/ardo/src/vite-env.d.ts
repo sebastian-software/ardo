@@ -31,14 +31,14 @@ declare module "virtual:ardo/search-index" {
 
 declare module "virtual:ardo/routes" {
   /** `app/root.tsx`. */
-  export const rootModule: import("./runtime/routing").ArdoRootModule
+  export const rootModule: import("./runtime/routing").LoadedRootModule
   /** Every page route, loaded lazily so each page gets its own chunk. Server-side only; the client entry imports `virtual:ardo/client-routes`. */
   export const routes: Array<import("./runtime/routing").ArdoRouteEntry>
 }
 
 declare module "virtual:ardo/client-routes" {
   /** `app/root.tsx`. */
-  export const rootModule: import("./runtime/routing").ArdoRootModule
+  export const rootModule: import("./runtime/routing").LoadedRootModule
   /** The logical path of every route, in route table order; the client's link data. */
   export const paths: readonly string[]
 }

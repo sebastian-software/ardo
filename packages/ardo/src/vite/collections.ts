@@ -1,32 +1,15 @@
 import fs from "node:fs/promises"
 import path from "node:path"
 
+import type {
+  CollectionDefinition,
+  CollectionEntry,
+  CollectionsConfig,
+} from "../config/collections"
 import type { ContentSourceMapping } from "./content-sources"
 
 import { readNativeMarkdownFrontmatter } from "../markdown/native-metadata"
 import { isMarkdownFile } from "../shared/url"
-
-export type CollectionEntry<TData = Record<string, unknown>> = {
-  data: TData
-  sourcePath: string
-}
-
-export type CollectionDefinition<TData = Record<string, unknown>> = {
-  /** Local Markdown/MDX file or directory, relative to the project root. */
-  from: string
-  /** Generated route prefix, relative to app/routes. */
-  to: string
-  /** Optional build-time parser for collection-specific frontmatter. */
-  schema?: (data: Record<string, unknown>) => TData
-}
-
-export type CollectionsConfig = Record<string, CollectionDefinition>
-
-export function defineCollection<TData>(
-  definition: CollectionDefinition<TData>
-): CollectionDefinition<TData> {
-  return definition
-}
 
 export function createCollectionContentSources(
   collections: CollectionsConfig | undefined
@@ -38,8 +21,8 @@ export function createCollectionContentSources(
 export async function readCollections(input: {
   collections: CollectionsConfig | undefined
   root: string
-}): Promise<Record<string, CollectionEntry[]>> {
-  const result: Record<string, CollectionEntry[]> = {}
+}): Promise<Record<string, Array<CollectionEntry<unknown>>>> {
+  const result: Record<string, Array<CollectionEntry<unknown>>> = {}
   for (const [name, definition] of Object.entries(input.collections ?? {})) {
     const entries = await readCollection(path.resolve(input.root, definition.from), definition)
     result[name] = entries.map((entry) => ({
@@ -52,11 +35,11 @@ export async function readCollections(input: {
 
 async function readCollection(
   sourcePath: string,
-  definition: CollectionDefinition
-): Promise<CollectionEntry[]> {
+  definition: CollectionDefinition<unknown>
+): Promise<Array<CollectionEntry<unknown>>> {
   const stat = await fs.stat(sourcePath)
   const files = stat.isDirectory() ? await readMarkdownFiles(sourcePath) : [sourcePath]
-  const entries: CollectionEntry[] = []
+  const entries: Array<CollectionEntry<unknown>> = []
 
   for (const filePath of files) {
     if (!isMarkdownFile(filePath)) continue

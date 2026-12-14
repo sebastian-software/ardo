@@ -75,6 +75,9 @@ export type {
   ArdoMetaDescriptor,
   ArdoMetaFunction,
   ArdoPage,
+  ArdoRootModule,
+  ArdoRouteHandle,
+  ArdoRouteModule,
   ArdoSiteConfig,
 } from "./runtime"
 

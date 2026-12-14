@@ -12,11 +12,12 @@ import { ArdoApp, ArdoPageScope } from "../runtime/app"
 import { ArdoDocumentProvider } from "../runtime/document"
 import { type ArdoDocumentIcons, ArdoDocumentIconsContext } from "../runtime/document-context"
 import { resolveNavigationHead } from "../runtime/navigation"
+import { routeHandleDiagnostics } from "../runtime/route-handle"
 import {
   ARDO_APP_ELEMENT_ID,
   ARDO_PAGE_DATA_ATTRIBUTE,
   type ArdoPageData,
-  type ArdoRootModule,
+  type LoadedRootModule,
   isDynamicRoute,
   matchRoute,
   resolvePage,
@@ -65,7 +66,7 @@ export async function renderPage(
   options: ArdoRenderOptions
 ): Promise<ArdoRenderResult> {
   const config: SerializedClientConfig = virtualConfig
-  const root: ArdoRootModule = rootModule
+  const root: LoadedRootModule = rootModule
   // `/guide/` and `/guide` are the same page; components see one path.
   const pagePath = path.length > 1 ? path.replace(/\/+$/u, "") : path
   const route = options.notFound === true ? undefined : matchRoute(routes, pagePath)
@@ -76,6 +77,7 @@ export async function renderPage(
     route,
     siteTitle: config.title,
   })
+  if (import.meta.env.DEV && route != null) reportRouteHandle(route.id, page.handle)
   appendAgentLinks(page, config)
   const Layout = root.Layout ?? ArdoRootLayout
   const navigation = resolveNavigationHead(config.navigation, {
@@ -126,6 +128,17 @@ export async function renderPage(
     html: html.startsWith("<!DOCTYPE") ? html : `<!DOCTYPE html>${html}`,
     routeId: page.data.routeId,
     status: page.error == null ? 200 : (page.data.error?.status ?? 500),
+  }
+}
+
+const reportedRouteHandleDiagnostics = new Set<string>()
+
+function reportRouteHandle(routeId: string, value: unknown): void {
+  for (const diagnostic of routeHandleDiagnostics(value)) {
+    const message = `[ardo] ${routeId}: ${diagnostic}`
+    if (reportedRouteHandleDiagnostics.has(message)) continue
+    reportedRouteHandleDiagnostics.add(message)
+    console.warn(message)
   }
 }
 

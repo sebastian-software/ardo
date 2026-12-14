@@ -1,26 +1,36 @@
 import type { ComponentType, ReactNode } from "react"
 
-import type { ArdoMetaDescriptor, ArdoPage, ArdoPageError } from "./page-context"
+import type { ArdoMetaDescriptor, ArdoMetaFunction, ArdoPage, ArdoPageError } from "./page-context"
 import type { ArdoClientRecovery } from "./client-recovery"
+import type { ArdoRouteHandle } from "./route-handle"
 
 import { ArdoErrorBoundary } from "../ui/ErrorBoundary"
 
 /** Exports Ardo reads from a route module. */
 export type ArdoRouteModule = {
-  /** URL of the generated Markdown export, supplied by the Markdown compiler. */
-  _ardoMarkdownPath?: string
-  default?: ComponentType
+  default: ComponentType
   /**
    * A Markdown route's frontmatter, which Ardo's compiler exports. A function is called when the
    * page renders, like `meta`; generated publication routes compute their page data this way.
    */
   frontmatter?: (() => Record<string, unknown>) | Record<string, unknown>
+  handle?: ArdoRouteHandle
+  meta?: ArdoMetaFunction
+}
+
+/** Imports from JavaScript and legacy routes still cross a runtime validation boundary. */
+export type LoadedRouteModule = Omit<ArdoRouteModule, "default" | "handle"> & {
+  /** URL of the generated Markdown export, supplied by the Markdown compiler. */
+  _ardoMarkdownPath?: string
+  default?: ComponentType
   handle?: unknown
-  meta?: () => ArdoMetaDescriptor[]
 }
 
 /** Exports Ardo reads from `app/root.tsx`. */
-export type ArdoRootModule = ArdoRouteModule & {
+export type ArdoRootModule = {
+  /** The root component around every page. */
+  default: ComponentType
+  meta?: ArdoMetaFunction
   /** Independent native client recovery copy/presentation; not a React error boundary. */
   clientRecovery?: ArdoClientRecovery
   ErrorBoundary?: ComponentType
@@ -31,6 +41,8 @@ export type ArdoRootModule = ArdoRouteModule & {
   Layout?: ComponentType<{ children: ReactNode }>
 }
 
+export type LoadedRootModule = Omit<ArdoRootModule, "default"> & { default?: ComponentType }
+
 export type ArdoRouteEntry = {
   /** Authored path when the public URL includes a documentation version. */
   logicalPath?: string
@@ -40,7 +52,7 @@ export type ArdoRouteEntry = {
   /** URL path without the base path, for example `/guide/intro`. Segments may be `:param`. */
   path: string
   source?: ArdoPage["source"]
-  load: () => Promise<ArdoRouteModule>
+  load: () => Promise<LoadedRouteModule>
 }
 
 /** The parts of a route that rendering a page needs. The client knows only these. */
@@ -48,7 +60,7 @@ export type ArdoPageRoute = Pick<ArdoRouteEntry, "id" | "load"> &
   Partial<Pick<ArdoRouteEntry, "logicalPath" | "source">>
 
 /** Lazy page module imports keyed by route id, from `virtual:ardo/page-loaders`. */
-export type ArdoPageLoaders = Record<string, () => Promise<ArdoRouteModule>>
+export type ArdoPageLoaders = Record<string, () => Promise<LoadedRouteModule>>
 
 /** Serializable description of a rendered page, shared by server and client. */
 export type ArdoPageData = {
@@ -91,7 +103,7 @@ export function isDynamicRoute(route: ArdoRouteEntry): boolean {
 export async function resolvePage(input: {
   base: string
   path: string
-  root: ArdoRootModule
+  root: LoadedRootModule
   route: ArdoPageRoute | undefined
   error?: ArdoPageData["error"]
   source?: ArdoPage["source"]
@@ -143,10 +155,10 @@ export async function loadPageModule(
     baseURI: string
     /** Receives `vite:preloadError` when the page chunk fails to load: the window, `globalThis`. */
     events: EventTarget
-    importModule: (url: string) => Promise<ArdoRouteModule>
+    importModule: (url: string) => Promise<LoadedRouteModule>
     importLoaders: () => Promise<ArdoPageLoaders>
   }
-): Promise<ArdoRouteModule> {
+): Promise<LoadedRouteModule> {
   if (typeof page.module === "string" && page.module !== "") {
     const url = new URL(page.module, options.baseURI).href
     try {

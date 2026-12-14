@@ -41,11 +41,21 @@ declare module "virtual:ardo/search-index" {
 }
 
 declare module "virtual:ardo/collections" {
-  import type { CollectionEntry } from "ardo/vite"
+  import type { CollectionEntry } from "ardo/config"
 
-  const collections: Record<string, CollectionEntry[]>
+  /** Extend with your collection names and schema output types. */
+  export interface CollectionRegistry {}
+  type CollectionName = Extract<keyof CollectionRegistry, string>
+  type CollectionStore = [CollectionName] extends [never]
+    ? Record<string, CollectionEntry[]>
+    : { [Name in CollectionName]: CollectionEntry<CollectionRegistry[Name]>[] }
+
+  export const collections: CollectionStore
+  export function getCollection<Name extends CollectionName>(
+    name: Name
+  ): CollectionEntry<CollectionRegistry[Name]>[]
   export function getCollection<TData = Record<string, unknown>>(
-    name: string
+    name: [CollectionName] extends [never] ? string : never
   ): CollectionEntry<TData>[]
   export default collections
 }

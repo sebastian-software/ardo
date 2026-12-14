@@ -1,6 +1,6 @@
 import type { NativeApiDocsConfig } from "../api/types"
 import type { ArdoConfig } from "../config/types"
-import type { CollectionsConfig } from "./collections"
+import type { CollectionsConfig } from "../config/collections"
 import type { ContentSourceMapping } from "./content-sources"
 import type { ArdoIconOptions } from "./icons"
 

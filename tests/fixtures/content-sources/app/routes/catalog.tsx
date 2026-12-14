@@ -1,12 +1,13 @@
 import { getCollection } from "virtual:ardo/collections"
 
-type Recipe = {
-  summary: string
-  title: string
+function checkInvalidCollection() {
+  // @ts-expect-error The registered collection names must be spelled correctly.
+  getCollection("recpes")
 }
+void checkInvalidCollection
 
 export default function CatalogPage() {
-  const recipes = getCollection<Recipe>("recipes")
+  const recipes = getCollection("recipes")
 
   return (
     <main>

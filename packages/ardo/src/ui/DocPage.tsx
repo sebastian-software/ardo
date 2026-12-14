@@ -63,15 +63,8 @@ export function ArdoDocContent({
 }: ArdoDocContentProps) {
   const pageData = useArdoPageData()
   const { handle } = useArdoPage()
-  const routeWidth =
-    typeof handle === "object" && handle !== null && "contentWidth" in handle
-      ? handle.contentWidth
-      : undefined
   const width =
-    contentWidth ??
-    (routeWidth === "reading" || routeWidth === "page"
-      ? routeWidth
-      : (pageData?.frontmatter.contentWidth ?? "reading"))
+    contentWidth ?? handle?.contentWidth ?? pageData?.frontmatter.contentWidth ?? "reading"
   const hideToc = pageData?.frontmatter.outline === false
 
   return (

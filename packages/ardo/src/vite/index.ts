@@ -7,7 +7,7 @@ export {
   type CollectionEntry,
   type CollectionsConfig,
   defineCollection,
-} from "./collections"
+} from "../config/collections"
 export { type ContentSourceFile, type ContentSourceMapping } from "./content-sources"
 
 export { type ArdoIconOptions } from "./icons"
