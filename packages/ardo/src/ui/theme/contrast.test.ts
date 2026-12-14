@@ -61,6 +61,21 @@ const CHROMA_LEVELS: Record<string, ColorChroma> = {
   boosted: { brand: 1, accent: 2, neutral: 2 },
 }
 
+const FOCUS_SURFACES = [
+  "bg",
+  "bgSoft",
+  "bgMute",
+  "sidebarBg",
+  "sidebarRailBg",
+  "codeBg",
+  "brandSubtle",
+  "tipBg",
+  "warningBg",
+  "dangerBg",
+  "infoBg",
+  "noteBg",
+] as const
+
 describe("default theme contrast", () => {
   for (const mode of ["light", "dark"] as const) {
     for (const [level, chroma] of Object.entries(CHROMA_LEVELS)) {
@@ -76,6 +91,12 @@ describe("default theme contrast", () => {
             const ratio = contrast(colors[foreground], colors[background])
             if (ratio < minimum) {
               failures.push(`${preset}: ${foreground} on ${background} ${ratio.toFixed(2)}:1`)
+            }
+          }
+          for (const background of FOCUS_SURFACES) {
+            const ratio = contrast(colors.focusRing, colors[background])
+            if (ratio < 3) {
+              failures.push(`${preset}: focusRing on ${background} ${ratio.toFixed(2)}:1`)
             }
           }
         }

@@ -34,7 +34,7 @@ const triggerBase = style({
       background: vars.color.bgSoft,
     },
     "&:focus-visible": {
-      outline: `2px solid ${vars.color.ring}`,
+      outline: `2px solid ${vars.color.focusRing}`,
       outlineOffset: "2px",
     },
   },
@@ -100,12 +100,19 @@ globalStyle(`${tooltip} kbd`, {
 export const overlay = style({
   position: "fixed",
   inset: 0,
-  zIndex: 200,
-  display: "flex",
-  flexDirection: "column",
+  width: "100%",
+  height: "100%",
+  maxWidth: "none",
+  maxHeight: "none",
+  margin: 0,
+  padding: 0,
+  border: "none",
+  color: vars.color.text,
   background: `color-mix(in oklch, ${vars.color.bg} 88%, transparent)`,
   backdropFilter: "blur(4px)",
   WebkitBackdropFilter: "blur(4px)",
+  "::backdrop": { background: "transparent" },
+  selectors: { "&[open]": { display: "flex", flexDirection: "column" } },
 })
 
 /** Full-width bar on phones; a centered panel on desktop (icon variant + ⌘K). */

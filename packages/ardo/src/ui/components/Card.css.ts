@@ -96,9 +96,8 @@ export const cardLink = style([
         boxShadow: `${vars.color.shadowMd}, ${vars.color.surfaceInset}, 0 0 0 1px ${brandRing}`,
       },
       [`&:has(${cardTitleLink}:focus-visible)`]: {
-        // Forced-colors mode drops box-shadow but paints this outline in a system color.
-        outline: "2px solid transparent",
-        boxShadow: `0 0 0 3px ${vars.color.ring}`,
+        outline: `2px solid ${vars.color.focusRing}`,
+        outlineOffset: "2px",
       },
     },
     "@media": {

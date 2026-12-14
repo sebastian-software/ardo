@@ -24,7 +24,7 @@ export const compactSummary = style({
   fontWeight: 600,
   fontSize: vars.fontSize.sm,
   selectors: {
-    "&:focus-visible": { outline: `2px solid ${vars.color.accent}`, outlineOffset: 4 },
+    "&:focus-visible": { outline: `2px solid ${vars.color.focusRing}`, outlineOffset: 4 },
   },
 })
 

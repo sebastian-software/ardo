@@ -48,7 +48,7 @@ export const handleRoot = style({})
 
 // The library removes the handle's outline, so the button shows keyboard focus instead.
 globalStyle(`${handleRoot}:focus-visible .__rcs-handle-button`, {
-  outline: `2px solid ${vars.color.ring}`,
+  outline: `2px solid ${vars.color.focusRing}`,
   outlineOffset: "3px",
 })
 

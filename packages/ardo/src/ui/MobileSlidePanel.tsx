@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactNode, type RefObject, useEffect, useRef } from "react"
+import { type MouseEvent, type ReactNode, type RefObject, useLayoutEffect, useRef } from "react"
 import { ArdoLink } from "../runtime/page"
 
 import { useArdoLabels } from "../runtime/hooks"
@@ -8,7 +8,7 @@ import { joinClassNames } from "./classnames"
 import { ArdoThemeToggle } from "./components/ThemeToggle"
 import * as styles from "./Header.css"
 import { type ArdoLogo, HeaderLogo } from "./HeaderLogo"
-import { focusInitialElement, trapFocus } from "./mobile-drawer-a11y"
+import { handleModalKeyDown, openModal } from "./modal-focus"
 import { ArdoLocaleSwitcher, ArdoVersionSwitcher } from "./site-controls"
 import {
   ArdoMobilePanelContext,
@@ -41,70 +41,80 @@ export function MobileSlidePanel({
 }) {
   const labels = useArdoLabels()
   const homePath = useArdoHomePath()
-  const panelRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDialogElement>(null)
 
-  useMobilePanelFocus({ onClose, panelRef, triggerRef })
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    if (panel == null) return
+    const trigger = triggerRef.current
+    const closeModal = openModal(panel)
+    return () => {
+      closeModal()
+      trigger?.focus()
+    }
+  }, [triggerRef])
 
   return (
-    <>
-      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events */}
-      <div className={styles.mobileBackdrop} data-open="true" onClick={onClose} />
-
-      <div
-        id={id}
-        ref={panelRef}
-        className={joinClassNames("ardo-mobile-panel", styles.mobilePanel)}
-        data-open="true"
-        role="dialog"
-        aria-modal="true"
-        aria-label={
-          title === ""
-            ? labels.mobilePanel.navigationMenu
-            : labels.mobilePanel.titledNavigationMenu(title)
-        }
-        tabIndex={-1}
-      >
-        <div className={styles.mobilePanelHeader}>
-          <ArdoLink
-            to={homePath}
-            className={styles.logoLink}
-            onClick={onClose}
-            aria-label={title || labels.mobilePanel.home}
-          >
-            {logo != null ? (
-              <HeaderLogo logo={logo} alt={title} />
-            ) : (
-              <span className={styles.siteTitle}>{title || labels.mobilePanel.home}</span>
-            )}
-          </ArdoLink>
-          <button
-            type="button"
-            className={styles.mobilePanelClose}
-            onClick={onClose}
-            aria-label={labels.mobilePanel.closeMenu}
-          >
-            <ChromeIcon name="close" />
-          </button>
-        </div>
-
-        {nav != null && (
-          <div className={styles.mobilePanelNav} onClickCapture={handleLinkClick(onClose)}>
-            {nav}
-          </div>
-        )}
-
-        {children != null && (
-          <div
-            className={joinClassNames("ardo-mobile-panel-content", styles.mobilePanelSidebar)}
-            onClickCapture={handleLinkClick(onClose)}
-          >
-            <ArdoMobilePanelContext value>{children}</ArdoMobilePanelContext>
-          </div>
-        )}
-
-        <PanelSettings actions={actions} themeToggle={themeToggle} />
+    <dialog
+      id={id}
+      ref={panelRef}
+      className={joinClassNames("ardo-mobile-panel", styles.mobilePanel)}
+      data-open="true"
+      aria-modal="true"
+      aria-label={
+        title === ""
+          ? labels.mobilePanel.navigationMenu
+          : labels.mobilePanel.titledNavigationMenu(title)
+      }
+      onKeyDown={(event) => handleModalKeyDown(event, onClose)}
+      onCancel={(event) => {
+        event.preventDefault()
+        onClose()
+      }}
+      onClick={(event) => {
+        if (clickedBackdrop(event)) onClose()
+      }}
+    >
+      <div className={styles.mobilePanelHeader}>
+        <ArdoLink
+          to={homePath}
+          className={styles.logoLink}
+          onClick={onClose}
+          aria-label={title || labels.mobilePanel.home}
+        >
+          {logo != null ? (
+            <HeaderLogo logo={logo} alt={title} />
+          ) : (
+            <span className={styles.siteTitle}>{title || labels.mobilePanel.home}</span>
+          )}
+        </ArdoLink>
+        <button
+          type="button"
+          className={styles.mobilePanelClose}
+          onClick={onClose}
+          aria-label={labels.mobilePanel.closeMenu}
+        >
+          <ChromeIcon name="close" />
+        </button>
       </div>
-    </>
+
+      {nav != null && (
+        <div className={styles.mobilePanelNav} onClickCapture={handleLinkClick(onClose)}>
+          {nav}
+        </div>
+      )}
+
+      {children != null && (
+        <div
+          className={joinClassNames("ardo-mobile-panel-content", styles.mobilePanelSidebar)}
+          onClickCapture={handleLinkClick(onClose)}
+        >
+          <ArdoMobilePanelContext value>{children}</ArdoMobilePanelContext>
+        </div>
+      )}
+
+      <PanelSettings actions={actions} themeToggle={themeToggle} />
+    </dialog>
   )
 }
 
@@ -144,42 +154,12 @@ function PanelSettings({ actions, themeToggle }: { actions?: ReactNode; themeTog
   )
 }
 
-function useMobilePanelFocus({
-  onClose,
-  panelRef,
-  triggerRef,
-}: {
-  onClose: () => void
-  panelRef: RefObject<HTMLDivElement | null>
-  triggerRef: RefObject<HTMLButtonElement | null>
-}) {
-  useEffect(() => {
-    const panel = panelRef.current
-    if (panel == null) {
-      return
-    }
-    const triggerElement = triggerRef.current
-
-    focusInitialElement(panel)
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault()
-        onClose()
-        return
-      }
-
-      if (event.key === "Tab") {
-        trapFocus(event, panel)
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown)
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown)
-      triggerElement?.focus()
-    }
-  }, [onClose, panelRef, triggerRef])
+function clickedBackdrop(event: MouseEvent<HTMLDialogElement>): boolean {
+  if (event.target !== event.currentTarget) return false
+  const { top, right, bottom, left } = event.currentTarget.getBoundingClientRect()
+  return (
+    event.clientX < left || event.clientX >= right || event.clientY < top || event.clientY >= bottom
+  )
 }
 
 function handleLinkClick(onClose: () => void) {

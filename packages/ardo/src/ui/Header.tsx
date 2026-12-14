@@ -5,7 +5,6 @@ import {
   type ReactElement,
   type ReactNode,
   useCallback,
-  useEffect,
   useRef,
   useState,
 } from "react"
@@ -103,8 +102,7 @@ function flattenHeaderChildren(children: ReactNode): ReactNode[] {
 }
 
 /**
- * Mobile menu open state — resets on navigation and locks body scroll
- * while open.
+ * Mobile menu open state. Resets on navigation.
  */
 function useMobileMenu(): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(false)
@@ -115,15 +113,6 @@ function useMobileMenu(): [boolean, (open: boolean) => void] {
     setPreviousPathname(pathname)
     setOpen(false)
   }
-
-  useEffect(() => {
-    if (!open) return
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = previousOverflow
-    }
-  }, [open])
 
   return [open, setOpen]
 }

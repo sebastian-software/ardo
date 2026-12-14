@@ -29,10 +29,9 @@ globalStyle(`${search}:focus-within ${searchField}`, {
   boxShadow: `0 0 0 3px color-mix(in oklch, ${vars.color.brand} 12%, transparent)`,
 })
 
-// Forced-colors mode drops box-shadow and border colors but paints this outline
-// in a system color, so the field keeps a visible focus indicator.
 globalStyle(`${searchField}:focus-within`, {
-  outline: "2px solid transparent",
+  outline: `2px solid ${vars.color.focusRing}`,
+  outlineOffset: "2px",
 })
 
 export const searchInput = style({

@@ -46,7 +46,7 @@ export const trigger = style({
   font: "inherit",
   selectors: {
     "&:focus-visible": {
-      outline: `2px solid ${vars.color.brand}`,
+      outline: `2px solid ${vars.color.focusRing}`,
       outlineOffset: "-2px",
     },
   },

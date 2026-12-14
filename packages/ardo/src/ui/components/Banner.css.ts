@@ -76,6 +76,6 @@ export const dismiss = style({
   cursor: "pointer",
   selectors: {
     "&:hover": { background: "color-mix(in srgb, currentColor 12%, transparent)" },
-    "&:focus-visible": { outline: `2px solid ${vars.color.ring}`, outlineOffset: "2px" },
+    "&:focus-visible": { outline: `2px solid ${vars.color.focusRing}`, outlineOffset: "2px" },
   },
 })

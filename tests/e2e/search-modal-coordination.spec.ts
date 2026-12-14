@@ -48,9 +48,9 @@ test("an open search owns shortcut typing and focus return after a desktop resiz
   await expect(input).toHaveValue("accordion")
   await expect(page.getByRole("listbox", { name: "Search results" })).toHaveCount(1)
   expect(
-    await page.getByRole("combobox", { name: "Search", exact: true }).evaluateAll((elements) =>
+    await page.locator('input[role="combobox"]').evaluateAll((elements) =>
       elements.map((element) => ({
-        modal: element.closest('[role="dialog"]') != null,
+        modal: element.closest("dialog") != null,
         value: element.getAttribute("value"),
       }))
     )

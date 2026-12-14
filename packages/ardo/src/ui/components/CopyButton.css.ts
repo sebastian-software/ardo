@@ -69,6 +69,6 @@ export const manualCode = style({
   border: `1px solid ${vars.color.codeBorder}`,
   borderRadius: vars.radius.sm,
   selectors: {
-    "&:focus-visible": { outline: `2px solid ${vars.color.ring}`, outlineOffset: "2px" },
+    "&:focus-visible": { outline: `2px solid ${vars.color.focusRing}`, outlineOffset: "2px" },
   },
 })

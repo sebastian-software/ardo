@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { useArdoHrefResolver, useArdoPath } from "../../runtime/page-context"
 
@@ -6,7 +6,7 @@ import { useArdoLabels } from "../../runtime/hooks"
 import { useArdoLocale } from "../../runtime/locale"
 import { ChromeIcon } from "../chrome-icons"
 import { joinClassNames } from "../classnames"
-import { focusInitialElement, trapFocus } from "../mobile-drawer-a11y"
+import { handleModalKeyDown, openModal } from "../modal-focus"
 import * as styles from "./HeaderSearch.css"
 import { ArdoSearch } from "./Search"
 import { isSearchShortcut } from "./search-a11y"
@@ -44,13 +44,12 @@ export function ArdoHeaderSearch({
   const labels = useArdoLabels()
   const { closeOverlay, openOverlay, overlayOpen } = useSearchOverlayState()
   const inlineRef = useRef<HTMLDivElement>(null)
-  const overlayRef = useRef<HTMLDivElement>(null)
+  const overlayRef = useRef<HTMLDialogElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const isIcon = variant === "icon"
   const shortcutModifier = useSearchShortcutModifier()
 
   useSearchOverlayFocus({
-    onClose: closeOverlay,
     open: overlayOpen,
     inlineRef,
     overlayRef,
@@ -88,17 +87,20 @@ export function ArdoHeaderSearch({
 
       {overlayOpen &&
         createPortal(
-          <div
+          <dialog
             ref={overlayRef}
             className={styles.overlay}
-            role="dialog"
             aria-modal="true"
             aria-label={labels.search.label}
-            tabIndex={-1}
+            onKeyDown={(event) => handleModalKeyDown(event, closeOverlay)}
+            onCancel={(event) => {
+              event.preventDefault()
+              closeOverlay()
+            }}
           >
             <div className={styles.overlayBar}>
               <div className={styles.overlaySearch}>
-                <ArdoSearch placeholder={placeholder} autoFocus shortcut={false} />
+                <ArdoSearch placeholder={placeholder} shortcut={false} />
               </div>
               <button
                 type="button"
@@ -109,7 +111,7 @@ export function ArdoHeaderSearch({
                 <ChromeIcon name="close" />
               </button>
             </div>
-          </div>,
+          </dialog>,
           document.body
         )}
     </>
@@ -186,7 +188,7 @@ function useHeaderSearchShortcut({
   onOpenOverlay,
 }: {
   inlineRef: React.RefObject<HTMLDivElement | null>
-  overlayRef: React.RefObject<HTMLDivElement | null>
+  overlayRef: React.RefObject<HTMLDialogElement | null>
   onActivate?: () => void
   onOpenOverlay: () => void
 }) {
@@ -208,62 +210,35 @@ function useHeaderSearchShortcut({
 }
 
 function useSearchOverlayFocus({
-  onClose,
   open,
   inlineRef,
   overlayRef,
   triggerRef,
 }: {
-  onClose: () => void
   open: boolean
   inlineRef: React.RefObject<HTMLDivElement | null>
-  overlayRef: React.RefObject<HTMLDivElement | null>
+  overlayRef: React.RefObject<HTMLDialogElement | null>
   triggerRef: React.RefObject<HTMLButtonElement | null>
 }) {
-  useEffect(() => {
-    if (!open) {
-      return
-    }
-
+  useLayoutEffect(() => {
     const overlay = overlayRef.current
+    if (!open || overlay == null) return
     const inlineElement = inlineRef.current
     const triggerElement = triggerRef.current
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-
-    if (overlay != null) {
-      focusInitialElement(overlay)
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        // The search field handles its own Escape first: it closes the results, then clears.
-        if (event.defaultPrevented) return
-        event.preventDefault()
-        onClose()
-        return
-      }
-
-      if (event.key === "Tab" && overlay != null) {
-        trapFocus(event, overlay)
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown)
+    const closeModal = openModal(overlay)
     return () => {
-      document.body.style.overflow = previousOverflow
-      document.removeEventListener("keydown", handleKeyDown)
+      closeModal()
       if (!focusSearchField(inlineElement)) triggerElement?.focus()
     }
-  }, [onClose, open, inlineRef, overlayRef, triggerRef])
+  }, [open, inlineRef, overlayRef, triggerRef])
 }
 
 /** The inline field hides at the mobile breakpoint; the overlay is absent when closed. */
-function focusSearchField(container: HTMLDivElement | null): boolean {
+function focusSearchField(container: HTMLElement | null): boolean {
   const input = container?.querySelector("input")
   if (container == null || input == null || getComputedStyle(container).display === "none") {
     return false
   }
   input.focus()
-  return true
+  return document.activeElement === input
 }

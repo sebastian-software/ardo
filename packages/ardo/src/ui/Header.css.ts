@@ -205,7 +205,7 @@ const select = style({
       borderColor: vars.color.accent,
     },
     "&:focus-visible": {
-      outline: `2px solid ${vars.color.accent}`,
+      outline: `2px solid ${vars.color.focusRing}`,
       outlineOffset: "2px",
     },
   },
@@ -247,31 +247,24 @@ export const selectChevron = style({
 // Mobile slide-in panel
 // =============================================================================
 
-export const mobileBackdrop = style({
-  position: "fixed",
-  inset: 0,
-  zIndex: 150,
-  background: "oklch(0 0 0 / 0.3)",
-  transition: `opacity ${vars.transition.base}`,
-  selectors: {
-    '&[data-open="false"]': {
-      opacity: 0,
-      pointerEvents: "none",
-    },
-  },
-})
-
 export const mobilePanel = style({
   position: "fixed",
   insetBlock: 0,
   insetInlineStart: 0,
+  insetInlineEnd: "auto",
   width: "min(22rem, 88vw)",
-  zIndex: 151,
+  height: "100%",
+  maxWidth: "none",
+  maxHeight: "none",
+  margin: 0,
+  border: "none",
   background: vars.color.bg,
+  color: vars.color.text,
   overflowY: "auto",
   padding: `${vars.space.lg} ${vars.space.lg} ${vars.space.xl}`,
   borderInlineEnd: `1px solid ${vars.color.border}`,
   boxShadow: vars.color.shadowLg,
+  "::backdrop": { background: "oklch(0 0 0 / 0.3)" },
   transform: "translateX(0)",
   transition: `transform ${vars.transition.slow}`,
   selectors: {

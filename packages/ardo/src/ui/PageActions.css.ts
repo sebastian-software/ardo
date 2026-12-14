@@ -25,7 +25,7 @@ export const action = style({
   transition: `color ${vars.transition.fast}`,
   selectors: {
     "&:hover": { color: vars.color.accent },
-    "&:focus-visible": { outline: `2px solid ${vars.color.ring}`, outlineOffset: "2px" },
+    "&:focus-visible": { outline: `2px solid ${vars.color.focusRing}`, outlineOffset: "2px" },
   },
 })
 
