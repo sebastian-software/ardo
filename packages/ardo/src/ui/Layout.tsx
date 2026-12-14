@@ -180,18 +180,9 @@ export type ArdoLayoutProps = {
 }
 
 /**
- * Layout component with explicit slot props.
- *
- * @example
- * ```tsx
- * <ArdoLayout
- *   header={<ArdoHeader logo="/logo.svg" title="Ardo" />}
- *   sidebar={<ArdoSidebar />}
- *   footer={<ArdoFooter message="MIT License" />}
- * >
- *   <ArdoOutlet />
- * </ArdoLayout>
- * ```
+ * Positions the supplied header, sidebar, content, and footer. Use `ArdoRoot`
+ * slots to customize a documentation layout with generated sidebar sections,
+ * page titles, outlines, and previous and next links.
  */
 export function ArdoLayout({
   header,

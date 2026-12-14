@@ -28,6 +28,7 @@ import type { ArdoLogo } from "./HeaderLogo"
 import { type ArdoLabelsInput, resolveArdoLabels } from "./labels"
 import { ArdoLayout, type ArdoScrollMode } from "./Layout"
 import * as layoutStyles from "./Layout.css"
+import { ArdoRootContext } from "./layout-context"
 import { ArdoSidebar, isArdoSidebarElement, resolveArdoSidebarItems } from "./Sidebar"
 import { warnForeignSidebar, warnSidebarLikeChild } from "./sidebar-warnings"
 import { ArdoTheme } from "./Theme"
@@ -305,7 +306,6 @@ export function ArdoRoot({
   const resolvedHeader = showChrome
     ? resolveHeaderSlot(header ?? chrome.header, resolvedSidebar)
     : null
-  const resolvedFooter = showChrome ? resolveFooterSlot(footer ?? chrome.footer) : null
 
   const siteConfig = useRootSiteConfig({
     editLink,
@@ -328,7 +328,7 @@ export function ArdoRoot({
           showSkipLink={showChrome}
           header={resolvedHeader}
           sidebar={resolvedSidebar}
-          footer={resolvedFooter}
+          footer={showChrome ? resolveFooterSlot(footer ?? chrome.footer) : null}
         >
           <ArdoMDXComponentsContext value={components ?? {}}>
             {chrome.content}
@@ -338,11 +338,13 @@ export function ArdoRoot({
     </>
   )
 
-  return siteConfig === undefined ? (
-    content
-  ) : (
-    <ArdoSiteConfigProvider value={siteConfig}>{content}</ArdoSiteConfigProvider>
-  )
+  const root =
+    siteConfig === undefined ? (
+      content
+    ) : (
+      <ArdoSiteConfigProvider value={siteConfig}>{content}</ArdoSiteConfigProvider>
+    )
+  return import.meta.env?.DEV === true ? <ArdoRootContext value>{root}</ArdoRootContext> : root
 }
 
 /** The active section's items, for prev/next links and breadcrumbs. */

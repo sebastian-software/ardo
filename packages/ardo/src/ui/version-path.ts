@@ -1,4 +1,21 @@
-import { normalizeBasePath } from "../shared/url"
+import type { DocumentationVersion } from "../config/types"
+import { spellPagePath } from "../runtime/trailing-slash"
+import { joinUrlPath, normalizeBasePath } from "../shared/url"
+
+/** Address of the target documentation version's start page. */
+export function getVersionStartHref(
+  version: Pick<DocumentationVersion, "path" | "locales">,
+  locale: string | undefined,
+  config: { trailingSlash?: boolean; base?: string; deploymentBase?: string }
+): string {
+  const targetLocale =
+    version.locales == null || version.locales.includes(locale ?? "") ? locale : version.locales[0]
+  return spellPagePath(
+    joinUrlPath(version.path, targetLocale ?? ""),
+    config.trailingSlash,
+    config.deploymentBase ?? config.base
+  )
+}
 
 /**
  * Address of the same page in another documentation version. `pagePath` is

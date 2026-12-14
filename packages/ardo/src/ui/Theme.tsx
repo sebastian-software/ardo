@@ -4,7 +4,7 @@ import { type ArdoThemeProps, createThemeCss } from "./theme/theme-css"
  * Themes the site: brand, accent, and neutral hues, saturation, callout hues,
  * fonts, and any design token. It renders the CSS variables into a `<style>`
  * element, so the theme is in the prerendered HTML. `ArdoRoot` renders it from
- * its `theme` prop; a root built from `ArdoLayout` renders it itself.
+ * its `theme` prop.
  *
  * @example
  * ```tsx

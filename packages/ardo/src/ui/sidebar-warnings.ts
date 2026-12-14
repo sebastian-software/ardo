@@ -37,6 +37,14 @@ export function warnSidebarLikeChild(child: ReactNode): void {
   )
 }
 
+/** Called in development when an empty sidebar has no root to supply its sections. */
+export function warnEmptySidebar(): void {
+  warnOnce(
+    "[Ardo] <ArdoSidebar /> is empty outside <ArdoRoot>. To generate the sidebar and page " +
+      "navigation, pass it to <ArdoRoot> as its sidebar slot. For a standalone sidebar, supply links as children."
+  )
+}
+
 function warnOnce(message: string): void {
   if (warned.has(message)) return
   warned.add(message)

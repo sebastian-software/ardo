@@ -17,16 +17,8 @@ import { ArdoTOC } from "./Toc"
 export type ArdoDocPageProps = ArdoDocContentProps
 
 /**
- * A documentation page with Ardo's layout around it: header, sidebar, article,
- * outline, and footer. `ArdoRoot` renders the same for every page; use this
- * only in a custom root.
- *
- * @example
- * ```tsx
- * <ArdoDocPage>
- *   <ArdoOutlet />
- * </ArdoDocPage>
- * ```
+ * An article and outline in a basic layout. Use `ArdoRoot` for the
+ * documentation shell with a header, sidebar, and footer.
  */
 export function ArdoDocPage(props: ArdoDocPageProps) {
   return (
@@ -53,16 +45,8 @@ export type ArdoDocContentProps = Omit<ArdoContentProps, "metaPlacement"> & {
 
 /**
  * The article, outline, and page actions of a documentation page, without the
- * surrounding layout. Use it inside `ArdoLayout` in a custom root.
- *
- * @example
- * ```tsx
- * <ArdoLayout header={<ArdoHeader />} sidebar={<ArdoSidebar />}>
- *   <ArdoDocContent>
- *     <ArdoOutlet />
- *   </ArdoDocContent>
- * </ArdoLayout>
- * ```
+ * surrounding layout. Use it in the MDX wrapper supplied through
+ * `ArdoRoot`'s `components` prop to customize these parts of a page.
  */
 export function ArdoDocContent({
   children,

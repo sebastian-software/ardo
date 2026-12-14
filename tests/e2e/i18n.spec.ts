@@ -165,17 +165,24 @@ test("mobile language controls and the logo retain the selected language without
   await page.screenshot({ path: testInfo.outputPath("spanish-home-mobile.png"), fullPage: false })
 })
 
-test("legacy links preserve query and fragment, and older versions drop the locale prefix", async ({
-  page,
-}) => {
+test("legacy links preserve query and fragment", async ({ page }) => {
   await page.goto("/v6/guide/getting-started/?from=legacy#production-build")
   await expect(page).toHaveURL(/\/v6\/en\/guide\/getting-started\/\?from=legacy#production-build$/)
-  await page.goto("/v6/de/guide/getting-started/?from=version#production-build")
+})
+
+test("the version switcher opens the archived version's start page directly", async ({ page }) => {
+  test.skip(process.env.ARDO_E2E_PAGES_ARTIFACT !== "true", "Requires the prepared Pages artifact")
+
+  await page.goto("/v6/de/guide/images/?from=version#inline-previews")
+  const versionResponse = page.waitForResponse(
+    (response) =>
+      response.request().isNavigationRequest() && new URL(response.url()).pathname.startsWith("/v5")
+  )
   await page.getByRole("combobox", { name: "Version", exact: true }).selectOption("v5")
-  await expect(page).toHaveURL(/\/v5\/guide\/getting-started\/\?from=version#production-build$/)
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Getting Started", exact: true })
-  ).toBeVisible()
+  const archive = await versionResponse
+  expect(archive.status()).toBe(200)
+  await expect(page).toHaveURL(/\/v5\/$/)
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
 })
 
 for (const language of languages) {

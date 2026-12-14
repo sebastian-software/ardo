@@ -31,6 +31,8 @@ export function assertDocRecipes(
   // The example fetches release data; only its public type contract needs execution here.
   fs.rmSync(path.join(consumer, "vite.config.ts"))
 
+  write("app/root.tsx", example("theming", '<ArdoHeader title="My Docs" />'))
+  write("app/routes/guide/next.md", "---\ntitle: Next steps\norder: 2\n---\n\nKeep going.\n")
   write("app/components/tailwind-home.tsx", example("theming", "export default function Home"))
   write("app/components/launch-link.tsx", example("components", "export function LaunchLink"))
   write(
@@ -76,4 +78,12 @@ export default function Home() {
   expect(home).toContain('href="https://github.com/example/docs/edit/main/guide/space%20name.md"')
   expect(home).not.toContain('href="https://github.com/example/docs/edit/main/hidden.md"')
   expect(home).not.toContain('href="https://github.com/example/docs/edit/main/:path"')
+  const guide = fs.readFileSync(
+    path.join(consumer, "build/client/guide/getting-started/index.html"),
+    "utf8"
+  )
+  expect(guide).toContain("ardo-sidebar-nav")
+  expect(guide).toContain('href="/repo/guide/next/"')
+  expect(guide).toMatch(/<h1[^>]*>Getting Started<\/h1>/u)
+  expect(guide).toContain('aria-label="Page navigation"')
 }

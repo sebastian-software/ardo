@@ -123,7 +123,7 @@ describe("version navigation", () => {
     expect(assign).not.toHaveBeenCalled()
 
     fireEvent.blur(select)
-    expect(assign).toHaveBeenCalledExactlyOnceWith("/v1/guide/setup?q=typed%20links#details")
+    expect(assign).toHaveBeenCalledExactlyOnceWith("/v1/")
   })
 
   it("restores the current version on Escape", () => {
@@ -142,6 +142,6 @@ describe("version navigation", () => {
   it("navigates on a pointer selection", () => {
     const assign = stubLocation()
     fireEvent.change(renderVersionSwitcher(), { target: { value: "v2" } })
-    expect(assign).toHaveBeenCalledExactlyOnceWith("/v2/guide/setup?q=typed%20links#details")
+    expect(assign).toHaveBeenCalledExactlyOnceWith("/v2/")
   })
 })

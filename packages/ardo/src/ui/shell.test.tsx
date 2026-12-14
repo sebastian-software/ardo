@@ -91,7 +91,9 @@ describe("UI shell landmarks", () => {
         <ArdoNav>
           <ArdoNavLink to="/guide">Guide</ArdoNavLink>
         </ArdoNav>
-        <ArdoSidebar />
+        <ArdoSidebar>
+          <ArdoSidebarLink to="/guide">Guide</ArdoSidebarLink>
+        </ArdoSidebar>
         <MobileSlidePanel title="Docs" triggerRef={triggerRef} onClose={closeMobilePanel}>
           <span>Panel</span>
         </MobileSlidePanel>
@@ -104,6 +106,28 @@ describe("UI shell landmarks", () => {
     expect(view).toContain("ardo-sidebar")
     expect(view).toContain("ardo-mobile-panel")
     expect(view).toContain("ardo-footer")
+  })
+
+  it("warns about an empty standalone sidebar only in development", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(vi.fn())
+    try {
+      vi.stubEnv("DEV", false)
+      renderShell(<ArdoSidebar />)
+      expect(warn).not.toHaveBeenCalled()
+
+      vi.stubEnv("DEV", true)
+      renderRootRoute(<ArdoRoot config={config} sidebar={<ArdoSidebar />} />)
+      expect(warn).not.toHaveBeenCalled()
+
+      renderShell(<ArdoSidebar />)
+      renderShell(<ArdoSidebar />)
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining("<ArdoSidebar /> is empty outside <ArdoRoot>")
+      )
+    } finally {
+      vi.unstubAllEnvs()
+      warn.mockRestore()
+    }
   })
 
   it("renders the mobile menu trigger when only nav is provided", () => {

@@ -23,9 +23,11 @@ import { ArdoActiveLink } from "../runtime/page"
 import { useArdoPath } from "../runtime/page-context"
 import { ChromeIcon } from "./chrome-icons"
 import { joinClassNames } from "./classnames"
+import { ArdoRootContext } from "./layout-context"
 import { resolveSectionIcon } from "./section-catalog"
 import * as styles from "./Sidebar.css"
 import { getSidebarScrollTop } from "./sidebar-scroll"
+import { warnEmptySidebar } from "./sidebar-warnings"
 import { getNodeText } from "./text-content"
 import { ArdoVersionControl } from "./site-controls"
 import { type SidebarTabItem, SidebarTabs } from "./SidebarTabs"
@@ -127,6 +129,9 @@ export function ArdoSidebarSection({
 export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
   const pathname = useArdoPath()
   const labels = useArdoLabels()
+  if (import.meta.env?.DEV === true && children == null && !use(ArdoRootContext)) {
+    warnEmptySidebar()
+  }
   const sections = getSidebarSectionElements(children)
   const activeSection =
     sections.length === 0
