@@ -397,6 +397,9 @@ importers:
       ferromark:
         specifier: ^4.1.0
         version: 4.1.0
+      magic-string:
+        specifier: ^1.4.5
+        version: 1.4.5
       minisearch:
         specifier: ^7.2.0
         version: 7.2.0

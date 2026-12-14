@@ -6,6 +6,7 @@ import sharp from "sharp"
 import { build, createServer, type Plugin } from "vite"
 import { afterEach, beforeEach, expect, it } from "vitest"
 import type { PostImage } from "../images/types"
+import { imageTransformPlugin } from "./image-transform"
 import { createImageSession, createImagesPlugin } from "./image-session"
 
 let root: string
@@ -65,15 +66,31 @@ it("loads an unframed import locally in development even with a provider", async
       },
     },
   })
+  await fs.writeFile(path.join(root, "ui.js"), "export const ArdoImage = props => props")
+  await fs.writeFile(
+    path.join(root, "ordinary.tsx"),
+    `
+    import { ArdoImage } from "ardo"
+    import hero from "./hero.jpg"
+    const jsx = (component, props) => component(props)
+    export const url = hero
+    export default <ArdoImage src={hero} />
+  `
+  )
   const server = await createServer({
+    resolve: { alias: { ardo: path.join(root, "ui.js") } },
+    oxc: { jsx: { runtime: "classic", pragma: "jsx" } },
     root,
     configFile: false,
-    plugins: [plugin],
+    plugins: [imageTransformPlugin(), plugin],
     server: { middlewareMode: true, hmr: false },
     optimizeDeps: { noDiscovery: true },
   })
   try {
     const { default: image } = (await server.ssrLoadModule("/route.tsx")) as { default: PostImage }
+    const ordinary = await server.ssrLoadModule("/ordinary.tsx")
+    expect(ordinary.url).toBe("/hero.jpg")
+    expect(ordinary.default.image).toStrictEqual(image)
     expect(image.families[0].composition).toBe("original")
     expect(session.assets.has(image.fallback!.src.slice(1))).toBe(true)
     const result = await server.transformRequest("/hero.jpg?ardo-image")

@@ -25,6 +25,7 @@ import { findArdoPackageRoot } from "./managed-runtime"
 import { createRuntimeBoundaryPlugins } from "./managed-runtime-plugin"
 import { transformMarkdownMeta } from "./markdown-meta"
 import { createImageSession, createImagesPlugin } from "./image-session"
+import { imageTransformPlugin } from "./image-transform"
 import { pageImagesContext } from "./page-images"
 import { createMdxPlugin } from "./mdx-plugin"
 import { createOpenApiPlugin } from "./openapi-plugin"
@@ -113,6 +114,7 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
 
   plugins.push(
     ardoCodeBlockPlugin(siteConfig.markdown),
+    imageTransformPlugin(),
     createMdxPlugin(siteConfig.markdown, (filePath) => ({
       pageMarkdownPath: resolvePageMarkdownPath({
         command: state.command,
