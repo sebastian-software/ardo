@@ -9,7 +9,7 @@ function hasReducedMotionPreference(): boolean {
 
 export function resolveTocScrollRegion() {
   const main = document.getElementById("main-content")
-  // A host can let the document scroll instead of Ardo's viewport shell.
+  // Compact layouts and hosts using document scrolling have no inner scroll root.
   const overflow = main == null ? "" : getComputedStyle(main).overflowY
   const root = overflow === "auto" || overflow === "scroll" ? main : null
   const height = root?.clientHeight ?? 0
@@ -23,6 +23,29 @@ export function findPassedHeadingId(headings: HTMLElement[], line: number): stri
     if (heading.getBoundingClientRect().top <= line) passed = heading.id
   }
   return passed
+}
+
+/** Reveal the active link by scrolling only the rail. */
+export function revealActiveTocLink(toc: HTMLElement) {
+  const rail = toc.closest<HTMLElement>(".ardo-page-rail")
+  const active = toc.querySelector('a[aria-current="location"]')
+  if (rail == null || rail.clientHeight === 0 || active == null) return
+
+  const linkBounds = active.getBoundingClientRect()
+  const top = rail.getBoundingClientRect().top + rail.clientTop
+  const bottom = top + rail.clientHeight
+  // Scroll offsets round to whole pixels on some platforms. Leave room for
+  // fractional line heights and the focus outline at either edge.
+  const inset = 4
+  const delta =
+    linkBounds.top < top
+      ? Math.floor(linkBounds.top - top) - inset
+      : linkBounds.bottom > bottom
+        ? Math.ceil(linkBounds.bottom - bottom) + inset
+        : 0
+  if (delta !== 0) {
+    rail.scrollBy({ top: delta, behavior: hasReducedMotionPreference() ? "instant" : "smooth" })
+  }
 }
 
 export function scrollToHeading(id: string) {

@@ -1,14 +1,14 @@
 import { style } from "@vanilla-extract/css"
 
 import { vars } from "./theme/contract.css"
-import { compactFrame, frameMaxWidth, frameResponsive } from "./page-frame"
+import { compactFrame, frameMaxWidth, frameResponsive, stickyHeaderHeight } from "./page-frame"
 
 export const header = style({
   position: "fixed",
   inset: "0 0 auto",
   maxWidth: frameMaxWidth,
   marginInline: "auto",
-  height: `calc(${vars.layout.headerHeight} + env(safe-area-inset-top))`,
+  height: stickyHeaderHeight,
   paddingTop: "env(safe-area-inset-top)",
   background: vars.color.headerBg,
   backdropFilter: "blur(12px) saturate(1.6)",

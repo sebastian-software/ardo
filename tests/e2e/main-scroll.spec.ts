@@ -41,3 +41,28 @@ test("a fragment still lands on its heading", async ({ page }) => {
   expect(heading?.y).toBeGreaterThanOrEqual(0)
   expect(heading?.y).toBeLessThan(200)
 })
+
+test("the desktop rail reveals the active link as the article scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/v6/en/guide/configuration/")
+
+  const rail = page.locator(".ardo-page-rail")
+  await expect(rail).toBeVisible()
+  expect(await rail.evaluate((element) => element.scrollHeight)).toBeGreaterThan(
+    await rail.evaluate((element) => element.clientHeight)
+  )
+
+  for (const id of ["i18n", "frontmatter", "site-configuration"]) {
+    const expectedScrollTop = await page.locator(`[id="${id}"]`).evaluate((heading) => {
+      const main = document.querySelector<HTMLElement>("#main-content")!
+      main.scrollTop += heading.getBoundingClientRect().top - main.getBoundingClientRect().top - 48
+      return main.scrollTop
+    })
+    const entry = rail.locator(`a[href="#${id}"]`)
+    await expect(entry).toHaveAttribute("aria-current", "location")
+    await expect(entry).toBeInViewport({ ratio: 0.99 })
+    expect(await mainScrollTop(page)).toBe(expectedScrollTop)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+  }
+})

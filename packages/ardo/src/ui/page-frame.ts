@@ -3,6 +3,7 @@ import type { StyleRule } from "@vanilla-extract/css"
 import { vars } from "./theme/contract.css"
 
 export const frameMaxWidth = "var(--ardo-frame-max-width)"
+export const stickyHeaderHeight = `calc(${vars.layout.headerHeight} + env(safe-area-inset-top))`
 export const pageFrameMaxWidth = `calc(${vars.layout.pageMaxWidth} + 2 * ${vars.space.lg})`
 
 // Relative to the reader's root size, so larger text gets fewer columns sooner.

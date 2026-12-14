@@ -49,12 +49,10 @@ test("compact outline leaves keyboard focus at its destination", async ({ page }
   const heading = page.locator("#production-build")
   await expect(heading).toBeFocused()
   await expect(heading).toBeInViewport({ ratio: 1 })
-  const scrollTop = await page.locator("#main-content").evaluate((element) => element.scrollTop)
+  const scrollTop = await page.evaluate(() => window.scrollY)
   await page.keyboard.press("Tab")
   expect(await outline.evaluate((element) => element.contains(document.activeElement))).toBe(false)
-  expect(await page.locator("#main-content").evaluate((element) => element.scrollTop)).toBe(
-    scrollTop
-  )
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrollTop)
 })
 
 test("the page outline tracks a nested subsection while reading", async ({ page }) => {

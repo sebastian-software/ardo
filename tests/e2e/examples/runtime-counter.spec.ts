@@ -227,8 +227,15 @@ test("document mode updates the custom header offset on mobile and keeps anchors
   expect(mobileMetrics.headerHeight).toBe(96)
   expect(mobileMetrics.headerOffset).toBe("6rem")
   expect(mobileMetrics.scrollPadding).toBe("128px")
-  expect(mobileMetrics.headingTop).toBeGreaterThanOrEqual(mobileMetrics.headerBottom)
-  expect(mobileMetrics.headingTop).toBeLessThanOrEqual(mobileMetrics.headerBottom + 64)
+  const outline = await page.locator(".ardo-page-outline").evaluate((element) => {
+    const { top, bottom, height } = element.getBoundingClientRect()
+    return { top, bottom, height }
+  })
+  expect(outline.top).toBeCloseTo(mobileMetrics.headerBottom, 0)
+  expect(outline.height).toBeGreaterThan(0)
+  // The fragment target should clear both sticky controls by the configured reading gap.
+  const gap = Number.parseFloat(mobileMetrics.scrollPadding) - mobileMetrics.headerBottom
+  expect(mobileMetrics.headingTop).toBeCloseTo(outline.bottom + gap, 0)
 
   await footer.scrollIntoViewIfNeeded()
   await expect(footer).toBeVisible()
