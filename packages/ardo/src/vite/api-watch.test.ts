@@ -17,12 +17,38 @@ afterEach(async () => {
     await fs.rm(temporary, { force: true, recursive: true, maxRetries: 5, retryDelay: 50 })
 })
 
-async function waitForWatchedFile(watcher: ViteDevServer["watcher"], file: string): Promise<void> {
+// Windows CI can miss native events even after registration. Exercise Vite's
+// polling backend there, keeping native events on macOS and Linux.
+const watcherServer = {
+  middlewareMode: true,
+  ws: false,
+  watch: process.platform === "win32" ? { usePolling: true, interval: 50 } : undefined,
+} as const
+
+async function editWatchedFile(
+  watcher: ViteDevServer["watcher"],
+  file: string,
+  text: string
+): Promise<void> {
   // Chokidar can list the parent directory before it starts watching this file.
   const directory = path.dirname(file)
   await expect
     .poll(() => watcher.getWatched()[directory], { timeout: 10_000 })
     .toContain(path.basename(file))
+
+  let observed = false
+  const onChange = (changed: string) => {
+    if (path.resolve(changed) === file) observed = true
+  }
+  watcher.on("change", onChange)
+  try {
+    await fs.writeFile(file, text)
+    await expect
+      .poll(() => observed, { timeout: 10_000, message: `Missing change event for ${file}` })
+      .toBe(true)
+  } finally {
+    watcher.off("change", onChange)
+  }
 }
 
 describe("native API with the real Vite filesystem watcher", () => {
@@ -65,14 +91,14 @@ describe("native API with the real Vite filesystem watcher", () => {
       root: temporary,
       configFile: false,
       plugins,
-      server: { middlewareMode: true, ws: false },
+      server: watcherServer,
       logLevel: "silent",
     })
     const page = (name: string) => path.join(temporary!, `app/routes/api/${name}/functions/read.md`)
     const betaBefore = await fs.stat(page("beta"), { bigint: true })
     const alpha = sources.get("alpha")!
-    await waitForWatchedFile(server.watcher, alpha)
-    await fs.writeFile(
+    await editWatchedFile(
+      server.watcher,
       alpha,
       '/** Updated alpha documentation. */\nexport function read() { return "alpha"; }'
     )
@@ -83,8 +109,8 @@ describe("native API with the real Vite filesystem watcher", () => {
     const betaAfter = await fs.stat(page("beta"), { bigint: true })
     expect(betaAfter.mtimeNs).toBe(betaBefore.mtimeNs)
     const beta = sources.get("beta")!
-    await waitForWatchedFile(server.watcher, beta)
-    await fs.writeFile(
+    await editWatchedFile(
+      server.watcher,
       beta,
       "/** Updated beta documentation. */\nexport function read() { return true; }"
     )
@@ -124,18 +150,17 @@ describe("native API with the real Vite filesystem watcher", () => {
       root: temporary,
       configFile: false,
       plugins: [createApiPlugin(true)],
-      server: { middlewareMode: true, ws: false },
+      server: watcherServer,
       logLevel: "silent",
     })
     const page = path.join(temporary, "app/routes/api-reference/functions/read.md")
     expect(await fs.readFile(page, "utf8")).toContain("number")
-    await waitForWatchedFile(server.watcher, dependency)
-    await fs.writeFile(dependency, 'export const value = "updated";')
+    await editWatchedFile(server.watcher, dependency, 'export const value = "updated";')
     await expect
       .poll(async () => fs.readFile(page, "utf8"), { timeout: 10_000 })
       .toContain("string")
-    await waitForWatchedFile(server.watcher, source)
-    await fs.writeFile(
+    await editWatchedFile(
+      server.watcher,
       source,
       'import { value } from "./value.js";\n/** Updated live documentation. */\nexport function read() { return value; }'
     )
@@ -145,8 +170,7 @@ describe("native API with the real Vite filesystem watcher", () => {
     const previousWatcher = server.watcher
     await server.restart()
     expect(server.watcher).not.toBe(previousWatcher)
-    await waitForWatchedFile(server.watcher, dependency)
-    await fs.writeFile(dependency, "export const value = true;")
+    await editWatchedFile(server.watcher, dependency, "export const value = true;")
     await expect
       .poll(async () => fs.readFile(page, "utf8"), { timeout: 10_000 })
       .toContain("boolean")
