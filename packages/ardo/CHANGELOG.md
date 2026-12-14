@@ -1,5 +1,31 @@
 # Changelog
 
+## [6.13.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.12.0...ardo-v6.13.0) (2026-12-14)
+
+
+### Features
+
+* capture and restore versioned documentation snapshots ([#862](https://github.com/sebastian-software/ardo/issues/862)) ([bfa18bc](https://github.com/sebastian-software/ardo/commit/bfa18bca6e9d5c389c272e9f2cd86b2488ecd959))
+* customize generated sidebars and share navigation with custom headers ([#859](https://github.com/sebastian-software/ardo/issues/859)) ([ca793d8](https://github.com/sebastian-software/ardo/commit/ca793d860a9070d274c0ce51ad05c352d12197f1))
+* document public package exports and publish OpenAPI schemas ([#861](https://github.com/sebastian-software/ardo/issues/861)) ([abf6995](https://github.com/sebastian-software/ardo/commit/abf69955a2b9d966d910d219b2be3e0e42045a03))
+* group search results by page and recover common typos ([#854](https://github.com/sebastian-software/ardo/issues/854)) ([33c38cf](https://github.com/sebastian-software/ardo/commit/33c38cf4d85f5db83f92fd7a4f0362fb97f931ff))
+* link article sections and breadcrumbs and simplify navigation landmarks ([#865](https://github.com/sebastian-software/ardo/issues/865)) ([334d8dd](https://github.com/sebastian-software/ardo/commit/334d8dd3c10757cdb2177432e45cd02053b95707))
+* localize API references and document namespace exports ([#868](https://github.com/sebastian-software/ardo/issues/868)) ([5cc1209](https://github.com/sebastian-software/ardo/commit/5cc1209c9b96a9fbeb7d3cfa2ded180edc2d9a88))
+* preserve MDX state during edits and simplify CLI output ([#869](https://github.com/sebastian-software/ardo/issues/869)) ([7e5d047](https://github.com/sebastian-software/ardo/commit/7e5d0479f29d96e4bae668744f082a4f56dfbfd3))
+* serve agent exports in dev and read Markdown through WebMCP ([#867](https://github.com/sebastian-software/ardo/issues/867)) ([0643349](https://github.com/sebastian-software/ardo/commit/064334985dd00060b79b60e1a47001b580fb4ee1))
+* share color scheme state and expose article customization hooks ([#863](https://github.com/sebastian-software/ardo/issues/863)) ([c0ecc23](https://github.com/sebastian-software/ardo/commit/c0ecc239ff91642566566cafd8d5db4ffdaeaa7b))
+* support partial translations and unprefixed default locale URLs ([#860](https://github.com/sebastian-software/ardo/issues/860)) ([a06e2cc](https://github.com/sebastian-software/ardo/commit/a06e2cc65c1b7ad426fdc7f8826984836c1dc082))
+* synchronize package manager tabs across pages and reloads ([#864](https://github.com/sebastian-software/ardo/issues/864)) ([86724bc](https://github.com/sebastian-software/ardo/commit/86724bc4384d886fe825b87f31cd45f959cdcca2))
+* type route modules and collections and document custom pages ([#857](https://github.com/sebastian-software/ardo/issues/857)) ([da9076c](https://github.com/sebastian-software/ardo/commit/da9076c7b1565e407987b0521503f00284d22d7a))
+
+
+### Bug Fixes
+
+* localize static 404 pages and honor explicit homepage layouts ([#858](https://github.com/sebastian-software/ardo/issues/858)) ([1c788db](https://github.com/sebastian-software/ardo/commit/1c788db41a59e640e0ce90eca96ef22790c4dd56))
+* scroll the document on phones and keep the active outline entry visible ([#853](https://github.com/sebastian-software/ardo/issues/853)) ([994d3d7](https://github.com/sebastian-software/ardo/commit/994d3d756bc1665cff1ae2621cd2c43f0de41136))
+* use authored source paths for edit links and Git dates ([#856](https://github.com/sebastian-software/ardo/issues/856)) ([5dedc0f](https://github.com/sebastian-software/ardo/commit/5dedc0f10364b1242b7986385560383662f60482))
+* use themed links for post authors and publication metadata ([#866](https://github.com/sebastian-software/ardo/issues/866)) ([e6df4d6](https://github.com/sebastian-software/ardo/commit/e6df4d666643e5e39b2c1352d1d6959a304401a6))
+
 ## [6.12.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.11.0...ardo-v6.12.0) (2026-12-14)
 
 
