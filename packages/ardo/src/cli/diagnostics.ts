@@ -11,7 +11,7 @@ import { createProjectConfigLogger } from "./vite-command"
 
 export type DiagnosticsCommand = "check" | "lint"
 export type DiagnosticFormat = "json" | "text"
-export type DiagnosticSeverity = "error" | "warning"
+export type DiagnosticSeverity = "error" | "warning" | "info"
 
 /** A problem that `ardo check` or `ardo lint` reports. `file` is relative to the project root. */
 export type DiagnosticFinding = {
@@ -262,8 +262,11 @@ export function renderDiagnostics(
       `${formatLocation(finding)}  ${finding.severity}  ${finding.rule}  ${finding.message}${finding.frame == null ? "" : `\n${finding.frame}`}`
   )
   const errors = findings.filter((finding) => finding.severity === "error").length
-  const warnings = findings.length - errors
-  lines.push("", `ardo ${command}: ${plural(errors, "error")}, ${plural(warnings, "warning")}.`)
+  const warnings = findings.filter((finding) => finding.severity === "warning").length
+  const info = findings.length - errors - warnings
+  const summary = [plural(errors, "error"), plural(warnings, "warning")]
+  if (info > 0) summary.push(`${info} info`)
+  lines.push("", `ardo ${command}: ${summary.join(", ")}.`)
   return `${lines.join("\n")}\n`
 }
 

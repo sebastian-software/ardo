@@ -2,9 +2,12 @@ import path from "node:path"
 
 import type { ResolvedConfig } from "../config/types"
 
-import { toPageMarkdownPath } from "./llms-pages"
-import { hasPageMarkdownFiles } from "./llms-text"
-import { createRouteManifestOptions, resolveRouteFileIdentity } from "./route-manifest"
+import { hasPageMarkdownFiles, toPageMarkdownPath } from "./llms-pages"
+import {
+  createRouteManifestOptions,
+  isDynamicRoutePath,
+  resolveRouteFileIdentity,
+} from "./route-manifest"
 
 /**
  * The URL path of the Markdown file the build writes for a route file, such as
@@ -31,5 +34,5 @@ export function resolvePageMarkdownPath(input: {
     options: createRouteManifestOptions(config),
     routesDir,
   })
-  return toPageMarkdownPath(identity.publicPath)
+  if (!isDynamicRoutePath(identity.routePath)) return toPageMarkdownPath(identity.publicPath)
 }

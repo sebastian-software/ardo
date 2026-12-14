@@ -18,12 +18,17 @@ function project(): string {
   return directory
 }
 
-function build(directory: string, args: string[] = []): void {
-  execFileSync("pnpm", ["--config.verifyDepsBeforeRun=false", "exec", "ardo", "build", ...args], {
-    cwd: directory,
-    stdio: "pipe",
-    timeout: 120_000,
-  })
+function build(directory: string, args: string[] = []): string {
+  return execFileSync(
+    "pnpm",
+    ["--config.verifyDepsBeforeRun=false", "exec", "ardo", "build", ...args],
+    {
+      cwd: directory,
+      encoding: "utf8",
+      stdio: "pipe",
+      timeout: 120_000,
+    }
+  )
 }
 
 function configure(directory: string, options: Record<string, unknown>): void {
@@ -56,11 +61,15 @@ describe("real CLI build output and preview", () => {
         "</section>",
       ].join("\n")
     )
-    build(directory)
+    const report = build(directory)
+    expect(report.match(/Set siteUrl to your published origin/gu)).toHaveLength(1)
     const client = path.join(directory, "build/client")
-    expect(fs.existsSync(path.join(client, "guide/rendering/index.html"))).toBe(true)
+    const html = fs.readFileSync(path.join(client, "guide/rendering/index.html"), "utf8")
+    expect(html).toContain('rel="alternate" type="text/markdown" href="/guide/rendering.md"')
+    const home = fs.readFileSync(path.join(client, "index.html"), "utf8")
+    expect(home).not.toContain('type="text/markdown"')
     const full = fs.readFileSync(path.join(client, "llms-full.txt"), "utf8")
-    expect(full).toContain("[Start](</guide/getting-started/>)")
+    expect(full).toContain("[Start](</guide/getting-started.md>)")
     expect(full).toContain("For untrusted Markdown, enable sanitize.")
     const chunks = fs
       .readdirSync(path.join(client, "assets"))

@@ -172,6 +172,7 @@ function checkProject(): string {
   fs.rmSync(path.join(directory, "app/routes"), { recursive: true })
   fs.rmSync(path.join(directory, "app/root.tsx"), { force: true })
   writeRoute(directory, "home.md", "# Home\n")
+  fs.writeFileSync(path.join(directory, "ardo.config.ts"), 'export default { siteUrl: "https://docs.example.com" }')
   return directory
 }
 
@@ -181,7 +182,7 @@ describe("real CLI check", () => {
     fs.rmSync(path.join(directory, "app/routes"), { recursive: true })
     fs.writeFileSync(
       path.join(directory, "ardo.config.ts"),
-      'export default { i18n: { defaultLocale: "en", locales: [{ id: "en" }, { id: "de" }] } }'
+      'export default { siteUrl: "https://docs.example.com", i18n: { defaultLocale: "en", locales: [{ id: "en" }, { id: "de" }] } }'
     )
     writeRoute(directory, "en/home.mdx", "# Home\n")
     expect(check(directory)).toMatchObject({

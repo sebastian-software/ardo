@@ -82,7 +82,14 @@ export function createMdxPlugin(
           source,
           sourceName,
         })
-        return { code: compiled.code, map: compiled.map }
+        // The server entry needs the alternate URL for <head>; a client route already
+        // passes it to the page data provider, so it needs no extra export.
+        const markdown = compiled.markdownPath
+        const code =
+          markdown !== undefined && this?.environment?.name === "ssr"
+            ? `${compiled.code}\nexport const _ardoMarkdownPath = ${JSON.stringify(markdown)};\n`
+            : compiled.code
+        return { code, map: compiled.map }
       } finally {
         // Also after a failed image, so that fixing the file compiles this route again.
         for (const dependency of context?.imageDependencies ?? []) this.addWatchFile(dependency)
@@ -131,7 +138,7 @@ async function compileRouteModulePersisted(
   { input, prepared }: { input: CompileInput; prepared: PreparedMdxRoute | undefined }
 ): Promise<CompiledRouteModule> {
   const cache = cacheRoot == null ? undefined : getBuildCache(cacheRoot)
-  const entry = buildCacheKey("compiled-route", "content-diagnostics-v1", key, input.source)
+  const entry = buildCacheKey("compiled-route", "markdown-page-path-v3", key, input.source)
   const cached = cache?.read<CompiledRouteModule>("compiled-route", entry)
   if (cached != null) return cached
   const fallbacks = countFallbacks()
@@ -154,7 +161,11 @@ async function compileRouteModule(input: CompileInput, prepared?: PreparedMdxRou
     },
     module.map
   )
-  return { code: transformed.code, map: transformed.map ?? module.map }
+  return {
+    code: transformed.code,
+    map: transformed.map ?? module.map,
+    markdownPath: module.markdownPath,
+  }
 }
 
 function toMdxRouteInput({ sourceName, ...input }: CompileInput): MdxRouteInput {

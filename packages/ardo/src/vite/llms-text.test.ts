@@ -109,8 +109,8 @@ describe("llms-text", () => {
         ],
         { ...config, siteUrl }
       )
-      expect(text).toContain(`[**Start**](<${siteUrl}/docs/guide/start/> "Start here")`)
-      expect(text).toContain(`[reference](<${siteUrl}/docs/guide/start/>)`)
+      expect(text).toContain(`[**Start**](<${siteUrl}/docs/guide/start.md> "Start here")`)
+      expect(text).toContain(`[reference](<${siteUrl}/docs/guide/start.md>)`)
       expect(text).toContain("`[example](/guide/start)`")
       expect(text).toContain("```md\n[example](/guide/start)\n```")
       expect(text).not.toContain("<section>")
@@ -139,7 +139,7 @@ describe("llms-text", () => {
     expect(full).toHaveLength(2)
     for (const asset of full) {
       expect(asset.source).toContain("[next](</project/v6/de/guide/next/>)")
-      expect(asset.source).toContain("[here](</project/v6/de/guide/setup#details>)")
+      expect(asset.source).toContain("[here](</project/v6/de/guide/setup.md#details>)")
       expect(asset.source).toContain("### Details")
     }
   })
@@ -152,8 +152,39 @@ describe("llms-text", () => {
       ],
       config
     )
-    expect(text).toContain("[release](<https://example.com/docs/guide/release-6.0/>)")
+    expect(text).toContain("[release](<https://example.com/docs/guide/release-6.0.md>)")
     expect(text).toContain("[manual](<https://example.com/docs/manual.pdf>)")
+  })
+
+  it("links to Markdown when a twin exists and preserves other targets", () => {
+    const page = entry({
+      content: [
+        "[Twin](https://example.com/docs/guide/next/?mode=1#heading)",
+        "[Private](/guide/private)",
+        "[App](/app)",
+        "[External](https://other.example/guide/next/)",
+      ].join(" "),
+      routePath: "/guide/start",
+    })
+    const pages = [
+      page,
+      entry({ routePath: "/guide/next" }),
+      entry({ routePath: "/guide/private", frontmatter: { llms: false } }),
+      entry({ routePath: "/app", source: "tsx" }),
+    ]
+    const assets = sources(createLlmsTextAssets(pages, config))
+    for (const output of [assets["guide/start.md"], assets["llms-full.txt"]]) {
+      expect(output).toContain("[Twin](<https://example.com/docs/guide/next.md?mode=1#heading>)")
+      expect(output).toContain("[Private](<https://example.com/docs/guide/private/>)")
+      expect(output).toContain("[App](<https://example.com/docs/app/>)")
+      expect(output).toContain("[External](https://other.example/guide/next/)")
+    }
+
+    const noTwins = generateLlmsFullTxt(pages, {
+      ...config,
+      seo: { llms: { pages: false } },
+    })
+    expect(noTwins).toContain("[Twin](https://example.com/docs/guide/next/?mode=1#heading)")
   })
 
   it("generates an index with absolute links and excludes opted-out pages", () => {
@@ -306,7 +337,7 @@ describe("llms-text", () => {
     )
   })
 
-  it("strips duplicate headings and MDX syntax from full text", () => {
+  it("strips duplicate headings and preserves unknown components in full text", () => {
     const text = generateLlmsFullTxt(
       [
         entry({
@@ -321,7 +352,7 @@ describe("llms-text", () => {
     expect(text).toContain("Keep this paragraph.")
     expect(text).toContain("```tsx\n<Demo />\n```")
     expect(text).not.toContain("# Guide\n\n# Guide")
-    expect(text).not.toContain("<Demo />\n\nKeep")
+    expect(text).toContain("<Demo />\n\nKeep")
   })
 
   it("does not trim or collapse whitespace inside authored code examples", () => {
@@ -399,7 +430,7 @@ describe("llms-text", () => {
         "[tested Basic example](<https://example.com/docs/v6/en/guide/agent-instructions/#the-basic-example>)"
       )
       expect(asset.source).toContain(
-        "[manual installation](<https://example.com/docs/v6/en/guide/getting-started#manual-installation>)"
+        "[manual installation](<https://example.com/docs/v6/en/guide/getting-started.md#manual-installation>)"
       )
       expect(asset.source).toContain('import { defineArdoConfig } from "ardo/config"')
     }
@@ -527,27 +558,31 @@ describe("llms-text", () => {
         "Begin here",
         "",
         "Source: https://example.com/docs/guide/start",
+        "Index: https://example.com/docs/llms.txt",
         "",
         "## Install",
         "",
-        "[Next](<https://example.com/docs/guide/next/>)",
+        "[Next](<https://example.com/docs/guide/next.md>)",
         "",
         "Keep this.",
         "",
       ].join("\n")
     )
     expect(full).toContain("\n### Install\n")
-    expect(full).toContain("[Next](<https://example.com/docs/guide/next/>)\n\nKeep this.")
+    expect(full).toContain("[Next](<https://example.com/docs/guide/next.md>)\n\nKeep this.")
   })
 
   it("links reference index pages to Markdown, and gives every reference page a file", () => {
     const pages = [
       entry({
+        content: "- [ArdoCard](/api-reference/components/ardocard)",
         frontmatter: { title: "API Reference" },
         routePath: "/api-reference",
         sourcePath: "api-reference/index.md",
       }),
       entry({
+        content:
+          "A [documentation](/guide) card.\n\nOptional details.\n\n```tsx\n<ArdoCard />\n```",
         frontmatter: { title: "ArdoCard" },
         routePath: "/api-reference/components/ardocard",
         sourcePath: "api-reference/components/ardocard.md",
@@ -563,6 +598,11 @@ describe("llms-text", () => {
     expect(markdown).toStrictEqual(["api-reference.md", "api-reference/components/ardocard.md"])
     expect(index).toContain("- [API Reference](https://example.com/docs/api-reference.md)")
     expect(index).not.toContain("ardocard")
+    for (const name of ["api-reference.md", "llms-full.txt"]) {
+      expect(sources(assets)[name]).toContain(
+        "- [ArdoCard](<https://example.com/docs/api-reference/components/ardocard.md>): A documentation card."
+      )
+    }
   })
 
   it("links HTML pages and writes no page files when seo.llms.pages is false", () => {
@@ -593,6 +633,7 @@ describe("llms-text", () => {
         "# Blank Lines",
         "",
         "Source: https://example.com/docs/guide/blank-lines",
+        "Index: https://example.com/docs/llms.txt",
         "",
         "First paragraph.",
         "",
@@ -626,9 +667,9 @@ describe("llms-text", () => {
     ]
     // Page URLs: slash for true only. Body links: slash for true and unset.
     const cases = [
-      { trailingSlash: true, page: "/", body: "/" },
-      { trailingSlash: false, page: "", body: "" },
-      { trailingSlash: undefined, page: "", body: "/" },
+      { trailingSlash: true, page: "/" },
+      { trailingSlash: false, page: "" },
+      { trailingSlash: undefined, page: "" },
     ]
 
     it.each(cases)(
@@ -684,10 +725,10 @@ describe("llms-text", () => {
     )
 
     it.each(cases)(
-      "spells body links in full text and page files per trailingSlash=$trailingSlash",
-      ({ trailingSlash, body }) => {
+      "keeps Markdown body links in full text and page files per trailingSlash=$trailingSlash",
+      ({ trailingSlash }) => {
         const assets = createLlmsTextAssets(pages, siteConfig(trailingSlash))
-        const expected = `[x](<https://example.com/docs/guide/intro${body}>) [r](<https://example.com/docs/>) [f](<https://example.com/docs/f.pdf>)`
+        const expected = `[x](<https://example.com/docs/guide/intro.md>) [r](<https://example.com/docs/index.md>) [f](<https://example.com/docs/f.pdf>)`
         expect(sources(assets)["llms-full.txt"]).toContain(expected)
         expect(sources(assets)["guide/intro.md"]).toContain(expected)
       }

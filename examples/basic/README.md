@@ -37,7 +37,8 @@ The static site is written to `build/client/` inside the example.
      esbuild: true
    ```
 
-4. Run `pnpm install`, `pnpm exec tsc --noEmit`, and `pnpm build`. Use `pnpm dev`
+4. Set `siteUrl` in `ardo.config.ts` to your public origin.
+5. Run `pnpm install`, `pnpm exec tsc --noEmit`, and `pnpm build`. Use `pnpm dev`
    to edit the site and `pnpm preview` to inspect its production output.
 
 Use your project's own lockfile. The example's Ardo dependency manages React,

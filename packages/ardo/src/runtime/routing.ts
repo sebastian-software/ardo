@@ -7,6 +7,8 @@ import { ArdoErrorBoundary } from "../ui/ErrorBoundary"
 
 /** Exports Ardo reads from a route module. */
 export type ArdoRouteModule = {
+  /** URL of the generated Markdown export, supplied by the Markdown compiler. */
+  _ardoMarkdownPath?: string
   default?: ComponentType
   /**
    * A Markdown route's frontmatter, which Ardo's compiler exports. A function is called when the
@@ -67,6 +69,7 @@ export type ArdoResolvedPage = {
   error?: ArdoPageError
   frontmatter?: ArdoPage["frontmatter"]
   handle?: unknown
+  markdownPath?: string
   source?: ArdoPage["source"]
   meta: ArdoMetaDescriptor[]
 }
@@ -112,6 +115,7 @@ export async function resolvePage(input: {
         source: input.source ?? route.source,
       },
       handle: module.handle,
+      ...(module._ardoMarkdownPath == null ? {} : { markdownPath: module._ardoMarkdownPath }),
       ...(isRecord(frontmatter) ? { frontmatter } : {}),
       source: input.source ?? route.source,
       meta: withDefaultTitle((module.meta ?? root.meta)?.() ?? [], input.siteTitle),

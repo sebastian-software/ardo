@@ -43,7 +43,8 @@ function scanNextCodeBlock(
     return null
   }
 
-  const opening = scanOpeningTag(source, start)
+  const afterTag = start + OPENING_TAG.length
+  const opening = isWhitespaceChar(source[afterTag]) ? scanJsxOpeningTag(source, afterTag) : null
   if (opening == null) {
     return { block: null, nextCursor: start + OPENING_TAG.length }
   }
@@ -62,12 +63,8 @@ type OpeningTag = {
   props: string
 }
 
-function scanOpeningTag(source: string, start: number): null | OpeningTag {
-  const afterTag = start + OPENING_TAG.length
-  if (!isWhitespaceChar(source[afterTag])) {
-    return null
-  }
-
+/** Read the end and attributes of a JSX opening tag, starting just after its name. */
+export function scanJsxOpeningTag(source: string, afterTag: number): null | OpeningTag {
   let index = afterTag
   let braceDepth = 0
   let quote: null | QuoteChar = null

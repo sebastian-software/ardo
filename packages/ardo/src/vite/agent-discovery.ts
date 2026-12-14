@@ -3,8 +3,8 @@ import type { ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
 
 import { AGENT_SKILLS_INDEX_PATH } from "./agent-skills"
-import { toPageMarkdownPath } from "./llms-pages"
-import { getLlmsAssetNames, hasPageMarkdownFiles } from "./llms-text"
+import { hasPageMarkdownFiles, toPageMarkdownPath } from "./llms-pages"
+import { getLlmsAssetNames } from "./llms-text"
 import { createCurrentRouteIdentity } from "./route-identity"
 
 /**

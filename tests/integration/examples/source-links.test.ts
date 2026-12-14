@@ -67,6 +67,7 @@ paths:
     post:
       tags: [Pets]
       operationId: createPet
+      summary: Add a pet to the collection.
       responses:
         '200':
           description: OK
@@ -120,16 +121,18 @@ describe("Markdown source links and OpenAPI navigation", () => {
     expect(outputFile(directory, "manual/start/index.html")).toContain(
       `href="/manual/other${slash}">Other</a>`
     )
-    expect(outputFile(directory, "manual/start.md")).toContain(`](</manual/other${slash}>)`)
+    expect(outputFile(directory, "manual/start.md")).toContain("](</manual/other.md>)")
 
     const operation = `/api/pets/createpet${slash}`
     expect(outputFile(directory, "api/index.html")).toContain(
       `href="${operation}"><code>POST /pets</code></a>`
     )
     expect(outputFile(directory, "api/pets/createpet/index.html")).toContain("POST /pets")
-    expect(outputFile(directory, "api.md")).toContain(`](<${operation}>)`)
-    expect(outputFile(directory, "llms-full.txt")).toContain(`](<${operation}>)`)
-    expect(outputFile(directory, "guide/links.md")).toContain(`](</guide/getting-started${slash}>)`)
+    expect(outputFile(directory, "api.md")).toContain(
+      "](</api/pets/createpet.md>): Add a pet to the collection."
+    )
+    expect(outputFile(directory, "llms-full.txt")).toContain("](</api/pets/createpet.md>)")
+    expect(outputFile(directory, "guide/links.md")).toContain("](</guide/getting-started.md>)")
   })
 
   it("renders file links and the OpenAPI index in the dev server", async () => {
@@ -185,6 +188,9 @@ export default defineArdoConfig({
     const html = outputFile(directory, "v1/en/guide/links/index.html")
     expect(html).toContain('href="/manual/v1/en/guide/start/">Local</a>')
     expect(html).toContain('href="/manual/v1/de/guide/start/">German</a>')
+    const markdown = outputFile(directory, "v1/en/guide/links.md")
+    expect(markdown).toContain("[Local](</manual/v1/en/guide/start.md>)")
+    expect(markdown).toContain("[German](</manual/v1/de/guide/start.md>)")
   })
 
   it("fails a CI build at the authored Markdown coordinates and reports TSX source files", () => {

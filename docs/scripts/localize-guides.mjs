@@ -51,12 +51,16 @@ function value(node) {
   throw new Error(`Expected a literal, received ${node.type}`)
 }
 function text(source) {
-  return String(source)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/[{}]/g, (character) => (character === "{" ? "&#123;" : "&#125;"))
-    .replace(/[\\`*_\[\]]/g, "\\$&")
+  return (
+    String(source)
+      // Keep ordinary ampersands readable in the Markdown exports. Escape text that
+      // would otherwise be parsed as a character reference on the next pass.
+      .replace(/&(?=(?:#[xX][\da-fA-F]+|#\d+|[A-Za-z][A-Za-z\d]*);)/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/[{}]/g, (character) => (character === "{" ? "&#123;" : "&#125;"))
+      .replace(/[\\`*_\[\]]/g, "\\$&")
+  )
 }
 function fence(code, info = "") {
   const ticks = "`".repeat(

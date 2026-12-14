@@ -6,6 +6,7 @@ import virtualConfig from "virtual:ardo/config"
 import { rootModule, routes } from "virtual:ardo/routes"
 
 import type { SerializedClientConfig } from "../config/types"
+import { absoluteSiteUrl } from "../config/site-url"
 
 import { ArdoApp, ArdoPageScope } from "../runtime/app"
 import { ArdoDocumentProvider } from "../runtime/document"
@@ -75,9 +76,7 @@ export async function renderPage(
     route,
     siteTitle: config.title,
   })
-  if (config.agentDiscoveryUrl !== undefined) {
-    page.meta.push({ tagName: "link", rel: "ard", href: config.agentDiscoveryUrl })
-  }
+  appendAgentLinks(page, config)
   const Layout = root.Layout ?? ArdoRootLayout
   const navigation = resolveNavigationHead(config.navigation, {
     deploymentBase: config.deploymentBase,
@@ -127,6 +126,22 @@ export async function renderPage(
     html: html.startsWith("<!DOCTYPE") ? html : `<!DOCTYPE html>${html}`,
     routeId: page.data.routeId,
     status: page.error == null ? 200 : (page.data.error?.status ?? 500),
+  }
+}
+
+function appendAgentLinks(
+  page: Awaited<ReturnType<typeof resolvePage>>,
+  { agentDiscoveryUrl, siteUrl }: SerializedClientConfig
+): void {
+  if (agentDiscoveryUrl !== undefined)
+    page.meta.push({ tagName: "link", rel: "ard", href: agentDiscoveryUrl })
+  if (page.markdownPath !== undefined) {
+    page.meta.push({
+      tagName: "link",
+      rel: "alternate",
+      type: "text/markdown",
+      href: absoluteSiteUrl(page.markdownPath, siteUrl ?? ""),
+    })
   }
 }
 

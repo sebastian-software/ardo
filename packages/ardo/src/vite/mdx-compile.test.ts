@@ -34,11 +34,11 @@ describe("page Markdown link in the route module", () => {
   })
 
   it("passes no Markdown file URL when the build writes none", () => {
-    expect(compileStartPage("")).not.toContain("markdownPath")
+    expect(compileStartPage("")).not.toMatch(/markdownpath/iu)
   })
 
   it("passes no Markdown file URL to a page with llms: false", () => {
-    expect(compileStartPage("llms: false\n", "/docs/guide/start.md")).not.toContain("markdownPath")
+    expect(compileStartPage("llms: false\n", "/docs/guide/start.md")).not.toMatch(/markdownpath/iu)
   })
 })
 

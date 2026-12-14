@@ -98,8 +98,8 @@ it("carries public identities through the route table, manifest, and portable li
     })
   ).toBe("/project/v2/guide/a/")
   const full = generateLlmsFullTxt(manifest, config)
-  expect(full).toContain("[News](<https://example.test/project/news/a/>)")
-  expect(full).toContain("[Guide](<https://example.test/project/v2/guide/a/>)")
+  expect(full).toContain("[News](<https://example.test/project/news/a.md>)")
+  expect(full).toContain("[Guide](<https://example.test/project/v2/guide/a.md>)")
   expect(getVersioningRedirects(config, manifest)).toContainEqual({
     from: "/project/v2/",
     to: "/project/v2/guide/a/",
@@ -141,8 +141,8 @@ it("preserves an explicit target locale when linking from news to versioned docs
   )
   const manifest = await scanRouteManifest(routesDir, createRouteManifestOptions(config))
   const full = generateLlmsFullTxt(manifest, config)
-  expect(full).toContain("[German guide](<https://example.test/project/v2/de/guide/a/>)")
-  expect(full).toContain("[Local guide](<https://example.test/project/v2/en/guide/a/>)")
+  expect(full).toContain("[German guide](<https://example.test/project/v2/de/guide/a.md>)")
+  expect(full).toContain("[Local guide](<https://example.test/project/v2/en/guide/a.md>)")
   expect(full).not.toContain("https://example.test/project/de/guide/")
 })
 

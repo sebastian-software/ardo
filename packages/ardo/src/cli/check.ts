@@ -9,6 +9,7 @@ import type {
   ProjectSnapshot,
 } from "./diagnostics"
 
+import { missingSiteUrlNotice } from "../config/seo"
 import { ARDO_CONFIG_NAMES, findProjectConfig } from "./project-config"
 import {
   createFinding,
@@ -79,6 +80,16 @@ async function projectFindings(
       }))
     )
   }
+  const notice = missingSiteUrlNotice(snapshot.resolvedConfig)
+  if (notice != null)
+    findings.unshift(
+      createFinding({
+        file: await describeConfigFile(parsed),
+        rule: "site-url",
+        severity: "info",
+        message: notice,
+      })
+    )
   return findings
 }
 

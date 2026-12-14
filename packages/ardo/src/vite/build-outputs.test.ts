@@ -258,6 +258,22 @@ describe("build outputs", () => {
       to: "/project/en/news/release",
     })
     expect(redirects).not.toContainEqual(expect.objectContaining({ from: "/project/guide/start" }))
+
+    const assets = new Map(
+      createBuildOutputAssets(localizedEntries, config).map((asset) => [
+        asset.fileName,
+        asset.source,
+      ])
+    )
+    expect(assets.get("v6/guide/start.md")).toBe(assets.get("v6/en/guide/start.md"))
+    expect(assets.get("_redirects")).toContain(
+      "/project/v6/guide/start.md /project/v6/en/guide/start.md 301!"
+    )
+    expect(JSON.parse(assets.get("vercel.json") ?? "{}").redirects).toContainEqual({
+      source: "/project/v6/guide/start.md",
+      destination: "/project/v6/en/guide/start.md",
+      permanent: true,
+    })
   })
 
   it("uses the current version path for sitemap URLs", () => {
@@ -502,6 +518,7 @@ describe("build outputs", () => {
     expect(fileNames.filter((fileName) => fileName.endsWith(".md")).sort()).toStrictEqual([
       "guide.md",
       "hidden.md",
+      "old-guide.md",
     ])
 
     expect(
@@ -509,6 +526,30 @@ describe("build outputs", () => {
         asset.fileName.endsWith(".md")
       )
     ).toBe(false)
+  })
+
+  it("copies authored redirect targets that have Markdown files", () => {
+    const config = {
+      ...baseConfig,
+      redirects: [
+        { from: "/legacy", to: "/docs/old-guide#overview" },
+        { from: "/external", to: "https://example.net/another-site" },
+        { from: "/old-home", to: "/docs/" },
+      ],
+    }
+    const assets = new Map(
+      createBuildOutputAssets(entries, config).map((asset) => [asset.fileName, asset.source])
+    )
+    expect(assets.get("legacy.md")).toBe(assets.get("guide.md"))
+    expect(assets.get("old-guide.md")).toBe(assets.get("guide.md"))
+    expect(assets.has("external.md")).toBe(false)
+    expect(assets.has("old-home.md")).toBe(false)
+    expect(assets.get("_redirects")).toContain("/docs/legacy.md /docs/guide.md%23overview 301!")
+    expect(JSON.parse(assets.get("vercel.json") ?? "{}").redirects).toContainEqual({
+      source: "/docs/legacy.md",
+      destination: "/docs/guide.md#overview",
+      permanent: true,
+    })
   })
 
   it("allows llms generation to be disabled or customized", () => {
