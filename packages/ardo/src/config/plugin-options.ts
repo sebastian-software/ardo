@@ -189,11 +189,12 @@ function validateLocalizationShapes(
           !isObject(version) ||
           typeof version.id !== "string" ||
           typeof version.path !== "string" ||
-          (version.locales !== undefined && !isStringArray(version.locales))
+          (version.locales !== undefined && !isStringArray(version.locales)) ||
+          (version.llms !== undefined && version.llms !== false && typeof version.llms !== "string")
       )
     ) {
       errors.push(
-        "versioning.versions entries must be objects with string id and path fields and an optional array of locale ids."
+        "versioning.versions entries must be objects with string id and path fields with optional locale ids and an llms filename or false."
       )
     }
     if (versioning.directories !== undefined && !isStringArray(versioning.directories)) {

@@ -33,6 +33,56 @@ export function validateSitemapConfig(config: ArdoConfig, errors: string[]): voi
   }
 }
 
+export function validateLlmsConfig(config: ArdoConfig, errors: string[]): void {
+  const llms = config.seo?.llms
+  if (typeof llms !== "object" || llms === null) return
+
+  if (llms.details !== undefined && typeof llms.details !== "string") {
+    errors.push("seo.llms.details must be a Markdown string.")
+  }
+  if (
+    llms.locales !== undefined &&
+    (!Array.isArray(llms.locales) ||
+      llms.locales.some(
+        (id) => !config.i18n || !config.i18n.locales.some((locale) => locale.id === id)
+      ))
+  ) {
+    errors.push("seo.llms.locales must be an array of configured locale ids.")
+  }
+  if (
+    llms.sections !== undefined &&
+    (!Array.isArray(llms.sections) ||
+      llms.sections.some(
+        (section) =>
+          typeof section !== "string" ||
+          !/^\/?[^/\\?#]+\/?$/u.test(section) ||
+          [".", ".."].includes(section.replaceAll("/", "")) ||
+          section.trim() !== section ||
+          section.replaceAll("/", "").trim() === ""
+      ))
+  ) {
+    errors.push("seo.llms.sections must be an array of top-level route section names.")
+  }
+  if (
+    llms.links !== undefined &&
+    (!Array.isArray(llms.links) ||
+      llms.links.some(
+        (link) =>
+          link == null ||
+          typeof link.title !== "string" ||
+          link.title.trim() === "" ||
+          typeof link.url !== "string" ||
+          link.url.trim() === "" ||
+          (link.description !== undefined && typeof link.description !== "string") ||
+          (link.optional !== undefined && typeof link.optional !== "boolean")
+      ))
+  ) {
+    errors.push(
+      "seo.llms.links must be an array of links with a title and URL, an optional description, and an optional boolean flag."
+    )
+  }
+}
+
 export function validateAgentSkillsConfig(config: ArdoConfig, errors: string[]): void {
   const agentSkills = config.seo?.agentSkills
   if (typeof agentSkills !== "object" || agentSkills === null) return

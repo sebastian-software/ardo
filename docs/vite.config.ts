@@ -90,6 +90,11 @@ export default defineConfig({
       // GitHub Pages redirects /guide to /guide/, so canonical and sitemap URLs use that spelling.
       trailingSlash: true,
       seo: {
+        llms: {
+          details:
+            "Start with [Agent Instructions](https://ardo-docs.dev/v6/en/guide/agent-instructions.md) for setup, adoption, or upgrades. The guide points to the version-matched Basic example and `ardo add` recipes.",
+          sections: ["guide", "api-reference"],
+        },
         // Publish the repository's agent skills at /.well-known/agent-skills/.
         agentSkills: { directory: "../skills" },
       },
@@ -121,8 +126,8 @@ export default defineConfig({
         versions: [
           { id: "v6", label: "6.x", path: "/v6/", locales: ["en", "de", "fr", "es"] },
           { id: "v5", label: "5.x", path: "/v5/", locales: [] },
-          { id: "v4", label: "4.x", path: "/v4/", locales: [] },
-          { id: "v3", label: "3.x", path: "/v3/", locales: [] },
+          { id: "v4", label: "4.x", path: "/v4/", locales: [], llms: false },
+          { id: "v3", label: "3.x", path: "/v3/", locales: [], llms: false },
         ],
       },
 

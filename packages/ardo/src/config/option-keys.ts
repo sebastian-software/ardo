@@ -38,6 +38,10 @@ const llmsKeys = {
   pages: true,
   title: true,
   description: true,
+  details: true,
+  links: true,
+  locales: true,
+  sections: true,
 } satisfies KeyList<LlmsConfig>
 const sitemapKeys = {
   exclude: true,
@@ -79,6 +83,7 @@ const versionKeys = {
   label: true,
   locales: true,
   path: true,
+  llms: true,
 } satisfies KeyList<DocumentationVersion>
 const i18nKeys = {
   defaultLocale: true,

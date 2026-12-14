@@ -215,12 +215,22 @@ export async function loadVirtualModule(
   return undefined
 }
 
-function searchIndexModule(id: string, searchIndex: SearchDoc[]): string {
-  const locale = id.includes("?locale=")
-    ? decodeURIComponent(id.slice(id.indexOf("?locale=") + "?locale=".length))
+function searchIndexModule(moduleId: string, searchIndex: SearchDoc[]): string {
+  const locale = moduleId.includes("?locale=")
+    ? decodeURIComponent(moduleId.slice(moduleId.indexOf("?locale=") + "?locale=".length))
     : undefined
   const docs = locale == null ? searchIndex : searchIndex.filter((doc) => doc.localeId === locale)
-  return `export default ${JSON.stringify(docs.map(({ id: documentId, title, pageTitle, content, excerpt, path, section }) => ({ id: documentId, title, pageTitle, content, excerpt, path, section })))}`
+  // Group page-level fields before section text so repeated prefixes compress together.
+  const records = docs.map(({ path, section, pageTitle, id, title, content, excerpt }) => ({
+    path,
+    section,
+    pageTitle,
+    id,
+    title,
+    content,
+    excerpt,
+  }))
+  return `export default ${JSON.stringify(records)}`
 }
 
 function searchLoadersModule(config: ResolvedConfig): string {

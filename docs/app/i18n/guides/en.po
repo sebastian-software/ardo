@@ -48,6 +48,7 @@ msgstr ""
 "screens. Without <3/>, Ardo links its generated owl icons; <4>Theming</4> has "
 "the details."
 
+#: docs/app/content/guide/agent-ready.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> and <1/>"
 msgstr "<0/> and <1/>"
@@ -195,13 +196,14 @@ msgstr ""
 "Both dialogs handle Escape and restore focus. <10/> accepts <11/> for the "
 "standard responsive field or <12/> for an icon at every width."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"<0/> contains every page, in the same order, as one Markdown file. Each page "
-"starts with a <1/> title, and its own headings move one level down."
-msgstr ""
-"<0/> contains every page, in the same order, as one Markdown file. Each page "
-"starts with a <1/> title, and its own headings move one level down."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "<0/> contains every page, in the same order, as one Markdown file. Each page "
+#~ "starts with a <1/> title, and its own headings move one level down."
+#~ msgstr ""
+#~ "<0/> contains every page, in the same order, as one Markdown file. Each page "
+#~ "starts with a <1/> title, and its own headings move one level down."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -295,17 +297,18 @@ msgstr ""
 "config and the stylesheet come from Ardo's entries, so <1/> needs no imports "
 "beyond the components it uses."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"<0/> is a concise Markdown index of the Markdown and MDX routes. It follows "
-"the sidebar: one heading per section, in tab order, and pages by <1/>, so "
-"agents read the guide before the reference. A generated API or OpenAPI "
-"reference appears as one link to its index page."
-msgstr ""
-"<0/> is a concise Markdown index of the Markdown and MDX routes. It follows "
-"the sidebar: one heading per section, in tab order, and pages by <1/>, so "
-"agents read the guide before the reference. A generated API or OpenAPI "
-"reference appears as one link to its index page."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "<0/> is a concise Markdown index of the Markdown and MDX routes. It follows "
+#~ "the sidebar: one heading per section, in tab order, and pages by <1/>, so "
+#~ "agents read the guide before the reference. A generated API or OpenAPI "
+#~ "reference appears as one link to its index page."
+#~ msgstr ""
+#~ "<0/> is a concise Markdown index of the Markdown and MDX routes. It follows "
+#~ "the sidebar: one heading per section, in tab order, and pages by <1/>, so "
+#~ "agents read the guide before the reference. A generated API or OpenAPI "
+#~ "reference appears as one link to its index page."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -450,6 +453,7 @@ msgstr ""
 msgid "<0/> option, <1/>"
 msgstr "<0/> option, <1/>"
 
+#: docs/app/content/guide/agent-ready.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> or <1/>"
 msgstr "<0/> or <1/>"
@@ -1989,6 +1993,12 @@ msgstr ""
 #~ "it when <3/> is missing. <4/> may also export <5/>, <6/>, and <7/>; leave out "
 #~ "<8/> unless the project needs a custom HTML shell."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"A read-only <0/> tool on pages with header search in WebMCP-enabled browsers."
+msgstr ""
+"A read-only <0/> tool on pages with header search in WebMCP-enabled browsers."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "A relative <0/> names a JPEG or PNG beside the post. Ardo publishes it at its "
@@ -2030,6 +2040,22 @@ msgstr ""
 #: docs/app/content/guide/components.mdx
 msgid "A route can use frontmatter to override its title and sidebar position."
 msgstr "A route can use frontmatter to override its title and sidebar position."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"A section export when you list its top-level route segment in <0/>. The index "
+"links to generated section files."
+msgstr ""
+"A section export when you list its top-level route segment in <0/>. The index "
+"links to generated section files."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"A sidebar-ordered index linking page files and generated API and OpenAPI "
+"indexes."
+msgstr ""
+"A sidebar-ordered index linking page files and generated API and OpenAPI "
+"indexes."
 
 #: docs/app/content/guide/internationalization.mdx
 msgid ""
@@ -2259,6 +2285,16 @@ msgstr ""
 "configuration uses <1/> or <2/>. Your configuration file is not rewritten. "
 "Declaration files do not need to be generated on disk."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Add setup instructions below the index summary with <0/>. Extra <1/> take a "
+"<2/>, <3/>, and an optional <4/>. Use <5/> to list a link under "
+"<6>Optional</6>."
+msgstr ""
+"Add setup instructions below the index summary with <0/>. Extra <1/> take a "
+"<2/>, <3/>, and an optional <4/>. Use <5/> to list a link under "
+"<6>Optional</6>."
+
 #: docs/app/content/guide/markdown.mdx
 msgid "Add syntax highlighting"
 msgstr "Add syntax highlighting"
@@ -2324,17 +2360,30 @@ msgstr "Agent files"
 msgid "Agent Instructions"
 msgstr "Agent Instructions"
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "Agents with skill support can install the <0>Ardo skill</0>. It follows these "
+#~ "instructions and keeps no setup template of its own. The documentation is also"
+#~ " available as Markdown for agents: <1/> is a concise index, and <2/> contains "
+#~ "every page. The unversioned <3/> follows the current major."
+#~ msgstr ""
+#~ "Agents with skill support can install the <0>Ardo skill</0>. It follows these "
+#~ "instructions and keeps no setup template of its own. The documentation is also"
+#~ " available as Markdown for agents: <1/> is a concise index, and <2/> contains "
+#~ "every page. The unversioned <3/> follows the current major."
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
 "Agents with skill support can install the <0>Ardo skill</0>. It follows these "
 "instructions and keeps no setup template of its own. The documentation is also"
 " available as Markdown for agents: <1/> is a concise index, and <2/> contains "
-"every page. The unversioned <3/> follows the current major."
+"the English documentation. The unversioned <3/> follows the current major."
 msgstr ""
 "Agents with skill support can install the <0>Ardo skill</0>. It follows these "
 "instructions and keeps no setup template of its own. The documentation is also"
 " available as Markdown for agents: <1/> is a concise index, and <2/> contains "
-"every page. The unversioned <3/> follows the current major."
+"the English documentation. The unversioned <3/> follows the current major."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -2363,6 +2412,10 @@ msgstr ""
 "All of these, except <0/> and <1/>, are values exported from <2/>. <3/> and "
 "<4/> are also exported from <5/>. UI props that took React Router's <6/> type "
 "now take a <7/>."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Allows crawling. Set <0/> (<1/>, <2/>, <3/>) to add a <4/> line."
+msgstr "Allows crawling. Set <0/> (<1/>, <2/>, <3/>) to add a <4/> line."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid ""
@@ -3149,6 +3202,14 @@ msgstr ""
 "transitive dependencies. Normal pnpm links to packages in its virtual store "
 "are supported; the store location does not change package ownership."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Ardo prefixes the Markdown URLs with your deployment <0/>. Set <1/> for "
+"absolute links."
+msgstr ""
+"Ardo prefixes the Markdown URLs with your deployment <0/>. Set <1/> for "
+"absolute links."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
 "Ardo prioritizes React-native reuse. Astro, VitePress, or Starlight can be "
@@ -3232,6 +3293,14 @@ msgstr ""
 "Ardo releases the framework, UI, and runtime as one package. This page keeps "
 "product claims grounded: what is ready to use today, what still evolves, and "
 "what is planned. The <0>changelog</0> lists every release."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Ardo removes MDX imports and exports, converts supported components to "
+"Markdown, and preserves unknown JSX."
+msgstr ""
+"Ardo removes MDX imports and exports, converts supported components to "
+"Markdown, and preserves unknown JSX."
 
 #: docs/app/content/guide/markdown.mdx
 msgid ""
@@ -3399,17 +3468,18 @@ msgstr ""
 "<1/>. An installation in an ancestor or monorepo root does not satisfy a "
 "missing local installation."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Ardo uses page frontmatter titles and descriptions when available, skips TSX "
-"routes, and strips MDX imports, exports, and JSX component tags from the full "
-"export. Set <0/> in page frontmatter to exclude a Markdown page from both "
-"files."
-msgstr ""
-"Ardo uses page frontmatter titles and descriptions when available, skips TSX "
-"routes, and strips MDX imports, exports, and JSX component tags from the full "
-"export. Set <0/> in page frontmatter to exclude a Markdown page from both "
-"files."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Ardo uses page frontmatter titles and descriptions when available, skips TSX "
+#~ "routes, and strips MDX imports, exports, and JSX component tags from the full "
+#~ "export. Set <0/> in page frontmatter to exclude a Markdown page from both "
+#~ "files."
+#~ msgstr ""
+#~ "Ardo uses page frontmatter titles and descriptions when available, skips TSX "
+#~ "routes, and strips MDX imports, exports, and JSX component tags from the full "
+#~ "export. Set <0/> in page frontmatter to exclude a Markdown page from both "
+#~ "files."
 
 #: docs/app/content/guide/markdown.mdx
 msgid ""
@@ -4259,9 +4329,17 @@ msgstr "Change the Footer"
 msgid "Change the Logo and Favicon"
 msgstr "Change the Logo and Favicon"
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Change the source with <0/> or disable publication with <1/>."
+msgstr "Change the source with <0/> or disable publication with <1/>."
+
 #: docs/app/content/guide/components.mdx
 msgid "Changelogs and revision history"
 msgstr "Changelogs and revision history"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Check a deployment"
+msgstr "Check a deployment"
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "Check and lint"
@@ -4302,6 +4380,16 @@ msgstr ""
 #: docs/app/content/guide/components.mdx
 msgid "Check the destination"
 msgstr "Check the destination"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Check the discovery manifests, skills, and <0/> at the origin root. Include "
+"hidden <1/> files in your upload. See the <2>GitHub Pages workflow</2> for the"
+" upload setting."
+msgstr ""
+"Check the discovery manifests, skills, and <0/> at the origin root. Include "
+"hidden <1/> files in your upload. See the <2>GitHub Pages workflow</2> for the"
+" upload setting."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
@@ -4915,6 +5003,14 @@ msgstr "contentWidth"
 msgid "Context and explanatory notes"
 msgstr "Context and explanatory notes"
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Control"
+msgstr "Control"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Control and preview"
+msgstr "Control and preview"
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
 "Control page metadata, navigation, layout, and build output from the file "
@@ -4946,6 +5042,10 @@ msgstr ""
 "names, without leading slashes. Sections listed here appear first in the "
 "configured order. Any section not listed still appears automatically after the"
 " configured sections using the normal generated order."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Copy page and View as Markdown"
+msgstr "Copy page and View as Markdown"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -5134,6 +5234,10 @@ msgstr "declared parameters and required markers;"
 msgid "declared response status codes and descriptions."
 msgstr "declared response status codes and descriptions."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Default"
+msgstr "Default"
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Default UI components, layout components, MDX components, <0/>, and icon "
@@ -5250,6 +5354,10 @@ msgstr "Disables reporting and requests deletion of data that was already sent"
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Discover Headings from Components"
 msgstr "Discover Headings from Components"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Discovery and crawler policy"
+msgstr "Discovery and crawler policy"
 
 #: docs/app/content/guide/components.mdx
 msgid "Discovery and troubleshooting"
@@ -5389,21 +5497,22 @@ msgstr ""
 "Each locale's <0/> sets the <1/> attribute on <2/>. Omit it to use the "
 "direction <3/> reports for the ID. See <4>right-to-left languages</4>."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Each Markdown and MDX page also gets its own file at its URL with <0/> "
-"appended, such as <1/>, or <2/> inside a directory root such as <3/>. The "
-"index links to these files, and each one has the same cleaned content as its "
-"section in <4/>. Each page with a file also shows Copy page and View as "
-"Markdown links under its title. Set <5/> to keep the index linking to HTML "
-"pages, skip the per-page files, and hide those links."
-msgstr ""
-"Each Markdown and MDX page also gets its own file at its URL with <0/> "
-"appended, such as <1/>, or <2/> inside a directory root such as <3/>. The "
-"index links to these files, and each one has the same cleaned content as its "
-"section in <4/>. Each page with a file also shows Copy page and View as "
-"Markdown links under its title. Set <5/> to keep the index linking to HTML "
-"pages, skip the per-page files, and hide those links."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Each Markdown and MDX page also gets its own file at its URL with <0/> "
+#~ "appended, such as <1/>, or <2/> inside a directory root such as <3/>. The "
+#~ "index links to these files, and each one has the same cleaned content as its "
+#~ "section in <4/>. Each page with a file also shows Copy page and View as "
+#~ "Markdown links under its title. Set <5/> to keep the index linking to HTML "
+#~ "pages, skip the per-page files, and hide those links."
+#~ msgstr ""
+#~ "Each Markdown and MDX page also gets its own file at its URL with <0/> "
+#~ "appended, such as <1/>, or <2/> inside a directory root such as <3/>. The "
+#~ "index links to these files, and each one has the same cleaned content as its "
+#~ "section in <4/>. Each page with a file also shows Copy page and View as "
+#~ "Markdown links under its title. Set <5/> to keep the index linking to HTML "
+#~ "pages, skip the per-page files, and hide those links."
 
 #~ #@ obsolete-since: 2026-11-03
 #~ #: docs/app/content/guide/configuration.mdx
@@ -5719,19 +5828,34 @@ msgstr "Examples"
 #~ " valid docs for humans but noisy in a single-file model context, such as "
 #~ "generated changelogs or large fixture references."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/frontmatter.mdx
+#~ msgid ""
+#~ "Exclude a Markdown route from <0/> and <1/>. This is useful for pages that are"
+#~ " valid docs for humans but noisy in a single-file model context, such as "
+#~ "generated changelogs or large fixture references. It also skips the page's own"
+#~ " <2/> file and hides its Copy page and View as Markdown actions, because those"
+#~ " actions link to that file."
+#~ msgstr ""
+#~ "Exclude a Markdown route from <0/> and <1/>. This is useful for pages that are"
+#~ " valid docs for humans but noisy in a single-file model context, such as "
+#~ "generated changelogs or large fixture references. It also skips the page's own"
+#~ " <2/> file and hides its Copy page and View as Markdown actions, because those"
+#~ " actions link to that file."
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
-"Exclude a Markdown route from <0/> and <1/>. This is useful for pages that are"
-" valid docs for humans but noisy in a single-file model context, such as "
-"generated changelogs or large fixture references. It also skips the page's own"
-" <2/> file and hides its Copy page and View as Markdown actions, because those"
-" actions link to that file."
+"Exclude a Markdown route from every <0>Markdown export</0>. This is useful for"
+" pages that are valid docs for humans but noisy in a single-file model "
+"context, such as generated changelogs or large fixture references. It also "
+"skips the page's own <1/> file and hides its Copy page and View as Markdown "
+"actions, because those actions link to that file."
 msgstr ""
-"Exclude a Markdown route from <0/> and <1/>. This is useful for pages that are"
-" valid docs for humans but noisy in a single-file model context, such as "
-"generated changelogs or large fixture references. It also skips the page's own"
-" <2/> file and hides its Copy page and View as Markdown actions, because those"
-" actions link to that file."
+"Exclude a Markdown route from every <0>Markdown export</0>. This is useful for"
+" pages that are valid docs for humans but noisy in a single-file model "
+"context, such as generated changelogs or large fixture references. It also "
+"skips the page's own <1/> file and hides its Copy page and View as Markdown "
+"actions, because those actions link to that file."
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
@@ -6457,10 +6581,11 @@ msgstr ""
 "repository-authored posts. See <0>news and publications</0> for setup, "
 "frontmatter, image framing, and portable MDX."
 
-#: docs/app/content/guide/configuration.mdx
-msgid "Generates LLM-friendly text artifacts alongside the other build outputs:"
-msgstr ""
-"Generates LLM-friendly text artifacts alongside the other build outputs:"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Generates LLM-friendly text artifacts alongside the other build outputs:"
+#~ msgstr ""
+#~ "Generates LLM-friendly text artifacts alongside the other build outputs:"
 
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
@@ -6823,6 +6948,14 @@ msgstr "icons"
 #: docs/app/content/guide/components.mdx
 msgid "Icons"
 msgstr "Icons"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Identical manifests when <0/> is set and <1/> is <2/>. Pages link to <3/> with"
+" <4/>."
+msgstr ""
+"Identical manifests when <0/> is set and <1/> is <2/>. Pages link to <3/> with"
+" <4/>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -7644,6 +7777,10 @@ msgstr "Make sure you have installed all required dependencies:"
 msgid "Make the Smallest Compatible Change"
 msgstr "Make the Smallest Compatible Change"
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Make your docs agent-ready"
+msgstr "Make your docs agent-ready"
+
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
 "Manages optional usage reporting; see <0>Update Checks and Usage Reporting</0>"
@@ -7697,6 +7834,10 @@ msgstr "Markdown and MDX routes"
 #: docs/app/content/guide/releases/upgrade-to-v5.mdx
 msgid "Markdown configuration"
 msgstr "Markdown configuration"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Markdown exports"
+msgstr "Markdown exports"
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -8283,6 +8424,18 @@ msgstr "Notes"
 msgid "Nothing. Remove it from <0/> and from <1/>."
 msgstr "Nothing. Remove it from <0/> and from <1/>."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Omit <0/> or remove the section."
+msgstr "Omit <0/> or remove the section."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Omit <0/> to omit the line. Set <1/> to supply your own <2/> at the origin "
+"root."
+msgstr ""
+"Omit <0/> to omit the line. Set <1/> to supply your own <2/> at the origin "
+"root."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Omitting <0/> retains the original whole-site behavior. Adopting directory "
@@ -8348,6 +8501,14 @@ msgid ""
 msgstr ""
 "One English MDX source, PO translations, and four static language routes with "
 "localized search and UI."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "One file per Markdown or MDX page. Directory roots use <0/>."
+msgstr "One file per Markdown or MDX page. Directory roots use <0/>."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "One file with the default locale's pages in reading order."
+msgstr "One file with the default locale's pages in reading order."
 
 #: docs/app/content/guide/internationalization.mdx
 msgid "One MDX Source with Palamedes"
@@ -8563,6 +8724,10 @@ msgstr "outDir"
 msgid "outline"
 msgstr "outline"
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Output"
+msgstr "Output"
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
 "Output directories must remain distinct when ignoring letter case and must not"
@@ -8633,6 +8798,10 @@ msgstr "Packages and dependencies"
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Page Actions"
 msgstr "Page Actions"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Page actions and WebMCP"
+msgstr "Page actions and WebMCP"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Page and Content Width"
@@ -8783,6 +8952,14 @@ msgstr ""
 #: docs/app/content/guide/components.mdx
 msgid "People and communication"
 msgstr "People and communication"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Per-locale files linked from the root exports. Identical generated reference "
+"pages use the default-language index."
+msgstr ""
+"Per-locale files linked from the root exports. Identical generated reference "
+"pages use the default-language index."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -9489,6 +9666,14 @@ msgstr ""
 msgid "request body description, required marker, and media types;"
 msgstr "request body description, required marker, and media types;"
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Request the same URLs on your host. Check that they return text instead of a "
+"catch-all HTML page. Archive these files with each version."
+msgstr ""
+"Request the same URLs on your host. Check that they return text instead of a "
+"catch-all HTML page. Archive these files with each version."
+
 #: docs/app/content/guide/components.mdx
 msgid "Required card heading."
 msgstr "Required card heading."
@@ -9601,6 +9786,14 @@ msgstr "routes/"
 #: docs/app/content/guide/configuration.mdx
 msgid "routesDir"
 msgstr "routesDir"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Run <0/> and <1/>. Follow links from the index to the Markdown, locale, and "
+"section files you enabled."
+msgstr ""
+"Run <0/> and <1/>. Follow links from the index to the Markdown, locale, and "
+"section files you enabled."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
@@ -9799,9 +9992,35 @@ msgid ""
 msgstr ""
 "See <0>Layout & Navigation</0> for the header, sidebar, and footer slots."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "See <0>Layout and Navigation</0> for the tool's arguments and results."
+msgstr "See <0>Layout and Navigation</0> for the tool's arguments and results."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"See <0>Make your docs agent-ready</0> for generated URLs, defaults, and "
+"opt-outs. Use <1/>, <2/>, <3/>, and <4/> to override the defaults."
+msgstr ""
+"See <0>Make your docs agent-ready</0> for generated URLs, defaults, and "
+"opt-outs. Use <1/>, <2/>, <3/>, and <4/> to override the defaults."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"See <0>Make your docs agent-ready</0> to check these files after deployment."
+msgstr ""
+"See <0>Make your docs agent-ready</0> to check these files after deployment."
+
 #: docs/app/content/guide/markdown.mdx
 msgid "See the <0>Frontmatter Reference</0> for all available options."
 msgstr "See the <0>Frontmatter Reference</0> for all available options."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"See which files and tools Ardo publishes for agents and how to verify them on "
+"your host."
+msgstr ""
+"See which files and tools Ardo publishes for agents and how to verify them on "
+"your host."
 
 #: docs/app/content/guide/publications.mdx
 msgid "Select a presentation preset"
@@ -9881,9 +10100,18 @@ msgstr ""
 msgid "Set <0/> if you want to manage these files yourself from <1/>."
 msgstr "Set <0/> if you want to manage these files yourself from <1/>."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Set <0/> if you want to provide your own <1/> from <2/>."
+#~ msgstr "Set <0/> if you want to provide your own <1/> from <2/>."
+
 #: docs/app/content/guide/configuration.mdx
-msgid "Set <0/> if you want to provide your own <1/> from <2/>."
-msgstr "Set <0/> if you want to provide your own <1/> from <2/>."
+msgid ""
+"Set <0/> if you want to provide your own <1/> from <2/>. See <3>Make your docs"
+" agent-ready</3> for the deployed file checks."
+msgstr ""
+"Set <0/> if you want to provide your own <1/> from <2/>. See <3>Make your docs"
+" agent-ready</3> for the deployed file checks."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -9943,6 +10171,18 @@ msgstr ""
 "Set <0/> in the page's frontmatter. The page still builds and stays reachable "
 "by link."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Set <0/> on <1/> or <2/> in frontmatter. Try both actions in <3/>."
+msgstr "Set <0/> on <1/> or <2/> in frontmatter. Try both actions in <3/>."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Set <0/> on <1/>. Inspect the tool in a WebMCP-enabled browser. It has no HTTP"
+" endpoint."
+msgstr ""
+"Set <0/> on <1/>. Inspect the tool in a WebMCP-enabled browser. It has no HTTP"
+" endpoint."
+
 #: docs/app/content/guide/internationalization.mdx
 msgid ""
 "Set <0/> on a locale whose ID is not a language code, such as a URL segment of"
@@ -9950,6 +10190,14 @@ msgid ""
 msgstr ""
 "Set <0/> on a locale whose ID is not a language code, such as a URL segment of"
 " your own choosing:"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Set <0/> to an archived index filename if it differs from the current one, or "
+"<1/> for a snapshot with no index."
+msgstr ""
+"Set <0/> to an archived index filename if it differs from the current one, or "
+"<1/> for a snapshot with no index."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -10006,9 +10254,18 @@ msgstr ""
 "only that heading level, and <5/> lists the levels in that range, for this "
 "page alone. Levels run from 1 to 6."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid "Set <0/> to publish nothing."
+#~ msgstr "Set <0/> to publish nothing."
+
 #: docs/app/content/guide/configuration.mdx
-msgid "Set <0/> to publish nothing."
-msgstr "Set <0/> to publish nothing."
+msgid ""
+"Set <0/> to publish nothing. See <1>Make your docs agent-ready</1> for the "
+"required host settings."
+msgstr ""
+"Set <0/> to publish nothing. See <1>Make your docs agent-ready</1> for the "
+"required host settings."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -10030,6 +10287,18 @@ msgstr ""
 " desktop and mobile previews follow the same media queries as the full images,"
 " and the full image dimensions reserve space from the start."
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Set <0/> to skip all full-text files."
+msgstr "Set <0/> to skip all full-text files."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Set <0/> to skip page files and link HTML, or <1/> in frontmatter to exclude a"
+" page from all exports."
+msgstr ""
+"Set <0/> to skip page files and link HTML, or <1/> in frontmatter to exclude a"
+" page from all exports."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Set <0/> to skip sitemap generation. Set <1/> in page frontmatter to exclude a"
@@ -10045,6 +10314,22 @@ msgstr ""
 "slash is optional. Prefixes refer to route paths before deployment base, "
 "version, and locale prefixes are added. This only controls sitemap inclusion; "
 "set the page's robots metadata separately when it should be <7/>."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Set <0/> to skip the manifests and HTML links."
+msgstr "Set <0/> to skip the manifests and HTML links."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Set <0/> to the locale IDs that should have separate files. The root remains "
+"available in the default locale."
+msgstr ""
+"Set <0/> to the locale IDs that should have separate files. The root remains "
+"available in the default locale."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "Set <0/> to turn off all generated Markdown exports."
+msgstr "Set <0/> to turn off all generated Markdown exports."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -10232,6 +10517,14 @@ msgstr "Shipped"
 #: docs/app/content/guide/configuration.mdx
 msgid "Show line numbers in code blocks."
 msgstr "Show line numbers in code blocks."
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Show under the title of built documentation pages with an individual Markdown "
+"file. Both use that file's URL."
+msgstr ""
+"Show under the title of built documentation pages with an individual Markdown "
+"file. Both use that file's URL."
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
@@ -12626,6 +12919,14 @@ msgstr ""
 msgid "Using tokens in your styles"
 msgstr "Using tokens in your styles"
 
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Valid single-file skills in <0/> publish at the origin root. <1/> links to the"
+" index."
+msgstr ""
+"Valid single-file skills in <0/> publish at the origin root. <1/> links to the"
+" index."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid "Validate"
 msgstr "Validate"
@@ -12700,6 +13001,14 @@ msgstr "versioning"
 #: docs/app/content/compare/nimbus.mdx
 msgid "Versioning"
 msgstr "Versioning"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid ""
+"Versioning adds copies under the current version path. The index names the "
+"version and links to older indexes."
+msgstr ""
+"Versioning adds copies under the current version path. The index names the "
+"version and links to older indexes."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Versioning and Browser Support"
@@ -12780,6 +13089,10 @@ msgstr "Warnings and important limitations"
 #: docs/app/content/guide/markdown.mdx
 msgid "Web"
 msgstr "Web"
+
+#: docs/app/content/guide/agent-ready.mdx
+msgid "WebMCP"
+msgstr "WebMCP"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "WebMCP (experimental)"
@@ -13082,17 +13395,18 @@ msgstr ""
 #~ "older version start with a banner that links to the same page in the latest "
 #~ "version."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"With documentation versioning enabled, Ardo also emits both files under the "
-"current version's path, such as <0/> and <1/>. The versioned index links to "
-"its versioned full-text file. Preserve these files with older HTML snapshots; "
-"the root files remain aliases for the current documentation version."
-msgstr ""
-"With documentation versioning enabled, Ardo also emits both files under the "
-"current version's path, such as <0/> and <1/>. The versioned index links to "
-"its versioned full-text file. Preserve these files with older HTML snapshots; "
-"the root files remain aliases for the current documentation version."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "With documentation versioning enabled, Ardo also emits both files under the "
+#~ "current version's path, such as <0/> and <1/>. The versioned index links to "
+#~ "its versioned full-text file. Preserve these files with older HTML snapshots; "
+#~ "the root files remain aliases for the current documentation version."
+#~ msgstr ""
+#~ "With documentation versioning enabled, Ardo also emits both files under the "
+#~ "current version's path, such as <0/> and <1/>. The versioned index links to "
+#~ "its versioned full-text file. Preserve these files with older HTML snapshots; "
+#~ "the root files remain aliases for the current documentation version."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""

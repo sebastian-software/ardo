@@ -98,6 +98,8 @@ export type DocumentationVersion = {
   label?: string
   /** Supported URL locale prefixes. Empty means unlocalized; omitted preserves the active locale. */
   locales?: string[]
+  /** Archived LLM index filename, or false if the archived version has no index. */
+  llms?: false | string
   /** Public path for this major documentation version, such as "/v3/". */
   path: string
 }
@@ -302,6 +304,14 @@ export type LlmsConfig = {
   title?: string
   /** Override the generated document summary. Defaults to the site description. */
   description?: string
+  /** Markdown guidance below the summary in the concise index. */
+  details?: string
+  /** Additional links to include in the concise index. */
+  links?: Array<{ title: string; url: string; description?: string; optional?: boolean }>
+  /** Locale ids to export separately. Defaults to all configured locales, with the default at root. */
+  locales?: string[]
+  /** Top-level route sections that also get their own full-text files. Default: none. */
+  sections?: string[]
 }
 
 export type SitemapConfig = {
