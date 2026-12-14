@@ -71,3 +71,9 @@ declare module "*.md" {
   const component: ComponentType<{ components?: ArdoMDXComponents }>
   export default component
 }
+
+declare module "*?ardo-image" {
+  import type { PostImage } from "ardo"
+  const image: PostImage
+  export default image
+}

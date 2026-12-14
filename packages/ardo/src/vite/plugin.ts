@@ -6,6 +6,7 @@ import type { CollectionsConfig } from "./collections"
 import type { ArdoPluginOptions, SiteConfigOptions } from "./plugin-options"
 
 import { reportPinnedBuildTime, resolvePinnedBuildTime } from "../config/build-time"
+import { resolveImagesConfig } from "../config/images"
 import { resolveConfig } from "../config/index"
 import { validateArdoOptionNames } from "../config/plugin-options"
 import { createAgentOutputs } from "./agent-outputs"
@@ -94,7 +95,11 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
       siteConfig: { ...siteConfig, ...(openapi == null ? {} : { openapi }) },
       routesDirOption,
     }),
-    createImagesPlugin(imageSession, () => state.resolvedConfig?.deploymentBase),
+    createImagesPlugin(
+      imageSession,
+      () => state.resolvedConfig?.deploymentBase,
+      resolveImagesConfig(siteConfig.images, publication?.images)
+    ),
     ...(publication == null ? [] : [createPublicationPlugin(publication, state)]),
     createStaticSitePlugin(state),
     ...createRuntimeBoundaryPlugins(),

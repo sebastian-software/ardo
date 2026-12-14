@@ -62,7 +62,7 @@ function PreparedImage({
           key={`${source.media}-${source.composition}`}
           family={source.crop}
           media={source.media}
-          sizes={source.sizes ?? presentation.sizes}
+          sizes={props.sizes ?? source.sizes ?? presentation.sizes}
           type={source.type}
         />
       ))}

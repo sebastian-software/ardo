@@ -11,7 +11,7 @@ const framed: PostImage = {
   preset: {
     fallback: "4:3",
     sizes: "100vw",
-    sources: [{ media: "(min-width: 60rem)", composition: "16:10" }],
+    sources: [{ media: "(min-width: 60rem)", composition: "16:10", sizes: "50vw" }],
   },
   families: [
     {
@@ -34,6 +34,7 @@ it("keeps crop families separate and declares the dimensions of each selected so
   expect(html).toContain('srcSet="/wide-640.webp 640w, /wide-1280.webp 1280w"')
   expect(html).toContain('width="1280" height="800"')
   expect(html).toContain('src="/compact-640.webp" srcSet="/compact-640.webp 640w"')
+  expect(html).toContain('sizes="50vw"')
   expect(html).toContain('alt="A subject"')
 })
 
@@ -87,6 +88,7 @@ it("selects AVIF resolutions per crop and leaves the single JPEG fallback out of
   ])
   expect(sources[0].srcset).toBe("/wide-640.avif 640w, /wide-1280.avif 1280w")
   expect(sources[1].srcset).toBe("/compact-640.avif 640w")
+  expect(sources[0].sizes).toBe("80vw")
   expect(sources[1].sizes).toBe("80vw")
   const fallback = container.querySelector("picture > img")
   expect(fallback?.getAttribute("src")).toBe("/fallback.jpg")

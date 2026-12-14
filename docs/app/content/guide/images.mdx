@@ -1,6 +1,6 @@
 ---
 title: Images
-description: Prepare local images in Markdown and MDX, or deliver Ardo's compositions through an image provider.
+description: Prepare local images in Markdown, MDX and TSX, or deliver Ardo's compositions through an image provider.
 order: 46
 ---
 
@@ -16,6 +16,38 @@ export default defineArdoConfig({
 ```
 
 Relative paths resolve beside the original Markdown file; paths starting with `/` resolve inside `public`. Add framing and preset overrides in the page's `images` frontmatter map, keyed by the image path. See [publication images](./publications#local-images-and-framing) for the shared framing model and presets.
+
+## TSX routes and components
+
+Import a local image with `?ardo-image` to get a prepared `PostImage`. The import opts into processing even without an `images` setting. It uses the same widths, presets, previews and provider as Markdown. The TypeScript declaration ships with `ardo/virtual`.
+
+```tsx
+import { ArdoImage } from "ardo"
+import hero from "./assets/hero.jpg?ardo-image"
+
+export default function LandingPage() {
+  return (
+    <ArdoImage
+      image={hero}
+      alt="A ferry crossing the harbour"
+      sizes="(max-width: 48rem) 17rem, 32rem"
+      loading="eager"
+    />
+  )
+}
+```
+
+Set `alt` at each use, with `alt=""` for decorative images. An explicit `sizes` overrides every responsive source and the fallback. Without it, each source keeps its own preset value or inherits the preset default. A plain `src` string in TSX does not trigger image processing.
+
+To choose a preset or crop, place an optional `hero.jpg.json` beside `hero.jpg`. It accepts the same `preset`, `core`, `frame` and `margin` fields as [Markdown framing](./publications#local-images-and-framing). All imports of that file share these settings.
+
+```json
+{
+  "preset": "article",
+  "core": { "x": 0.5, "y": 0.5, "size": 0.3 },
+  "margin": 0.1
+}
+```
 
 ## Inline previews
 
