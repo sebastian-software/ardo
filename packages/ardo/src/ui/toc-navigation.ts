@@ -34,8 +34,15 @@ export function revealActiveTocLink(toc: HTMLElement) {
   const linkBounds = active.getBoundingClientRect()
   const top = rail.getBoundingClientRect().top + rail.clientTop
   const bottom = top + rail.clientHeight
+  // Scroll offsets round to whole pixels on some platforms. Leave room for
+  // fractional line heights and the focus outline at either edge.
+  const inset = 4
   const delta =
-    linkBounds.top < top ? linkBounds.top - top : Math.max(0, linkBounds.bottom - bottom)
+    linkBounds.top < top
+      ? Math.floor(linkBounds.top - top) - inset
+      : linkBounds.bottom > bottom
+        ? Math.ceil(linkBounds.bottom - bottom) + inset
+        : 0
   if (delta !== 0) {
     rail.scrollBy({ top: delta, behavior: hasReducedMotionPreference() ? "instant" : "smooth" })
   }
