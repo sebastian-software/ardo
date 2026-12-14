@@ -151,3 +151,161 @@ describe("real CLI route validation", () => {
     )
   })
 })
+
+function check(directory: string, ...args: string[]) {
+  const result = spawnSync(
+    "pnpm",
+    ["--config.verifyDepsBeforeRun=false", "exec", "ardo", "check", "--format", "json", ...args],
+    {
+      cwd: directory,
+      env: { ...process.env, CI: "false" },
+      encoding: "utf8",
+      timeout: 120_000,
+    }
+  )
+  if (result.error != null) throw result.error
+  return { status: result.status, findings: JSON.parse(result.stdout) as unknown }
+}
+
+function checkProject(): string {
+  const directory = project()
+  fs.rmSync(path.join(directory, "app/routes"), { recursive: true })
+  fs.rmSync(path.join(directory, "app/root.tsx"), { force: true })
+  writeRoute(directory, "home.md", "# Home\n")
+  return directory
+}
+
+describe("real CLI check", () => {
+  it("reports duplicate routes and missing translations", () => {
+    const directory = checkProject()
+    fs.rmSync(path.join(directory, "app/routes"), { recursive: true })
+    fs.writeFileSync(
+      path.join(directory, "ardo.config.ts"),
+      'export default { i18n: { defaultLocale: "en", locales: [{ id: "en" }, { id: "de" }] } }'
+    )
+    writeRoute(directory, "en/home.mdx", "# Home\n")
+    expect(check(directory)).toMatchObject({
+      status: 1,
+      findings: [
+        expect.objectContaining({
+          rule: "i18n",
+          message: expect.stringContaining("missing de translation"),
+        }),
+      ],
+    })
+    writeRoute(directory, "en/home.md", "# Duplicate\n")
+    expect(check(directory)).toMatchObject({
+      status: 1,
+      findings: [
+        expect.objectContaining({
+          rule: "routes",
+          message: expect.stringContaining("Multiple route files resolve to the same URL"),
+        }),
+      ],
+    })
+  })
+
+  it("locates parser errors in authored Markdown and MDX in check and build", () => {
+    const directory = checkProject()
+    writeRoute(directory, "bad.mdx", "---\ntitle: Café\n---\n\n# Bad\n\n<Tip>\n\nMissing close.\n")
+    writeRoute(directory, "html.md", "# Raw HTML\n\n<div>HTML</div>\n")
+    writeRoute(directory, "yaml.md", "---\ntitle: [open\n---\n# Invalid YAML\n")
+    expect(check(directory)).toMatchObject({
+      status: 1,
+      findings: [
+        expect.objectContaining({
+          file: "app/routes/bad.mdx",
+          line: 7,
+          column: 1,
+          frame: expect.stringContaining("7 | <Tip>\n  | ^"),
+          message: "unclosed <Tip>",
+        }),
+        expect.objectContaining({
+          file: "app/routes/html.md",
+          line: 3,
+          column: 1,
+          message: expect.stringContaining("raw HTML in Markdown"),
+        }),
+        expect.objectContaining({
+          file: "app/routes/yaml.md",
+          message: expect.stringContaining("Invalid YAML frontmatter"),
+        }),
+      ],
+    })
+    const result = build(directory)
+    expect(result.status).toBe(1)
+    expect(result.output.match(/app\/routes\/bad\.mdx:7:1 unclosed <Tip>/gu)).toHaveLength(1)
+    expect(result.output).not.toContain("node_modules/.pnpm")
+  })
+
+  it("resolves built-ins, authored imports, and the site's component map", () => {
+    const directory = checkProject()
+    fs.writeFileSync(
+      path.join(directory, "app/root.tsx"),
+      'import { ArdoRoot } from "ardo/ui";\nexport default function Root() { return <ArdoRoot components={{ Mapped: () => <b>Mapped</b> }} /> }'
+    )
+    fs.writeFileSync(
+      path.join(directory, "app/widget.tsx"),
+      "export default function Widget() { return <b>Widget</b> }"
+    )
+    writeRoute(
+      directory,
+      "widgets.mdx",
+      'import Widget from "../widget.tsx"\n\n<Tip>Tip</Tip>\n\n<Widget />\n\n<Mapped />\n'
+    )
+    expect(check(directory)).toStrictEqual({ status: 0, findings: [] })
+    writeRoute(directory, "widgets.mdx", "<Tipp />\n")
+    expect(check(directory)).toMatchObject({
+      status: 1,
+      findings: [
+        expect.objectContaining({
+          file: "app/routes/widgets.mdx",
+          message: expect.stringContaining('Did you mean "Tip"?'),
+        }),
+      ],
+    })
+  })
+
+  it.each([
+    ["tsx", 'import Widget from "./missing.tsx"\nexport default () => <Widget />', "missing.tsx"],
+    ["mdx", 'import Widget from "./missing.tsx"\n\n<Widget />\n', "missing.tsx"],
+    ["md", "![Missing](./missing.png)\n", "missing.png"],
+  ])("rejects an unresolved relative page dependency (%s)", (extension, source, dependency) => {
+    const directory = checkProject()
+    writeRoute(directory, `dependencies.${extension}`, source)
+    expect(check(directory)).toMatchObject({
+      status: 1,
+      findings: [
+        expect.objectContaining({
+          severity: "error",
+          message: expect.stringContaining(dependency),
+        }),
+      ],
+    })
+  })
+
+  it("makes broken links and public images errors without touching the configured build output", () => {
+    const directory = checkProject()
+    fs.mkdirSync(path.join(directory, "build/client"), { recursive: true })
+    const marker = path.join(directory, "build/client/keep.txt")
+    fs.writeFileSync(marker, "keep me")
+    writeRoute(directory, "links.mdx", "[Missing](/gone/)\n\n![Missing](/gone.png)\n")
+    const result = check(directory, "--links")
+    expect(result).toMatchObject({
+      status: 1,
+      findings: [
+        expect.objectContaining({
+          rule: "links",
+          message: expect.stringContaining("broken link /gone/"),
+        }),
+      ],
+    })
+    expect(JSON.stringify(result.findings)).toContain("broken link /gone.png")
+    expect(fs.readFileSync(marker, "utf8")).toBe("keep me")
+    expect(
+      fs
+        .readdirSync(path.join(directory, "node_modules/.ardo"))
+        .filter((file) => file.startsWith("check-"))
+    ).toStrictEqual([])
+  })
+})

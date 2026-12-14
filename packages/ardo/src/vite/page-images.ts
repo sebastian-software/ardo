@@ -3,11 +3,12 @@ import fs from "node:fs"
 import path from "node:path"
 import type { ImagesConfig } from "../images/types"
 import type { ResolvedConfig } from "../config/types"
+import { contentErrorAtByte } from "../markdown/content-error"
 import { prepareNativeMarkdown } from "../markdown/native-metadata"
 import { type ContentSourceMapping, resolveContentSourceTarget } from "./content-sources"
 import type { PrepareRouteImages } from "./mdx-compile"
 import type { ImageSession } from "./image-session"
-import { collectImageInputs, isImageReference } from "./image-references"
+import { collectImageInputs, isImageReference, isLocalPageImage } from "./image-references"
 import { resolveImagesConfig } from "../config/images"
 import type { PublicationPostBinding } from "./publication-routes"
 import { prepareImage } from "./image-pipeline"
@@ -32,8 +33,7 @@ export function preparePageImages(input: {
         prepared,
         markdown: input.config.markdown,
       })) {
-        if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/iu.test(src)) continue
-        if (input.options == null && src.startsWith("/")) continue
+        if (!isLocalPageImage(src, input.options != null)) continue
         try {
           result[src] = await prepareImage({
             originalOnly: input.options == null,
@@ -56,7 +56,9 @@ export function preparePageImages(input: {
             sourceFile: source.sourceFile,
             markdown: input.config.markdown,
           })
-          throw new Error(`[ardo] ${location}: Cannot prepare image ${src}. ${String(error)}`, {
+          throw contentErrorAtByte({
+            ...location,
+            message: `Cannot prepare image ${src}. ${String(error)}`,
             cause: error,
           })
         }
@@ -75,7 +77,7 @@ function imageDiagnosticLocation(input: {
   routeFile: string
   sourceFile: string
   markdown: ResolvedConfig["markdown"]
-}): string {
+}) {
   const { routeFile, sourceFile, src } = input
   if (routeFile !== sourceFile) {
     try {
@@ -85,24 +87,21 @@ function imageDiagnosticLocation(input: {
         ...input.markdown,
         trackReferences: true,
       })
-      const location = imageLocation(prepared, text, src)
-      if (location !== "") return sourceFile + location
+      const offset = imageOffset(prepared, src)
+      if (offset != null) return { file: sourceFile, source: text, offset }
     } catch {
       // The generated route still gives a valid location if its source was removed or changed.
     }
   }
-  return routeFile + imageLocation(input.prepared, input.text, src)
+  return { file: routeFile, source: input.text, offset: imageOffset(input.prepared, src) ?? 0 }
 }
 
 /** Ferromark reports UTF-8 byte offsets, including frontmatter. */
-function imageLocation(prepared: PreparedJsxDocument, text: string, src: string): string {
+function imageOffset(prepared: PreparedJsxDocument, src: string): number | undefined {
   const ref = prepared
     .collectReferences()
     .find((reference) => reference.destination === src && isImageReference(reference))
-  const offset = (ref?.originalSpan ?? ref?.span)?.start
-  if (offset == null) return ""
-  const lines = Buffer.from(text).toString("utf8", 0, offset).split("\n")
-  return `:${lines.length}:${(lines.at(-1)?.length ?? 0) + 1}`
+  return (ref?.originalSpan ?? ref?.span)?.start
 }
 
 /** Materialized content retains image paths relative to its canonical Markdown source. */

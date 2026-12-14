@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
+import { inspect } from "node:util"
 
 import { runAddCommand } from "./add"
 import { runCheckCommand } from "./check"
@@ -45,7 +46,7 @@ Commands:
   dev       Start the development server
   build     Build the site into static HTML
   preview   Preview the built site
-  check     Check the Node.js version, config, and page frontmatter without building
+  check     Check the config, route tree, and page sources
   lint      Report opt-in authoring rules for pages
   add       List or print agent recipes for common changes
   telemetry Manage optional CLI usage reporting
@@ -120,6 +121,7 @@ async function runKnownCommand(
     return { type: "exit", code: result.code }
   } catch (error) {
     runtime.stderr.write(`Ardo ${command} failed: ${errorMessage(error)}\n`)
+    if (args.includes("--debug")) runtime.stderr.write(`${inspect(error)}\n`)
     return { type: "exit", code: error instanceof ViteUsageError ? 2 : 1 }
   }
 }

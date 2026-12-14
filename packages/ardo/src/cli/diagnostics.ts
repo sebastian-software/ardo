@@ -1,5 +1,5 @@
 import path from "node:path"
-import { format as formatMessage, parseArgs } from "node:util"
+import { format as formatMessage, parseArgs, stripVTControlCharacters } from "node:util"
 import { resolveConfig as resolveViteConfig } from "vite"
 
 import type { DiagnosticLevel, ResolvedConfig } from "../config/types"
@@ -17,6 +17,7 @@ export type DiagnosticSeverity = "error" | "warning"
 export type DiagnosticFinding = {
   column?: number
   file: string
+  frame?: string
   line?: number
   message: string
   rule: string
@@ -33,6 +34,8 @@ export type DiagnosticRuntime = {
 export type ParsedDiagnosticArguments = {
   config?: string
   format: DiagnosticFormat
+  debug?: boolean
+  links?: boolean
   root: string
 }
 
@@ -56,12 +59,13 @@ const diagnosticOptions = {
 const diagnosticHelp: Record<DiagnosticsCommand, string> = {
   check: `Usage: ardo check [root] [options]
 
-Checks the project without building it: the Node.js version against Ardo's engines,
-the project config, and the frontmatter of every page. Exits 1 when any finding is an error.
-It loads the config and runs its plugins, as the build does, so generated pages may be refreshed.
+Checks the Node.js version, config, route URLs and translations, page frontmatter, and compilation.
+Generated pages may be refreshed while loading the config. Exits 1 when any finding is an error.
 
 Options:
   --format <text|json>  Output format (default: text)
+  --links              Build into a temporary directory and check internal links and images
+  --debug              Show underlying error stacks on stderr
   --config, -c <file>   Use a Vite config file
   --help, -h            Show this help
 `,
@@ -97,7 +101,7 @@ export function readDiagnosticRequest(
 ): DiagnosticRequest {
   let parsed
   try {
-    parsed = parseDiagnosticArguments(args, runtime.cwd)
+    parsed = parseDiagnosticArguments(command, args, runtime.cwd)
   } catch (error) {
     if (!(error instanceof CliUsageError)) throw error
     runtime.stderr.write(`Ardo ${command} failed: ${error.message}\n`)
@@ -111,6 +115,7 @@ export function readDiagnosticRequest(
 }
 
 function parseDiagnosticArguments(
+  command: DiagnosticsCommand,
   args: readonly string[],
   cwd: string
 ): { arguments: ParsedDiagnosticArguments; help: boolean } {
@@ -120,7 +125,10 @@ function parseDiagnosticArguments(
       args: [...args],
       allowPositionals: true,
       strict: true,
-      options: diagnosticOptions,
+      options:
+        command === "check"
+          ? { ...diagnosticOptions, links: { type: "boolean" }, debug: { type: "boolean" } }
+          : diagnosticOptions,
     })
   } catch (error) {
     throw new CliUsageError(errorMessage(error), { cause: error })
@@ -138,6 +146,8 @@ function parseDiagnosticArguments(
     arguments: {
       ...(parsed.values.config === undefined ? {} : { config: parsed.values.config }),
       format,
+      links: "links" in parsed.values && parsed.values.links === true,
+      debug: "debug" in parsed.values && parsed.values.debug === true,
       root: path.resolve(cwd, parsed.positionals[0] ?? "."),
     },
     help: parsed.values.help === true,
@@ -186,7 +196,7 @@ export async function loadProjectSnapshot(input: {
  * Config hooks report progress with `console.log`. A diagnostics report owns stdout, so while the
  * project loads, that progress goes to stderr instead.
  */
-async function withLogsOnStderr<T>(
+export async function withLogsOnStderr<T>(
   stderr: Pick<NodeJS.WriteStream, "write">,
   run: () => Promise<T>
 ): Promise<T> {
@@ -207,6 +217,7 @@ async function withLogsOnStderr<T>(
 export function createFinding(input: {
   column?: number
   file: string
+  frame?: string
   line?: number
   message: string
   rule: string
@@ -216,9 +227,10 @@ export function createFinding(input: {
     file: input.file,
     ...(input.line === undefined ? {} : { line: input.line }),
     ...(input.column === undefined ? {} : { column: input.column }),
+    ...(input.frame === undefined ? {} : { frame: input.frame }),
     rule: input.rule,
     severity: input.severity,
-    message: input.message,
+    message: stripVTControlCharacters(input.message),
   }
 }
 
@@ -247,7 +259,7 @@ export function renderDiagnostics(
 
   const lines = findings.map(
     (finding) =>
-      `${formatLocation(finding)}  ${finding.severity}  ${finding.rule}  ${finding.message}`
+      `${formatLocation(finding)}  ${finding.severity}  ${finding.rule}  ${finding.message}${finding.frame == null ? "" : `\n${finding.frame}`}`
   )
   const errors = findings.filter((finding) => finding.severity === "error").length
   const warnings = findings.length - errors

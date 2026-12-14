@@ -140,6 +140,7 @@ function rewriteFileLinks(input: {
   const { prepared } = prepareNativeMarkdown(input.source, input.format, {
     ...input.markdown,
     trackReferences: true,
+    file: input.file,
   })
   const bytes = Buffer.from(input.source)
   const edited = new MagicString(input.source)

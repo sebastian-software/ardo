@@ -12,6 +12,8 @@ import { mergeConfig } from "vite"
 import type { ArdoProjectConfigExport } from "../config/project"
 import type { ArdoPluginOptions } from "./plugin-options"
 
+import { assertArdoOptionShapes } from "../config/plugin-options"
+
 import { ardoPlugin } from "./plugin"
 
 type ConfigExport<T extends object> = ((environment: ConfigEnv) => Promise<T> | T) | Promise<T> | T
@@ -61,6 +63,7 @@ export function createArdoProjectViteConfig(
     })
     // Vite resolves plugins before config hooks, and nested compilers reload the
     // original config. Both must see the project's plugins, aliases and defines.
+    assertArdoOptionShapes(ardoOptions)
     const configuredVite = mergeConfig(viteConfig, ardoOptions.vite ?? {})
     const frameworkOptions = { ...ardoOptions, vite: undefined }
 

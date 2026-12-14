@@ -120,6 +120,19 @@ export async function getHighlighter(theme: FerrikiTheme | undefined): Promise<H
   return highlighterPromise
 }
 
+export async function validateMarkdownTheme(theme: FerrikiTheme | undefined): Promise<void> {
+  if (theme === undefined) return
+  try {
+    await getHighlighter(theme)
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new Error(
+      `[ardo] ardo.config.ts: markdown.theme could not be loaded. Use a Ferriki theme name or a valid custom theme. ${reason}`,
+      { cause: error }
+    )
+  }
+}
+
 function themeNames(theme: FerrikiTheme | undefined): ThemeInput[] {
   const normalized = theme ?? defaultTheme
   if (typeof normalized === "string") return [normalized]

@@ -45,3 +45,10 @@ export function isImageReference(reference: DocumentReference): boolean {
       reference.element === "Image")
   )
 }
+
+/** Page image inputs the build resolves from source or its public directory. */
+export function isLocalPageImage(src: string, processPublicImages: boolean): boolean {
+  return (
+    !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/iu.test(src) && (processPublicImages || !src.startsWith("/"))
+  )
+}
