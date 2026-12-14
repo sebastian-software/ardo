@@ -84,6 +84,11 @@ export function resolveVirtualModuleId(id: string): string | undefined {
   return RESOLVED_IDS[id]
 }
 
+/** Only pages with concrete output paths participate in navigation and deployment. */
+export function scanStaticRouteManifest(routesDir: string, config: ResolvedConfig) {
+  return scanRouteManifest(routesDir, { ...createRouteManifestOptions(config), staticOnly: true })
+}
+
 /**
  * The routes of the current build, scanned once per build. The dev server scans on every call,
  * since route files change while it runs.
@@ -92,7 +97,7 @@ export function readRouteManifest(
   state: ArdoVirtualModuleState,
   config: ResolvedConfig
 ): Promise<RouteManifestEntry[]> {
-  const scan = () => scanRouteManifest(state.routesDir, createRouteManifestOptions(config))
+  const scan = () => scanStaticRouteManifest(state.routesDir, config)
   if (state.command !== "build") return scan()
   state.routeScan ??= { manifest: scan() }
   return state.routeScan.manifest

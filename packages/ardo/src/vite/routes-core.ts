@@ -147,6 +147,6 @@ export function isIndexRoute(baseName: string): boolean {
   return baseName === "index" || baseName === "home"
 }
 
-function applyDynamicSegments(urlPath: string): string {
+export function applyDynamicSegments(urlPath: string): string {
   return urlPath.replaceAll(/\$(\w+)/gu, ":$1")
 }

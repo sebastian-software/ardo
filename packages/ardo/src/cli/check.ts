@@ -130,26 +130,39 @@ async function describeConfigFile(root: string): Promise<string> {
  */
 async function frontmatterFindings(snapshot: ProjectSnapshot): Promise<DiagnosticFinding[]> {
   // Loaded lazily with the other build modules that the CLI does not need for every command.
-  const { createManifestEntry, createRouteManifestOptions, listRouteFiles } =
-    await import("../vite/route-manifest")
+  const {
+    createManifestEntry,
+    createRouteManifestOptions,
+    listRouteFiles,
+    isDynamicRoutePath,
+    DYNAMIC_ROUTE_WARNING,
+  } = await import("../vite/route-manifest")
   const findings: DiagnosticFinding[] = []
   const options = createRouteManifestOptions(snapshot.resolvedConfig)
   for (const filePath of await listRouteFiles(snapshot.routesDir)) {
     const file = toProjectPath(snapshot.root, filePath)
-    let entry
-    try {
-      entry = await createManifestEntry(filePath, snapshot.routesDir, options)
-    } catch (error) {
+    const entry = await createManifestEntry(filePath, snapshot.routesDir, options).catch(
+      (error: unknown) => {
+        findings.push(
+          createFinding({
+            file,
+            message: `Could not read page metadata: ${errorMessage(error)}`,
+            rule: "page",
+            severity: "error",
+          })
+        )
+        return null
+      }
+    )
+    if (entry && isDynamicRoutePath(entry.routePath))
       findings.push(
         createFinding({
           file,
-          message: `Could not read page metadata: ${errorMessage(error)}`,
-          rule: "page",
-          severity: "error",
+          message: DYNAMIC_ROUTE_WARNING,
+          rule: "dynamic-route",
+          severity: "warning",
         })
       )
-      continue
-    }
     for (const diagnostic of entry?.frontmatterDiagnostics ?? []) {
       const severity = toSeverity(
         resolveDiagnosticLevel(diagnostic.kind, frontmatterPolicy(snapshot.resolvedConfig))

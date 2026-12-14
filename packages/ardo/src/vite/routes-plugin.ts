@@ -8,6 +8,7 @@ import { resolveRoutePublicPath } from "../shared/route-links"
 import { findArdoPackageRoot } from "./managed-runtime"
 import { getGitFileTimestamps, readGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
 import { isPathInsideDirectory, normalizePath, resolveRoutesDir } from "./path-utils"
+import { isDynamicRoutePath, DYNAMIC_ROUTE_WARNING } from "./route-manifest"
 import { type RouteInfo, scanRoutesSync } from "./routes-core"
 
 export type ArdoRoutesPluginOptions = {
@@ -63,13 +64,18 @@ export function ardoRoutesPlugin(
 ): Plugin {
   let root = process.cwd()
   let routesDir = resolveRoutesDir(root, options.routesDir)
-  const scan = createRouteScan(() => routesDir)
+  let warn: (message: string) => void
+  const scan = createRouteScan(
+    () => routesDir,
+    (file) => warn(`[ardo] ${file}: ${DYNAMIC_ROUTE_WARNING}`)
+  )
 
   return {
     name: "ardo:routes",
     enforce: "pre",
 
     configResolved(config) {
+      warn = (message) => config.logger.warnOnce(message)
       root = config.root
       routesDir = resolveRoutesDir(root, options.routesDir)
       scan.reset()
@@ -287,7 +293,10 @@ const ROUTE_MODULE_IDS = [
  * already loaded from the current scan: the module graph invalidated it, as other Ardo plugins
  * do after regenerating route files.
  */
-function createRouteScan(routesDir: () => string): {
+function createRouteScan(
+  routesDir: () => string,
+  reportSkipped: (file: string) => void
+): {
   read: (environment: string | undefined, id: string) => readonly RouteInfo[]
   reset: () => void
 } {
@@ -302,7 +311,11 @@ function createRouteScan(routesDir: () => string): {
       const key = `${environment ?? ""} ${id}`
       if (served.has(key)) reset()
       served.add(key)
-      routes ??= scanRoutesSync({ dir: routesDir(), rootDir: routesDir() })
+      routes ??= scanRoutesSync({ dir: routesDir(), rootDir: routesDir() }).filter((route) => {
+        if (!isDynamicRoutePath(route.path)) return true
+        reportSkipped(route.filePath)
+        return false
+      })
       return routes
     },
     reset,

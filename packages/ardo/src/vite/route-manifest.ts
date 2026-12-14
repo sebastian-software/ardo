@@ -20,7 +20,7 @@ import {
   validatePageFrontmatter,
 } from "./page-metadata"
 import { createRouteIdentity, type RouteIdentity } from "./route-identity"
-import { isIgnoredRouteFile, isIndexRoute } from "./routes-core"
+import { applyDynamicSegments, isIgnoredRouteFile, isIndexRoute } from "./routes-core"
 
 export type RouteManifestEntry = {
   anchors: string[]
@@ -76,9 +76,12 @@ export function createRouteManifestOptions(
 
 export async function scanRouteManifest(
   routesDir: string,
-  options: RouteManifestOptions = {}
+  options: RouteManifestOptions & { staticOnly?: boolean } = {}
 ): Promise<RouteManifestEntry[]> {
-  const files = await listRouteFiles(routesDir)
+  const all = await listRouteFiles(routesDir)
+  const files = options.staticOnly
+    ? all.filter((file) => !isDynamicRouteFile(path.relative(routesDir, file)))
+    : all
   const read = await mapInOrder(files, (filePath) =>
     createManifestEntry(filePath, routesDir, options)
   )
@@ -118,6 +121,13 @@ async function mapInOrder<T, R>(items: readonly T[], map: (item: T) => Promise<R
 export function isDynamicRoutePath(routePath: string): boolean {
   return routePath.includes(":")
 }
+
+export function isDynamicRouteFile(relativePath: string): boolean {
+  return isDynamicRoutePath(applyDynamicSegments(relativePath))
+}
+
+export const DYNAMIC_ROUTE_WARNING =
+  "This dynamic route has no static paths. Ardo skips it during the build and returns 404 in development. Use a separate route file for each page."
 
 /** Every Markdown, MDX, and TSX route file under the routes directory, sorted by path. */
 export async function listRouteFiles(routesDir: string): Promise<string[]> {
@@ -273,8 +283,7 @@ function toRoutePath(relativePath: string, extension: ".md" | ".mdx" | ".tsx") {
     lastSegment != null && isIndexRoute(lastSegment)
       ? `/${segments.slice(0, -1).join("/")}`
       : `/${withoutExtension}`
-  // Same `$name` → `:name` rewrite as routes-core, so `users/$id/index` is dynamic too.
-  return routePath.replaceAll(/\$(\w+)/gu, ":$1")
+  return applyDynamicSegments(routePath)
 }
 
 type RouteMetadata = ReturnType<typeof readNativeMarkdownMetadata>
