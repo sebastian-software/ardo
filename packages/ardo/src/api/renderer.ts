@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util"
+
 import type { ApiDeclaration, ApiProperty, ApiSignature, DeclarationDocsResult } from "./types"
 
 import { getTag } from "./comments"
@@ -44,8 +46,10 @@ export function renderDeclarationDocs(
     ])
   for (const item of pageItems) addTarget(item, url(item))
   for (const [propsType, component] of folded) addTarget(propsType, `${url(component)}#props`)
+  const shared = sharedPropsTables(pageItems, targets)
   const pages = pageItems.map((item) =>
     renderPage(item, {
+      sharedProps: shared.has(item),
       path: paths.get(item) ?? "",
       links: { get: (name) => selectDeclaration(targets.get(name) ?? [], item)?.url },
     })
@@ -98,13 +102,33 @@ function foldedPropsTypes(items: ApiDeclaration[]): Map<ApiDeclaration, ApiDecla
   return folded
 }
 
+/** Reuse a standalone props table for component families such as an icon set.
+ * Keep inline tables when a component specializes the type or supplies its own comments. */
+function sharedPropsTables(items: ApiDeclaration[], targets: Map<string, LinkTarget[]>) {
+  const groups = new Map<ApiDeclaration, ApiDeclaration[]>()
+  for (const item of items) {
+    if (item.kind !== "component" || !item.propertiesComplete || item.properties.length === 0)
+      continue
+    const name = item.signatures[0]?.parameters[0]?.type
+    if (!name) continue
+    const target = selectDeclaration(targets.get(name) ?? [], item)
+    if (!target || target.url.endsWith("#props")) continue
+    const props = target.declaration
+    if (!props.propertiesComplete || !isDeepStrictEqual(item.properties, props.properties)) continue
+    const group = groups.get(props)
+    if (group) group.push(item)
+    else groups.set(props, [item])
+  }
+  return new Set([...groups.values()].filter((group) => group.length > 1).flat())
+}
+
 function renderPage(
   item: ApiDeclaration,
-  options: { path: string; links: Links }
+  options: { path: string; links: Links; sharedProps: boolean }
 ): DeclarationDocsResult["pages"][number] {
   const lines =
     item.kind === "component"
-      ? renderComponent(item, options.links)
+      ? renderComponent(item, options.links, options.sharedProps)
       : renderDeclaration(item, options.links)
   return {
     path: options.path,
@@ -117,7 +141,7 @@ function renderPage(
  * A component reads like React: how to import and write it, then its props.
  * Its function signature and return type say nothing a reader needs.
  */
-function renderComponent(item: ApiDeclaration, links: Links): string[] {
+function renderComponent(item: ApiDeclaration, links: Links, sharedProps: boolean): string[] {
   const properties = item.properties.filter((property) => property.kind === "property")
   const lines = [
     `# ${item.name}`,
@@ -126,7 +150,8 @@ function renderComponent(item: ApiDeclaration, links: Links): string[] {
     codeBlock(withImport(item, componentUsage(item.name, properties)), "tsx"),
     "",
   ]
-  if (properties.length > 0)
+  if (sharedProps) lines.push("## Props", "")
+  else if (properties.length > 0)
     lines.push(
       "## Props",
       "",

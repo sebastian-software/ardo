@@ -6,6 +6,7 @@ import type { RouteManifestEntry } from "./route-manifest"
 
 import { AGENT_DISCOVERY_FILE_NAMES, createAgentDiscoveryManifest } from "./agent-discovery"
 import { publishAgentSkills } from "./agent-skills"
+import type { OpenApiSpecFile } from "./openapi"
 
 export const DEFAULT_AGENT_SKILLS_DIRECTORY = "skills"
 
@@ -24,10 +25,14 @@ export type AgentOutputs = {
  */
 export function createAgentOutputs(
   entries: RouteManifestEntry[],
-  config: ResolvedConfig
+  config: ResolvedConfig,
+  openApiSpec?: OpenApiSpecFile
 ): AgentOutputs {
   const skills = createSkillOutputs(config)
-  const discovery = createDiscoveryOutputs(entries, config, skills.indexPublished)
+  const discovery = createDiscoveryOutputs(entries, config, {
+    skillsIndexPublished: skills.indexPublished,
+    openApiSpec,
+  })
   const assets = [...skills.assets, ...discovery.assets]
   const notices = [...skills.notices, ...discovery.notices]
   if (assets.length > 0)
@@ -69,13 +74,13 @@ function createSkillOutputs(config: ResolvedConfig): SkillOutputs {
 function createDiscoveryOutputs(
   entries: RouteManifestEntry[],
   config: ResolvedConfig,
-  skillsIndexPublished: boolean
+  options: Parameters<typeof createAgentDiscoveryManifest>[2]
 ): AgentOutputs {
   if (config.agentDiscoveryUrl === undefined) {
     return { assets: [], warnings: [], notices: discoverySkipNotices(config) }
   }
 
-  const manifest = createAgentDiscoveryManifest(entries, config, { skillsIndexPublished })
+  const manifest = createAgentDiscoveryManifest(entries, config, options)
   const source = `${JSON.stringify(manifest, null, 2)}\n`
   return {
     assets: AGENT_DISCOVERY_FILE_NAMES.map((fileName) => ({ fileName, source })),

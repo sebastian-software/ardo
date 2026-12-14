@@ -63,8 +63,9 @@ const budgets = {
     // amount of documentation, not what a visitor loads. Deliberately roomy, like the
     // total below: it only catches runaway growth, and pageEagerJsGzip guards visitors.
     label: "largest locale eager JS gzip",
-    budget: 900_000,
-    baseline: "≈666 KB per locale (2026-11, four-locale docs, local build; CI measures ≈2 KB less)",
+    // Five more package entries add about 100 independently loaded reference pages per locale.
+    budget: 1_000_000,
+    baseline: "≈909,000 B per locale (2026-12, expanded package reference)",
   },
   totalJsGzip: {
     // Everything emitted, including lazily loaded chunks. Deliberately
@@ -78,8 +79,9 @@ const budgets = {
     // generated API reference pages per locale; page eager JS is unchanged.
     // Custom Pages and the new route and collection API references ship in four locales.
     // These are separate page chunks. Keep the per-page, entry and search limits unchanged.
-    budget: 3_300_000,
-    baseline: "≈3,180,000 B (2026-12, custom pages and typed route and collection APIs)",
+    // The expanded API adds 400 page chunks. Shared icon props are rendered once per locale.
+    budget: 4_200_000,
+    baseline: "≈3,905,000 B (2026-12, expanded package reference in four languages)",
   },
   searchIndexGzip: {
     // Loaded when a reader first focuses search, not with the page.
@@ -89,8 +91,9 @@ const budgets = {
     // Full section text makes terms beyond the 2,000-character excerpt searchable.
     // 2026-12: API pages render @see, @throws, @since, and property examples
     // (#673); the property examples of Ardo's own API add about 2.5 KB.
-    budget: 147_000,
-    baseline: "≈142,700 B (2026-12, API property examples; previously 137,032 B)",
+    // Index all the additional declarations, with one copy of the shared SVG props table.
+    budget: 172_000,
+    baseline: "≈159,000 B (2026-12, expanded package reference)",
   },
   catalogGzip: {
     label: "largest locale catalog gzip",

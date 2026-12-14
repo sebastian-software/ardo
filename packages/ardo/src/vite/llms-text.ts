@@ -23,6 +23,8 @@ export type LlmsTextOptions = {
   contentRoutes?: ContentRouteLookup
   /** The build actually emitted the Agent Skills index. */
   skillsIndexPublished?: boolean
+  /** URL of the published OpenAPI spec at the deployment root. */
+  openApiSpecUrl?: string
 }
 
 export type ResolvedLlmsConfig = LlmsConfig &

@@ -155,3 +155,43 @@ describe("renderDeclarationDocs", () => {
     )
   })
 })
+
+it("links repeated component props to the complete exported type without losing specialized docs", () => {
+  const config: ApiDeclaration = {
+    name: "Config",
+    kind: "interface",
+    signature: "interface Config { size?: string }",
+    comment: noComment,
+    signatures: [],
+    properties: [property("size", noComment)],
+    propertiesComplete: true,
+    source: { file: "index.ts", line: 1 },
+  }
+  const component = (name: string): ApiDeclaration => ({
+    ...config,
+    kind: "component",
+    name,
+    signatures: [signature()],
+  })
+  const pages = renderDeclarationDocs(
+    [
+      config,
+      component("One"),
+      component("Two"),
+      {
+        ...component("Three"),
+        properties: [property("size", { description: "Only for Three", tags: [] })],
+      },
+    ],
+    "api",
+    "API"
+  )
+  const read = (name: string) => pages.find((page) => page.path === `${name}.md`)?.content
+  expect(read("interfaces/config")).toContain("## Properties")
+  for (const name of ["components/one", "components/two"]) {
+    expect(read(name)).toContain("## Props")
+    expect(read(name)).toContain("/api/interfaces/config")
+    expect(read(name)).not.toContain("| Name |")
+  }
+  expect(read("components/three")).toContain("Only for Three")
+})

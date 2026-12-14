@@ -88,8 +88,7 @@ export default defineArdoConfig({
 ```
 
 A declaration that several entry points export belongs to the first one. Ardo's
-own [API reference](/en/api-reference) uses this for `ardo/ui`, `ardo/runtime`, and
-`ardo/config`.
+own [API reference](/en/api-reference) groups declarations by import path.
 
 ## What the pages show
 
@@ -203,7 +202,7 @@ TypeScript Node client and does not require custom Go bindings.
 
 ## OpenAPI Specs
 
-Ardo can turn a local OpenAPI 3.0 or 3.1 specification into static MDX reference pages. The generated pages use the ordinary route, sidebar, search, sitemap, link-check, and LLM-output pipeline, so an API reference behaves like the rest of the documentation.
+Ardo can turn a local OpenAPI 3.0 or 3.1 specification into static reference pages. The generated pages use the ordinary route, sidebar, search, sitemap, link-check, and LLM-output pipeline, so an API reference behaves like the rest of the documentation.
 
 ### Configure a Local Spec
 
@@ -229,19 +228,24 @@ A site with [`i18n`](/en/guide/configuration#i18n) cannot use `openapi` yet. The
 
 ### Generated Content
 
-The initial static reference includes:
+The generated reference includes:
 
 - API title and description;
 - endpoint method and path;
 - tag-based grouping;
 - endpoint summary or description;
 - declared parameters and required markers;
-- request body description, required marker, and media types;
-- declared response status codes and descriptions.
+- request body description and required marker;
+- response status codes and descriptions;
+- request and response media types and top-level schema properties, with names, types, required markers, and descriptions.
 
-Parameters, request bodies, and responses can be `$ref` references into the same document, such as `#/components/parameters/Limit`. Ardo doesn't load external references like `common.yaml#/...`. It omits those entries, along with missing or circular references, and prints a warning naming the operation and the reference.
+Parameters, request bodies, responses, and schemas can use local `$ref` references such as `#/components/schemas/Pet`. Ardo doesn't load external references like `common.yaml#/...`. It omits those entries, along with missing or circular references, and prints a warning naming the operation and the reference.
 
-Generated directories are marked as Ardo-managed. Edit the OpenAPI source, not the generated MDX files.
+Remove secrets and private examples before publishing.
+
+The build copies the original specification to `openapi.json` or `openapi.yaml` at the deployment root. The reference index links to it, as do the `llms.txt` and `.well-known/ard.json` files when published.
+
+Generated directories are marked as Ardo-managed. Make changes in the OpenAPI source.
 
 ### Static by Design
 

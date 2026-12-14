@@ -22,6 +22,8 @@ export function appendIndexGuidance(lines: string[], { config, llms, options }: 
       ""
     )
   }
+  if (options.openApiSpecUrl !== undefined)
+    lines.push(`[OpenAPI specification](${options.openApiSpecUrl})`, "")
   const details = llms.details?.trim()
   if (details) lines.push(details, "")
 }

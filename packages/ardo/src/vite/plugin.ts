@@ -30,7 +30,7 @@ import { imageTransformPlugin } from "./image-transform"
 import { pageImagesContext } from "./page-images"
 import { createMarkdownLinksPlugin, type MarkdownLinkState } from "./markdown-links-plugin"
 import { createMdxPlugin } from "./mdx-plugin"
-import { createOpenApiPlugin } from "./openapi-plugin"
+import { createOpenApiPlugin, type OpenApiPluginState } from "./openapi-plugin"
 import { resolvePageMarkdownPath } from "./page-markdown"
 import { normalizePath, resolveRoutesDir } from "./path-utils"
 import { createPublicationPlugin, type PublicationSite } from "./publication-plugin"
@@ -45,7 +45,8 @@ import { createVanillaExtractPlugins } from "./vanilla-extract-plugin"
 import { createViteDefaults } from "./vite-defaults"
 
 type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession" | "publicDir"> &
-  MarkdownLinkState & {
+  MarkdownLinkState &
+  OpenApiPluginState & {
     /** The pinned build moment in canonical ISO form; absent when `buildTime` is not configured. */
     buildTime?: string
     collections?: CollectionsConfig
@@ -104,7 +105,7 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
     createStaticSitePlugin(state),
     ...createRuntimeBoundaryPlugins(),
   ]
-  if (openapi != null) plugins.unshift(createOpenApiPlugin(openapi, routesDirOption))
+  if (openapi != null) plugins.unshift(createOpenApiPlugin(openapi, routesDirOption, state))
   plugins.push(...createIconsPlugin(icons, state))
   addContentSourcePlugin(plugins, contentSources, routesDirOption)
   checkRoutesOption(routes)
@@ -232,7 +233,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
         sourceHistoryDirectory(state.routesDir, resolvedConfig)
       )
       await runArdoLifecyclePhase("outputs:emit", () => {
-        const agent = createAgentOutputs(manifest, resolvedConfig)
+        const agent = createAgentOutputs(manifest, resolvedConfig, state.openApiSpec?.fileName)
         if (agent.warnings.length > 0) {
           this.warn(
             `[ardo] Agent Skills were skipped:\n${agent.warnings.map((warning) => `- ${warning}`).join("\n")}`
