@@ -95,7 +95,13 @@ describe("public CLI document identity and dotted navigation", () => {
         "Literal index route"
       )
       const llms = fs.readFileSync(path.join(directory, "build/client/llms-full.txt"), "utf8")
-      expect(llms).toContain(`guide/release-6.0/>`)
+      const release = "guide/release-6.0.md"
+      expect(llms).toContain(
+        `[Release](<https://docs.example.test${base}${localized ? "en/" : ""}${release}>)`
+      )
+      expect(fs.readFileSync(path.join(output, release), "utf8")).toContain(
+        "Source: https://docs.example.test"
+      )
     },
     180_000
   )
