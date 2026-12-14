@@ -33,7 +33,7 @@ ships as plain HTML that any static host can serve.
 Hand this sentence to your coding agent, in a fresh repository or one you already have:
 
 ```text
-Set up Ardo in this repository following https://ardo-docs.dev/llms.txt.
+Set up Ardo in this repository following https://ardo-docs.dev/agent.md.
 ```
 
 The link points it to Ardo's [Agent Instructions](https://ardo-docs.dev/v6/en/guide/agent-instructions/).

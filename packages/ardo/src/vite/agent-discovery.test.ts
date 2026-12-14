@@ -82,7 +82,7 @@ describe("agent discovery files", () => {
     )!
 
     expect(outputs.warnings).toStrictEqual([])
-    expect(outputs.notices).toStrictEqual([])
+    expect(outputs.notices).toStrictEqual([expect.stringContaining(".well-known/")])
     expect(catalog.source).toBe(ard.source)
     const manifest = JSON.parse(ard.source)
     expect(manifest).toStrictEqual({

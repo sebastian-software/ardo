@@ -15,16 +15,17 @@ import { createDevRenderMiddleware } from "./dev-render"
 import { configureStaticPreview } from "./preview-static"
 import { VIRTUAL_ENTRY_CLIENT_ID, VIRTUAL_ENTRY_SERVER_ID } from "./routes-plugin"
 import { checkSiteLinks, prerenderSite, resolvePageDirectory } from "./static-site"
-import { createRouteManifestOptions, scanRouteManifest } from "./route-manifest"
+import { createLinkCheckSources } from "./link-check-sources"
+import type { MarkdownLinkState } from "./markdown-links-plugin"
+import { readRouteManifest, scanStaticRouteManifest, type RouteScan } from "./virtual-modules"
 
 const REACT_MODULES = /[\\/]node_modules[\\/](?:react|react-dom|scheduler)[\\/]/u
 
-export type StaticSiteState = {
+export type StaticSiteState = MarkdownLinkState & {
   deploymentBase?: string
   imageSession?: ImageSession
   outDir?: string
-  resolvedConfig?: ResolvedConfig
-  routesDir: string
+  routeScan?: RouteScan
 }
 
 /** The client and server builds; a project's own output settings take precedence. */
@@ -109,6 +110,15 @@ export function createStaticSitePlugin(state: StaticSiteState): Plugin {
             linkCheck: config.linkCheck,
             logger: viteConfig.logger,
             siteUrl: config.siteUrl,
+            ...(config.linkCheck.enabled === false
+              ? {}
+              : {
+                  sources: createLinkCheckSources(
+                    await readRouteManifest(state, config),
+                    config,
+                    state.markdownLinks
+                  ),
+                }),
             versioning: config.versioning,
           })
           // A complete build used every current entry; drop those of changed or removed sources.
@@ -157,7 +167,7 @@ async function getDevVersionRedirect(
     versioning !== false &&
     versioning.directories != null &&
     roots.some((root) => root.replace(/\/$/u, "") === pathname.replace(/\/$/u, ""))
-      ? await scanRouteManifest(routesDir, createRouteManifestOptions(config))
+      ? await scanStaticRouteManifest(routesDir, config)
       : []
   return getVersioningRedirects(config, entries).find(
     (entry) =>

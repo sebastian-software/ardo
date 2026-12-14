@@ -1,10 +1,17 @@
 import { prepareDocument } from "ferromark"
 
+import { absoluteSiteUrl } from "../config/site-url"
 import type { ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
 
 import { isAbsoluteUrl, normalizeBasePath } from "../shared/url"
 import { resolveArdoHref } from "../runtime/page-context"
+import { spellPagePath } from "../runtime/trailing-slash"
+import {
+  escapeMarkdownLinkTitle,
+  findMarkdownFileLink,
+  readMarkdownLinkLabel,
+} from "./markdown-file-links"
 
 const localOrigin = "https://ardo.invalid"
 type LinkContext = Pick<RouteManifestEntry, "publicPath" | "routePath"> & {
@@ -12,6 +19,8 @@ type LinkContext = Pick<RouteManifestEntry, "publicPath" | "routePath"> & {
   format?: "md" | "mdx"
   routePaths?: ReadonlySet<string>
   routeHrefs?: ReadonlyMap<string, string>
+  filePath?: string
+  findMarkdownFile?: (candidate: string) => string | undefined
 }
 type LinkConfig = Pick<
   ResolvedConfig,
@@ -32,9 +41,9 @@ export function resolveLlmsContentLinks(
       const destination = resolveDestination(reference.destination, entry, config)
       if (destination == null) return []
       const original = bytes.subarray(reference.span.start, reference.span.end).toString()
-      const label = readLabel(original)
+      const label = readMarkdownLinkLabel(original)
       if (label == null) return []
-      const title = reference.title == null ? "" : ` "${escapeTitle(reference.title)}"`
+      const title = reference.title == null ? "" : ` "${escapeMarkdownLinkTitle(reference.title)}"`
       return [{ ...reference.span, content: `${label}(<${destination}>${title})` }]
     })
   let result = bytes
@@ -49,6 +58,8 @@ export function resolveLlmsContentLinks(
 
 function resolveDestination(destination: string, entry: LinkContext, config: LinkConfig) {
   if (isAbsoluteUrl(destination)) return
+  const fileDestination = resolveFileDestination(destination, entry, config)
+  if (fileDestination != null) return fileDestination
   const scoped = config.versioning !== false && config.versioning.directories != null
   const base = scoped
     ? config.deploymentBase
@@ -71,6 +82,20 @@ function resolveDestination(destination: string, entry: LinkContext, config: Lin
   return config.siteUrl === "" ? target.pathname + target.search + target.hash : target.href
 }
 
+function resolveFileDestination(destination: string, entry: LinkContext, config: LinkConfig) {
+  if (entry.filePath == null) return
+  const fileLink = findMarkdownFileLink(destination, entry.filePath, (candidate) =>
+    entry.findMarkdownFile?.(candidate)
+  )
+  if (fileLink?.target == null) return
+  const pathname = spellPagePath(
+    fileLink.target,
+    config.trailingSlash ?? true,
+    config.deploymentBase
+  )
+  return absoluteSiteUrl(`${pathname}${fileLink.suffix}`, config.siteUrl)
+}
+
 function isMountedPath(destination: string, config: LinkConfig): boolean {
   if (!destination.startsWith("/")) return false
   const pathname = destination.split(/[?#]/u)[0]
@@ -85,40 +110,4 @@ function isMountedPath(destination: string, config: LinkConfig): boolean {
     const prefix = normalizeBasePath(base)
     return prefix !== "/" && (pathname === prefix.slice(0, -1) || pathname.startsWith(prefix))
   })
-}
-
-/** Keep authored label formatting, including nested images and inline code. */
-function readLabel(source: string): string | undefined {
-  if (!source.startsWith("[")) return undefined
-  let depth = 0
-  for (let index = 0; index < source.length; index++) {
-    const character = source[index]
-    if (character === "\\") index++
-    else if (character === "`") index = inlineCodeEnd(source, index)
-    else if (character === "[") depth++
-    else if (character === "]" && --depth === 0) return source.slice(0, index + 1)
-  }
-  return undefined
-}
-
-function inlineCodeEnd(source: string, start: number): number {
-  const opening = backtickRunEnd(source, start)
-  const length = opening - start
-  for (let index = opening; index < source.length; index++) {
-    if (source[index] !== "`") continue
-    const end = backtickRunEnd(source, index)
-    if (end - index === length) return end - 1
-    index = end - 1
-  }
-  return opening - 1
-}
-
-function backtickRunEnd(source: string, start: number): number {
-  let end = start
-  while (source[end] === "`") end++
-  return end
-}
-
-function escapeTitle(title: string): string {
-  return title.replaceAll("\\", "\\\\").replaceAll('"', '\\"')
 }

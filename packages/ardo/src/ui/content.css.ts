@@ -3,6 +3,7 @@ import { globalStyle, style } from "@vanilla-extract/css"
 import { vars } from "./theme/contract.css"
 
 export const ardoContent = style({})
+export const taskLabel = style({ display: "contents" })
 // Prose defaults must yield to components embedded in Markdown and MDX.
 const c = `:where(.${ardoContent})`
 

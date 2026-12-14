@@ -46,7 +46,7 @@ export async function cachedRasterImage(
  */
 export function rasterImageKey(
   source: Buffer,
-  context: Pick<ImageInput, "image" | "base" | "config" | "jpegFallback"> & {
+  context: Pick<ImageInput, "image" | "base" | "config" | "jpegFallback" | "assetFolder"> & {
     preset: ImagePreset
   }
 ): string {
@@ -59,6 +59,7 @@ export function rasterImageKey(
     widths: context.config?.widths,
     placeholder: context.config?.placeholder === true ? "32px-matching-format-v1" : undefined,
     base: context.base,
+    assetFolder: context.assetFolder,
     jpegFallback: context.jpegFallback,
   })
 }

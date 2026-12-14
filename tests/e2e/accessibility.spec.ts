@@ -1,35 +1,45 @@
-import type { Page } from "@playwright/test"
-
-import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
-const gettingStarted = "/v6/en/guide/getting-started/"
+import { expectNoSeriousViolations } from "./axe"
 
-/** Fails on serious or critical axe violations and lists each offending rule with its nodes. */
-async function expectNoSeriousViolations(page: Page): Promise<void> {
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  const blocking = violations
-    .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
-    .map((violation) => ({
-      rule: violation.id,
-      impact: violation.impact,
-      help: violation.help,
-      nodes: violation.nodes.map((node) => node.target.join(" ")),
-    }))
-  expect(blocking).toStrictEqual([])
-}
+const gettingStarted = "/v6/en/guide/getting-started/"
+const markdownGuide = "/v6/en/guide/markdown/"
 
 test.describe("desktop pages", () => {
+  test.use({ colorScheme: "light" })
   test.skip(({ isMobile }) => isMobile, "Desktop page types run in Chromium.")
 
-  for (const [name, path] of [
-    ["home page", "/en/"],
-    ["guide page", gettingStarted],
-    ["component gallery", "/v6/en/guide/components/"],
+  for (const [name, path, heading] of [
+    ["home page", "/en/", undefined],
+    ["guide page", gettingStarted, "Getting Started"],
+    ["component gallery", "/v6/en/guide/components/", /Components/u],
+    ["API reference", "/v6/en/api-reference/functions/useardopage/", /useArdoPage/u],
+    ["news article", "/en/news/ardo-6-1/", /Ardo 6\.1/u],
+    ["404 page", "/404.html", "This page wandered off"],
   ] as const) {
     test(`the ${name} has no serious accessibility violations`, async ({ page }) => {
       await page.goto(path)
-      await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible()
+      await expect(page.getByRole("heading", { level: 1, name: heading }).first()).toBeVisible()
+      await expectNoSeriousViolations(page)
+    })
+  }
+
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`the Markdown guide has named task checkboxes and no serious violations in ${colorScheme} mode`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme })
+      await page.goto(markdownGuide)
+      await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${colorScheme}\\b`, "u"))
+      const checkedTask = page.getByRole("checkbox", { name: "Write documentation", exact: true })
+      const uncheckedTask = page.getByRole("checkbox", {
+        name: "Deploy to production",
+        exact: true,
+      })
+      await expect(checkedTask).toBeChecked()
+      await expect(checkedTask).toBeDisabled()
+      await expect(uncheckedTask).not.toBeChecked()
+      await expect(uncheckedTask).toBeDisabled()
       await expectNoSeriousViolations(page)
     })
   }

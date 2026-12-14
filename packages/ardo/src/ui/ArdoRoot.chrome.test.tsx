@@ -4,8 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
 import { ArdoConfigProvider } from "../runtime/hooks"
-import { ArdoPageProvider } from "../runtime/page"
+import { ArdoOutlet, ArdoPageProvider } from "../runtime/page"
 import { ArdoRoot } from "./ArdoRoot"
+import { ArdoFooter } from "./Footer"
+import { ArdoHeader } from "./Header"
 import { ArdoSidebar, ArdoSidebarLink } from "./Sidebar"
 
 vi.mock("virtual:ardo/search-index", () => ({ default: [] }))
@@ -32,9 +34,73 @@ function Banner() {
   return <p>Banner</p>
 }
 
-function renderRoot(element: ReactNode): string {
-  return renderToStaticMarkup(<ArdoPageProvider path="/guide">{element}</ArdoPageProvider>)
+function GuideArticle() {
+  return <article>Guide article</article>
 }
+
+function renderRoot(element: ReactNode): string {
+  return renderToStaticMarkup(
+    <ArdoPageProvider path="/guide" component={GuideArticle}>
+      {element}
+    </ArdoPageProvider>
+  )
+}
+
+describe("ArdoRoot page content", () => {
+  it("renders a notice after the page alongside explicit header and footer children", () => {
+    const view = renderRoot(
+      <ArdoRoot config={config}>
+        <ArdoHeader />
+        <ArdoFooter message="MIT" />
+        <p>Cookie notice</p>
+      </ArdoRoot>
+    )
+
+    expect(view).toContain("<article>Guide article</article><p>Cookie notice</p>")
+    expect(view).toContain("ardo-header")
+    expect(view).toContain("MIT")
+  })
+
+  it("uses an explicit outlet inside a fragment to position the page once", () => {
+    const view = renderRoot(
+      <ArdoRoot config={config}>
+        <>
+          <p>Before</p>
+          <ArdoOutlet />
+          <p>After</p>
+        </>
+        <ArdoOutlet />
+      </ArdoRoot>
+    )
+
+    expect(view).toContain("<p>Before</p><article>Guide article</article><p>After</p>")
+    expect(view.match(/Guide article/gu)).toHaveLength(1)
+  })
+
+  it("puts the content prop in the explicit outlet's place", () => {
+    const view = renderRoot(
+      <ArdoRoot config={config} content={<article>Replacement</article>}>
+        <p>Before</p>
+        <ArdoOutlet />
+        <p>After</p>
+      </ArdoRoot>
+    )
+
+    expect(view).toContain("<p>Before</p><article>Replacement</article><p>After</p>")
+    expect(view).not.toContain("Guide article")
+  })
+
+  it("keeps extra children when the content prop empties the implicit outlet", () => {
+    const view = renderRoot(
+      <ArdoRoot config={config} content={null}>
+        <p>Cookie notice</p>
+      </ArdoRoot>
+    )
+
+    expect(view).toContain("<p>Cookie notice</p>")
+    expect(view).not.toContain("Guide article")
+  })
+})
 
 describe("ArdoRoot chrome props", () => {
   it("renders custom header and footer components without replacing the page content", () => {

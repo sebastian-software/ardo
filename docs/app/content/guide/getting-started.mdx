@@ -10,7 +10,7 @@ import { SetupPrompt } from "../../components/SetupPrompt"
 
 Hand this sentence to your coding agent, in a fresh repository or one you already have. The link points it to Ardo's versioned [Agent Instructions](/en/guide/agent-instructions). It adapts the [tested Basic example](/en/guide/agent-instructions#the-basic-example) and reports how typecheck, tests, and build went. You review the result like any other pull request.
 
-<SetupPrompt>Set up Ardo in this repository following https://ardo-docs.dev/llms.txt.</SetupPrompt>
+<SetupPrompt>Set up Ardo in this repository following https://ardo-docs.dev/agent.md.</SetupPrompt>
 
 Without an agent, follow the [manual installation](#manual-installation) below.
 
@@ -20,7 +20,7 @@ You'll need:
 
 - [Node.js](https://nodejs.org/) version 22.22.0 or higher
 - Linux or Windows on x64/arm64, or macOS on Apple Silicon, with optional native package dependencies enabled
-- [pnpm](https://pnpm.io/) (recommended) or npm/yarn
+- [pnpm](https://pnpm.io/) 12 for the steps below
 
 ## Project Structure
 
@@ -50,7 +50,35 @@ These steps create a new docs project. In an existing repository, put it in its 
 ```bash
 mkdir my-docs
 cd my-docs
-pnpm init
+```
+
+Create `package.json` with the project settings and Ardo's scripts for development, production builds, and preview.
+
+**`package.json`**
+
+```json
+{
+  "name": "my-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "ardo dev",
+    "build": "ardo build",
+    "preview": "ardo preview"
+  }
+}
+```
+
+Create `pnpm-workspace.yaml` before installing dependencies so pnpm can run esbuild's build script. In a pnpm workspace, add the `esbuild` entry to the existing root policy.
+
+**`pnpm-workspace.yaml`**
+
+```yaml
+packages:
+  - "."
+
+allowBuilds:
+  esbuild: true
 ```
 
 ### 2. Install dependencies
@@ -60,35 +88,9 @@ pnpm add ardo@6
 pnpm add -D typescript@6
 ```
 
-Any TypeScript 6 or newer typechecks an Ardo site. The optional [API documentation](/en/guide/api-documentation#installation) needs a pinned TypeScript 7.1 nightly; switch to it when you add `api`.
+Ardo manages React, React DOM, and Vite as its own dependencies. Any TypeScript 6 or newer typechecks an Ardo site. The optional [API documentation](/en/guide/api-documentation#installation) needs a pinned TypeScript 7.1 nightly; switch to it when you add `api`.
 
-### 3. Add package scripts
-
-Ardo manages React, React DOM, and Vite as its own dependencies. Its CLI starts the development server, builds the static site, and previews the generated client output:
-
-```json
-{
-  "scripts": {
-    "dev": "ardo dev",
-    "build": "ardo build",
-    "preview": "ardo preview"
-  }
-}
-```
-
-When you use pnpm, add a build-script allowlist so esbuild can
-prepare Vite's native dependency:
-
-```yaml
-# pnpm-workspace.yaml
-packages:
-  - "."
-
-allowBuilds:
-  esbuild: true
-```
-
-### 4. Add optional Ardo configuration
+### 3. Add optional Ardo configuration
 
 Ardo works without a configuration file. Add `ardo.config.ts` for site metadata, deployment, or content options. UI configuration, including the theme, navigation, sidebar, and footer, stays in JSX props in `root.tsx`:
 
@@ -100,6 +102,7 @@ import { defineArdoConfig } from "ardo/config"
 export default defineArdoConfig({
   title: "My Documentation",
   description: "My awesome documentation site",
+  trailingSlash: true,
 })
 ```
 
@@ -108,7 +111,7 @@ The site serves from the domain root. For a subpath, such as a GitHub Pages proj
 For extra Vite plugins or Vite-specific settings, use the [`vite`](/en/guide/configuration#vite) option in `ardo.config.ts` or add a `vite.config.ts`. The Ardo CLI
 adds its build integration automatically, so a custom Vite config does not need to call `ardo()`.
 
-### 5. Create app files
+### 4. Create app files
 
 Content alone is a working site: without `app/root.tsx`, Ardo renders `<ArdoRoot />`: a header with search and the theme toggle, a sidebar with one section per folder in `app/routes/`, and a footer. Ardo also renders the HTML shell around it, generates the route table, and supplies the client and server entries, the site config, and its stylesheet. Add `app/root.tsx` once you want your own theme, logo, or chrome; its default export is the root component.
 
@@ -155,7 +158,7 @@ The preset sets `jsx`, `jsxImportSource: "ardo"`, and Ardo's type declarations, 
 
 Import components from `ardo/ui`, runtime APIs such as `ArdoLink` and `useArdoPath` from `ardo/runtime`, and React hooks from `ardo/react`. Ardo brings its own React, so the docs package needs no React dependency of its own.
 
-### 6. Create your first pages
+### 5. Create your first pages
 
 Create a home page so the root URL and header logo have a destination:
 
@@ -182,6 +185,7 @@ Add the guide linked from your home page, header, and sidebar:
 ```markdown
 ---
 title: Getting Started
+description: Learn how to use this documentation site.
 ---
 
 # Getting Started

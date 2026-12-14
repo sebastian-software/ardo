@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info:
+  title: Pet API
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      summary: List pets
+      parameters:
+        - name: limit
+          in: query
+          description: The maximum number of pets to return.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Pets returned.

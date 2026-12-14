@@ -68,6 +68,25 @@ function readExport(source: string, name: string): unknown {
 }
 
 describe("client route modules", () => {
+  it("reports dynamic routes and leaves them out of both server and browser modules", async () => {
+    await fs.writeFile(path.join(routesDir, "guide/$id.tsx"), "export default function Detail() {}")
+    const plugin = ardoRoutesPlugin()
+    const warnOnce = vi.fn()
+    call(plugin.configResolved, { root, logger: { warnOnce } })
+    for (const id of [
+      "virtual:ardo/routes",
+      "virtual:ardo/client-routes",
+      "virtual:ardo/page-loaders",
+    ]) {
+      const code = await load(plugin, id)
+      expect(code).not.toContain("$id")
+      expect(code).not.toContain(":id")
+      expect(code).toContain("intro")
+    }
+    expect(warnOnce).toHaveBeenCalledWith(
+      expect.stringContaining("$id.tsx: This dynamic route has no static paths")
+    )
+  })
   it("exports the root module before the styles and every logical path, nothing else", async () => {
     await fs.writeFile(path.join(root, "app/root.tsx"), "export default function Root() {}")
     const source = createClientRoutesModule({ routesDir })

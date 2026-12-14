@@ -116,8 +116,8 @@ const messages: Record<string, () => string> = {
   "Ardo 6.0 benchmark · Oct 29, 2026 · M1 Ultra →": () =>
     t`Ardo 6.0 benchmark · Oct 29, 2026 · M1 Ultra →`,
   "Serve it": () => t`Serve it`,
-  "Set up Ardo in this repository following https://ardo-docs.dev/llms.txt.": () =>
-    t`Set up Ardo in this repository following https://ardo-docs.dev/llms.txt.`,
+  "Set up Ardo in this repository following https://ardo-docs.dev/agent.md.": () =>
+    t`Set up Ardo in this repository following https://ardo-docs.dev/agent.md.`,
   "Setup prompt": () => t`Setup prompt`,
   "Static and content-first too, with React as the page model, not an island.": () =>
     t`Static and content-first too, with React as the page model, not an island.`,

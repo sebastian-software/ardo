@@ -2,9 +2,11 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import { parse } from "yaml"
 
+import { absoluteSiteUrl } from "../config/site-url"
 import type { OpenApiConfig } from "../config/types"
 
 import { type GeneratedDoc, writeGeneratedDocs } from "../generated-docs"
+import { normalizeBasePath } from "../shared/url"
 import { prepareNativeMarkdown } from "../markdown/native-metadata"
 import { createRefResolver, type Reference } from "./openapi-refs"
 import { createTagSlugger, disambiguateSlugs, pageKey, slugify } from "./openapi-slugs"
@@ -71,7 +73,7 @@ export async function generateOpenApiDocs(input: {
   const operations = collectOperations(document)
   const docs: GeneratedDoc[] = [
     {
-      content: renderIndex(document, operations),
+      content: renderIndex(document, operations, config.out),
       frontmatter: { contentWidth: "page", title: document.info?.title ?? "API Reference" },
       path: "index.md",
     },
@@ -172,7 +174,12 @@ function compareCodeUnits(left: string, right: string): number {
   return left < right ? -1 : 1
 }
 
-function renderIndex(document: OpenApiDocument, operations: CollectedOperation[]): string {
+function renderIndex(
+  document: OpenApiDocument,
+  operations: CollectedOperation[],
+  out: string
+): string {
+  const prefix = normalizeBasePath(out)
   const title = document.info?.title ?? "API Reference"
   const groups = new Map<string, CollectedOperation[]>()
   for (const operation of operations) {
@@ -181,7 +188,7 @@ function renderIndex(document: OpenApiDocument, operations: CollectedOperation[]
     else group.push(operation)
   }
   return escapeSpecHtml(
-    `# ${escapeHeading(title)}\n\n${document.info?.description ?? ""}\n\n${[...groups].map(([tag, items]) => `## ${escapeHeading(items[0]?.tagName ?? tag)}\n\n${items.map((item) => `- [${inlineCode(`${item.method} ${item.path}`)}](./${tag}/${item.slug})`).join("\n")}`).join("\n\n")}\n`
+    `# ${escapeHeading(title)}\n\n${document.info?.description ?? ""}\n\n${[...groups].map(([tag, items]) => `## ${escapeHeading(items[0]?.tagName ?? tag)}\n\n${items.map((item) => `- [${inlineCode(`${item.method} ${item.path}`)}](${absoluteSiteUrl(`${prefix}${tag}/${item.slug}`, "")})`).join("\n")}`).join("\n\n")}\n`
   )
 }
 

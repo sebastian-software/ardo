@@ -10,6 +10,7 @@ import { spellPagePath } from "../runtime/trailing-slash"
 import type { ArdoRenderOptions, ArdoRenderResult } from "../entries/server"
 
 import { VIRTUAL_ENTRY_CLIENT_ID, VIRTUAL_ENTRY_SERVER_ID } from "./routes-plugin"
+import { isDynamicRoutePath } from "./route-manifest"
 import { scanRoutesSync } from "./routes-core"
 import { createCurrentRouteIdentity, createSourceRouteIdentity } from "./route-identity"
 
@@ -99,7 +100,7 @@ function findRedirect(
     getDevRedirect(
       pathname,
       config,
-      routes.map((route) => route.path)
+      routes.map((route) => route.path).filter((route) => !isDynamicRoutePath(route))
     ) ??
     getTrailingSlashRedirect(request, {
       base: server.config.base,
@@ -114,6 +115,7 @@ function isMountedPagePath(
   { routesDir, config }: { routesDir: string; config?: ResolvedConfig }
 ): boolean {
   return scanRoutesSync({ dir: routesDir, rootDir: routesDir }).some((route) => {
+    if (isDynamicRoutePath(route.path)) return false
     const mounted =
       config == null || config.versioning === false || config.versioning.directories == null
         ? route.path

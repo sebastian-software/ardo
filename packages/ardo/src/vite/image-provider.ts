@@ -4,6 +4,7 @@ import type { Metadata } from "sharp"
 import type { ImageCropFamily, ImageProvider, PostImage } from "../images/types"
 import type { ImageInput, ImageAsset, ImagePlan } from "./image-pipeline"
 import { readRaster, renderPlaceholder } from "./image-raster"
+import { originalPostImage, withImageUrlSuffix } from "./image-source"
 
 type Source = ReturnType<ImageProvider["source"]>
 const sources = new WeakMap<Map<string, ImageAsset>, WeakMap<ImageProvider, Map<string, Source>>>()
@@ -17,19 +18,18 @@ export async function renderProviderImage(input: {
   width: number
   height: number
   plan?: ImagePlan
-  context: ImageInput & { preset: PostImage["preset"] }
+  context: ImageInput & { preset: PostImage["preset"]; urlSuffix: string }
 }): Promise<PostImage> {
   const { context, width, height, plan } = input
   const provider = context.config?.provider
   if (provider == null) throw new Error("Image provider is unavailable.")
   const original = originalSource(input, provider)
   if (plan == null)
-    return {
-      alt: context.image.alt,
-      caption: context.image.caption,
-      preset: context.preset,
-      families: [{ composition: "original", renditions: [{ src: original.url, width, height }] }],
-    }
+    return originalPostImage(context, {
+      src: withImageUrlSuffix(original.url, context.urlSuffix),
+      width,
+      height,
+    })
   const raster = context.config?.placeholder === true ? await readRaster(input.source) : undefined
   const families = await Promise.all(
     plan.families.map(async (family): Promise<ImageCropFamily> => {

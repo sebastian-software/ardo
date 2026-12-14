@@ -1,5 +1,6 @@
 import fs from "node:fs/promises"
 import path from "node:path"
+import type { ImageRendition, PostImage, PostImageInput } from "../images/types"
 
 type LocalImageInput = {
   image: { src: string }
@@ -46,4 +47,36 @@ export async function resolveLocalImageFile(input: LocalImageInput): Promise<str
     )
   }
   return file
+}
+
+/** URL suffixes are kept for delivery and left out of filesystem paths. */
+export function splitImageUrl(url: string): { pathname: string; suffix: string } {
+  const index = url.search(/[?#]/u)
+  return index === -1
+    ? { pathname: url, suffix: "" }
+    : { pathname: url.slice(0, index), suffix: url.slice(index) }
+}
+
+export function originalPostImage(
+  context: { image: PostImageInput; preset: PostImage["preset"] },
+  rendition: ImageRendition
+): PostImage {
+  return {
+    alt: context.image.alt,
+    caption: context.image.caption,
+    preset: context.preset,
+    families: [{ composition: "original", renditions: [rendition] }],
+  }
+}
+
+/** Apply the authored query and fragment to an unchanged provider image. */
+export function withImageUrlSuffix(url: string, suffix: string): string {
+  if (suffix === "") return url
+  const hash = url.indexOf("#")
+  const base = hash === -1 ? url : url.slice(0, hash)
+  const authoredHash = suffix.indexOf("#")
+  const query = authoredHash === -1 ? suffix : suffix.slice(0, authoredHash)
+  const fragment =
+    authoredHash === -1 ? (hash === -1 ? "" : url.slice(hash)) : suffix.slice(authoredHash)
+  return base + (base.includes("?") && query !== "" ? `&${query.slice(1)}` : query) + fragment
 }

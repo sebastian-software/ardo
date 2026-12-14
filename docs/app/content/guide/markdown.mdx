@@ -57,6 +57,19 @@ Use those characters in page titles and content instead.
 ![Alt text](/path/to/image.png)
 ```
 
+## Link to another page
+
+Link to the Markdown or MDX file relative to the file you are editing. Ardo turns the file path
+into the page URL and keeps any query string or `#fragment`.
+
+```markdown
+[Getting started](./getting-started.mdx)
+[Configuration](../guide/configuration.mdx#linkcheck)
+```
+
+Ardo accepts either `.md` or `.mdx` for a route with the same filename stem. Use the actual file
+extension if you also want the link to work when browsing the source on GitHub.
+
 ## GitHub Flavored Markdown
 
 Ardo supports GitHub Flavored Markdown (GFM) out of the box.

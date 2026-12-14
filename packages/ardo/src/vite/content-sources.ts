@@ -1,7 +1,9 @@
+import { statSync } from "node:fs"
 import fs from "node:fs/promises"
 import path from "node:path"
 
 import { isMarkdownFile } from "../shared/url"
+import { isPathInsideDirectory } from "./path-utils"
 import { createMaterializedMarkdown } from "./content-source-markdown"
 
 const GENERATED_SENTINEL_FILE = ".ardo-generated"
@@ -106,6 +108,42 @@ function resolveContentSources(input: ContentSourcesInput): ResolvedContentSourc
     return { ...source, sourcePath, targetPath }
   })
 }
+
+/** Resolve both directions using the same single-file and directory targets as materialization. */
+export function createContentRouteLookup(input: ContentSourcesInput) {
+  const mappings = resolveContentSources(input).map((mapping) => ({
+    ...mapping,
+    directory: statSync(mapping.sourcePath, { throwIfNoEntry: false })?.isDirectory() === true,
+  }))
+  return {
+    authoredFile(routeFile: string): string | undefined {
+      for (const mapping of mappings) {
+        if (!isPathInsideDirectory(routeFile, mapping.targetPath)) continue
+        const relative = path.relative(mapping.targetPath, routeFile)
+        const source = mapping.directory
+          ? path.join(mapping.sourcePath, relative)
+          : mapping.sourcePath
+        if (resolveSourceFileTarget(mapping, source)?.destinationPath !== path.resolve(routeFile))
+          continue
+        if (statSync(source, { throwIfNoEntry: false })?.isFile() === true) return source
+      }
+    },
+    routeFiles(sourceFile: string, fromRoute: string): string[] {
+      const sameMount: string[] = []
+      const others: string[] = []
+      for (const mapping of mappings) {
+        if (!mapping.directory && sourceFile !== mapping.sourcePath) continue
+        const target = resolveSourceFileTarget(mapping, sourceFile)
+        if (target == null) continue
+        const files = isPathInsideDirectory(fromRoute, mapping.targetPath) ? sameMount : others
+        files.push(target.destinationPath)
+      }
+      return [...sameMount, ...others]
+    },
+  }
+}
+
+export type ContentRouteLookup = ReturnType<typeof createContentRouteLookup>
 
 export function resolveContentSourceTarget(routesDir: string, to: string): string {
   const normalizedTo = to.replaceAll("\\", "/").replace(/^\/+/u, "")

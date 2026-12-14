@@ -4,7 +4,11 @@ import fs from "node:fs/promises"
 import path from "node:path"
 
 import type { MarkdownConfig, SidebarConfig, SidebarItem } from "../config/types"
-import { createManifestRouteIdentity, type RouteManifestOptions } from "./route-manifest"
+import {
+  createManifestRouteIdentity,
+  isDynamicRouteFile,
+  type RouteManifestOptions,
+} from "./route-manifest"
 
 import { formatTitleFromName } from "../shared/title-case"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
@@ -106,7 +110,8 @@ async function generateLocalizedContextSidebars(
 /** A missing directory, including one removed while the dev server scans, has no entries. */
 export async function readDirectoryEntries(directory: string): Promise<Dirent[]> {
   try {
-    return await fs.readdir(directory, { withFileTypes: true })
+    const entries = await fs.readdir(directory, { withFileTypes: true })
+    return entries.filter((entry) => !isDynamicRouteFile(entry.name))
   } catch (error) {
     if (isFileNotFoundError(error)) return []
     throw error

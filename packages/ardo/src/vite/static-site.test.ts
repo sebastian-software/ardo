@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { createLogger } from "vite"
 
 import { findNotFoundPage } from "./preview-static"
@@ -292,6 +292,7 @@ describe("checkSiteLinks", () => {
     rmSync(clientDir, { recursive: true, force: true })
     messages.info.length = 0
     messages.warn.length = 0
+    vi.unstubAllEnvs()
   })
 
   function site(files: Record<string, string>) {
@@ -331,7 +332,8 @@ describe("checkSiteLinks", () => {
     expect(messages.info).toStrictEqual(["[ardo] Checked 4 internal links in 2 pages"])
   })
 
-  it("warns with every broken link by default and fails at level error", async () => {
+  it("warns locally and fails by default in CI, with an explicit override", async () => {
+    vi.stubEnv("CI", undefined)
     site({ "v6/index.html": '<a href="/v6/gone/">Gone</a>\n<a href="/v4/">v4</a>' })
 
     await run()
@@ -339,12 +341,14 @@ describe("checkSiteLinks", () => {
     expect(messages.warn).toStrictEqual([
       [
         "[ardo] 2 broken internal links in build output (2 internal links in 1 pages):",
-        "v6/index.html",
-        "  line 1     broken link     /v6/gone/",
-        "  line 2     broken link     /v4/",
+        "v6/index.html:1 broken link /v6/gone/",
+        "v6/index.html:2 broken link /v4/",
       ].join("\n"),
     ])
     await expect(run({ level: "error" })).rejects.toThrow("[ardo] 2 broken internal links")
+    vi.stubEnv("CI", "true")
+    await expect(run()).rejects.toThrow("[ardo] 2 broken internal links")
+    await expect(run({ level: "warn" })).resolves.toBeUndefined()
   })
 
   it("skips excluded targets, anchors on request, and the whole check when disabled", async () => {

@@ -46,7 +46,7 @@ it("emits the configured crops, widths and previews for an imported image", asyn
     expect(family.placeholder).toMatch(/^data:image\/avif/u)
     expect(family.renditions.map((r) => r.width)).toStrictEqual([16, 32])
     for (const { src } of family.renditions) {
-      expect(src).toMatch(/^\/site\/assets\/posts\/.+\.avif$/u)
+      expect(src).toMatch(/^\/site\/assets\/images\/.+\.avif$/u)
       await fs.access(path.join(root, "dist", src.slice("/site/".length)))
     }
   }

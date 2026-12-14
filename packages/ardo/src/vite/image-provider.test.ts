@@ -85,6 +85,39 @@ it("emits one original with its full hash and delegates oriented crop URLs and M
     height: 40,
   })
 })
+it("keeps SVG URL suffixes when the provider serves the same original for several images", async () => {
+  const context = await input()
+  await fs.writeFile(
+    path.join(context.root, "diagram.svg"),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>'
+  )
+  const delivery = provider()
+  delivery.source.mockReturnValue({
+    fileName: "images/diagram.svg",
+    url: "https://cdn.example.test/diagram.svg?version=1#default",
+  })
+  const config = { provider: delivery }
+  const front = await preparePostImage({
+    ...context,
+    config,
+    image: { src: "./diagram.svg?language=en#front", alt: "Front" },
+  })
+  const back = await preparePostImage({
+    ...context,
+    config,
+    image: { src: "./diagram.svg#back", alt: "Back" },
+  })
+
+  expect(delivery.source).toHaveBeenCalledOnce()
+  expect(delivery.url).not.toHaveBeenCalled()
+  expect(front.families[0].renditions[0].src).toBe(
+    "https://cdn.example.test/diagram.svg?version=1&language=en#front"
+  )
+  expect(back.families[0].renditions[0].src).toBe(
+    "https://cdn.example.test/diagram.svg?version=1#back"
+  )
+})
+
 it("rejects an original path outside image output before emitting it", async () => {
   const context = await input()
   const delivery = provider()

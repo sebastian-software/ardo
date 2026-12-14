@@ -2,7 +2,8 @@ import { trimSlashes } from "../shared/url"
 import { assertRouteSegments } from "./path-utils"
 import type { Logger } from "vite"
 
-import { check, formatIssues } from "ferrolink"
+import { check } from "ferrolink"
+import { formatSiteLinkIssues, type LinkCheckSources } from "./link-check-sources"
 
 import {
   cpSync,
@@ -193,25 +194,32 @@ export async function checkSiteLinks(options: {
   logger: Logger
   siteUrl?: string
   versioning?: DocumentationVersioningConfig | false
+  sources?: LinkCheckSources
 }): Promise<void> {
   const { linkCheck, logger } = options
   if (linkCheck.enabled === false) return
+  const assumePresent = [...archivedVersionGlobs(options.versioning), ...(linkCheck.exclude ?? [])]
   const report = await check({
     root: options.clientDir,
     basePath: options.deploymentBase,
     anchors: linkCheck.checkAnchors !== false,
-    assumePresent: [...archivedVersionGlobs(options.versioning), ...(linkCheck.exclude ?? [])],
+    assumePresent,
     ...(options.siteUrl == null ? {} : { siteUrl: options.siteUrl }),
   })
   const { pages, internalLinks } = report.summary
   const checked = `${internalLinks} internal links in ${pages} pages`
-  const count = report.issues.length
-  if (count === 0) {
+  const findings = formatSiteLinkIssues(report.issues, options.sources, {
+    assumePresent,
+    base: options.deploymentBase,
+  })
+  if (findings.length === 0) {
     logger.info(`[ardo] Checked ${checked}`)
     return
   }
-  const message = `[ardo] ${count} broken internal link${count === 1 ? "" : "s"} in build output (${checked}):\n${formatIssues(report.issues)}`
-  if (linkCheck.level === "error") throw new Error(message)
+  const message = `[ardo] ${findings.length} broken internal link${findings.length === 1 ? "" : "s"} in build output (${checked}):\n${findings.join("\n")}`
+  const ci = process.env.CI
+  const level = linkCheck.level ?? (ci && ci !== "false" && ci !== "0" ? "error" : "warn")
+  if (level === "error") throw new Error(message)
   logger.warn(message)
 }
 

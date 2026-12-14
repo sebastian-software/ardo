@@ -95,8 +95,8 @@ describe("generateOpenApiDocs", () => {
     await expect(readPage("endpoints/get-pets.md")).resolves.toContain("List pets")
     await expect(readPage("endpoints/trace-pets.md")).resolves.toContain("Trace pets")
     const index = await readPage("index.md")
-    expect(index).toContain("[`GET /pets`](./endpoints/get-pets)")
-    expect(index).toContain("[`TRACE /pets`](./endpoints/trace-pets)")
+    expect(index).toContain("[`GET /pets`](/api/endpoints/get-pets)")
+    expect(index).toContain("[`TRACE /pets`](/api/endpoints/trace-pets)")
     expect(index).not.toContain("Path metadata")
   })
 
@@ -240,8 +240,8 @@ describe("generateOpenApiDocs", () => {
     await expect(readPage("endpoints/get-pets-petid-2.md")).resolves.toContain("Literal")
     await expect(readPage("endpoints/get-user-3.md")).resolves.toContain("Dotted")
     const index = await readPage("index.md")
-    expect(index).toContain("(./endpoints/get-pets-petid-2)")
-    expect(index).toContain("(./endpoints/get-user-3)")
+    expect(index).toContain("(/api/endpoints/get-pets-petid-2)")
+    expect(index).toContain("(/api/endpoints/get-user-3)")
   })
 
   it("resolves local $ref parameters, request bodies, and responses", async () => {
@@ -351,9 +351,9 @@ describe("generateOpenApiDocs", () => {
     await expect(readPage("endpoints/index-3.md")).resolves.toContain("Index op")
     await expect(readPage("endpoints/home-2.md")).resolves.toContain("Home op")
     const index = await readPage("index.md")
-    expect(index).toContain("(./endpoints/index-3)")
-    expect(index).toContain("(./endpoints/home-2)")
-    expect(index).not.toMatch(/\(\.\/endpoints\/(?:index|home)\)/u)
+    expect(index).toContain("(/api/endpoints/index-3)")
+    expect(index).toContain("(/api/endpoints/home-2)")
+    expect(index).not.toMatch(/\(\/api\/endpoints\/(?:index|home)\)/u)
   })
 
   it("uses tag names for headings and keeps non-ASCII tags apart", async () => {
@@ -370,11 +370,13 @@ describe("generateOpenApiDocs", () => {
     })
 
     const index = await readPage("index.md")
-    expect(index).toContain("## User Management\n\n- [`GET /users`](./user-management/get-users)")
-    expect(index).toContain("## user-management\n\n- [`GET /accounts`](./user-management-2/")
-    expect(index).toContain("## Über uns\n\n- [`GET /about`](./uber-uns/get-about)")
+    expect(index).toContain(
+      "## User Management\n\n- [`GET /users`](/api/user-management/get-users)"
+    )
+    expect(index).toContain("## user-management\n\n- [`GET /accounts`](/api/user-management-2/")
+    expect(index).toContain("## Über uns\n\n- [`GET /about`](/api/uber-uns/get-about)")
     expect(index).toContain("## A\\_\\*b\\*\n")
-    const nonLatin = [...index.matchAll(/\]\(\.\/(tag-[0-9a-f]{8})\/get-(orders|items)\)/gu)]
+    const nonLatin = [...index.matchAll(/\]\(\/api\/(tag-[0-9a-f]{8})\/get-(orders|items)\)/gu)]
     expect(nonLatin).toHaveLength(2)
     expect(nonLatin[0]?.[1]).not.toBe(nonLatin[1]?.[1])
     expect(index).toContain("## 注文\n")

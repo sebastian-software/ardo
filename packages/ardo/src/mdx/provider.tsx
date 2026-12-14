@@ -1,6 +1,7 @@
 import { use } from "react"
 
 import { ArdoMDXComponentsContext, type ArdoMDXComponents } from "./components-context"
+import { MarkdownListItem } from "./MarkdownListItem"
 import { SmartLink } from "./SmartLink"
 
 import { ArdoAccordion, ArdoAccordionGroup } from "../ui/components/Accordion"
@@ -35,6 +36,7 @@ export function useMDXComponents(): ArdoMDXComponents {
 
     // MDX element overrides — styled via tag selectors in content.css.ts
     a: SmartLink,
+    li: MarkdownListItem,
     table: ArdoContentTable,
     img: ArdoImage,
     Image: ArdoImage,

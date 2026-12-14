@@ -1,7 +1,10 @@
+import path from "node:path"
 import { assertRouteSegments } from "./path-utils"
 import type { ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
 
+import type { ContentRouteLookup } from "./content-sources"
+import { createMarkdownFileLookup } from "./markdown-file-links"
 import { resolveLlmsContentLinks } from "./llms-links"
 import { stripMdxSyntaxOutsideCodeFences } from "./llms-mdx-strip"
 
@@ -22,8 +25,16 @@ export type LlmsBodyRenderer = (entry: RouteManifestEntry, title: string) => str
 export function createLlmsBodyRenderer(
   entries: RouteManifestEntry[],
   config: ResolvedConfig,
-  stripped: LlmsStrippedPages = new Map()
+  {
+    stripped = new Map(),
+    contentRoutes,
+  }: { stripped?: LlmsStrippedPages; contentRoutes?: ContentRouteLookup } = {}
 ): LlmsBodyRenderer {
+  const markdownFiles = new Map(
+    entries
+      .filter((entry) => entry.source === "markdown" && !entry.routePath.includes(":"))
+      .map((entry) => [path.resolve(entry.filePath), entry.publicPath])
+  )
   const routePaths = collectRoutePaths(entries)
   const routeHrefs = createLlmsRouteHrefs(entries, config)
   const rendered = new Map<RouteManifestEntry, RenderedPage>()
@@ -45,7 +56,16 @@ export function createLlmsBodyRenderer(
     // Rewrite projected Markdown as Markdown: angle-wrapped local URLs are not MDX JSX.
     const body = resolveLlmsContentLinks(
       strip(entry, title),
-      { ...entry, routePaths, routeHrefs: routeHrefs(entry), format: "md" },
+      {
+        ...entry,
+        filePath: contentRoutes?.authoredFile(entry.filePath) ?? entry.filePath,
+        findMarkdownFile: createMarkdownFileLookup(entry.filePath, contentRoutes, (file) =>
+          markdownFiles.get(file)
+        ),
+        routePaths,
+        routeHrefs: routeHrefs(entry),
+        format: "md",
+      },
       config
     )
     // Removing the title heading and MDX syntax leaves runs of blank lines behind.

@@ -56,6 +56,7 @@ export async function loadImageImport(input: {
     base: input.base,
     config: input.config,
     assets: session.assets,
+    assetFolder: "images",
     dependencies: session.dependencies,
   })
   return `export default ${JSON.stringify(image)}`

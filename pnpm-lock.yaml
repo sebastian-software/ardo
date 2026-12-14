@@ -359,8 +359,8 @@ importers:
         version: link:../../packages/ardo
     devDependencies:
       typescript:
-        specifier: 7.1.0-dev.20261109.1
-        version: 7.1.0-dev.20261109.1
+        specifier: ^6.0.3
+        version: 6.0.3
 
   packages/ardo:
     dependencies:
@@ -3596,6 +3596,11 @@ packages:
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
+  typescript@6.0.3:
+    resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
+
   typescript@7.1.0-dev.20261109.1:
     resolution: {integrity: sha512-gWvPmRpUJ1SzahmGN6138gT0aLLK4bMUCC8MoTKJtVdRIJc65f/UuvpZpHGctvD0y/Nu3w3b5gLY9e/7+GSeJw==}
     engines: {node: '>=16.20.0'}
@@ -6224,6 +6229,8 @@ snapshots:
       - vue-tsc
 
   tslib@2.8.1: {}
+
+  typescript@6.0.3: {}
 
   typescript@7.1.0-dev.20261109.1:
     optionalDependencies:
