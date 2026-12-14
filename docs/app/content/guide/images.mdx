@@ -4,7 +4,7 @@ description: Prepare local images in Markdown, MDX and TSX, or deliver Ardo's co
 order: 46
 ---
 
-Set top-level `images` in `ardo.config.ts` to prepare local Markdown images and the `Image` MDX component. Existing documentation keeps its normal image URLs when this option is absent. Publications always prepare their images.
+Relative image paths in Markdown and the MDX `Image` component work without configuration. Ardo copies the original files to `assets/images/` with a content hash. Set `images` in `ardo.config.ts` to generate responsive variants. Publications always prepare their images.
 
 ```ts
 import { defineArdoConfig } from "ardo/config"

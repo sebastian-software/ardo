@@ -126,9 +126,9 @@ it("keeps opted-in Markdown and publication images local in development", async 
     async afterFirstResponse({ origin }) {
       const notes = await fetch(`${origin}/project/notes`)
       const html = await notes.text()
-      expect(html).toContain("/project/assets/posts/")
+      expect(html).toContain("/project/assets/images/")
       expect(html).not.toContain("cdn.example.test")
-      const source = /src="(\/project\/assets\/posts\/[^"]+\.jpg)"/u.exec(html)?.[1]
+      const source = /src="(\/project\/assets\/images\/[^"]+\.jpg)"/u.exec(html)?.[1]
       expect(source).toBeDefined()
       const response = await fetch(origin + source)
       expect(response.status).toBe(200)
@@ -196,11 +196,51 @@ it("keeps publication.images compatible without opting ordinary documents in", (
   })
   const output = path.join(directory, "build/client")
   const notes = fs.readFileSync(path.join(output, "notes/index.html"), "utf8")
-  expect(notes).toContain('src="../../posts/scene.png"')
-  expect(notes).not.toContain("<picture>")
+  expect(notes).toMatch(/src="\/project\/assets\/images\/[a-f0-9]+\.png"/u)
+  expect(notes).not.toContain('type="image/avif"')
+  expect(notes).not.toContain("cdn.example.test")
   expect(fs.readFileSync(path.join(output, "news/reading/index.html"), "utf8")).toContain(
     'type="image/webp"'
   )
+})
+it("serves co-located PNG and SVG originals unchanged in dev and build without images config", async () => {
+  const directory = fs.realpathSync(createTestProject())
+  directories.push(directory)
+  const original = fs.readFileSync(path.join(fixturesDirectory, "publication/posts/scene.png"))
+  fs.writeFileSync(path.join(directory, "app/routes/scene.png"), original)
+  const diagram = Buffer.from(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"><rect id="front" width="4" height="3"/></svg>'
+  )
+  fs.writeFileSync(path.join(directory, "app/routes/diagram.svg"), diagram)
+  fs.writeFileSync(
+    path.join(directory, "app/routes/photos.md"),
+    "# Photos\n\nCount: 0\n\n![Scene](./scene.png)\n\n![Front](./diagram.svg#front)\n"
+  )
+  const url = `/assets/images/${createHash("sha256").update(original).digest("hex").slice(0, 20)}.png`
+  const diagramUrl = `/assets/images/${createHash("sha256").update(diagram).digest("hex").slice(0, 20)}.svg`
+  await assertDevSSR(directory, {
+    pathname: "/photos/",
+    title: "Photos",
+    async afterFirstResponse({ origin, html }) {
+      expect(html).toContain(url)
+      expect(html).toContain(`${diagramUrl}#front`)
+      const response = await fetch(origin + url)
+      const svgResponse = await fetch(origin + diagramUrl)
+      expect(Buffer.from(await response.arrayBuffer())).toStrictEqual(original)
+      expect(Buffer.from(await svgResponse.arrayBuffer())).toStrictEqual(diagram)
+    },
+  })
+  execFileSync("pnpm", ["--config.verifyDepsBeforeRun=false", "exec", "ardo", "build"], {
+    cwd: directory,
+    stdio: "pipe",
+    timeout: 120_000,
+  })
+  const client = path.join(directory, "build/client")
+  const builtHtml = fs.readFileSync(path.join(client, "photos/index.html"), "utf8")
+  expect(builtHtml).toContain(url)
+  expect(builtHtml).toContain(`${diagramUrl}#front`)
+  expect(fs.readFileSync(path.join(client, url))).toStrictEqual(original)
+  expect(fs.readFileSync(path.join(client, diagramUrl))).toStrictEqual(diagram)
 })
 it("serves ordinary image output from deploymentBase in a fully versioned dev site", async () => {
   const directory = fs.realpathSync(createTestProject())
@@ -222,7 +262,7 @@ export default defineArdoConfig({ title: "Versioned images", base: "/project/", 
     pathname: "/project/v6/photos",
     title: "Photos",
     async afterFirstResponse({ origin, html }) {
-      const source = /src="(\/project\/assets\/posts\/[^"]+\.jpg)"/u.exec(html)?.[1]
+      const source = /src="(\/project\/assets\/images\/[^"]+\.jpg)"/u.exec(html)?.[1]
       expect(source).toBeDefined()
       const image = await fetch(`${origin}${source}`)
       expect(image.status).toBe(200)
@@ -252,11 +292,11 @@ export default defineArdoConfig({ title: "Versioned images", base: "/project/", 
   })
   const output = path.join(directory, "build/client")
   const html = fs.readFileSync(path.join(output, "v6/photos/index.html"), "utf8")
-  const sources = [...html.matchAll(/(?:src|srcset)="(\/project\/assets\/posts\/[^" ]+)/gu)]
+  const sources = [...html.matchAll(/(?:src|srcset)="(\/project\/assets\/images\/[^" ]+)/gu)]
   expect(sources.length).toBeGreaterThan(0)
   for (const [, source] of sources)
     expect(fs.existsSync(path.join(output, source.slice("/project/".length)))).toBe(true)
-  expect(fs.existsSync(path.join(output, "v6/assets/posts"))).toBe(false)
+  expect(fs.existsSync(path.join(output, "v6/assets/images"))).toBe(false)
 })
 it("resolves images beside canonical materialized sources with normalized mapping targets", () => {
   const directory = project(true)

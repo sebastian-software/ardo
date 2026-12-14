@@ -57,7 +57,7 @@ export type PreparedMdxRoute = {
 /** Parse a route and prepare its images, so a caller can tell whether it renders any. */
 export async function prepareMdxRouteWithImages(input: MdxRouteInput): Promise<PreparedMdxRoute> {
   const route = prepareMdxRoute(input)
-  return { route, images: await input.prepareImages?.(route) }
+  return { route, images: await input.prepareImages?.(route, input.source) }
 }
 
 /** Compile a route with highlighting and, when configured, Mermaid diagrams. */
@@ -75,7 +75,8 @@ export async function compileMdxRouteModuleWithCode(
 }
 
 export type PrepareRouteImages = (
-  route: ReturnType<typeof prepareMdxRoute>
+  route: ReturnType<typeof prepareMdxRoute>,
+  source: string
 ) => Promise<Record<string, PostImage>>
 
 export type MdxRouteInput = {

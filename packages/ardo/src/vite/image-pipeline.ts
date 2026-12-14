@@ -12,7 +12,7 @@ import type {
 } from "../images/types"
 import { cachedRasterImage } from "./image-cache"
 import { locatedSource } from "./image-metadata"
-import { resolveLocalImageFile } from "./image-source"
+import { originalPostImage, resolveLocalImageFile, splitImageUrl } from "./image-source"
 import { renderProviderImage } from "./image-provider"
 import {
   cropRaster,
@@ -46,8 +46,11 @@ export type ImageInput = {
   dependencies?: Set<string>
   /** Author portraits are used directly as AVIF and do not need an export image. */
   jpegFallback?: boolean
+  assetFolder?: "images" | "posts"
+  /** Co-located page images keep their original bytes unless images is configured. */
+  originalOnly?: boolean
 }
-type ImageContext = ImageInput & { preset: ImagePreset }
+type ImageContext = ImageInput & { preset: ImagePreset; urlSuffix: string }
 type Composition = { composition: ImageComposition; crop: CropRectangle }
 
 export async function prepareImage(input: ImageInput): Promise<PostImage> {
@@ -56,17 +59,20 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
     throw new TypeError(
       "Post images require src and alt strings (use an empty alt for decorative images)."
     )
-  const preset = readPreset(input)
-  const context = { ...input, preset }
+  const preset: ImagePreset = input.originalOnly
+    ? { fallback: "original", sizes: "100vw" }
+    : readPreset(input)
+  const { pathname: src, suffix: urlSuffix } = splitImageUrl(image.src)
+  const context = { ...input, preset, urlSuffix }
   if (/^(?:https?:)?\/\//iu.test(image.src)) return remoteImage(context)
-  const file = await resolveLocalImageFile(input)
+  const file = await resolveLocalImageFile({ ...input, image: { src } })
   input.dependencies?.add(file)
   try {
     const source = await fs.readFile(file)
     const metadata = await readMetadata(source)
     if (context.config?.provider != null)
       return await prepareProviderSource({ source, metadata, file }, context)
-    return metadata.format === "svg" || (metadata.pages ?? 1) > 1
+    return input.originalOnly || metadata.format === "svg" || (metadata.pages ?? 1) > 1
       ? await passthroughImage({ source, metadata, file }, context)
       : await cachedRasterImage(source, context, (assets) =>
           rasterImage(source, { ...context, assets })
@@ -121,14 +127,7 @@ async function prepareProviderSource(
 function remoteImage(context: ImageContext): PostImage {
   if (context.image.core != null || context.image.frame != null)
     throw new Error("Framing metadata is supported only for local images.")
-  return {
-    alt: context.image.alt,
-    caption: context.image.caption,
-    preset: context.preset,
-    families: [
-      { composition: "original", renditions: [{ src: context.image.src, width: 0, height: 0 }] },
-    ],
-  }
+  return originalPostImage(context, { src: context.image.src, width: 0, height: 0 })
 }
 
 /** SVG and animated images are published unchanged, with any metadata they carry. */
@@ -140,17 +139,8 @@ async function passthroughImage(
     throw new Error("Framing SVG or animated images is unsupported; use a still raster image.")
   const gpsSource = await locatedSource(input, context.root)
   const src = storeImage(input.source, { ...context, gpsSource }, path.extname(input.file).slice(1))
-  return {
-    alt: context.image.alt,
-    caption: context.image.caption,
-    preset: context.preset,
-    families: [
-      {
-        composition: "original",
-        renditions: [{ src, width: input.metadata.width ?? 0, height: input.metadata.height ?? 0 }],
-      },
-    ],
-  }
+  const { width = 0, height = 0 } = input.metadata
+  return originalPostImage(context, { src: src + context.urlSuffix, width, height })
 }
 
 async function rasterImage(source: Buffer, context: ImageContext): Promise<PostImage> {
@@ -178,7 +168,7 @@ export type ImagePlan = {
 
 /** Composition planning has no encoder or delivery-provider effects. */
 export function createImagePlan(
-  context: ImageContext,
+  context: Pick<ImageContext, "image" | "preset" | "config">,
   size: { width: number; height: number }
 ): ImagePlan {
   const { width, height } = size
@@ -285,11 +275,11 @@ async function renderJpeg(
 
 function storeImage(
   source: Buffer,
-  context: Pick<ImageInput, "assets" | "base"> & Pick<ImageAsset, "gpsSource">,
+  context: Pick<ImageInput, "assets" | "base" | "assetFolder"> & Pick<ImageAsset, "gpsSource">,
   extension: string
 ): string {
   const hash = createHash("sha256").update(source).digest("hex").slice(0, 20)
-  const fileName = `assets/posts/${hash}.${extension}`
+  const fileName = `assets/${context.assetFolder ?? "posts"}/${hash}.${extension}`
   const { gpsSource } = context
   context.assets.set(fileName, { fileName, source, ...(gpsSource == null ? {} : { gpsSource }) })
   return `${context.base}${fileName}`

@@ -5,6 +5,7 @@ import type { Plugin } from "vite"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import { resolveConfig } from "../config"
+import { materializeContentSources } from "./content-sources"
 import { createImageSession } from "./image-session"
 import { createMdxPlugin } from "./mdx-plugin"
 import { pageImagesContext } from "./page-images"
@@ -25,6 +26,77 @@ afterEach(async () => {
 })
 
 describe("pageImagesContext", () => {
+  it("ships relative originals without opting public or external URLs into processing", async () => {
+    const session = createImageSession()
+    const routesDir = path.join(root, "app/routes")
+    const state = {
+      resolvedConfig: resolveConfig({ title: "Images", base: "/docs/" }, root),
+      routesDir,
+    }
+    const plugin = createMdxPlugin(undefined, (file) =>
+      pageImagesContext({ state, file, session, content: [] })
+    )
+    const page = await transform(
+      plugin,
+      "![A](./photo.svg)\n\n![B](/public.png)\n\n![C](https://example.test/a.jpg)",
+      "index.md"
+    )
+    expect(page.code).toContain("/docs/assets/images/")
+    expect(page.watched).toStrictEqual([path.join(routesDir, "photo.svg")])
+    expect([...session.assets.values()][0].source).toStrictEqual(
+      await fs.readFile(path.join(routesDir, "photo.svg"))
+    )
+    await expect(
+      transform(plugin, "---\ntitle: Grüße\n---\n\n🌲\n![Photo](./missing.png)", "pictures.md")
+    ).rejects.toThrow("pictures.md:6:1")
+    await expect(
+      transform(plugin, '# Album\n\n<Image src="./missing.png" />', "album.mdx")
+    ).rejects.toThrow("album.mdx:3:8")
+  })
+
+  it("preserves SVG fragments and queries without duplicating or watching suffixed files", async () => {
+    const session = createImageSession()
+    const routesDir = path.join(root, "app/routes")
+    const state = { resolvedConfig: resolveConfig({ title: "Images" }, root), routesDir }
+    const plugin = createMdxPlugin(undefined, (file) =>
+      pageImagesContext({ state, file, session, content: [] })
+    )
+
+    const page = await transform(
+      plugin,
+      '![Front](./photo.svg#front)\n\n<Image src="./photo.svg?cache=1#back" alt="Back" />',
+      "photos.mdx"
+    )
+
+    const [asset] = session.assets.keys()
+    expect(page.code).toContain(`/${asset}#front`)
+    expect(page.code).toContain(`/${asset}?cache=1#back`)
+    expect(page.watched).toStrictEqual([path.join(routesDir, "photo.svg")])
+    expect(session.assets.size).toBe(1)
+  })
+
+  it("reports canonical coordinates when materialized frontmatter shifts the image", async () => {
+    const routesDir = path.join(root, "app/routes")
+    const canonical = path.join(root, "content/start.md")
+    await fs.mkdir(path.dirname(canonical), { recursive: true })
+    await fs.writeFile(canonical, "---\ntitle: Grüße\n---\n\n![Scene](./missing.png)\n")
+    const content = [
+      { from: "content", to: "intro", frontmatter: () => ({ description: "Generated." }) },
+    ]
+    await materializeContentSources({ root, routesDir, sources: content })
+    const state = { resolvedConfig: resolveConfig({ title: "Images" }, root), routesDir }
+    const session = createImageSession()
+    const plugin = createMdxPlugin(undefined, (file) =>
+      pageImagesContext({ state, file, session, content })
+    )
+    const name = "intro/start.md"
+    const materialized = await fs.readFile(path.join(routesDir, name), "utf8")
+
+    await expect(transform(plugin, materialized, name)).rejects.toThrow(
+      `${canonical}:5:1: Cannot prepare image ./missing.png`
+    )
+  })
+
   it("watches only the images the compiled page reads", async () => {
     const session = createImageSession()
     const routesDir = path.join(root, "app/routes")
