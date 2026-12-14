@@ -16,6 +16,7 @@ type RoutePath = string
 
 export type ArdoNavProps = {
   children?: ReactNode
+  /** Additional CSS classes. */
   className?: string
   /** Accessible name of the navigation landmark. Defaults to `labels.header.navigation`. */
   label?: string
@@ -37,7 +38,7 @@ export function ArdoNav({ children, className, label }: ArdoNavProps) {
   const labels = useArdoLabels()
   return (
     <nav
-      className={joinClassNames("ardo-nav", className ?? styles.nav)}
+      className={joinClassNames("ardo-nav", styles.nav, className)}
       aria-label={label ?? labels.header.navigation}
     >
       {children}
@@ -86,7 +87,7 @@ export function ArdoNavLink({ to, href, children, className, activeMatch }: Ardo
         ? "true"
         : undefined
   const isActive = ariaCurrent !== undefined
-  const baseClassName = className ?? styles.navLink
+  const baseClassName = joinClassNames(styles.navLink, className)
   const hasHref = (href ?? "") !== ""
   const hasTo = to !== undefined
 

@@ -5,7 +5,7 @@ import { type ArdoDocument, ArdoDocumentContext } from "../runtime/document-cont
 import { ArdoContext, useArdoLabels } from "../runtime/hooks"
 import { type ArdoTextDirection, resolveTextDirection } from "../shared/text-direction"
 import { ARDO_FAVICON_DATA_URL } from "./favicon"
-import { ArdoLayoutVariantContext } from "./layout-context"
+import { ArdoLayoutVariantContext, ArdoMobileSidebarContext } from "./layout-context"
 import * as styles from "./Layout.css"
 import { forwardMainScrollKeys, MAIN_SCROLL_RESTORATION_SCRIPT } from "./main-scroll"
 import { type ArdoThemePreference, getArdoThemeBootstrapScript } from "./theme-mode"
@@ -169,7 +169,7 @@ export type ArdoLayoutProps = {
   children: ReactNode
   /** Render a plain main element with document scrolling for bare routes. */
   bare?: boolean
-  /** Use the document as the scroll container at every width. */
+  /** Use document scrolling at every width. The default viewport mode does so below 64rem. */
   scrollMode?: ArdoScrollMode
   /** Use a viewport-wide shell (default). Set false for a centered page-width shell. */
   fullWidth?: boolean
@@ -217,7 +217,9 @@ export function ArdoLayout({
         .filter(Boolean)
         .join(" ")
   const layoutClass = [
-    className ?? `${styles.layout}${bare ? ` ${styles.home}` : ""}`,
+    styles.layout,
+    bare && styles.home,
+    className,
     styles.pageFrame,
     isDocumentScroll && styles.documentScroll,
   ]
@@ -231,7 +233,9 @@ export function ArdoLayout({
             {labels.layout.skipToContent}
           </a>
         )}
-        {header}
+        <ArdoMobileSidebarContext value={bare ? undefined : sidebar}>
+          {header}
+        </ArdoMobileSidebarContext>
         <div className={containerClass}>
           {sidebar}
           <main

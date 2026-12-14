@@ -84,6 +84,18 @@ describe("generated sidebar modules", () => {
     expect(code).not.toContain("Getting started")
   })
 
+  it("serves frontmatter sidebar labels and badges in lazy trees", async () => {
+    await fs.writeFile(
+      path.join(root, "app/routes/de/guide/start.mdx"),
+      "---\ntitle: Erste Schritte\nsidebar:\n  label: Einstieg\n  badge: Neu\n---\n\nText."
+    )
+    const id = resolveVirtualModuleId(generatedSidebarSectionId("de:guide"))
+    const code = await loadVirtualModule(id!, state)
+    expect(JSON.parse(code!.slice("export default ".length))).toStrictEqual([
+      { text: "Einstieg", badge: "Neu", link: "/de/guide/start" },
+    ])
+  })
+
   it("reads a section key from module ids and manifest keys", () => {
     expect(readGeneratedSidebarSectionKey(generatedSidebarSectionId("en:guide"))).toBe("en:guide")
     expect(

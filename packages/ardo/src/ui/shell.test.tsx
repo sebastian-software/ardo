@@ -7,6 +7,7 @@ import { ArdoProvider } from "../runtime/hooks"
 import { ArdoPageProvider } from "../runtime/page"
 import { ArdoRoot } from "./ArdoRoot"
 import { ArdoFooter } from "./Footer"
+import * as footerStyles from "./Footer.css"
 import { ArdoHeader } from "./Header"
 import * as headerStyles from "./Header.css"
 import * as layoutStyles from "./Layout.css"
@@ -106,6 +107,20 @@ describe("UI shell landmarks", () => {
     expect(view).toContain("ardo-sidebar")
     expect(view).toContain("ardo-mobile-panel")
     expect(view).toContain("ardo-footer")
+  })
+
+  it("retains the layout, header, and footer styles when adding site classes", () => {
+    const view = renderRootRoute(
+      <ArdoRoot config={config} className="site-shell">
+        <ArdoHeader className="site-header" />
+        <ArdoFooter className="site-footer" />
+      </ArdoRoot>,
+      { layout: "bare" }
+    )
+
+    expect(view).toContain(`${layoutStyles.layout} ${layoutStyles.home} site-shell`)
+    expect(view).toContain(`${headerStyles.header} site-header`)
+    expect(view).toContain(`${footerStyles.footer} site-footer`)
   })
 
   it("warns about an empty standalone sidebar only in development", () => {

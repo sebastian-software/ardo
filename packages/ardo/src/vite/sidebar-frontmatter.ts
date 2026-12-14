@@ -153,8 +153,21 @@ function isSameSidebarFrontmatter(
   return (
     left.collapsed === right.collapsed &&
     left.order === right.order &&
-    left.sidebar === right.sidebar &&
+    isSameSidebarOption(left.sidebar, right.sidebar) &&
     left.title === right.title
+  )
+}
+
+function isSameSidebarOption(
+  left: SidebarFrontmatter["sidebar"],
+  right: SidebarFrontmatter["sidebar"]
+): boolean {
+  return (
+    left === right ||
+    (typeof left === "object" &&
+      typeof right === "object" &&
+      left.label === right.label &&
+      left.badge === right.badge)
   )
 }
 

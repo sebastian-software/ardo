@@ -54,6 +54,19 @@ export const sidebarList1 = style({
 
 export const sidebarItem = style({})
 
+export const sidebarBadge = style({
+  display: "inline-block",
+  flexShrink: 0,
+  marginInlineStart: vars.space.xs,
+  padding: "0 0.35em",
+  borderRadius: vars.radius.sm,
+  background: vars.color.brandSubtle,
+  color: vars.color.text,
+  fontSize: "0.78em",
+  fontWeight: 600,
+  lineHeight: 1.5,
+})
+
 /** Typographic heading for a top-level group. */
 export const sidebarNodeHeader = style({
   display: "flex",

@@ -3,6 +3,7 @@ import type { ReactNode } from "react"
 import { useArdoLabels } from "../../runtime/hooks"
 import { ArdoLink } from "../../runtime/page"
 
+import { joinClassNames } from "../classnames"
 import * as styles from "./Features.css"
 
 export type ArdoFeaturesProps = {
@@ -56,7 +57,7 @@ export function ArdoFeatureCard({
   const labels = useArdoLabels().features
 
   return (
-    <div className={className ?? styles.feature}>
+    <div className={joinClassNames(styles.feature, className)}>
       {hasIcon && <div className={styles.featureIcon}>{icon}</div>}
       <h3 className={styles.featureTitle}>{title}</h3>
       <div className={styles.featureDetails}>{children}</div>
@@ -91,7 +92,7 @@ export function ArdoFeatures({ children, title, subtitle, className }: ArdoFeatu
   const hasHeader = hasTitle || hasSubtitle
 
   return (
-    <section className={className ?? styles.features}>
+    <section className={joinClassNames(styles.features, className)}>
       {hasHeader && (
         <div className={styles.featuresHeader}>
           {hasTitle && <h2 className={styles.featuresTitle}>{title}</h2>}

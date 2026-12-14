@@ -4,19 +4,27 @@ import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { type ReactNode, useState } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { useMDXComponents } from "../mdx/provider"
 import { ArdoPageDataProvider, ArdoProvider } from "../runtime/hooks"
-import { ArdoPageProvider } from "../runtime/page"
+import { ArdoLink, ArdoPageProvider } from "../runtime/page"
 import { ArdoRoot } from "./ArdoRoot"
 import { ArdoHeaderSearch } from "./components/HeaderSearch"
 import { ArdoDocContent } from "./DocPage"
+import { ArdoGeneratedSidebar } from "./GeneratedSidebar"
 import { ArdoMobileNavigation } from "./MobileNavigation"
+import { ArdoSidebar, ArdoSidebarLink } from "./Sidebar"
 import { ArdoTOC } from "./Toc"
 
 vi.mock("./components/Search", () => ({
   SearchField: () => <input aria-label="Search input" />,
+}))
+
+vi.mock("virtual:ardo/generated-sidebars", () => ({
+  sections: { guide: "/guide" },
+  loaders: {},
+  sidebars: { guide: [{ text: "Guide", link: "/guide" }] },
 }))
 
 function Page({ children, path = "/guide" }: { children: ReactNode; path?: string }) {
@@ -100,6 +108,15 @@ const domPage = (extra = false) => (
 )
 
 describe("site-owned documentation composition", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
   it("adds to the default MDX set and replaces the wrapper through ArdoRoot", () => {
     const html = renderToStaticMarkup(
       <ArdoPageProvider path="/guide" component={MappedContent}>
@@ -246,5 +263,69 @@ describe("site-owned documentation composition", () => {
     levelsOutline({ title: "Docs" })
     expect(await screen.findByRole("link", { name: "Install" })).toBeTruthy()
     expect(screen.queryByRole("link", { name: "With pnpm" })).toBeNull()
+  })
+
+  it("reuses the root sidebar and shows the theme toggle by default", async () => {
+    const user = userEvent.setup()
+    render(
+      <ArdoPageProvider path="/guide">
+        <ArdoRoot
+          config={{ title: "Docs" }}
+          header={
+            <header>
+              <ArdoMobileNavigation />
+            </header>
+          }
+        >
+          <ArdoSidebar>
+            <ArdoGeneratedSidebar
+              section="guide"
+              transform={(items) => items.map((item) => ({ ...item, badge: "New" }))}
+            />
+          </ArdoSidebar>
+        </ArdoRoot>
+      </ArdoPageProvider>
+    )
+
+    expect(
+      within(screen.getByRole("complementary")).getByRole("link", { name: "Guide New" })
+    ).toBeTruthy()
+    await user.click(screen.getByRole("button", { name: "Toggle menu" }))
+    const menu = within(screen.getByRole("dialog", { name: "Docs navigation menu" }))
+    expect(menu.getByRole("link", { name: "Guide New" }).getAttribute("href")).toBe("/guide/")
+    expect(menu.getByText("Appearance")).toBeTruthy()
+  })
+
+  it("uses no inherited sidebar on bare pages and accepts explicit content and theme settings", async () => {
+    const user = userEvent.setup()
+    const sidebar = (
+      <ArdoSidebar>
+        <ArdoSidebarLink to="/guide">Guide</ArdoSidebarLink>
+      </ArdoSidebar>
+    )
+    const { rerender } = render(
+      <ArdoPageProvider path="/landing" handle={{ layout: "bare" }}>
+        <ArdoRoot config={{ title: "Docs" }} sidebar={sidebar} header={<ArdoMobileNavigation />} />
+      </ArdoPageProvider>
+    )
+
+    await user.click(screen.getByRole("button", { name: "Toggle menu" }))
+    expect(within(screen.getByRole("dialog")).queryByRole("link", { name: "Guide" })).toBeNull()
+    rerender(
+      <ArdoPageProvider path="/landing" handle={{ layout: "bare" }}>
+        <ArdoRoot
+          config={{ title: "Docs" }}
+          sidebar={sidebar}
+          header={
+            <ArdoMobileNavigation themeToggle={false}>
+              <ArdoLink to="/company">Company</ArdoLink>
+            </ArdoMobileNavigation>
+          }
+        />
+      </ArdoPageProvider>
+    )
+    const menu = within(screen.getByRole("dialog"))
+    expect(menu.getByRole("link", { name: "Company" })).toBeTruthy()
+    expect(menu.queryByText("Appearance")).toBeNull()
   })
 })

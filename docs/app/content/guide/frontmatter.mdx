@@ -161,7 +161,7 @@ contentWidth: page
 
 ### sidebar
 
-- Type: `boolean | "leaf"`
+- Type: `boolean | "leaf" | { label?: string; badge?: string }`
 - Default: `true`
 
 `sidebar: false` removes the page from the generated sidebar. The page still builds and stays
@@ -175,6 +175,18 @@ sidebar: false
 
 Use `sidebar: leaf` on an `index.md` or `index.mdx` to show the containing directory as one link
 without auto-listing its children.
+
+Use `sidebar.label` to set the navigation label while keeping the page title. Use `sidebar.badge`
+to show a short label beside the entry. You can set either field on its own or use both.
+
+```yaml
+---
+title: Getting Started with Ardo
+sidebar:
+  label: Getting Started
+  badge: New
+---
+```
 
 ### order
 

@@ -160,7 +160,7 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
 
   return (
     <SidebarContext value={contextValue}>
-      <aside className={joinClassNames("ardo-sidebar", className ?? styles.sidebar)}>
+      <aside className={joinClassNames("ardo-sidebar", styles.sidebar, className)}>
         {/* A single section needs no switcher; its tree gets the full width. */}
         {tabItems.length > 1 && <SidebarTabs items={tabItems} />}
         <div className={`ardo-sidebar-panel ${styles.sidebarPanel}`}>
@@ -253,9 +253,7 @@ export function ArdoSidebarGroup({
   const canToggle = collapsible && hasChildren
   const toggleLabel = `${collapsed ? labels.sidebar.expand : labels.sidebar.collapse} ${title}`
 
-  const itemClassName =
-    className ??
-    [styles.sidebarItem, hasChildren && styles.sidebarItemGroup].filter(Boolean).join(" ")
+  const itemClassName = sidebarItemClass(hasChildren, className)
 
   return (
     <li className={itemClassName}>
@@ -330,6 +328,8 @@ export type ArdoSidebarLinkProps = {
   to: RoutePath
   /** Link text */
   children: ReactNode
+  /** Short text displayed beside the link. */
+  badge?: string
   /** Additional CSS classes */
   className?: string
 }
@@ -342,8 +342,8 @@ export type ArdoSidebarLinkProps = {
  * <ArdoSidebarLink to="/guide/getting-started">Getting Started</ArdoSidebarLink>
  * ```
  */
-export function ArdoSidebarLink({ to, children, className }: ArdoSidebarLinkProps) {
-  const baseClassName = className ?? styles.sidebarLink
+export function ArdoSidebarLink({ to, children, badge, className }: ArdoSidebarLinkProps) {
+  const baseClassName = joinClassNames(styles.sidebarLink, className)
   return (
     <li className={styles.sidebarItem}>
       <ArdoActiveLink
@@ -353,7 +353,7 @@ export function ArdoSidebarLink({ to, children, className }: ArdoSidebarLinkProp
           [baseClassName, isActive && "active"].filter(Boolean).join(" ")
         }
       >
-        {children}
+        <SidebarItemLabel badge={badge}>{children}</SidebarItemLabel>
       </ArdoActiveLink>
     </li>
   )
@@ -462,8 +462,8 @@ type ItemProps = {
   depth: number
 }
 
-function sidebarItemClass(hasChildren: boolean) {
-  return [styles.sidebarItem, hasChildren && styles.sidebarItemGroup].filter(Boolean).join(" ")
+function sidebarItemClass(hasChildren: boolean, className?: string) {
+  return joinClassNames(styles.sidebarItem, hasChildren && styles.sidebarItemGroup, className)
 }
 
 function sidebarItemsContainPath(items: SidebarItemType[], currentPath: string): boolean {
@@ -548,11 +548,11 @@ function SidebarGroupNode({ item, depth }: ItemProps) {
   const headerClassName = [styles.sidebarNodeHeader, capsuleState].filter(Boolean).join(" ")
 
   return (
-    <li className={sidebarItemClass(hasChildren)}>
+    <li className={sidebarItemClass(hasChildren, item.className)}>
       <div className={headerClassName}>
         {hasItemLink ? (
           <ArdoActiveLink to={item.link ?? "/"} end className={styles.sidebarNodeTitle}>
-            {item.text}
+            <SidebarItemLabel badge={item.badge}>{item.text}</SidebarItemLabel>
           </ArdoActiveLink>
         ) : hasChildren ? (
           <button
@@ -563,10 +563,12 @@ function SidebarGroupNode({ item, depth }: ItemProps) {
             aria-controls={contentId}
             aria-label={toggleAria(collapsed, item.text)}
           >
-            {item.text}
+            <SidebarItemLabel badge={item.badge}>{item.text}</SidebarItemLabel>
           </button>
         ) : (
-          <span className={styles.sidebarNodeTitle}>{item.text}</span>
+          <span className={styles.sidebarNodeTitle}>
+            <SidebarItemLabel badge={item.badge}>{item.text}</SidebarItemLabel>
+          </span>
         )}
         {hasChildren &&
           (hasItemLink ? (
@@ -593,7 +595,7 @@ function SidebarLeafItem({ item, depth }: ItemProps) {
     .join(" ")
 
   return (
-    <li className={sidebarItemClass(hasChildren)}>
+    <li className={sidebarItemClass(hasChildren, item.className)}>
       <div className={styles.sidebarItemHeader}>
         {hasItemLink ? (
           <ArdoActiveLink
@@ -603,7 +605,7 @@ function SidebarLeafItem({ item, depth }: ItemProps) {
               [linkClassName, isActive && "active"].filter(Boolean).join(" ")
             }
           >
-            {item.text}
+            <SidebarItemLabel badge={item.badge}>{item.text}</SidebarItemLabel>
           </ArdoActiveLink>
         ) : hasChildren ? (
           <button
@@ -614,16 +616,29 @@ function SidebarLeafItem({ item, depth }: ItemProps) {
             aria-controls={contentId}
             aria-label={toggleAria(collapsed, item.text)}
           >
-            <span>{item.text}</span>
+            <span>
+              <SidebarItemLabel badge={item.badge}>{item.text}</SidebarItemLabel>
+            </span>
             <CollapseChevron collapsed={collapsed} />
           </button>
         ) : (
-          <span className={textClassName}>{item.text}</span>
+          <span className={textClassName}>
+            <SidebarItemLabel badge={item.badge}>{item.text}</SidebarItemLabel>
+          </span>
         )}
         {hasChildren && hasItemLink && <CollapseButton item={item} state={state} />}
       </div>
       {hasChildren && <SidebarItemChildren state={state} depth={depth} />}
     </li>
+  )
+}
+
+function SidebarItemLabel({ children, badge }: { children: ReactNode; badge?: string }) {
+  if (badge == null || badge === "") return children
+  return (
+    <>
+      {children} <span className={styles.sidebarBadge}>{badge}</span>
+    </>
   )
 }
 
@@ -794,11 +809,17 @@ function isSidebarChildActive(child: ReactElement, currentPath: string): boolean
       (groupProps.children != null && checkChildrenActive(groupProps.children, currentPath))
     )
   }
+  if (isGeneratedSidebarElement(child)) {
+    return sidebarItemsContainPath(
+      generatedSidebarItemsFromElement(child, currentPath, undefined),
+      currentPath
+    )
+  }
   return false
 }
 
 function checkChildrenActive(children: ReactNode, currentPath: string): boolean {
-  return Children.toArray(children).some(
+  return flattenSidebarChildren(children).some(
     (child) => isValidElement(child) && isSidebarChildActive(child, currentPath)
   )
 }
@@ -822,7 +843,7 @@ function generatedSidebarItemsFromElement(
   currentPath: string,
   record: GeneratedSidebarRecorder | undefined
 ): SidebarItemType[] {
-  return generatedSidebarItemsResolver(child)?.(child.props.section, currentPath, record) ?? []
+  return generatedSidebarItemsResolver(child)?.(child.props, currentPath, record) ?? []
 }
 
 function generatedSidebarItemsResolver(child: ReactElement) {
@@ -833,7 +854,7 @@ function generatedSidebarItemsResolver(child: ReactElement) {
 
 function hasGeneratedSidebarItemsResolver(value: unknown): value is {
   ardoGeneratedSidebarItems: (
-    section: string,
+    props: ArdoGeneratedSidebarProps,
     pathname?: string,
     record?: GeneratedSidebarRecorder
   ) => SidebarItemType[]
