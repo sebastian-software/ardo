@@ -210,15 +210,26 @@ msgstr ""
 "perfiles compartidos de la configuración. Los autores pueden tener nombre, "
 "retrato, cargo profesional, biografía, enlaces y DID de AT opcionales."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/frontmatter.mdx
+#~ msgid ""
+#~ "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
+#~ " shows search as an icon. <1/> is the documentation layout with sidebar and "
+#~ "outline. The home page at <2/> always uses the bare layout."
+#~ msgstr ""
+#~ "<0/> elimina la barra lateral y el panel derecho, como en una portada; la "
+#~ "cabecera muestra la búsqueda como icono. <1/> es el diseño de documentación"
+#~ " con barra lateral e índice. La portada <2/> siempre usa bare."
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
 "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
-" shows search as an icon. <1/> is the documentation layout with sidebar and "
-"outline. The home page at <2/> always uses the bare layout."
+" shows search as an icon. Set <1/> on the home page at <2/> to use the "
+"documentation layout with sidebar and outline."
 msgstr ""
 "<0/> elimina la barra lateral y el panel derecho, como en una portada; la "
-"cabecera muestra la búsqueda como icono. <1/> es el diseño de documentación"
-" con barra lateral e índice. La portada <2/> siempre usa bare."
+"cabecera muestra la búsqueda como icono. Usa <1/> en la portada <2/> para "
+"mostrar el diseño de documentación con barra lateral e índice."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -5351,6 +5362,10 @@ msgstr ""
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: <0/>"
 msgstr "Predeterminado: <0/>"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "Default: <0/> for <1/> and <2/> for other pages"
+msgstr "Predeterminado: <0/> para <1/> y <2/> para las demás páginas"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: every <0><1/></0> rule is on"

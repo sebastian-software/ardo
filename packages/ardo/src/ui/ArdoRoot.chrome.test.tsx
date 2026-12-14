@@ -226,3 +226,30 @@ describe("ArdoRoot chrome props", () => {
     ).toThrow("ArdoRoot has no site config")
   })
 })
+
+describe("the home page layout", () => {
+  it.each([
+    { handle: undefined, frontmatter: undefined, hasSidebar: false },
+    { handle: { layout: "default" }, frontmatter: undefined, hasSidebar: true },
+    { handle: undefined, frontmatter: { layout: "default" }, hasSidebar: true },
+    { handle: { layout: "bare" }, frontmatter: { layout: "default" }, hasSidebar: false },
+    { handle: { layout: "default" }, frontmatter: { layout: "bare" }, hasSidebar: true },
+  ])(
+    "honors the chosen layout, with sidebar visibility $hasSidebar",
+    ({ handle, frontmatter, hasSidebar }) => {
+      const html = renderToStaticMarkup(
+        <ArdoPageProvider
+          path="/"
+          handle={handle}
+          frontmatter={frontmatter}
+          component={GuideArticle}
+        >
+          <ArdoRoot config={config} sidebar={<DocsSidebar />} />
+        </ArdoPageProvider>
+      )
+
+      expect(html.includes("ardo-sidebar")).toBe(hasSidebar)
+      expect(html).toContain("<article>Guide article</article>")
+    }
+  )
+})

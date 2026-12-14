@@ -1,5 +1,8 @@
+import { use, useEffect } from "react"
+
 import { useArdoLabels } from "../runtime/hooks"
 import { useArdoHomePath } from "../runtime/locale"
+import { ArdoNotFoundDocumentContext, DEFAULT_NOT_FOUND_TITLE } from "../runtime/not-found"
 import { ArdoLink } from "../runtime/page"
 import { type ArdoPageError, isArdoNotFound, useArdoPage } from "../runtime/page-context"
 
@@ -58,6 +61,13 @@ export function ArdoErrorBoundary(props: ArdoErrorBoundaryProps = {}) {
         homeHref,
         ...props.error,
       }
+
+  const notFoundDocument = use(ArdoNotFoundDocumentContext)
+  const documentTitle = labels.notFoundDocumentTitle ?? DEFAULT_NOT_FOUND_TITLE
+  if (is404) notFoundDocument?.recordTitle?.(documentTitle)
+  useEffect(() => {
+    if (is404) notFoundDocument?.updateTitle?.(documentTitle)
+  }, [is404, notFoundDocument, documentTitle])
 
   const statusLabel = labels.status(status)
   const errorDetails = is404 ? undefined : formatErrorDetails(error)

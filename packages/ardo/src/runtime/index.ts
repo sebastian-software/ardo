@@ -46,6 +46,8 @@ export { findCurrentSidebarItem, getPrevNextLinks } from "./sidebar-utils"
 /** Server-only context around one complete page render. Export this from `app/server.ts`. */
 export type ArdoServerRenderContext = {
   path: string
+  /** This render is for the shared static 404 artifact. */
+  staticNotFound?: boolean
   render: () => Promise<ArdoRenderResult>
 }
 

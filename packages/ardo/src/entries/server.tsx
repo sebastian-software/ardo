@@ -14,6 +14,12 @@ import { type ArdoDocumentIcons, ArdoDocumentIconsContext } from "../runtime/doc
 import { resolveNavigationHead } from "../runtime/navigation"
 import { routeHandleDiagnostics } from "../runtime/route-handle"
 import {
+  ArdoNotFoundDocumentContext,
+  resolveNotFoundLocation,
+  withNotFoundTitle,
+} from "../runtime/not-found"
+import { isArdoNotFound } from "../runtime/page-context"
+import {
   ARDO_APP_ELEMENT_ID,
   ARDO_PAGE_DATA_ATTRIBUTE,
   type ArdoPageData,
@@ -29,6 +35,9 @@ import { ArdoRootLayout } from "../ui/Layout"
 
 /** The full route table, which only the server entry carries; the client gets its logical paths. */
 export { routes }
+
+const config: SerializedClientConfig = virtualConfig
+const root: LoadedRootModule = rootModule
 
 export type ArdoRenderAssets = {
   entry: string
@@ -65,34 +74,13 @@ export async function renderPage(
   path: string,
   options: ArdoRenderOptions
 ): Promise<ArdoRenderResult> {
-  const config: SerializedClientConfig = virtualConfig
-  const root: LoadedRootModule = rootModule
-  // `/guide/` and `/guide` are the same page; components see one path.
-  const pagePath = path.length > 1 ? path.replace(/\/+$/u, "") : path
-  const route = options.notFound === true ? undefined : matchRoute(routes, pagePath)
-  const page = await resolvePage({
-    base: options.base,
-    path: pagePath,
-    root,
-    route,
-    siteTitle: config.title,
-  })
-  if (import.meta.env.DEV && route != null) reportRouteHandle(route.id, page.handle)
-  appendAgentLinks(page, config)
+  const { page, locale } = await resolveServerPage(path, options)
   const Layout = root.Layout ?? ArdoRootLayout
   const navigation = resolveNavigationHead(config.navigation, {
     deploymentBase: config.deploymentBase,
     dev: import.meta.env.DEV,
   })
-
-  const locale = applyLocaleMetadata(page, config, {
-    path: page.data.path,
-    base:
-      route?.publicPath == null
-        ? options.base
-        : `${route.publicPath.replace(/\/$/u, "").slice(0, -page.data.path.length)}/`,
-  })
-  const { body, icons, sidebars } = await renderBody(
+  const { body, icons, sidebars, notFoundTitle } = await renderBody(
     // The client derives its links from the same logical paths.
     <ArdoApp config={config} page={page} paths={paths} root={root} />
   )
@@ -101,7 +89,7 @@ export async function renderPage(
     <ArdoDocumentProvider
       value={{
         entry: assets.entry,
-        meta: page.meta,
+        meta: isArdoNotFound(page.error) ? withNotFoundTitle(page.meta, notFoundTitle) : page.meta,
         modulePreloads: assets.modulePreloads,
         stylesheets: assets.stylesheets,
         lang: locale ?? config.lang,
@@ -140,6 +128,36 @@ function reportRouteHandle(routeId: string, value: unknown): void {
     reportedRouteHandleDiagnostics.add(message)
     console.warn(message)
   }
+}
+
+async function resolveServerPage(path: string, options: ArdoRenderOptions) {
+  // `/guide/` and `/guide` are the same page; components see one path.
+  const pagePath = path.length > 1 ? path.replace(/\/+$/u, "") : path
+  const route = options.notFound === true ? undefined : matchRoute(routes, pagePath)
+  const missingLocation =
+    route == null
+      ? resolveNotFoundLocation(`${options.base.slice(0, -1)}${pagePath}`, config)
+      : undefined
+  const page = await resolvePage({
+    base: missingLocation?.base ?? options.base,
+    path: missingLocation?.path ?? pagePath,
+    root,
+    route,
+    siteTitle: config.title,
+  })
+  if (options.notFound === true) page.data.staticNotFound = true
+  if (import.meta.env.DEV && route != null) reportRouteHandle(route.id, page.handle)
+  appendAgentLinks(page, config)
+  const locale =
+    missingLocation?.locale ??
+    applyLocaleMetadata(page, {
+      path: page.data.path,
+      base:
+        route?.publicPath == null
+          ? options.base
+          : `${route.publicPath.replace(/\/$/u, "").slice(0, -page.data.path.length)}/`,
+    })
+  return { page, locale }
 }
 
 function appendAgentLinks(
@@ -197,7 +215,6 @@ function insertAppHtml(shell: string, body: string): string {
 
 function applyLocaleMetadata(
   page: Awaited<ReturnType<typeof resolvePage>>,
-  config: SerializedClientConfig,
   { path, base }: { path: string; base: string }
 ): string | undefined {
   const locale =
@@ -242,6 +259,7 @@ function applyLocaleMetadata(
 async function renderBody(element: ReactNode) {
   let icons: ArdoDocumentIcons = {}
   const sidebars = new Set<string>()
+  let notFoundTitle: string | undefined
   const body = await renderToHtml(
     <ArdoDocumentIconsContext
       value={(value) => {
@@ -249,9 +267,17 @@ async function renderBody(element: ReactNode) {
       }}
     >
       <ArdoGeneratedSidebarRecorderContext value={(key) => sidebars.add(key)}>
-        {element}
+        <ArdoNotFoundDocumentContext
+          value={{
+            recordTitle(value) {
+              notFoundTitle = value
+            },
+          }}
+        >
+          {element}
+        </ArdoNotFoundDocumentContext>
       </ArdoGeneratedSidebarRecorderContext>
     </ArdoDocumentIconsContext>
   )
-  return { body, icons, sidebars: [...sidebars].sort() }
+  return { body, icons, sidebars: [...sidebars].sort(), notFoundTitle }
 }

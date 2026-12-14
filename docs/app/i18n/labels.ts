@@ -60,6 +60,7 @@ export function translatedLabels(): ArdoLabels {
     },
     errorPage: {
       status: (status) => (status == null ? t`Error` : t`Error ${status}`),
+      notFoundDocumentTitle: t`Page not found`,
       notFoundTitle: t`This page wandered off`,
       notFoundDescription: t`The page you were looking for has moved, been renamed, or never existed. The owl is on the case.`,
       errorTitle: t`Something went wrong`,

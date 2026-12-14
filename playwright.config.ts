@@ -67,6 +67,7 @@ export default defineConfig({
         "**/mobile-home.spec.ts",
         "**/mobile-news.spec.ts",
         "**/mobile-scroll.spec.ts",
+        "**/not-found.spec.ts",
         "**/page-frame.spec.ts",
       ],
       use: { ...devices["iPhone 13"], browserName: "webkit" },

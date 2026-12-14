@@ -664,6 +664,10 @@ msgstr "Page"
 msgid "Page navigation"
 msgstr "Navigation des pages"
 
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Page not found"
+msgstr "Page introuvable"
+
 #: docs/app/i18n/messages.ts
 msgid "Pages and examples are React. No second UI framework."
 msgstr ""

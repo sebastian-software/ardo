@@ -60,7 +60,12 @@ if (container != null && pageData != null) {
   try {
     // The server wrote this description of the page it rendered.
     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-    const data = JSON.parse(pageData) as ArdoPageData
+    const renderedData = JSON.parse(pageData) as ArdoPageData
+    const fallbackModule = renderedData.staticNotFound
+      ? await import("../runtime/static-not-found-client")
+      : null
+    const fallback = fallbackModule?.resolveStaticNotFound(renderedData, config)
+    const data = fallback?.data ?? renderedData
     if (typeof data.base === "string") homeHref = data.base
     const locale =
       config.i18n === false
@@ -98,13 +103,15 @@ if (container != null && pageData != null) {
       loadGeneratedSidebars(Array.isArray(data.sidebars) ? data.sidebars : []),
     ])
     hydrating = true
-    hydrateRoot(container, <ArdoApp config={config} page={page} paths={paths} root={root} />, {
-      onUncaughtError(error) {
+    const app = <ArdoApp config={config} page={page} paths={paths} root={root} />
+    const options = {
+      onUncaughtError(error: unknown) {
         // Let React finish clearing the failed tree before mounting independent native controls.
         queueMicrotask(() => recover(false, error))
       },
-      // React handles recoverable hydration mismatches itself. Do not replace usable content.
-    })
+    }
+    if (fallback == null) hydrateRoot(container, app, options)
+    else fallback.mount(container, app, { meta: page.meta, options })
   } catch (error) {
     recover(!hydrating, error)
   }

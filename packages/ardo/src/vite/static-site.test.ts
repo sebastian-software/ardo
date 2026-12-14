@@ -236,9 +236,10 @@ describe("prerender response status", () => {
 
   afterEach(() => rmSync(directory, { recursive: true, force: true }))
 
-  function render(status: number) {
+  function render(status: number, { base = "/", deploymentBase = "/", rootFallback = "" } = {}) {
     directory = mkdtempSync(path.join(os.tmpdir(), "ardo-prerender-status-"))
     mkdirSync(path.join(directory, ".vite"))
+    if (rootFallback !== "") writeFileSync(path.join(directory, "404.html"), rootFallback)
     writeFileSync(
       path.join(directory, ".vite/manifest.json"),
       JSON.stringify({
@@ -257,8 +258,8 @@ describe("prerender response status", () => {
     `
     )
     return prerenderSite({
-      base: "/",
-      deploymentBase: "/",
+      base,
+      deploymentBase,
       clientDir: directory,
       logger: createLogger("silent"),
       serverEntry,
@@ -280,6 +281,20 @@ describe("prerender response status", () => {
     expect(readFileSync(path.join(directory, "guide/index.html"), "utf8")).toBe("Guide content")
     expect(readFileSync(path.join(directory, "404.html"), "utf8")).toBe("Intentional not found")
   })
+
+  it.each([
+    { rootFallback: "", expected: "Intentional not found" },
+    { rootFallback: "Custom fallback", expected: "Custom fallback" },
+  ])(
+    "supplies the deployment fallback beside version folders ($expected)",
+    async ({ rootFallback, expected }) => {
+      await render(200, { base: "/project/v6/", deploymentBase: "/project/", rootFallback })
+      expect(readFileSync(path.join(directory, "404.html"), "utf8")).toBe(expected)
+      expect(readFileSync(path.join(directory, "v6/404.html"), "utf8")).toBe(
+        "Intentional not found"
+      )
+    }
+  )
 })
 
 describe("checkSiteLinks", () => {

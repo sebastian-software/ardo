@@ -165,6 +165,10 @@ export async function prerenderSite(options: {
     const file = path.join(pageDir, notFound ? "404.html" : toHtmlFile(pagePath))
     mkdirSync(path.dirname(file), { recursive: true })
     writeFileSync(file, result.html)
+    if (notFound && pageDir !== clientDir && !existsSync(path.join(clientDir, "404.html"))) {
+      // Static hosts such as GitHub Pages use the deployment-root fallback for every missing URL.
+      writeFileSync(path.join(clientDir, "404.html"), result.html)
+    }
   }
 
   for (let index = 0; index < paths.length; index += RENDER_CONCURRENCY) {

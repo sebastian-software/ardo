@@ -70,6 +70,8 @@ export type ArdoPageData = {
   module?: string
   path: string
   routeId?: string
+  /** This document is the static host's fallback and may be served for any missing URL. */
+  staticNotFound?: boolean
   /** Keys of the generated sidebars the page rendered; the client loads them before hydrating. */
   sidebars?: string[]
   source?: ArdoPage["source"]

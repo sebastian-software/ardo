@@ -81,6 +81,8 @@ export type ArdoLabels = {
   errorPage: {
     /** Eyebrow above the heading, with the HTTP status when there is one. */
     status: (status: number | undefined) => string
+    /** Browser tab title for a missing page. */
+    notFoundDocumentTitle?: string
     notFoundTitle: string
     notFoundDescription: string
     errorTitle: string

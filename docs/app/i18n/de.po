@@ -659,6 +659,10 @@ msgstr "Seite"
 msgid "Page navigation"
 msgstr "Seitennavigation"
 
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
 #: docs/app/i18n/messages.ts
 msgid "Pages and examples are React. No second UI framework."
 msgstr "Seiten und Beispiele sind React. Kein zweites UI-Framework."
