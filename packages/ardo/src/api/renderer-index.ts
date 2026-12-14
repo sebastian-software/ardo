@@ -1,15 +1,12 @@
+import type { ApiLabels } from "./labels"
 import type { ApiDeclaration, DeclarationDocsResult } from "./types"
 
-/** Heading level of a kind group: below an import path, or directly under the title. */
-type SectionHeading = "##" | "###"
+type IndexOptions = { url: (item: ApiDeclaration) => string; labels: ApiLabels }
 
-/**
- * The API index lists every page by kind. With import paths, it groups by
- * import path first, in the order of the entry points.
- */
+/** The API index lists public pages by kind within each entry point. */
 export function renderIndex(
   items: ApiDeclaration[],
-  options: { paths: Map<ApiDeclaration, string>; out: string; title: string }
+  options: IndexOptions & { title: string }
 ): DeclarationDocsResult["pages"][number] {
   const lines = [`# ${options.title}`, ""]
   const byImport = new Map<string | undefined, ApiDeclaration[]>()
@@ -20,40 +17,40 @@ export function renderIndex(
   }
   const grouped = !(byImport.size === 1 && byImport.has(undefined))
   for (const [importPath, group] of byImport) {
-    if (grouped) lines.push(`## ${importPath == null ? "Other exports" : `\`${importPath}\``}`, "")
+    if (grouped)
+      lines.push(`## ${importPath == null ? options.labels.otherExports : `\`${importPath}\``}`, "")
     lines.push(...renderIndexKinds(group, options, grouped ? "###" : "##"))
   }
   return {
     path: "index.md",
     content: lines.join("\n"),
-    frontmatter: { title: options.title, sidebar_position: 0, contentWidth: "page" },
+    frontmatter: {
+      title: options.title,
+      sidebar_position: 0,
+      contentWidth: "page",
+      _ardoApi: { section: options.title },
+    },
   }
 }
 
-function renderIndexKinds(
+export function renderIndexKinds(
   items: ApiDeclaration[],
-  options: { paths: Map<ApiDeclaration, string>; out: string },
-  heading: SectionHeading
+  { url, labels }: IndexOptions,
+  heading: "##" | "###"
 ): string[] {
   const lines: string[] = []
-  const groups = new Map<string, ApiDeclaration[]>()
+  const groups = new Map<ApiDeclaration["kind"], ApiDeclaration[]>()
   for (const item of items) {
-    const label =
-      item.kind === "class"
-        ? "Classes"
-        : item.kind === "type"
-          ? "Types"
-          : `${item.kind[0].toUpperCase()}${item.kind.slice(1)}s`
-    const group = groups.get(label) ?? []
+    const group = groups.get(item.kind) ?? []
     group.push(item)
-    groups.set(label, group)
+    groups.set(item.kind, group)
   }
-  for (const [label, group] of groups) {
-    lines.push(`${heading} ${label}`, "")
-    for (const item of group) {
-      const file = options.paths.get(item) ?? ""
-      lines.push(`- [${item.name}](/${options.out}/${file.slice(0, -3)})`)
-    }
+  for (const [kind, group] of groups) {
+    lines.push(`${heading} ${labels[kind]}`, "")
+    for (const item of group)
+      lines.push(
+        `- [${item.exportName === "default" && item.namespace != null ? "default" : item.name}](${url(item)})`
+      )
     lines.push("")
   }
   return lines

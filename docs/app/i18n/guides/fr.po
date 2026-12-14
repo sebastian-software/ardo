@@ -4327,6 +4327,21 @@ msgstr ""
 " JavaScript, des imports, des exports ou des composants JSX. Utilisez le "
 "frontmatter YAML pour les métadonnées de la page."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"Both <0/> and importing <1/> before exporting it create a namespace page. It "
+"links to the module’s public members, such as <2/>, with their own "
+"signatures and comments. Nested namespace re-exports appear under their parent"
+" namespace. The reference shows how to import the namespace when the entry "
+"point has an import path."
+msgstr ""
+"La syntaxe <0/> et l’importation de <1/> suivie de son exportation créent "
+"toutes deux une page pour l’espace de noms. Cette page renvoie aux membres "
+"publics du module, comme <2/>, avec leurs signatures et commentaires. Les "
+"réexportations d’espaces de noms imbriqués apparaissent sous leur espace "
+"parent. Si le point d’entrée a un chemin d’importation, la référence "
+"montre comment importer l’espace de noms."
+
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
 "Both commands load the project config and run its plugins, as <0/> does, so "
@@ -8338,6 +8353,10 @@ msgstr ""
 "données typées aux pages React personnalisées. <1/> valide le frontmatter "
 "au build. Lisez les données avec <2/> de <3/>."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid "Localized references"
+msgstr "Références traduites"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid "Lowest-JavaScript prose site"
 msgstr "Site de prose au JavaScript minimal"
@@ -8733,13 +8752,8 @@ msgstr ""
 "rapport à la racine du projet."
 
 #: docs/app/content/guide/api-documentation.mdx
-msgid ""
-"Namespace re-exports of an entry point, such as <0/>, don't get pages yet, and"
-" neither do their members. Ardo prints a warning that names each one."
-msgstr ""
-"Les réexportations de namespace d’un point d’entrée, comme <0/>, n’ont"
-" pas encore de pages, pas plus que leurs membres. Ardo affiche un "
-"avertissement qui nomme chacune d’elles."
+msgid "Namespace re-exports"
+msgstr "Réexportations d’espaces de noms"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Narrow screens"
@@ -9062,6 +9076,27 @@ msgstr ""
 #: docs/app/content/guide/deployment.mdx
 msgid "On a CI runner, keep the folder between runs:"
 msgstr "Sur un runner de CI, conservez le dossier entre les exécutions :"
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"On a multilingual site, configure a project for each locale using an output "
+"path such as <0/>. Ardo uses the leading locale directory to choose the "
+"generated headings, table labels, sidebar groups, and search categories. "
+"English, German, Spanish, and French are built in. Use <1/> to choose a "
+"language explicitly and <2/> to override individual strings, including for "
+"languages that use the English fallback. The <3/> option overrides the "
+"reference title. Identifiers, code examples, and JSDoc stay in the source "
+"language."
+msgstr ""
+"Sur un site multilingue, configure un projet par langue avec un chemin de "
+"sortie comme <0/>. Ardo utilise le premier dossier du chemin pour choisir la "
+"langue des titres générés, des libellés de tableau, des groupes de la "
+"barre latérale et des catégories de recherche. Ardo fournit l’anglais, "
+"l’allemand, l’espagnol et le français. Utilise <1/> pour choisir la "
+"langue explicitement et <2/> pour personnaliser certains textes, y compris "
+"dans les langues qui utilisent l’anglais par défaut. L’option <3/> permet"
+" de changer le titre de la référence. Les identifiants, les exemples de code"
+" et le JSDoc restent dans la langue source."
 
 #~ #@ obsolete-since: 2026-11-02
 #~ #: docs/app/content/guide/layout-and-navigation.mdx
@@ -13199,22 +13234,44 @@ msgstr ""
 "les projets existants conservent le versionnement de tout le site. Consultez "
 "la <5>configuration</5> pour le comportement de migration."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "This integration preserves type expressions and reports unsupported property "
+#~ "expansion. Arbitrary mapped or conditional types, complete TSDoc behavior, "
+#~ "namespace pages, pages for <0/> entry points, globally installed namespace "
+#~ "members, and original-source links remain migration work. References to "
+#~ "unsupported global namespace members report incomplete expansion. Each project"
+#~ " has its own compiler session; TypeScript solution-builder behavior is not "
+#~ "provided."
+#~ msgstr ""
+#~ "Les expressions de types sont conservées ; les développements non pris en "
+#~ "charge sont signalés. Types mappés ou conditionnels arbitraires, TSDoc "
+#~ "complet, pages de namespaces ou d’entrées <0/>, membres de namespaces "
+#~ "globaux et liens sources restent à migrer. Les références globales non "
+#~ "prises en charge signalent un développement incomplet. Chaque projet possède"
+#~ " sa session ; aucun comportement de solution builder n’est fourni."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
 "This integration preserves type expressions and reports unsupported property "
 "expansion. Arbitrary mapped or conditional types, complete TSDoc behavior, "
-"namespace pages, pages for <0/> entry points, globally installed namespace "
-"members, and original-source links remain migration work. References to "
-"unsupported global namespace members report incomplete expansion. Each project"
-" has its own compiler session; TypeScript solution-builder behavior is not "
-"provided."
+"pages for standalone namespace declarations, pages for <0/> entry points, "
+"globally installed namespace members, and original-source links remain "
+"migration work. References to unsupported global namespace members report "
+"incomplete expansion. Each project has its own compiler session; TypeScript "
+"solution-builder behavior is not provided."
 msgstr ""
-"Les expressions de types sont conservées ; les développements non pris en "
-"charge sont signalés. Types mappés ou conditionnels arbitraires, TSDoc "
-"complet, pages de namespaces ou d’entrées <0/>, membres de namespaces "
-"globaux et liens sources restent à migrer. Les références globales non "
-"prises en charge signalent un développement incomplet. Chaque projet possède"
-" sa session ; aucun comportement de solution builder n’est fourni."
+"Cette intégration conserve les expressions de types et signale les "
+"propriétés qu’elle ne peut pas résoudre. La prise en charge des types "
+"mappés ou conditionnels arbitraires, de l’ensemble de TSDoc, des pages pour"
+" les déclarations autonomes d’espaces de noms et les points d’entrée "
+"<0/>, des membres d’espaces de noms installés globalement et des liens vers"
+" le code source original reste à faire. Si une référence pointe vers un "
+"membre d’un espace de noms global non pris en charge, Ardo signale que la "
+"résolution est incomplète. Chaque projet utilise sa propre session de "
+"compilation. Le gestionnaire de projets TypeScript en mode solution n’est "
+"pas pris en charge."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/configuration.mdx

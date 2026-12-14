@@ -4266,6 +4266,20 @@ msgstr ""
 "expressions, imports, exports, or JSX components. Use YAML frontmatter for "
 "page metadata."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"Both <0/> and importing <1/> before exporting it create a namespace page. It "
+"links to the module’s public members, such as <2/>, with their own "
+"signatures and comments. Nested namespace re-exports appear under their parent"
+" namespace. The reference shows how to import the namespace when the entry "
+"point has an import path."
+msgstr ""
+"Both <0/> and importing <1/> before exporting it create a namespace page. It "
+"links to the module’s public members, such as <2/>, with their own "
+"signatures and comments. Nested namespace re-exports appear under their parent"
+" namespace. The reference shows how to import the namespace when the entry "
+"point has an import path."
+
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
 "Both commands load the project config and run its plugins, as <0/> does, so "
@@ -8236,6 +8250,10 @@ msgstr ""
 "for custom React pages. <1/> validates each file's frontmatter at build time. "
 "Read the records with <2/> from <3/>."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid "Localized references"
+msgstr "Localized references"
+
 #: docs/app/content/guide/releases/index.mdx
 msgid "Lowest-JavaScript prose site"
 msgstr "Lowest-JavaScript prose site"
@@ -8635,12 +8653,8 @@ msgstr ""
 "resolves against the project root."
 
 #: docs/app/content/guide/api-documentation.mdx
-msgid ""
-"Namespace re-exports of an entry point, such as <0/>, don't get pages yet, and"
-" neither do their members. Ardo prints a warning that names each one."
-msgstr ""
-"Namespace re-exports of an entry point, such as <0/>, don't get pages yet, and"
-" neither do their members. Ardo prints a warning that names each one."
+msgid "Namespace re-exports"
+msgstr "Namespace re-exports"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Narrow screens"
@@ -8956,6 +8970,26 @@ msgstr "On <0/> events, <1/> is the merge commit, not the head commit."
 #: docs/app/content/guide/deployment.mdx
 msgid "On a CI runner, keep the folder between runs:"
 msgstr "On a CI runner, keep the folder between runs:"
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"On a multilingual site, configure a project for each locale using an output "
+"path such as <0/>. Ardo uses the leading locale directory to choose the "
+"generated headings, table labels, sidebar groups, and search categories. "
+"English, German, Spanish, and French are built in. Use <1/> to choose a "
+"language explicitly and <2/> to override individual strings, including for "
+"languages that use the English fallback. The <3/> option overrides the "
+"reference title. Identifiers, code examples, and JSDoc stay in the source "
+"language."
+msgstr ""
+"On a multilingual site, configure a project for each locale using an output "
+"path such as <0/>. Ardo uses the leading locale directory to choose the "
+"generated headings, table labels, sidebar groups, and search categories. "
+"English, German, Spanish, and French are built in. Use <1/> to choose a "
+"language explicitly and <2/> to override individual strings, including for "
+"languages that use the English fallback. The <3/> option overrides the "
+"reference title. Identifiers, code examples, and JSDoc stay in the source "
+"language."
 
 #~ #@ obsolete-since: 2026-11-02
 #~ #: docs/app/content/guide/layout-and-navigation.mdx
@@ -13009,23 +13043,42 @@ msgstr ""
 "respect a deployment <3/>. Without <4/>, existing projects retain whole-site "
 "versioning. See <5>configuration</5> for migration behavior."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "This integration preserves type expressions and reports unsupported property "
+#~ "expansion. Arbitrary mapped or conditional types, complete TSDoc behavior, "
+#~ "namespace pages, pages for <0/> entry points, globally installed namespace "
+#~ "members, and original-source links remain migration work. References to "
+#~ "unsupported global namespace members report incomplete expansion. Each project"
+#~ " has its own compiler session; TypeScript solution-builder behavior is not "
+#~ "provided."
+#~ msgstr ""
+#~ "This integration preserves type expressions and reports unsupported property "
+#~ "expansion. Arbitrary mapped or conditional types, complete TSDoc behavior, "
+#~ "namespace pages, pages for <0/> entry points, globally installed namespace "
+#~ "members, and original-source links remain migration work. References to "
+#~ "unsupported global namespace members report incomplete expansion. Each project"
+#~ " has its own compiler session; TypeScript solution-builder behavior is not "
+#~ "provided."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
 "This integration preserves type expressions and reports unsupported property "
 "expansion. Arbitrary mapped or conditional types, complete TSDoc behavior, "
-"namespace pages, pages for <0/> entry points, globally installed namespace "
-"members, and original-source links remain migration work. References to "
-"unsupported global namespace members report incomplete expansion. Each project"
-" has its own compiler session; TypeScript solution-builder behavior is not "
-"provided."
+"pages for standalone namespace declarations, pages for <0/> entry points, "
+"globally installed namespace members, and original-source links remain "
+"migration work. References to unsupported global namespace members report "
+"incomplete expansion. Each project has its own compiler session; TypeScript "
+"solution-builder behavior is not provided."
 msgstr ""
 "This integration preserves type expressions and reports unsupported property "
 "expansion. Arbitrary mapped or conditional types, complete TSDoc behavior, "
-"namespace pages, pages for <0/> entry points, globally installed namespace "
-"members, and original-source links remain migration work. References to "
-"unsupported global namespace members report incomplete expansion. Each project"
-" has its own compiler session; TypeScript solution-builder behavior is not "
-"provided."
+"pages for standalone namespace declarations, pages for <0/> entry points, "
+"globally installed namespace members, and original-source links remain "
+"migration work. References to unsupported global namespace members report "
+"incomplete expansion. Each project has its own compiler session; TypeScript "
+"solution-builder behavior is not provided."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/configuration.mdx

@@ -1,3 +1,5 @@
+import type { ApiLabels } from "./labels"
+
 /** Experimental documentation extraction from compiler-generated declarations. */
 export type DeclarationDocsConfig = {
   /** Public entry points ending in .d.ts, .d.mts, or .d.cts. */
@@ -7,12 +9,8 @@ export type DeclarationDocsConfig = {
    * @default "api-reference"
    */
   out?: string
-  /**
-   * Title of the generated index.
-   * @default "API Reference"
-   */
-  title?: string
-} & DeclarationExtractionOptions
+} & DeclarationExtractionOptions &
+  ApiPageOptions
 
 export type DeclarationExtractionOptions = {
   /** Declaration contents supplied by a compiler. These files need not exist on disk. */
@@ -52,11 +50,16 @@ export type NativeApiDocsConfig = {
    * @default "api-reference"
    */
   out?: string
-  /**
-   * Title of the generated index.
-   * @default "API Reference"
-   */
+} & ApiPageOptions
+
+/** Labels and title of generated pages. */
+export type ApiPageOptions = {
+  /** Title of the generated index. Defaults to the reference title for the locale. */
   title?: string
+  /** Language of the generated labels. The Vite plugin can infer it from a localized output path. */
+  locale?: string
+  /** Override generated reference labels for this project. */
+  labels?: Partial<ApiLabels>
 }
 
 /** Host filesystem changes to apply to the next compiler snapshot. */
@@ -110,7 +113,12 @@ export type ApiDeclaration = {
   exportName?: string
   /** Import path of the entry point that exports the declaration first, when configured. */
   importPath?: string
-  kind: "class" | "component" | "enum" | "function" | "interface" | "type" | "variable"
+  /** Public namespace path containing a re-exported member. */
+  namespace?: string[]
+  /** Original entry point for a module namespace or one of its members. */
+  namespaceEntryPoint?: string
+  kind:
+    "class" | "component" | "enum" | "function" | "interface" | "namespace" | "type" | "variable"
   signature: string
   comment: ApiComment
   signatures: ApiSignature[]
@@ -132,10 +140,19 @@ export type DeclarationProject = {
   files: string[]
 }
 
+/** Navigation metadata written with generated API pages. */
+export type ApiPageMetadata = { section: string; category?: string }
+
 export type DeclarationDocsResult = {
   pages: Array<{
     path: string
     content: string
-    frontmatter: { title: string; sidebar_position?: number; contentWidth?: "page" }
+    frontmatter: {
+      title: string
+      sidebar_position?: number
+      contentWidth?: "page"
+      sidebar?: "leaf"
+      _ardoApi?: ApiPageMetadata
+    }
   }>
 } & DeclarationProject

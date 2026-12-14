@@ -12,6 +12,7 @@ import { resolveCallables } from "./callables"
 import { isInternal } from "./comments"
 import { DeclarationReader } from "./declaration-project"
 import { resolveLiteralChoices } from "./literal-choices"
+import { extractEntryPoint } from "./namespace-exports"
 import { TypeProperties } from "./properties"
 import { readSignature } from "./signatures"
 import { displayCode } from "./renderer-markdown"
@@ -32,28 +33,16 @@ export async function extractDeclarations(
   const added = new Set<string>()
   for (const [index, entryPoint] of entryPoints.entries()) {
     const entry = { file: entryPoint, importPath: options.importPaths?.[index] }
-    items.push(...(await extractEntryPoint(entry, { reader, extractor, added })))
+    items.push(
+      ...(await extractEntryPoint(entry, {
+        reader,
+        added,
+        extract: (name, resolved) => extractor.extract(name, resolved, entry),
+      }))
+    )
   }
   for (const diagnostic of ambiguousReferences(items)) reader.report(diagnostic, diagnostic.message)
   return { items, diagnostics: reader.diagnostics, files: [...reader.modules.keys()] }
-}
-
-async function extractEntryPoint(
-  entry: { file: string; importPath?: string },
-  state: { reader: DeclarationReader; extractor: DeclarationExtractor; added: Set<string> }
-): Promise<ApiDeclaration[]> {
-  const items: ApiDeclaration[] = []
-  const module = await state.reader.read(entry.file)
-  for (const [name, resolved] of await state.reader.exportsOf(module)) {
-    // A declaration that several entry points export belongs to the first one.
-    const key = `${resolved.module.id}:${resolved.name}:${name}`
-    if (state.added.has(key)) continue
-    state.added.add(key)
-    const item = await state.extractor.extract(name, resolved, entry)
-    if (item != null)
-      items.push(entry.importPath == null ? item : { ...item, importPath: entry.importPath })
-  }
-  return items
 }
 
 class DeclarationExtractor {

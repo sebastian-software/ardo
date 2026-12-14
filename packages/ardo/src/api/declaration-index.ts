@@ -175,6 +175,7 @@ function indexModuleDirective(
       module.exports.set(exportName(statement.exported), {
         name: "*",
         request: statement.source.value,
+        start: statement.start,
       })
     return true
   }
@@ -241,6 +242,7 @@ function indexNamed(
     module.exports.set(exportName(specifier.exported), {
       name: exportName(specifier.local),
       request: statement.source?.value,
+      start: statement.start,
     })
 }
 
@@ -251,7 +253,7 @@ function indexDefault(
 ): void {
   const node = statement.declaration
   if (node.type === "Identifier") {
-    module.exports.set("default", { name: node.name })
+    module.exports.set("default", { name: node.name, start: statement.start })
     return
   }
   if (

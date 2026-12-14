@@ -284,8 +284,36 @@ test("PO-backed guides keep localized metadata, outlines, search, and LLM text",
   const localizedExport = await request.get("/de/llms-full.txt")
   expect(localizedExport.ok()).toBe(true)
   const text = await localizedExport.text()
-  expect(text).not.toMatch(/^Source:.*\/api-reference\//mu)
+  // The generated reference now has localized headings, so it belongs in this export.
+  expect(text).not.toMatch(/^Source:.*\/(?:en|fr|es)\/api-reference\//mu)
+  expect(text).toContain(
+    "Source: https://ardo-docs.dev/v6/de/api-reference/functions/getprevnextlinks/"
+  )
+  expect(text).toContain("### Parameter\n\n| Name | Typ | Erforderlich |")
   expect(text).toContain("Gepflegt werden nur die englische MDX-Quelle")
   expect(text).toContain("https://ardo-docs.dev/v6/de/guide/internationalization/")
   expect(text).toContain("app/content/guide/")
+})
+
+test("the German API reference localizes its groups and keeps long identifiers inside the sidebar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/v6/de/api-reference/functions/getprevnextlinks/")
+  await expect(page.locator(".ardo-breadcrumb")).toContainText("Funktionen")
+  await expect(page.getByRole("heading", { name: "Rückgabewert", exact: true })).toBeVisible()
+  const sidebar = page.locator(".ardo-sidebar")
+  await expect(sidebar.getByText("ArdoClientRecoveryContext", { exact: true })).toBeVisible()
+  const clipped = await sidebar.evaluate(async (element) => {
+    await document.fonts.ready
+    const right = element.getBoundingClientRect().right
+    return [...element.querySelectorAll("a")]
+      .filter((link) => {
+        const range = document.createRange()
+        range.selectNodeContents(link)
+        return [...range.getClientRects()].some((rect) => rect.right > right + 1)
+      })
+      .map((link) => link.textContent)
+  })
+  expect(clipped).toStrictEqual([])
 })

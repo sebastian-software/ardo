@@ -1,6 +1,7 @@
 import type { Plugin } from "vite"
 
 import type { NativeApiDocsConfig } from "../api/types"
+import type { I18nConfig } from "../config/types"
 
 import { ApiPluginState } from "./api-session"
 
@@ -8,9 +9,13 @@ type ApiPluginGroup = { outputs: string[]; initializing: Set<ApiPluginState> }
 
 export function addApiPlugin(
   plugins: Plugin[],
-  options: { api?: NativeApiDocsConfig | NativeApiDocsConfig[] | true; routesDirOption?: string }
+  options: {
+    api?: NativeApiDocsConfig | NativeApiDocsConfig[] | true
+    routesDirOption?: string
+    i18n?: false | I18nConfig
+  }
 ): void {
-  const { api, routesDirOption } = options
+  const { api, i18n, routesDirOption } = options
   if (api == null) return
   const projects = Array.isArray(api) ? api : [api]
   if (projects.length === 0) throw new Error("[ardo] api must contain at least one project.")
@@ -18,7 +23,7 @@ export function addApiPlugin(
   const group: ApiPluginGroup = { outputs, initializing: new Set() }
   plugins.unshift(
     ...projects.map((project, index) =>
-      createApiPlugin(project, routesDirOption, { group, first: index === 0 })
+      createApiPlugin(project, routesDirOption, { group, first: index === 0, i18n })
     )
   )
 }
@@ -36,14 +41,15 @@ export function apiOutputDirectories(
 export function createApiPlugin(
   options: NativeApiDocsConfig | true,
   routesDirOption?: string,
-  registration?: { group: ApiPluginGroup; first: boolean }
+  registration?: { group: ApiPluginGroup; first: boolean; i18n?: false | I18nConfig }
 ): Plugin {
   const group = registration?.group ?? {
     outputs: [options === true ? "api-reference" : (options.out ?? "api-reference")],
     initializing: new Set(),
   }
   const first = registration?.first ?? true
-  let state = new ApiPluginState(options, routesDirOption, group.outputs)
+  const generation = { outputs: group.outputs, i18n: registration?.i18n }
+  let state = new ApiPluginState(options, routesDirOption, generation)
   const sessions = new WeakMap<object, ApiPluginState>()
   return {
     name: "ardo:api",
@@ -51,7 +57,7 @@ export function createApiPlugin(
     async config(userConfig, env) {
       if (first) group.initializing.clear()
       if (state.attached || state.stopped)
-        state = new ApiPluginState(options, routesDirOption, group.outputs)
+        state = new ApiPluginState(options, routesDirOption, generation)
       group.initializing.add(state)
       try {
         await state.initialize(userConfig, env)

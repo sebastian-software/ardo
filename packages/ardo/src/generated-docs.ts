@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto"
 import fs from "node:fs/promises"
 import path from "node:path"
 
+import type { ApiPageMetadata } from "./api/types"
+
 export type GeneratedDoc = {
   path: string
   content: string
@@ -11,6 +13,7 @@ export type GeneratedDoc = {
     description?: string
     sidebar_position?: number
     sidebar?: "leaf" | boolean
+    _ardoApi?: ApiPageMetadata
   }
 }
 
@@ -55,6 +58,8 @@ function formatGeneratedPage(doc: GeneratedDoc): string {
     lines.push(`order: ${doc.frontmatter.sidebar_position}`)
   if (doc.frontmatter.sidebar === false) lines.push("sidebar: false")
   else if (doc.frontmatter.sidebar === "leaf") lines.push("sidebar: leaf")
+  if (doc.frontmatter._ardoApi != null)
+    lines.push(`_ardoApi: ${JSON.stringify(doc.frontmatter._ardoApi)}`)
   lines.push("---", "", doc.content)
   return lines.join("\n")
 }

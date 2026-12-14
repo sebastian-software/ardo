@@ -1,3 +1,4 @@
+import type { ApiPageMetadata } from "../api/types"
 import type { UserConfig } from "vite"
 
 import type { ImagesConfig, PostImage } from "../images/types"
@@ -423,6 +424,8 @@ export type PageBannerConfig = {
 }
 
 export type PageFrontmatter = {
+  /** Navigation labels for a generated API page. */
+  _ardoApi?: ApiPageMetadata
   title?: string
   description?: string
   canonical?: string

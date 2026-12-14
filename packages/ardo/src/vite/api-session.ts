@@ -2,10 +2,10 @@ import type { ConfigEnv, UserConfig, ViteDevServer } from "vite"
 
 import path from "node:path"
 
-import type { writeDeclarationProject } from "../api/generator"
+import type { renderDeclarationProject, writeDeclarationPages } from "../api/generator"
 import type { NativeApiProject, NativeCompilerError } from "../api/native-project"
-import type { renderDeclarationDocs } from "../api/renderer"
 import type { NativeApiDocsConfig, NativeApiExtraction, NativeApiFileChanges } from "../api/types"
+import type { I18nConfig } from "../config/types"
 
 import { resolveGeneratedDocsDirectory } from "../generated-docs"
 import { validateApiOutputs } from "./api-outputs"
@@ -23,8 +23,8 @@ import { mapEntryPointFiles } from "../api/entry-points"
 type ApiBackend = {
   NativeApiProject: typeof NativeApiProject
   NativeCompilerError: typeof NativeCompilerError
-  writeDeclarationProject: typeof writeDeclarationProject
-  renderDeclarationDocs: typeof renderDeclarationDocs
+  writeDeclarationPages: typeof writeDeclarationPages
+  renderDeclarationProject: typeof renderDeclarationProject
 }
 
 type FileEvent = "add" | "change" | "unlink"
@@ -60,7 +60,7 @@ export class ApiPluginState {
   constructor(
     private readonly options: NativeApiDocsConfig | true,
     private readonly routesDirOption: string | undefined,
-    private readonly outputs: string[]
+    private readonly group: { outputs: string[]; i18n?: false | I18nConfig }
   ) {
     this.routesDir = resolveRoutesDir(this.root, routesDirOption)
     this.config = this.resolveConfig()
@@ -80,7 +80,7 @@ export class ApiPluginState {
     this.root = path.resolve(userConfig.root ?? process.cwd())
     this.routesDir = resolveRoutesDir(this.root, this.routesDirOption)
     this.config = this.resolveConfig()
-    validateApiOutputs(this.routesDir, this.outputs)
+    validateApiOutputs(this.routesDir, this.group.outputs)
     this.backend = await loadBackend()
     const result = await this.extractShared(env.command === "build")
     this.updateWatchFiles(result.watchFiles)
@@ -181,6 +181,7 @@ export class ApiPluginState {
         : this.options
     return {
       ...selected,
+      locale: selected.locale ?? findApiOutputLocale(selected.out, this.group.i18n),
       tsconfig: path.resolve(this.root, selected.tsconfig),
       entryPoints: mapEntryPointFiles(selected.entryPoints, (file) =>
         path.resolve(this.root, file)
@@ -200,14 +201,10 @@ export class ApiPluginState {
 
   private async publish(result: NativeApiExtraction): Promise<void> {
     const backend = this.getBackend()
-    const pages = backend.renderDeclarationDocs(
-      result.items,
-      this.config.out ?? "api-reference",
-      this.config.title ?? "API Reference"
-    )
+    const pages = backend.renderDeclarationProject(result, this.config)
     const next = JSON.stringify(pages)
     if (next !== this.published) {
-      await backend.writeDeclarationProject(result, this.config, this.routesDir)
+      await backend.writeDeclarationPages(pages, this.config.out, this.routesDir)
       this.published = next
       this.server?.moduleGraph.invalidateAll()
       this.server?.ws.send({ type: "full-reload" })
@@ -313,16 +310,24 @@ function collectChanges(pending: Map<string, FileEvent>): NativeApiFileChanges {
   }
 }
 
+function findApiOutputLocale(
+  out: string | undefined,
+  i18n: false | I18nConfig | undefined
+): string | undefined {
+  if (!i18n || out == null) return undefined
+  const [prefix, directory] = path.normalize(out).split(path.sep)
+  return directory == null ? undefined : i18n.locales?.find(({ id }) => id === prefix)?.id
+}
+
 async function loadBackend(): Promise<ApiBackend> {
-  const [project, generator, renderer] = await Promise.all([
+  const [project, generator] = await Promise.all([
     import("../api/native-project"),
     import("../api/generator"),
-    import("../api/renderer"),
   ])
   return {
     NativeApiProject: project.NativeApiProject,
     NativeCompilerError: project.NativeCompilerError,
-    writeDeclarationProject: generator.writeDeclarationProject,
-    renderDeclarationDocs: renderer.renderDeclarationDocs,
+    writeDeclarationPages: generator.writeDeclarationPages,
+    renderDeclarationProject: generator.renderDeclarationProject,
   }
 }

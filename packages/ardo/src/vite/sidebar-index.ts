@@ -24,6 +24,7 @@ import { sortNodesBySectionOrder } from "./sidebar-order"
 
 type SidebarNode = {
   text: string
+  apiCategory?: string
   badge?: string
   link?: string
   items?: SidebarNode[]
@@ -181,7 +182,7 @@ async function createDirectoryNode(
   }
 
   return {
-    ...sidebarNodeDisplay(metadata, entry.name),
+    ...sidebarNodeDisplay(metadata, entry.name, commonApiCategory(children)),
     link,
     ...(identity == null ? {} : toSidebarRouteFields(identity, context.localePrefix)),
     items: children,
@@ -221,13 +222,22 @@ async function createMarkdownNode(
 
 function sidebarNodeDisplay(
   metadata: null | SidebarFrontmatter,
-  fallback: string
-): Pick<SidebarNode, "text" | "badge"> {
+  fallback: string,
+  apiCategory?: string
+): Pick<SidebarNode, "text" | "badge" | "apiCategory"> {
   const options = typeof metadata?.sidebar === "object" ? metadata.sidebar : undefined
   return {
-    text: options?.label ?? metadata?.title ?? formatTitleFromName(fallback),
+    text: options?.label ?? metadata?.title ?? apiCategory ?? formatTitleFromName(fallback),
+    apiCategory: metadata?._ardoApi?.category,
     ...(options?.badge == null ? {} : { badge: options.badge }),
   }
+}
+
+function commonApiCategory(children: SidebarNode[]): string | undefined {
+  const category = children[0]?.apiCategory
+  return category != null && children.every((node) => node.apiCategory === category)
+    ? category
+    : undefined
 }
 
 export function createSidebarRouteIdentity(

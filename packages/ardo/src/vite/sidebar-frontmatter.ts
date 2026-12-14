@@ -10,7 +10,7 @@ import { parsePageFrontmatterMetadata, toFrontmatterRecord } from "./page-metada
 /** The frontmatter fields the generated sidebars read. */
 export type SidebarFrontmatter = Pick<
   PageFrontmatterMetadata,
-  "collapsed" | "order" | "sidebar" | "title"
+  "_ardoApi" | "collapsed" | "order" | "sidebar" | "title"
 >
 
 type CachedSidebarFrontmatter = {
@@ -136,8 +136,9 @@ function parseSidebarFrontmatter(
 }
 
 function pickSidebarFields(metadata: PageFrontmatterMetadata): SidebarFrontmatter {
-  const { collapsed, order, sidebar, title } = metadata
+  const { _ardoApi, collapsed, order, sidebar, title } = metadata
   return {
+    ...(_ardoApi == null ? {} : { _ardoApi }),
     ...(collapsed == null ? {} : { collapsed }),
     ...(order == null ? {} : { order }),
     ...(sidebar == null ? {} : { sidebar }),
@@ -151,6 +152,7 @@ function isSameSidebarFrontmatter(
 ): boolean {
   if (left == null || right == null) return left === right
   return (
+    left._ardoApi?.category === right._ardoApi?.category &&
     left.collapsed === right.collapsed &&
     left.order === right.order &&
     isSameSidebarOption(left.sidebar, right.sidebar) &&

@@ -85,6 +85,7 @@ export const sidebarNodeHeader = style({
 export const sidebarNodeTitle = style({
   flex: 1,
   minWidth: 0,
+  overflowWrap: "anywhere",
   display: "block",
   color: vars.color.text,
   textDecoration: "none",
@@ -134,6 +135,8 @@ export const sidebarItemHeader = style({
 
 export const sidebarLink = style({
   display: "block",
+  minWidth: 0,
+  overflowWrap: "anywhere",
   padding: `0.375rem 0.625rem`,
   color: vars.color.textLight,
   textDecoration: "none",
@@ -166,6 +169,8 @@ export const sidebarLink = style({
 // Section title (top-level group heading like "Get started", "Organize")
 export const sidebarText = style({
   display: "flex",
+  minWidth: 0,
+  overflowWrap: "anywhere",
   alignItems: "center",
   gap: vars.space.sm,
   padding: `0.5rem 0.625rem 0.375rem`,
