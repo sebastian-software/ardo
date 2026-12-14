@@ -61,3 +61,12 @@ test("the sticky outline reflects a directly linked section", async ({ page }) =
   const heading = (await page.locator("#development").boundingBox())!
   expect(heading.y).toBeGreaterThan(bar.y + bar.height)
 })
+
+test("the wider Ctrl shortcut fits inside a narrow sticky header", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "platform", { value: "Linux x86_64" })
+  })
+  await page.goto("/en/")
+  await expect(page.locator(".ardo-header kbd").filter({ hasText: "Ctrl" }).first()).toBeAttached()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+})

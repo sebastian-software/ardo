@@ -70,16 +70,18 @@ export const tooltip = style({
   boxShadow: vars.color.shadowSm,
   opacity: 0,
   pointerEvents: "none",
-  transform: "translate(-50%, -2px)",
+  transform: "translate(var(--ardo-tip-offset, -50%), -2px)",
   transition: `opacity ${vars.transition.fast}, transform ${vars.transition.fast}`,
   whiteSpace: "nowrap",
   selectors: {
     [`${triggerBase}:hover &, ${triggerBase}:focus-visible &`]: {
       opacity: 1,
-      transform: "translate(-50%, 0)",
+      transform: "translate(var(--ardo-tip-offset, -50%), 0)",
     },
   },
   "@media": {
+    // The Ctrl hint is wider than the icon and the compact header's end gutter.
+    [MOBILE]: { left: "auto", insetInlineEnd: 0, vars: { "--ardo-tip-offset": "0px" } },
     "(hover: none)": {
       display: "none",
     },
