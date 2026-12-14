@@ -265,6 +265,7 @@ function TOCItemComponent({ item, activeId, onClickItem }: TOCItemComponentProps
         href={`#${item.id}`}
         aria-current={isActive ? "location" : undefined}
         className={[
+          "ardo-toc-link",
           styles.tocLink,
           item.level === 3 && styles.tocLink3,
           item.level === 4 && styles.tocLink4,

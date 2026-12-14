@@ -4,6 +4,11 @@ export type ArdoThemePreference = "auto" | ArdoThemeMode
 export const ARDO_THEME_STORAGE_KEY = "ardo-theme"
 
 const ARDO_THEME_DATA_ATTRIBUTE = "ardoTheme"
+const THEME_MEMORY_KEY = "ardo.theme.memory"
+const THEME_MEMORY = Symbol.for(THEME_MEMORY_KEY)
+
+const browserTheme: (typeof globalThis & { [THEME_MEMORY]?: ArdoThemeMode }) | undefined =
+  typeof document === "undefined" ? undefined : globalThis
 
 export function resolveThemeBootstrapState(params: {
   preference?: ArdoThemePreference
@@ -33,9 +38,11 @@ export function getArdoThemeBootstrapScript(preference: ArdoThemePreference = "a
     const configuredTheme = ${JSON.stringify(preference)};
     const root = document.documentElement;
     root.dataset.ardoTheme = configuredTheme;
-    const query = matchMedia("(prefers-color-scheme: dark)");
+    const query = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+    const memory = Symbol.for(${JSON.stringify(THEME_MEMORY_KEY)});
     const readTheme = () => {
       if (configuredTheme !== "auto") return configuredTheme;
+      if (globalThis[memory] !== undefined) return globalThis[memory];
       try {
         const storedTheme = localStorage.getItem("${ARDO_THEME_STORAGE_KEY}");
         return storedTheme === "dark" || storedTheme === "light" || storedTheme === "system" ? storedTheme : "system";
@@ -45,14 +52,17 @@ export function getArdoThemeBootstrapScript(preference: ArdoThemePreference = "a
     };
     const apply = () => {
       const theme = readTheme();
-      const isDark = theme === "dark" || (theme === "system" && query.matches);
+      const isDark = theme === "dark" || (theme === "system" && query?.matches);
       root.classList.toggle("dark", isDark);
       root.classList.toggle("light", !isDark);
     };
     apply();
-    query.addEventListener("change", apply);
+    query?.addEventListener("change", apply);
     addEventListener("storage", (event) => {
-      if (event.key === null || event.key === "${ARDO_THEME_STORAGE_KEY}") apply();
+      if (event.key === null || event.key === "${ARDO_THEME_STORAGE_KEY}") {
+        globalThis[memory] = undefined;
+        apply();
+      }
     });
     if (configuredTheme !== "auto") {
       localStorage.removeItem("${ARDO_THEME_STORAGE_KEY}");
@@ -62,12 +72,12 @@ export function getArdoThemeBootstrapScript(preference: ArdoThemePreference = "a
 })();`
 }
 
-const isBrowser = typeof document !== "undefined"
-
 export function getInitialThemeMode(): ArdoThemeMode {
+  if (browserTheme == null) return "system"
   const configured = getConfiguredThemeMode()
   if (configured != null) return configured
-  if (!isBrowser) return "system"
+  const remembered = browserTheme[THEME_MEMORY]
+  if (remembered != null) return remembered
   try {
     const stored = localStorage.getItem(ARDO_THEME_STORAGE_KEY)
     return isThemeMode(stored) ? stored : "system"
@@ -77,51 +87,49 @@ export function getInitialThemeMode(): ArdoThemeMode {
 }
 
 export function storeThemeMode(theme: ArdoThemeMode): void {
+  if (browserTheme == null) return
   try {
     if (getConfiguredThemeMode() != null) {
       localStorage.removeItem(ARDO_THEME_STORAGE_KEY)
-      return
+    } else {
+      localStorage.setItem(ARDO_THEME_STORAGE_KEY, theme)
     }
-
-    localStorage.setItem(ARDO_THEME_STORAGE_KEY, theme)
+    clearThemeMemory()
   } catch {
-    // Storage is blocked; the theme still applies for this page view.
+    // Keep the choice for this document when the browser blocks storage.
+    browserTheme[THEME_MEMORY] = theme
   }
+}
+
+export function clearThemeMemory(): void {
+  if (browserTheme != null) browserTheme[THEME_MEMORY] = undefined
+}
+
+export function resolveThemeMode(theme: ArdoThemeMode): "dark" | "light" {
+  return theme === "dark" || (theme === "system" && getSystemThemeQuery()?.matches === true)
+    ? "dark"
+    : "light"
 }
 
 export function applyThemeMode(theme: ArdoThemeMode): void {
-  const configured = getConfiguredThemeMode()
-  const resolvedTheme = configured ?? theme
+  const resolvedTheme = resolveThemeMode(getConfiguredThemeMode() ?? theme)
   const root = document.documentElement
-  const isDark =
-    resolvedTheme === "dark" || (resolvedTheme === "system" && getSystemThemeQuery().matches)
-
-  root.classList.toggle("dark", isDark)
-  root.classList.toggle("light", !isDark)
+  root.classList.toggle("dark", resolvedTheme === "dark")
+  root.classList.toggle("light", resolvedTheme === "light")
 }
 
-/**
- * Reapply `theme` after a system color-scheme change. The head script already follows the stored
- * choice; this keeps a toggle's choice when storage is blocked and the page only knows it in
- * memory. It runs after the head script's listener, so the toggle's choice wins.
- */
-export function subscribeSystemThemeChanges(theme: ArdoThemeMode): () => void {
+export function subscribeSystemThemeChanges(listener: () => void): () => void {
   const query = getSystemThemeQuery()
-  const handleChange = () => {
-    applyThemeMode(theme)
-  }
-  query.addEventListener("change", handleChange)
-  return () => {
-    query.removeEventListener("change", handleChange)
-  }
+  query?.addEventListener("change", listener)
+  return () => query?.removeEventListener("change", listener)
 }
 
-function getSystemThemeQuery(): MediaQueryList {
-  return globalThis.matchMedia("(prefers-color-scheme: dark)")
+function getSystemThemeQuery(): MediaQueryList | undefined {
+  return globalThis.matchMedia?.("(prefers-color-scheme: dark)")
 }
 
 export function getConfiguredThemeMode(): ArdoThemeMode | undefined {
-  if (!isBrowser) return undefined
+  if (browserTheme == null) return undefined
   const value = document.documentElement.dataset[ARDO_THEME_DATA_ATTRIBUTE]
   return isThemeMode(value) ? value : undefined
 }

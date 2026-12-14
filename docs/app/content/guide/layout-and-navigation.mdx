@@ -629,15 +629,18 @@ links. Replacing `CodeBlock` also replaces its copy controls and syntax presenta
 `ArdoDocContent` and `ArdoDocPage` accept these React slots. Omit a slot to retain its default;
 pass `false` or `null` to omit it.
 
-| Slot      | Replaces                                                                   |
-| --------- | -------------------------------------------------------------------------- |
-| `header`  | The article title and description. Breadcrumbs and version notices remain. |
-| `outline` | The compact, in-article table of contents.                                 |
-| `rail`    | The desktop rail with the outline and edit/updated information.            |
-| `footer`  | The article's edit/updated information and previous/next links.            |
+| Slot         | Replaces                                                                    |
+| ------------ | --------------------------------------------------------------------------- |
+| `breadcrumb` | The article breadcrumb.                                                     |
+| `header`     | The article title and description. Breadcrumbs and version notices remain.  |
+| `outline`    | The compact, in-article table of contents.                                  |
+| `rail`       | The desktop rail with the outline and edit/updated information.             |
+| `footer`     | The article's edit and last-updated information, plus the default pager.    |
+| `pager`      | The previous/next links. An explicit pager also works with a custom footer. |
 
-`ArdoContent` exposes the same `header`, `outline`, and `footer` slots. Supplying a custom
-`outline` explicitly takes precedence over frontmatter `outline: false`.
+`ArdoContent` exposes the same `breadcrumb`, `header`, `outline`, `footer`, and `pager` slots. A custom `outline` takes precedence over frontmatter `outline: false`.
+
+Import `ArdoBreadcrumb`, `ArdoPrevNext`, `ArdoEditLink`, `ArdoLastUpdated`, or `ArdoPageActions` from `ardo/ui` to place the built-in pieces in your own layout. Set `pager={false}` to hide only the previous/next links, or `breadcrumb={false}` to omit the breadcrumb.
 
 ### Discover Headings from Components
 
@@ -904,6 +907,8 @@ export function Layout({ children }: { children: ReactNode }) {
 
 Open pages follow later system color-scheme changes and a theme chosen in another tab, with or
 without a theme toggle on the page.
+
+[Read and set the color scheme in React](/en/guide/theming#read-and-set-the-color-scheme-in-react)
 
 ## Document Scrolling with Site-Owned Chrome
 

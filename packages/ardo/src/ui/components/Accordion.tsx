@@ -201,7 +201,11 @@ export function ArdoAccordionGroup({
 
   return (
     <AccordionGroupContext value={group}>
-      <div className={groupClassName} {...{ [ROOT_ATTRIBUTE]: "" }} onKeyDown={handleGroupKeyDown}>
+      <div
+        className={`ardo-accordion-group ${groupClassName}`}
+        {...{ [ROOT_ATTRIBUTE]: "" }}
+        onKeyDown={handleGroupKeyDown}
+      >
         {normalizedChildren}
       </div>
     </AccordionGroupContext>
@@ -233,12 +237,12 @@ function AccordionItem({
   const rootAttribute = isRoot ? { [ROOT_ATTRIBUTE]: "" } : undefined
 
   return (
-    <div className={accordionClassName} {...rootAttribute} {...openAttribute}>
+    <div className={`ardo-accordion ${accordionClassName}`} {...rootAttribute} {...openAttribute}>
       <Heading className={styles.heading} {...openAttribute}>
         <button
           type="button"
           id={triggerId}
-          className={styles.trigger}
+          className={`ardo-accordion-trigger ${styles.trigger}`}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen(!open)}
@@ -255,7 +259,7 @@ function AccordionItem({
         id={panelId}
         role="region"
         aria-labelledby={triggerId}
-        className={styles.content}
+        className={`ardo-accordion-content ${styles.content}`}
         hidden={hidden}
         {...openAttribute}
       >

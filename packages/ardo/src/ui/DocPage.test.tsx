@@ -3,14 +3,30 @@ import { describe, expect, it } from "vitest"
 
 import { ArdoPageDataProvider, ArdoProvider, ArdoSiteConfigProvider } from "../runtime/hooks"
 import { ArdoPageProvider } from "../runtime/page"
-import { ArdoDocContent } from "./DocPage"
+import {
+  ArdoBreadcrumb,
+  ArdoDocContent,
+  type ArdoDocContentProps,
+  ArdoEditLink,
+  ArdoLastUpdated,
+  ArdoPageActions,
+  ArdoPrevNext,
+  ArdoWarning,
+} from "./index"
 
-function renderPage(outline = true) {
+function renderPage(outline = true, slots: Omit<ArdoDocContentProps, "children"> = {}) {
   return renderToStaticMarkup(
     <ArdoPageProvider
+      path="/guide/setup"
       source={{ relativePath: "guide/setup guide.mdx", lastUpdated: Date.UTC(2026, 0, 15) }}
     >
-      <ArdoProvider config={{ title: "Docs", lang: "en" }} sidebar={[]}>
+      <ArdoProvider
+        config={{ title: "Docs", lang: "en" }}
+        sidebar={[
+          { text: "Setup", link: "/guide/setup" },
+          { text: "Deploy", link: "/guide/deploy" },
+        ]}
+      >
         <ArdoSiteConfigProvider
           value={{
             editLink: { pattern: "https://github.com/org/repo/edit/main/docs/:path" },
@@ -21,8 +37,9 @@ function renderPage(outline = true) {
             frontmatter={{ title: "Setup", outline }}
             toc={[{ id: "install", level: 2, text: "Install" }]}
           >
-            <ArdoDocContent>
+            <ArdoDocContent {...slots}>
               <h2 id="install">Install</h2>
+              <ArdoWarning title="Read first">Important</ArdoWarning>
             </ArdoDocContent>
           </ArdoPageDataProvider>
         </ArdoSiteConfigProvider>
@@ -140,5 +157,44 @@ describe("documentation page source metadata and compact outline", () => {
     expect(html).not.toContain("<details")
     expect(html).not.toContain('href="#install"')
     expect(html).toContain("Edit this page")
+  })
+})
+
+describe("article slots and CSS hooks", () => {
+  it("omits only the breadcrumb and pager when their slots are false", () => {
+    const html = renderPage()
+    expect(html).toContain('class="ardo-breadcrumb ')
+    expect(html).toContain('class="ardo-pager ')
+    expect(html).toContain('class="ardo-callout ardo-callout--warning ')
+    expect(html).toContain('class="ardo-toc-link ')
+    const withoutNavigation = renderPage(true, { breadcrumb: false, pager: false })
+    expect(withoutNavigation).not.toContain('class="ardo-breadcrumb ')
+    expect(withoutNavigation).not.toContain('class="ardo-pager ')
+    expect(withoutNavigation).toContain('class="ardo-edit-link ')
+    expect(withoutNavigation).toContain('class="ardo-last-updated ')
+  })
+
+  it("composes the exported article parts as independent slots", () => {
+    const html = renderPage(true, {
+      breadcrumb: (
+        <div data-custom="crumb">
+          <ArdoBreadcrumb />
+        </div>
+      ),
+      footer: (
+        <div data-custom="meta">
+          <ArdoEditLink className="custom-edit" />
+          <ArdoLastUpdated />
+        </div>
+      ),
+      header: <ArdoPageActions markdownPath="/guide/setup.md" />,
+      pager: <ArdoPrevNext className="custom-pager" />,
+    })
+    expect(html).toContain('data-custom="crumb"><nav class="ardo-breadcrumb ')
+    expect(html).toContain('data-custom="meta"><a href=')
+    expect(html).toContain("custom-edit")
+    expect(html).toContain("custom-pager")
+    expect(html).toContain('class="ardo-page-actions ')
+    expect(renderPage(true, { footer: <p>Custom footer</p> })).not.toContain('class="ardo-pager ')
   })
 })

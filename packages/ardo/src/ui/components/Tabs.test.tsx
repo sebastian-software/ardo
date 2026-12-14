@@ -101,7 +101,7 @@ describe("ArdoTabs", () => {
     )
 
     expect(view).toMatch(/aria-selected="true" tabindex="0"[^>]*>pnpm</u)
-    expect(view).toContain('tabindex="0" class="tabPanel">pnpm install</div>')
+    expect(view).toMatch(/tabindex="0" class="ardo-tab-panel[^"]*">pnpm install<\/div>/u)
   })
 
   it("keeps auto-generated tab values associated by order", () => {
@@ -123,7 +123,7 @@ describe("ArdoTabs", () => {
 
     expect(tabControlIds).toHaveLength(2)
     expect(panelIds).toStrictEqual(tabControlIds)
-    expect(view).toContain('class="tabPanel">pnpm install</div>')
+    expect(view).toMatch(/class="ardo-tab-panel[^"]*">pnpm install<\/div>/u)
     expect(view).toContain('hidden="">npm install</div>')
   })
 })

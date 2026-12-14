@@ -1,4 +1,12 @@
-import type { ArdoEditLink, ArdoSiteConfig, useArdoLabels, useArdoPageData } from "../runtime/hooks"
+import {
+  type ArdoEditLink,
+  type ArdoSiteConfig,
+  useArdoLabels,
+  useArdoPageData,
+  useArdoSiteConfig,
+} from "../runtime/hooks"
+import { useArdoLocale } from "../runtime/locale"
+import { useArdoPath } from "../runtime/page-context"
 
 export type LastUpdatedOption = {
   enabled?: boolean
@@ -77,5 +85,30 @@ export function resolveLastUpdated(input: PageMetaInput) {
       ? new Date(value).toLocaleDateString(input.locale ?? "en", formatOptions)
       : undefined,
     show,
+  }
+}
+
+export function usePageMetaInput() {
+  return {
+    pageData: useArdoPageData(),
+    siteConfig: useArdoSiteConfig(),
+    labels: useArdoLabels(),
+    locale: useArdoLocale(),
+    path: useArdoPath(),
+  }
+}
+
+export function useArticleMeta({
+  editLink,
+  lastUpdated,
+}: {
+  editLink?: ArdoEditLink
+  lastUpdated?: LastUpdatedOption
+}) {
+  const input = { ...usePageMetaInput(), editLink, lastUpdated }
+  return {
+    edit: resolveEditLink(input),
+    updated: resolveLastUpdated(input),
+    labels: input.labels,
   }
 }

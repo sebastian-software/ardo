@@ -31,11 +31,13 @@ export function ArdoContainer({ type, title, children }: ArdoContainerProps) {
   const hasCustomTitle = title != null && title !== "" && title !== labels.container[type]
 
   return (
-    <div className={styles.container({ type })}>
+    <div className={`ardo-callout ardo-callout--${type} ${styles.container({ type })}`}>
       <span className={styles.containerIcon({ type })}>{icons[type]}</span>
       <div className={styles.containerBody}>
-        {hasCustomTitle && <p className={styles.containerTitle({ type })}>{title}</p>}
-        <div className={styles.containerContent}>{children}</div>
+        {hasCustomTitle && (
+          <p className={`ardo-callout-title ${styles.containerTitle({ type })}`}>{title}</p>
+        )}
+        <div className={`ardo-callout-content ${styles.containerContent}`}>{children}</div>
       </div>
     </div>
   )
