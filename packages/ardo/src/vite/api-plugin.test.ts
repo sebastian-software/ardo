@@ -128,40 +128,46 @@ describe("native API build and development plugin", () => {
     await configure(plugin, "serve")
     const { watcher, ws, logger } = attachServer(plugin)
     const source = path.join(temporary, "src/index.ts")
+    // The reload is sent after the entire update, including obsolete page removal.
+    const message = () => expect.poll(() => ws.send.mock.lastCall?.[0], pollOptions)
     await fs.writeFile(
       source,
       '/** Updated documentation. */\nexport function read() { return "guest"; }'
     )
     watcher.emit("change", source)
-    await expect.poll(readPage, pollOptions).toContain("Updated documentation.")
-    expect(await readPage()).toContain("string")
+    await message().toMatchObject({ type: "full-reload" })
     const good = await readPage()
+    expect(good).toContain("Updated documentation.")
+    expect(good).toContain("string")
+
+    ws.send.mockClear()
     await fs.writeFile(source, 'export function read(): number { return "wrong"; }')
     watcher.emit("change", source)
-    await expect.poll(() => logger.error.mock.calls.length, pollOptions).toBe(1)
-    expect(await readPage()).toBe(good)
-    expect(ws.send.mock.calls.at(-1)?.[0]).toMatchObject({
+    await message().toMatchObject({
       type: "error",
       err: { plugin: "ardo:api" },
     })
+    expect(logger.error).toHaveBeenCalledTimes(1)
+    expect(await readPage()).toBe(good)
+
+    ws.send.mockClear()
     await fs.writeFile(source, "/** Recovered. */\nexport function read() { return true; }")
     watcher.emit("change", source)
-    await expect.poll(readPage, pollOptions).toContain("Recovered.")
-    expect(await readPage()).toContain("boolean")
+    await message().toMatchObject({ type: "full-reload" })
+    const recovered = await readPage()
+    expect(recovered).toContain("Recovered.")
+    expect(recovered).toContain("boolean")
+
+    ws.send.mockClear()
     await fs.writeFile(source, 'export * from "./added.js";')
     const added = path.join(temporary, "src/added.ts")
     await fs.writeFile(added, '/** New export. */\nexport const label = "retained";')
     watcher.emit("add", added)
     watcher.emit("change", source)
-    await expect
-      .poll(
-        async () =>
-          fs
-            .readFile(path.join(temporary, "app/routes/api-reference/variables/label.md"), "utf8")
-            .catch(() => ""),
-        pollOptions
-      )
-      .toContain("New export.")
+    await message().toMatchObject({ type: "full-reload" })
+    expect(
+      await fs.readFile(path.join(temporary, "app/routes/api-reference/variables/label.md"), "utf8")
+    ).toContain("New export.")
     await expect(fs.access(pageFile())).rejects.toMatchObject({ code: "ENOENT" })
     expect(routeTable()).toContain('path: "/api-reference/variables/label"')
     await closePlugin(plugin)
