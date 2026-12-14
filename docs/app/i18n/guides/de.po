@@ -456,6 +456,7 @@ msgid "<0/> option, <1/>"
 msgstr "<0/> option, <1/>"
 
 #: docs/app/content/guide/agent-ready.mdx
+#: docs/app/content/guide/custom-pages.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> or <1/>"
 msgstr "<0/> oder <1/>"
@@ -2084,6 +2085,19 @@ msgstr ""
 msgid "A route can use frontmatter to override its title and sidebar position."
 msgstr "Frontmatter kann Titel und Position in der Seitenleiste überschreiben."
 
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"A route exports <0/> and may export <1/>, <2/>, and <3/>. Ardo compiles the "
+"frontmatter of Markdown pages, and a TSX route can export its own object for "
+"layouts that read it with <4/>. Use <5/> to set <6/>, <7/>, <8/>, or <9/>. The"
+" development server reports unknown handle keys and invalid values."
+msgstr ""
+"Eine Route exportiert <0/> und kann <1/>, <2/> und <3/> exportieren. Ardo "
+"kompiliert das Frontmatter von Markdown-Seiten. Eine TSX-Route kann ein "
+"eigenes Objekt für Layouts exportieren, die es mit <4/> lesen. Setze mit <5/>"
+" die Optionen <6/>, <7/>, <8/> oder <9/>. Der Entwicklungsserver meldet "
+"unbekannte Handle-Schlüssel und ungültige Werte."
+
 #: docs/app/content/guide/agent-ready.mdx
 msgid ""
 "A section export when you list its top-level route segment in <0/>. The index "
@@ -2248,6 +2262,16 @@ msgstr "Akkordeon-Beispiel"
 #: docs/app/content/guide/components.mdx
 msgid "Accordions"
 msgstr "Akkordeons"
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"Add a <0/> file under <1/> to render a page with React. Export a default "
+"component that takes no props. Ardo prerenders it at build time and hydrates "
+"it in the browser."
+msgstr ""
+"Lege eine <0/>-Datei unter <1/> an, um eine Seite mit React zu rendern. "
+"Exportiere eine Standardkomponente ohne Props. Ardo rendert sie beim Build "
+"vorab und hydriert sie im Browser."
 
 #~ #@ obsolete-since: 2026-11-13
 #~ #: docs/app/content/guide/getting-started.mdx
@@ -3528,6 +3552,19 @@ msgstr ""
 "Custom Properties. Prüfe den fertigen Build gegen eure eigene Browsermatrix, "
 "wenn ältere Browser unterstützt werden müssen."
 
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"Ardo treats <0/> and <1/> as aliases. Each URL can have only one route file. A"
+" file such as <2/> produces a dynamic <3/> segment. Ardo skips dynamic routes "
+"in the static build and serves a 404 for them in development. Use a separate "
+"route file for each page that needs a URL."
+msgstr ""
+"Ardo behandelt <0/> und <1/> als Aliasse. Zu jeder URL darf es nur eine "
+"Routendatei geben. Eine Datei wie <2/> erzeugt ein dynamisches Segment <3/>. "
+"Ardo überspringt dynamische Routen beim statischen Build und liefert in der "
+"Entwicklung einen 404-Status. Verwende eine eigene Routendatei für jede "
+"Seite, die eine URL braucht."
+
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid ""
 "Ardo treats React as the native component model. You can use React providers, "
@@ -4800,6 +4837,10 @@ msgstr ""
 "Coding-Agenten nutzen dieselben Anleitungen über die "
 "<0>Agentenanweisungen</0>."
 
+#: docs/app/content/guide/custom-pages.mdx
+msgid "Collection Data"
+msgstr "Daten aus Sammlungen"
+
 #: docs/app/content/guide/configuration.mdx
 msgid "collections"
 msgstr "collections"
@@ -5237,6 +5278,10 @@ msgstr ""
 msgid "Create a new issue with a minimal reproduction"
 msgstr "Erstelle ein Issue mit einem minimalen Reproduktionsbeispiel."
 
+#: docs/app/content/guide/custom-pages.mdx
+msgid "Create React routes and give them data at build time."
+msgstr "Erstelle React-Routen und stelle ihnen beim Build Daten bereit."
+
 #: docs/app/content/guide/components.mdx
 msgid "Cross-references and related resources"
 msgstr "Querverweise und verwandte Ressourcen"
@@ -5278,6 +5323,10 @@ msgid ""
 msgstr ""
 "Eigene Layouts können <0/> als Select, <1/> mit Beschriftung und <2/> als "
 "Hinweis einsetzen. Unter zwei Versionen zeigen sie nichts."
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid "Custom Pages"
+msgstr "Eigene Seiten"
 
 #: docs/app/content/guide/publications.mdx
 msgid "Custom post fields"
@@ -5328,6 +5377,14 @@ msgstr ""
 "die gemeinsame React-, React-DOM- und Vite-Laufzeit; Pfade und Aliasse dürfen"
 " keinen nicht deklarierten benachbarten Quellcode zugänglich machen. Die "
 "API-Generierung kann separat konfigurierte TypeScript-Projekte lesen."
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"Declare the module in a <0/> file included by your site's TypeScript "
+"configuration."
+msgstr ""
+"Deklariere das Modul in einer <0/>-Datei, die deine TypeScript-Konfiguration "
+"einbezieht."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid ""
@@ -6150,6 +6207,7 @@ msgstr ""
 "Optionale Erweiterungen: <1/>, <2/>, <3/>, <4/>, <5/>, <6/>, <7/>, <8/> und "
 "<9/>."
 
+#: docs/app/content/guide/custom-pages.mdx
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "File"
 msgstr "Datei"
@@ -6377,6 +6435,16 @@ msgid ""
 msgstr ""
 "Bei Komponenten, die Tabs intern erzeugen, setze <0/> auf <1/> und passende "
 "explizite <2/>-Werte auf Tab und Panel."
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"For data that comes from a script, file, or API, use a Vite plugin to return a"
+" small virtual module. This example exposes the project name from its package "
+"manifest."
+msgstr ""
+"Verwende für Daten aus einem Skript, einer Datei oder einer API ein "
+"Vite-Plugin, das ein kleines virtuelles Modul zurückgibt. Dieses Beispiel "
+"stellt den Projektnamen aus dem Paketmanifest bereit."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -7198,11 +7266,20 @@ msgstr "Bilder werden nicht geladen"
 msgid "Import <0/> from <1/> for native project configuration."
 msgstr "Importiere <0/> aus <1/>."
 
-#: docs/app/content/guide/content-sources.mdx
-msgid "Import <0/> from <1/> in a custom route to read typed generated records:"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/content-sources.mdx
+#~ msgid "Import <0/> from <1/> in a custom route to read typed generated records:"
+#~ msgstr ""
+#~ "Importiere <0/> aus <1/> in einer eigenen Route, um typisierte generierte "
+#~ "Datensätze zu lesen:"
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"Import <0/>, <1/>, and <2/> from <3/>. Type the named exports individually "
+"with <4/> so TypeScript checks their values and spelling."
 msgstr ""
-"Importiere <0/> aus <1/> in einer eigenen Route, um typisierte generierte "
-"Datensätze zu lesen:"
+"Importiere <0/>, <1/> und <2/> aus <3/>. Typisiere die benannten Exporte "
+"einzeln mit <4/>, damit TypeScript ihre Werte und Schreibweise prüft."
 
 #: docs/app/content/guide/images.mdx
 msgid ""
@@ -7281,6 +7358,16 @@ msgid ""
 msgstr ""
 "Importiere Dateien und übergib sie an <0/>. Vites Fingerprints bringen neue "
 "Logos beim nächsten Deployment zu den Lesern:"
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"Import the module from your page. The prerendered HTML and the hydrating "
+"client use the same data. The module ships to the browser, so include only "
+"public data."
+msgstr ""
+"Importiere das Modul in deiner Seite. Der vorab gerenderte HTML-Code und der "
+"Client bei der Hydrierung verwenden dieselben Daten. Das Modul wird an den "
+"Browser ausgeliefert. Gib ihm nur öffentliche Daten mit."
 
 #~ #@ obsolete-since: 2026-11-07
 #~ #: docs/app/content/guide/publications.mdx
@@ -8101,6 +8188,10 @@ msgstr "Mermaid-Diagramme"
 msgid "metadata"
 msgstr "metadata"
 
+#: docs/app/content/guide/custom-pages.mdx
+msgid "Metadata and Layout"
+msgstr "Metadaten und Layout"
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "Metadata names follow <0>Standard.site's document lexicon</0> where "
@@ -8868,6 +8959,10 @@ msgstr ""
 "GPS-Daten. Entferne die Metadaten vor dem Commit, wenn der Standort eines "
 "Bildes privat bleiben soll."
 
+#: docs/app/content/guide/custom-pages.mdx
+msgid "Other Build-Time Data"
+msgstr "Weitere Daten beim Build"
+
 #: docs/app/content/guide/deployment.mdx
 msgid "Other Providers"
 msgstr "Weitere Hoster"
@@ -9620,6 +9715,16 @@ msgstr "Referenzen und gespeicherte Informationen"
 msgid "Region"
 msgstr "Bereich"
 
+#: docs/app/content/guide/content-sources.mdx
+msgid ""
+"Register the types in a declaration file included by your TypeScript "
+"configuration. <0/> derives the collection names and schema outputs from the "
+"exported definitions."
+msgstr ""
+"Registriere die Typen in einer Deklarationsdatei, die deine "
+"TypeScript-Konfiguration einbezieht. <0/> leitet die Namen der Sammlungen und "
+"die Ausgabetypen ihrer Schemata aus den exportierten Definitionen ab."
+
 #: docs/app/content/guide/components.mdx
 msgid "Registered icon name or custom React node."
 msgstr "Registrierter Iconname oder React-Inhalt."
@@ -9938,6 +10043,14 @@ msgstr ""
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Route modules keep their <0/> and <1/> exports, for example <2/>."
 msgstr "Routen behalten <0/> und <1/>, etwa <2/>."
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid "Route path"
+msgstr "Routenpfad"
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid "Route URLs"
+msgstr "Routen-URLs"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Route-Level Chrome"
@@ -11945,6 +12058,17 @@ msgstr ""
 #~ "schon vorhanden ist, untersucht das Projekt, bestätigt den Plan mit dir, "
 #~ "wendet die Änderung an und prüft den Build."
 
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"The root module at <0/> exports the root component as <1/>. It can also export"
+" site-wide <2/>, a document <3/>, an <4/>, and <5/>. See <6>Layout and "
+"Navigation</6> for the root and page layout slots."
+msgstr ""
+"Das Root-Modul unter <0/> exportiert die Root-Komponente als <1/>. Es kann "
+"außerdem die globalen Metadaten <2/>, ein Dokument-Layout <3/>, eine "
+"Fehlergrenze <4/> und <5/> exportieren. Siehe <6>Layout und Navigation</6> "
+"für die Layout-Bereiche des Root-Moduls und der Seiten."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "The route's external header and footer follow the same offset rule, while Ardo"
@@ -12836,6 +12960,16 @@ msgstr ""
 "Kopierfunktionen und Seitenaktionen. Ardo formatiert das Aktualisierungsdatum "
 "in der Sprache der Route."
 
+#: docs/app/content/guide/content-sources.mdx
+msgid ""
+"Use <0/> from <1/> in a React page. TypeScript infers <2/> as a string and "
+"flags unknown collection names. See <3>Custom Pages</3> for a complete "
+"component."
+msgstr ""
+"Verwende <0/> aus <1/> in einer React-Seite. TypeScript leitet für <2/> den "
+"Typ string ab und meldet unbekannte Sammlungsnamen. Unter <3>Eigene Seiten</3>"
+" findest du eine vollständige Komponente."
+
 #: docs/app/content/guide/components.mdx
 msgid "Use <0/> in <1/> to add other React SVG components or brand icons:"
 msgstr ""
@@ -12992,6 +13126,16 @@ msgstr ""
 "du Hinweisblöcke, Seitenleisten und Frontmatter aus Docusaurus, VitePress "
 "oder Starlight nach Ardo. Jedes Rezept führt dich durch die vorhandene "
 "Einrichtung, die geplanten Änderungen und die Prüfung des Builds."
+
+#: docs/app/content/guide/custom-pages.mdx
+msgid ""
+"Use <0>schema-backed collections</0> when the data comes from local Markdown. "
+"After registering your collection types, import the records directly into a "
+"page."
+msgstr ""
+"Verwende <0>Sammlungen mit Schema</0>, wenn die Daten aus lokalen "
+"Markdown-Dateien stammen. Nach der Registrierung der Sammlungstypen kannst du "
+"die Einträge direkt in eine Seite importieren."
 
 #: docs/app/content/guide/components.mdx
 msgid ""

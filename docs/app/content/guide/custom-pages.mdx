@@ -1,0 +1,102 @@
+---
+title: Custom Pages
+description: Create React routes and give them data at build time.
+order: 7.5
+---
+
+# Custom Pages
+
+Add a `.tsx` file under `app/routes` to render a page with React. Export a default component that takes no props. Ardo prerenders it at build time and hydrates it in the browser.
+
+## Route URLs
+
+| File                                                      | Route path |
+| --------------------------------------------------------- | ---------- |
+| `app/routes/team.tsx`                                     | `/team`    |
+| `app/routes/index.tsx` or `app/routes/home.tsx`           | `/`        |
+| `app/routes/team/index.tsx` or `app/routes/team/home.tsx` | `/team`    |
+
+Ardo treats `index` and `home` as aliases. Each URL can have only one route file. A file such as `app/routes/team/$member.tsx` produces a dynamic `:member` segment. Ardo skips dynamic routes in the static build and serves a 404 for them in development. Use a separate route file for each page that needs a URL.
+
+## Metadata and Layout
+
+Import `ArdoRouteHandle`, `ArdoRouteModule`, and `ArdoRootModule` from `ardo/runtime`. Type the named exports individually with `satisfies` so TypeScript checks their values and spelling.
+
+```tsx title="app/routes/team.tsx"
+import type { ArdoRouteHandle, ArdoRouteModule } from "ardo/runtime"
+
+export const handle = { layout: "bare", chrome: false } satisfies ArdoRouteHandle
+export const meta = (() => [{ title: "Meet the team" }]) satisfies NonNullable<
+  ArdoRouteModule["meta"]
+>
+
+export default function Team() {
+  return <h1>Meet the team</h1>
+}
+```
+
+A route exports `default` and may export `meta`, `handle`, and `frontmatter`. Ardo compiles the frontmatter of Markdown pages, and a TSX route can export its own object for layouts that read it with `useArdoPage()`. Use `handle` to set `layout`, `chrome`, `fullWidth`, or `contentWidth`. The development server reports unknown handle keys and invalid values.
+
+The root module at `app/root.tsx` exports the root component as `default`. It can also export site-wide `meta`, a document `Layout`, an `ErrorBoundary`, and `clientRecovery`. See [Layout and Navigation](/en/guide/layout-and-navigation) for the root and page layout slots.
+
+## Collection Data
+
+Use [schema-backed collections](/en/guide/content-sources#schema-backed-collections) when the data comes from local Markdown. After registering your collection types, import the records directly into a page.
+
+```tsx title="app/routes/recipe-catalog.tsx"
+import { getCollection } from "virtual:ardo/collections"
+
+export default function RecipeCatalog() {
+  return (
+    <ul>
+      {getCollection("recipes").map(({ data, sourcePath }) => (
+        <li key={sourcePath}>{data.title}</li>
+      ))}
+    </ul>
+  )
+}
+```
+
+## Other Build-Time Data
+
+For data that comes from a script, file, or API, use a Vite plugin to return a small virtual module. This example exposes the project name from its package manifest.
+
+```ts title="vite.config.ts"
+import { defineConfig, type Plugin } from "ardo/vite"
+import { name } from "./package.json"
+
+function releaseFacts(): Plugin {
+  const id = "virtual:docs/release-facts"
+  return {
+    name: "docs:release-facts",
+    resolveId(source) {
+      return source === id ? `\0${id}` : undefined
+    },
+    load(source) {
+      if (source !== `\0${id}`) return undefined
+      return `export default ${JSON.stringify({ name })}`
+    },
+  }
+}
+
+export default defineConfig({ plugins: [releaseFacts()] })
+```
+
+Declare the module in a `.d.ts` file included by your site's TypeScript configuration.
+
+```ts title="app/build-data.d.ts"
+declare module "virtual:docs/release-facts" {
+  const facts: { name: string }
+  export default facts
+}
+```
+
+Import the module from your page. The prerendered HTML and the hydrating client use the same data. The module ships to the browser, so include only public data.
+
+```tsx title="app/routes/release.tsx"
+import facts from "virtual:docs/release-facts"
+
+export default function Release() {
+  return <p>Project name: {facts.name}</p>
+}
+```

@@ -874,16 +874,17 @@ pages. `schema` validates each file's frontmatter at build time. Read the record
 `getCollection` from `virtual:ardo/collections`.
 
 ```ts
-import { defineArdoConfig } from "ardo/config"
-import { defineCollection } from "ardo/vite"
+import { defineArdoConfig, defineCollection } from "ardo/config"
 
-const recipes = defineCollection<{ title: string }>({
-  from: "./recipes",
-  to: "recipes",
-  schema: (data) => ({ title: String(data.title) }),
-})
+export const collections = {
+  recipes: defineCollection({
+    from: "./recipes",
+    to: "recipes",
+    schema: (data) => ({ title: String(data.title) }),
+  }),
+}
 
-export default defineArdoConfig({ title: "My Docs", collections: { recipes } })
+export default defineArdoConfig({ title: "My Docs", collections })
 ```
 
 [Content Sources](/en/guide/content-sources#schema-backed-collections) covers the full flow.

@@ -8,8 +8,13 @@ import {
   useActivePathMatch,
   useArdoHref,
 } from "./page-context"
+import { readRouteHandle } from "./route-handle"
 
-export type ArdoPageProviderProps = Partial<ArdoPage> & { children: ReactNode }
+export type ArdoPageProviderProps = Partial<Omit<ArdoPage, "handle">> & {
+  children: ReactNode
+  /** JavaScript and existing providers can supply untyped route data. */
+  handle?: unknown
+}
 
 /**
  * Describe the page being rendered. Ardo's renderer provides it for every page;
@@ -31,7 +36,7 @@ export function ArdoPageProvider({
       component,
       error,
       frontmatter,
-      handle,
+      handle: readRouteHandle(handle),
       path: normalizePath(path),
       source,
     }),

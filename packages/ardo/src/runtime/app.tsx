@@ -1,7 +1,7 @@
 import { type ReactNode, StrictMode, useMemo } from "react"
 
 import type { ArdoConfig } from "../config/types"
-import type { ArdoResolvedPage, ArdoRootModule } from "./routing"
+import type { ArdoResolvedPage, LoadedRootModule } from "./routing"
 
 import { createRouteHrefs, getRouteLinks } from "../shared/route-links"
 
@@ -90,7 +90,7 @@ type ArdoAppProps = {
   /** The site config from `virtual:ardo/config`; Ardo's entries always pass it. */
   config?: ArdoConfig
   page: ArdoResolvedPage
-  root: ArdoRootModule
+  root: LoadedRootModule
 }
 
 function DefaultRoot(): ReactNode {

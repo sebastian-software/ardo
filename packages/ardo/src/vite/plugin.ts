@@ -2,7 +2,7 @@ import react from "@vitejs/plugin-react"
 import { mergeConfig, type Plugin, type UserConfig } from "vite"
 
 import type { ArdoConfig, ProjectMeta, ResolvedConfig } from "../config/types"
-import type { CollectionsConfig } from "./collections"
+import type { CollectionsConfig } from "../config/collections"
 import type { ArdoPluginOptions, SiteConfigOptions } from "./plugin-options"
 
 import { reportPinnedBuildTime, resolvePinnedBuildTime } from "../config/build-time"

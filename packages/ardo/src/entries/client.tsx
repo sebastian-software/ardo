@@ -11,14 +11,14 @@ import {
   ARDO_PAGE_DATA_ATTRIBUTE,
   type ArdoPageData,
   type ArdoPageRoute,
-  type ArdoRootModule,
-  type ArdoRouteModule,
+  type LoadedRootModule,
+  type LoadedRouteModule,
   loadPageModule,
   resolvePage,
 } from "../runtime/routing"
 
 const config: SerializedClientConfig = virtualConfig
-const root: ArdoRootModule = rootModule
+const root: LoadedRootModule = rootModule
 const container = document.getElementById(ARDO_APP_ELEMENT_ID)
 const pageData = container?.getAttribute(ARDO_PAGE_DATA_ATTRIBUTE)
 
@@ -84,7 +84,7 @@ if (container != null && pageData != null) {
                   importModule: async (url) =>
                     // The server wrote the URL of a page chunk Vite built.
                     // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-                    (await import(/* @vite-ignore */ url)) as ArdoRouteModule,
+                    (await import(/* @vite-ignore */ url)) as LoadedRouteModule,
                   async importLoaders() {
                     const loaders = await import("virtual:ardo/page-loaders")
                     return loaders.default

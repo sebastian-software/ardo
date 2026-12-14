@@ -109,20 +109,6 @@ function resolveLayoutClassName(className: string | undefined, isBareLayout: boo
   return isBareLayout ? `${layoutStyles.layout} ${layoutStyles.home}` : layoutStyles.layout
 }
 
-function readLayoutHandle(handle: unknown): string | undefined {
-  if (typeof handle !== "object" || handle === null) return undefined
-  if (!("layout" in handle)) return undefined
-  const { layout } = handle
-  return typeof layout === "string" ? layout : undefined
-}
-
-function readChromeHandle(handle: unknown): boolean | undefined {
-  if (typeof handle !== "object" || handle === null) return undefined
-  if (!("chrome" in handle)) return undefined
-  const { chrome } = handle
-  return typeof chrome === "boolean" ? chrome : undefined
-}
-
 /**
  * Bare layout: no sidebar, no section tabs — used for the home page and any
  * other marketing-style routes (TSX or MDX). Falls back to the legacy
@@ -132,19 +118,14 @@ function readChromeHandle(handle: unknown): boolean | undefined {
  */
 function usePageLayout(pathname: string, fullWidth: boolean) {
   const { handle, error } = useArdoPage()
-  const layout = readLayoutHandle(handle)
-  const routeFullWidth =
-    typeof handle === "object" && handle !== null && "fullWidth" in handle
-      ? handle.fullWidth
-      : undefined
   return {
-    bare: layout === "bare" || pathname === "/" || pathname === "" || error != null,
-    fullWidth: typeof routeFullWidth === "boolean" ? routeFullWidth : fullWidth,
+    bare: handle?.layout === "bare" || pathname === "/" || pathname === "" || error != null,
+    fullWidth: handle?.fullWidth ?? fullWidth,
   }
 }
 
 function useRouteChrome(): boolean | undefined {
-  return readChromeHandle(useArdoPage().handle)
+  return useArdoPage().handle?.chrome
 }
 
 type RootChrome = {

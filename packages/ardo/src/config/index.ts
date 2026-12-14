@@ -54,6 +54,7 @@ import { resolveVersionedBase, resolveVersioningConfig } from "./versioning"
 
 export type * from "../images/public-types"
 
+export { defineCollection } from "./collections"
 export { type ArdoProjectConfigExport, defineArdoConfig } from "./project"
 export type * from "./option-types"
 

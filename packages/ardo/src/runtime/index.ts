@@ -23,6 +23,8 @@ export {
 export type { ArdoEditLink, ArdoEditLinkPage, ArdoSiteConfig } from "./hooks"
 
 export { useArdoLocale } from "./locale"
+export type { ArdoRouteHandle } from "./route-handle"
+export type { ArdoRootModule, ArdoRouteModule } from "./routing"
 
 // Pages, links, and the HTML document
 export { ArdoHead, ArdoScripts } from "./document"

@@ -1,7 +1,7 @@
 import type { Plugin } from "vite"
 
 import type { ResolvedConfig, SerializedClientConfig } from "../config/types"
-import type { CollectionsConfig } from "./collections"
+import type { CollectionsConfig } from "../config/collections"
 
 import { readCollections } from "./collections"
 import { detectGitHash } from "./git-utils"
