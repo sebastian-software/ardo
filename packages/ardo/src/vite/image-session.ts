@@ -1,6 +1,8 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { Plugin, Rolldown } from "vite"
+import type { ImagesConfig } from "../images/types"
+import { loadImageImport } from "./image-import"
 import type { ImageAsset } from "./image-pipeline"
 
 export type ImageSession = { assets: Map<string, ImageAsset>; dependencies: Set<string> }
@@ -9,19 +11,37 @@ export function createImageSession(): ImageSession {
 }
 export function createImagesPlugin(
   session: ImageSession,
-  deploymentBase?: () => string | undefined
+  deploymentBase: () => string | undefined,
+  images?: ImagesConfig
 ): Plugin {
+  let imageOptions: ImagesConfig | undefined
   let publicDir = ""
   let copyPublicDir = false
   let projectRoot = ""
   const warned = new Set<string>()
   return {
     configResolved(config) {
+      imageOptions = config.command === "serve" ? { ...images, provider: undefined } : images
       projectRoot = config.root
       publicDir = config.publicDir
       copyPublicDir = config.build.copyPublicDir
     },
     name: "ardo:images",
+    load: {
+      order: "pre",
+      handler(id) {
+        const query = id.indexOf("?")
+        if (query === -1 || !new URLSearchParams(id.slice(query + 1)).has("ardo-image")) return
+        return loadImageImport({
+          file: id.slice(0, query),
+          root: projectRoot,
+          base: deploymentBase() ?? "/",
+          session,
+          config: imageOptions,
+          watch: (file) => this.addWatchFile(file),
+        })
+      },
+    },
     generateBundle: {
       order: "post",
       handler(_options, bundle) {
@@ -54,7 +74,7 @@ export function createImagesPlugin(
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
         const pathname = request.url?.split("?", 1)[0]
-        const base = deploymentBase?.() ?? server.config.base
+        const base = deploymentBase() ?? server.config.base
         if (pathname == null || !pathname.startsWith(base)) return next()
         const asset = session.assets.get(pathname.slice(base.length))
         if (asset == null) return next()

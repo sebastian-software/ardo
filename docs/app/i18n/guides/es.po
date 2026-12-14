@@ -5899,6 +5899,15 @@ msgid "For fully dynamic code, use the <0/> utility from <1/> at build time:"
 msgstr ""
 "Para código totalmente dinámico, usa <0/> de <1/> durante la compilación:"
 
+#: docs/app/content/guide/images.mdx
+msgid ""
+"For images passed through props or selected from a list, use <0/> to get a "
+"prepared <1/> and pass it as <2/>. The TypeScript declaration ships with <3/>."
+msgstr ""
+"Si pasas imágenes mediante props o las eliges de una lista, usa <0/> para "
+"obtener un <1/> preparado y pásalo como <2/>. La declaración de TypeScript "
+"se incluye en <3/>."
+
 #: docs/app/content/guide/publications.mdx
 msgid ""
 "For inline Markdown images, put framing metadata in the post's frontmatter, "
@@ -6668,6 +6677,17 @@ msgid "Import <0/> from <1/> in a custom route to read typed generated records:"
 msgstr ""
 "Importa <0/> de <1/> en una ruta personalizada para leer registros generados y"
 " tipados:"
+
+#: docs/app/content/guide/images.mdx
+msgid ""
+"Import a local image and pass it directly to <0/> as <1/>. Ardo prepares the "
+"responsive image at build time using the same widths, presets, previews and "
+"provider as Markdown. This works even without an <2/> setting."
+msgstr ""
+"Importa una imagen local y pásala directamente a <0/> como <1/>. Ardo prepara"
+" la imagen adaptable durante la compilación con los mismos anchos, ajustes "
+"predefinidos, vistas previas y proveedor que en Markdown. Funciona incluso sin"
+" configurar <2/>."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
@@ -8579,13 +8599,22 @@ msgstr ""
 "Prepara un proyecto Ardo para la versión 4.0 y las URL estables por versión "
 "principal."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/images.mdx
+#~ msgid ""
+#~ "Prepare local images in Markdown and MDX, or deliver Ardo's compositions "
+#~ "through an image provider."
+#~ msgstr ""
+#~ "Prepara imágenes locales en Markdown y MDX o entrega las composiciones de "
+#~ "Ardo mediante un proveedor de imágenes."
+
 #: docs/app/content/guide/images.mdx
 msgid ""
-"Prepare local images in Markdown and MDX, or deliver Ardo's compositions "
+"Prepare local images in Markdown, MDX and TSX, or deliver Ardo's compositions "
 "through an image provider."
 msgstr ""
-"Prepara imágenes locales en Markdown y MDX o entrega las composiciones de "
-"Ardo mediante un proveedor de imágenes."
+"Prepara imágenes locales en Markdown, MDX y TSX o entrega las composiciones "
+"de Ardo mediante un proveedor de imágenes."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Prerendering is always on. Base path settings live in Ardo config."
@@ -9505,6 +9534,17 @@ msgstr "Servidores y servicios backend"
 #: docs/app/content/guide/getting-started.mdx
 msgid "Serves the built site"
 msgstr "Sirve el sitio compilado"
+
+#: docs/app/content/guide/images.mdx
+msgid ""
+"Set <0/> at each use, with <1/> for decorative images. An explicit <2/> "
+"overrides every responsive source and the fallback. Without it, each source "
+"keeps its own preset value or inherits the preset default."
+msgstr ""
+"Indica <0/> en cada uso y utiliza <1/> para las imágenes decorativas. Si "
+"especificas <2/>, el valor se aplica a todas las fuentes adaptables y a la "
+"imagen de respaldo. En caso contrario, cada fuente conserva su propio valor o "
+"hereda el valor predeterminado del ajuste."
 
 #: docs/app/content/guide/configuration.mdx
 msgid "Set <0/> if you want to manage these files yourself from <1/>."
@@ -11031,6 +11071,20 @@ msgstr ""
 "La cabecera y pie externos siguen la misma regla; Ardo conserva navegación y "
 "panel. Las rutas sin su interfaz deben proporcionar un enlace de salto."
 
+#: docs/app/content/guide/images.mdx
+msgid ""
+"The same import remains a URL in <0/> or <1/>. Ardo recognizes direct default "
+"imports passed to a named <2/> import from <3/> or <4/> in the same TSX or JSX"
+" file. Put prop spreads before <5/> so they cannot override it. Plain strings "
+"and dynamic expressions keep their usual URL behavior."
+msgstr ""
+"La misma importación sigue siendo una URL en <0/> o <1/>. Ardo reconoce las "
+"importaciones predeterminadas que pasas directamente a <2/> en el mismo "
+"archivo TSX o JSX cuando importas el componente por nombre desde <3/> o <4/>. "
+"Coloca las expansiones de props antes de <5/> para que no sobrescriban su "
+"valor. Las cadenas simples y las expresiones dinámicas siguen funcionando "
+"como URL."
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
 "The same setup serves product documentation, a library reference, and "
@@ -11500,6 +11554,16 @@ msgid ""
 "configure:"
 msgstr "Instala <0/> y <1/> como dependencias de desarrollo y configura:"
 
+#: docs/app/content/guide/images.mdx
+msgid ""
+"To choose a preset or crop, place an optional <0/> beside <1/>. It accepts the"
+" same <2/>, <3/>, <4/> and <5/> fields as <6>Markdown framing</6>. All imports"
+" of that file share these settings."
+msgstr ""
+"Para elegir un ajuste o un recorte, puedes colocar <0/> junto a <1/>. Admite "
+"los mismos campos <2/>, <3/>, <4/> y <5/> que el <6>encuadre en Markdown</6>. "
+"Todas las importaciones de esa imagen comparten estos ajustes."
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "To copy it into an independent project:"
 msgstr "Para copiarlo a un proyecto independiente:"
@@ -11578,6 +11642,10 @@ msgstr "Reinícialo."
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "TSDoc"
 msgstr "TSDoc"
+
+#: docs/app/content/guide/images.mdx
+msgid "TSX routes and components"
+msgstr "Rutas y componentes TSX"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""

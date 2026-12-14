@@ -6,6 +6,7 @@ import type { CollectionsConfig } from "./collections"
 import type { ArdoPluginOptions, SiteConfigOptions } from "./plugin-options"
 
 import { reportPinnedBuildTime, resolvePinnedBuildTime } from "../config/build-time"
+import { resolveImagesConfig } from "../config/images"
 import { resolveConfig } from "../config/index"
 import { validateArdoOptionNames } from "../config/plugin-options"
 import { createAgentOutputs } from "./agent-outputs"
@@ -24,6 +25,7 @@ import { findArdoPackageRoot } from "./managed-runtime"
 import { createRuntimeBoundaryPlugins } from "./managed-runtime-plugin"
 import { transformMarkdownMeta } from "./markdown-meta"
 import { createImageSession, createImagesPlugin } from "./image-session"
+import { imageTransformPlugin } from "./image-transform"
 import { pageImagesContext } from "./page-images"
 import { createMdxPlugin } from "./mdx-plugin"
 import { createOpenApiPlugin } from "./openapi-plugin"
@@ -94,7 +96,11 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
       siteConfig: { ...siteConfig, ...(openapi == null ? {} : { openapi }) },
       routesDirOption,
     }),
-    createImagesPlugin(imageSession, () => state.resolvedConfig?.deploymentBase),
+    createImagesPlugin(
+      imageSession,
+      () => state.resolvedConfig?.deploymentBase,
+      resolveImagesConfig(siteConfig.images, publication?.images)
+    ),
     ...(publication == null ? [] : [createPublicationPlugin(publication, state)]),
     createStaticSitePlugin(state),
     ...createRuntimeBoundaryPlugins(),
@@ -108,6 +114,7 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
 
   plugins.push(
     ardoCodeBlockPlugin(siteConfig.markdown),
+    imageTransformPlugin(),
     createMdxPlugin(siteConfig.markdown, (filePath) => ({
       pageMarkdownPath: resolvePageMarkdownPath({
         command: state.command,
