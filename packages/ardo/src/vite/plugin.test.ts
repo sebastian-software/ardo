@@ -405,11 +405,7 @@ describe("ardoPlugin buildTime", () => {
       "2026-02-30T00:00:00Z",
       "[ardo] buildTime must contain a valid calendar date.",
     ],
-    [
-      "non-string",
-      new Date("2026-12-01T00:00:00Z"),
-      "[ardo] buildTime must be an RFC 3339 timestamp with a time zone.",
-    ],
+    ["non-string", new Date("2026-12-01T00:00:00Z"), "buildTime must be a string."],
   ])("throws from ardoPlugin() for an invalid buildTime (%s)", (_name, buildTime, message) => {
     // @ts-expect-error JavaScript configs can pass values outside the option type.
     expect(() => ardoPlugin({ title: "Docs", buildTime })).toThrow(message)
