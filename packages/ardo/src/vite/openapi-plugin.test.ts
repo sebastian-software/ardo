@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { createOpenApiPlugin } from "./openapi-plugin"
 
 const { generateOpenApiDocs } = vi.hoisted(() => ({
-  generateOpenApiDocs: vi.fn().mockResolvedValue(2),
+  generateOpenApiDocs: vi.fn().mockResolvedValue({
+    pageCount: 2,
+    spec: { fileName: "openapi.yaml", source: "{}" },
+  }),
 }))
 
 vi.mock("./openapi", () => ({ generateOpenApiDocs }))
@@ -16,7 +19,11 @@ function attachServer(plugin: Plugin) {
   const logger = { error: vi.fn() }
   // The harness provides only the watcher and logger this plugin uses.
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-  const server = { config: { logger }, watcher } as unknown as ViteDevServer
+  const server = {
+    config: { logger },
+    middlewares: { use: vi.fn() },
+    watcher,
+  } as unknown as ViteDevServer
   const hook =
     typeof plugin.configureServer === "function"
       ? plugin.configureServer
@@ -31,12 +38,12 @@ describe("createOpenApiPlugin", () => {
   })
 
   it("generates reference files only during the client build pass", async () => {
-    const ssrPlugin = createOpenApiPlugin({ spec: "openapi.yaml" }, undefined)
+    const ssrPlugin = createOpenApiPlugin({ spec: "openapi.yaml" }, undefined, {})
     await resolveConfig({ build: { ssr: true }, plugins: [ssrPlugin], root: "/project" }, "build")
 
     expect(generateOpenApiDocs).not.toHaveBeenCalled()
 
-    const plugin = createOpenApiPlugin({ spec: "openapi.yaml" }, undefined)
+    const plugin = createOpenApiPlugin({ spec: "openapi.yaml" }, undefined, {})
     expect(plugin.buildEnd).toBeUndefined()
     await resolveConfig({ plugins: [plugin], root: "/project" }, "build")
 
@@ -44,7 +51,7 @@ describe("createOpenApiPlugin", () => {
   })
 
   it("leaves the generated files alone for vite preview", async () => {
-    const plugin = createOpenApiPlugin({ spec: "openapi.yaml" }, undefined)
+    const plugin = createOpenApiPlugin({ spec: "openapi.yaml" }, undefined, {})
     await resolveConfig(
       { plugins: [plugin], root: "/project" },
       "serve",
@@ -57,7 +64,7 @@ describe("createOpenApiPlugin", () => {
   })
 
   it("regenerates the reference when the dev server sees the spec change", async () => {
-    const plugin = createOpenApiPlugin({ spec: "openapi.yaml" }, undefined)
+    const plugin = createOpenApiPlugin({ spec: "openapi.yaml" }, undefined, {})
     await resolveConfig({ plugins: [plugin], root: "/project" }, "serve")
     generateOpenApiDocs.mockClear()
     const { logger, watcher } = attachServer(plugin)

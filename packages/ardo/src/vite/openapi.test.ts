@@ -18,7 +18,7 @@ afterEach(async () => {
   await fs.rm(root, { force: true, recursive: true })
 })
 
-async function generate(spec: object): Promise<number> {
+async function generate(spec: object) {
   await fs.writeFile(path.join(root, "openapi.json"), JSON.stringify(spec))
   return generateOpenApiDocs({
     config: { spec: "openapi.json" },
@@ -79,7 +79,7 @@ describe("generateOpenApiDocs", () => {
   })
 
   it("generates distinct GET and TRACE pages while excluding path metadata", async () => {
-    const count = await generate({
+    const { pageCount } = await generate({
       openapi: "3.0.3",
       paths: {
         "/pets": {
@@ -91,7 +91,7 @@ describe("generateOpenApiDocs", () => {
       },
     })
 
-    expect(count).toBe(3)
+    expect(pageCount).toBe(3)
     await expect(readPage("endpoints/get-pets.md")).resolves.toContain("List pets")
     await expect(readPage("endpoints/trace-pets.md")).resolves.toContain("Trace pets")
     const index = await readPage("index.md")
@@ -111,7 +111,7 @@ describe("generateOpenApiDocs", () => {
         root,
         routesDir: path.join(root, "app", "routes"),
       })
-    ).resolves.toBe(2)
+    ).resolves.toMatchObject({ pageCount: 2, spec: { fileName: "openapi.yaml" } })
     await expect(
       fs.readFile(path.join(root, "app", "routes", "api", "pets", "get-pets.md"), "utf8")
     ).resolves.toContain("# GET /pets")
@@ -214,7 +214,7 @@ describe("generateOpenApiDocs", () => {
   })
 
   it("gives operations with colliding slugs their own pages", async () => {
-    const pageCount = await generate({
+    const { pageCount } = await generate({
       openapi: "3.1.0",
       paths: {
         "/pets/{petId}": { get: { summary: "By id" } },
@@ -290,6 +290,54 @@ describe("generateOpenApiDocs", () => {
     )
     expect(page).toContain("## Responses\n\n- `200`: Stored pet\n- `404`: Pet is gone\n")
     expect(warn).not.toHaveBeenCalled()
+  })
+
+  it("documents top-level properties and keeps valid fields beside an unsupported schema ref", async () => {
+    const warn = vi.spyOn(console, "warn").mockReturnValue(undefined)
+    await generate({
+      openapi: "3.1.0",
+      components: {
+        schemas: {
+          "pet/tag": { type: ["string", "null"], description: "An optional tag." },
+        },
+      },
+      paths: {
+        "/pets": {
+          post: {
+            requestBody: {
+              content: {
+                "application/json": {
+                  schema: {
+                    required: ["name"],
+                    properties: {
+                      name: { type: "string", description: "The <b>name</b>.\nA second line." },
+                      tag: { $ref: "#/components/schemas/pet~1tag" },
+                      secret: { $ref: "common.yaml#/components/schemas/Secret" },
+                    },
+                  },
+                },
+              },
+            },
+            responses: {
+              "200": {
+                description: "OK",
+                content: { "text/plain": { schema: { type: "string" } } },
+              },
+            },
+          },
+        },
+      },
+    })
+    const page = await readPage("endpoints/post-pets.md")
+    expect(page).toContain(
+      "- `application/json` (`object`)\n  - `name` (`string`, required): The &lt;b>name&lt;/b>. A second line.\n  - `tag` (`string | null`, optional): An optional tag."
+    )
+    expect(page).toContain("- `200`: OK\n  - `text/plain` (`string`)")
+    expect(page).not.toContain("`secret`")
+    expect(warn).toHaveBeenCalledOnce()
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('POST /pets request body application/json schema property "secret"')
+    )
   })
 
   it("omits unresolved, external, and circular $refs with a warning", async () => {

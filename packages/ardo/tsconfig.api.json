@@ -1,5 +1,15 @@
 {
   "extends": "./tsconfig.json",
-  "files": ["src/ui/index.ts", "src/runtime/index.ts", "src/config/index.ts", "src/vite-env.d.ts"],
+  "files": [
+    "src/ui/index.ts",
+    "src/runtime/index.ts",
+    "src/config/index.ts",
+    "src/vite/index.ts",
+    "src/ui/theme/index.ts",
+    "src/icons/index.ts",
+    "src/mdx/provider.tsx",
+    "src/api/index.ts",
+    "src/vite-env.d.ts"
+  ],
   "include": []
 }

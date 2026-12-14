@@ -5,12 +5,13 @@ import type { RouteManifestEntry } from "./route-manifest"
 import { AGENT_SKILLS_INDEX_PATH } from "./agent-skills"
 import { hasPageMarkdownFiles, toPageMarkdownPath } from "./llms-pages"
 import { getLlmsAssetNames } from "./llms-text"
+import { openApiSpecMediaType, type OpenApiSpecFile } from "./openapi"
 import { createCurrentRouteIdentity } from "./route-identity"
 
 /**
  * Agent discovery (ARD v0.91 entries in the AI Catalog 1.0 envelope). `ard.json` and
  * `ai-catalog.json` get the same bytes, which both schemas accept. The entries point at what the
- * build writes: the `llms.txt` index, the homepage's Markdown twin, and the skills index.
+ * build writes, such as the `llms.txt` index, Markdown overview, OpenAPI spec, and skills index.
  */
 
 export const AGENT_DISCOVERY_FILE_NAMES = [".well-known/ard.json", ".well-known/ai-catalog.json"]
@@ -36,12 +37,13 @@ type CatalogDraft = Omit<AgentCatalogEntry, "identifier"> & { key: string }
 export function createAgentDiscoveryManifest(
   entries: RouteManifestEntry[],
   config: ResolvedConfig,
-  options: { skillsIndexPublished: boolean }
+  options: { skillsIndexPublished: boolean; openApiSpec?: OpenApiSpecFile }
 ): AgentDiscoveryManifest {
   const drafts = [
     ...llmsDraft(config),
     ...homeDraft(entries, config),
     ...skillsDraft(config, options.skillsIndexPublished),
+    ...openApiDraft(config, options.openApiSpec),
   ]
   const publisher = publisherOf(config.siteUrl)
   return {
@@ -57,6 +59,22 @@ export function createAgentDiscoveryManifest(
       ...entry,
     })),
   }
+}
+
+function openApiDraft(config: ResolvedConfig, spec: OpenApiSpecFile | undefined): CatalogDraft[] {
+  if (spec === undefined) return []
+  return [
+    {
+      key: "openapi",
+      displayName: `${config.title} OpenAPI specification`,
+      type: openApiSpecMediaType(spec),
+      url: absoluteSiteUrl(`/${spec}`, config.siteUrl),
+      representativeQueries: [
+        `Find the ${config.title} OpenAPI specification`,
+        `Look up the ${config.title} API endpoints and schemas`,
+      ],
+    },
+  ]
 }
 
 function llmsDraft(config: ResolvedConfig): CatalogDraft[] {

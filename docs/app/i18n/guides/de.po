@@ -147,6 +147,10 @@ msgstr ""
 "dient das Logo auch als Favicon. Für Wortmarken nutze ein eigenes "
 "quadratisches <2/>."
 
+#: docs/app/content/guide/package-exports.mdx
+msgid "<0/> and <1/>. See <2>Client React DOM APIs</2>."
+msgstr "<0/> und <1/>. Siehe <2>React-DOM-APIs für den Client</2>."
+
 #: docs/app/content/guide/configuration.mdx
 msgid "<0/> and the config types."
 msgstr "<0/> und Konfigurationstypen."
@@ -1940,10 +1944,20 @@ msgstr ""
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
 "A declaration that several entry points export belongs to the first one. "
-"Ardo's own <0>API reference</0> uses this for <1/>, <2/>, and <3/>."
+"Ardo's own <0>API reference</0> groups declarations by import path."
 msgstr ""
 "Wird eine Deklaration mehrfach exportiert, gehört sie zum ersten "
-"Einstiegspunkt. Ardos <0>API-Referenz</0> nutzt dies für <1/>, <2/> und <3/>."
+"Einstiegspunkt. Ardos <0>API-Referenz</0> gruppiert Deklarationen nach "
+"Importpfad."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "A declaration that several entry points export belongs to the first one. "
+#~ "Ardo's own <0>API reference</0> uses this for <1/>, <2/>, and <3/>."
+#~ msgstr ""
+#~ "Wird eine Deklaration mehrfach exportiert, gehört sie zum ersten "
+#~ "Einstiegspunkt. Ardos <0>API-Referenz</0> nutzt dies für <1/>, <2/> und <3/>."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/configuration.mdx
@@ -2996,15 +3010,27 @@ msgstr ""
 "nutzen kann. Gib mit Palamedes jedem Schlüssel eine Nachricht, damit <1/> sie"
 " findet:"
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "Ardo can turn a local OpenAPI 3.0 or 3.1 specification into static MDX "
+#~ "reference pages. The generated pages use the ordinary route, sidebar, search, "
+#~ "sitemap, link-check, and LLM-output pipeline, so an API reference behaves like"
+#~ " the rest of the documentation."
+#~ msgstr ""
+#~ "Ardo wandelt lokale OpenAPI-3.0- oder -3.1-Spezifikationen in statische "
+#~ "MDX-Referenzen um. Die Seiten nutzen dieselben Routen, Seitenleisten, Suche, "
+#~ "Sitemap, Linkprüfung und LLM-Ausgaben wie die übrige Dokumentation."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
-"Ardo can turn a local OpenAPI 3.0 or 3.1 specification into static MDX "
-"reference pages. The generated pages use the ordinary route, sidebar, search, "
-"sitemap, link-check, and LLM-output pipeline, so an API reference behaves like"
-" the rest of the documentation."
+"Ardo can turn a local OpenAPI 3.0 or 3.1 specification into static reference "
+"pages. The generated pages use the ordinary route, sidebar, search, sitemap, "
+"link-check, and LLM-output pipeline, so an API reference behaves like the rest"
+" of the documentation."
 msgstr ""
 "Ardo wandelt lokale OpenAPI-3.0- oder -3.1-Spezifikationen in statische "
-"MDX-Referenzen um. Die Seiten nutzen dieselben Routen, Seitenleisten, Suche, "
+"Referenzseiten um. Die Seiten nutzen dieselben Routen, Seitenleisten, Suche, "
 "Sitemap, Linkprüfung und LLM-Ausgaben wie die übrige Dokumentation."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
@@ -5515,9 +5541,10 @@ msgstr ""
 msgid "declared parameters and required markers;"
 msgstr "deklarierte Parameter und Pflichtfeldmarkierungen;"
 
-#: docs/app/content/guide/api-documentation.mdx
-msgid "declared response status codes and descriptions."
-msgstr "deklarierte Antwortstatus und Beschreibungen."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid "declared response status codes and descriptions."
+#~ msgstr "deklarierte Antwortstatus und Beschreibungen."
 
 #: docs/app/content/guide/agent-ready.mdx
 msgid "Default"
@@ -6179,6 +6206,10 @@ msgid ""
 msgstr ""
 "Exportiere deine Daten, bevor du einen Ordner mit benötigten Dateien ersetzt."
 
+#: docs/app/content/guide/package-exports.mdx
+msgid "Exports and reference"
+msgstr "Exporte und Referenz"
+
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/agent-instructions.mdx
 #~ msgid ""
@@ -6210,6 +6241,16 @@ msgstr ""
 "das stabile TypeScript 6. Wechsle für die native API-Dokumentation auf den "
 "festgelegten Nightly-Build von TypeScript 7.1 aus der "
 "<3>API-Dokumentation</3>."
+
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"Extend the preset in the documentation project's <0/>. It enables strict type "
+"checking, sets Ardo as the JSX import source, and includes the Vite client and"
+" Ardo virtual declarations."
+msgstr ""
+"Erweitere die Voreinstellung in der <0/> des Dokumentationsprojekts. Sie "
+"aktiviert die strikte Typprüfung, legt Ardo als JSX-Importquelle fest und "
+"bindet die Deklarationen des Vite-Clients und der virtuellen Ardo-Module ein."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "External"
@@ -6840,13 +6881,22 @@ msgstr ""
 msgid "Generated Content"
 msgstr "Generierte Inhalte"
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "Generated directories are marked as Ardo-managed. Edit the OpenAPI source, not"
+#~ " the generated MDX files."
+#~ msgstr ""
+#~ "Generierte Verzeichnisse sind als Ardo-verwaltet markiert. Bearbeite die "
+#~ "OpenAPI-Quelle, nicht die erzeugten MDX-Dateien."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
-"Generated directories are marked as Ardo-managed. Edit the OpenAPI source, not"
-" the generated MDX files."
+"Generated directories are marked as Ardo-managed. Make changes in the OpenAPI "
+"source."
 msgstr ""
-"Generierte Verzeichnisse sind als Ardo-verwaltet markiert. Bearbeite die "
-"OpenAPI-Quelle, nicht die erzeugten MDX-Dateien."
+"Generierte Verzeichnisse sind als Ardo-verwaltet markiert. Nimm Änderungen in"
+" der OpenAPI-Quelle vor."
 
 #: docs/app/content/guide/releases/index.mdx
 msgid "Generated search data with a built-in search UI."
@@ -7445,7 +7495,26 @@ msgid ""
 "Import components from the docs project or an installed component package."
 msgstr "Importiere Komponenten aus dem Projekt oder einem installierten Paket."
 
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"Import DOM APIs such as <0/> and <1/> from <2/>. The rendering subpaths use "
+"Ardo's managed React DOM installation."
+msgstr ""
+"Importiere DOM-APIs wie <0/> und <1/> aus <2/>. Die Subpfade für das "
+"Rendering nutzen die von Ardo verwaltete React-DOM-Installation."
+
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"Import hooks, components, and types such as <0/>, <1/>, and <2/> from <3/> to "
+"use the same React installation as Ardo. See the <4>React API reference</4> "
+"for their signatures and behavior."
+msgstr ""
+"Importiere Hooks, Komponenten und Typen wie <0/>, <1/> und <2/> aus <3/>, um "
+"dieselbe React-Installation wie Ardo zu nutzen. Signaturen und Verhalten "
+"findest du in der <4>React-API-Referenz</4>."
+
 #: docs/app/content/guide/configuration.mdx
+#: docs/app/content/guide/package-exports.mdx
 msgid "Import path"
 msgstr "Importpfad"
 
@@ -9159,6 +9228,10 @@ msgstr "Eigene Darstellung und Metadaten"
 msgid "Ownership"
 msgstr "Kontrolle"
 
+#: docs/app/content/guide/package-exports.mdx
+msgid "Package Export Reference"
+msgstr "Referenz der Paketexports"
+
 #: docs/app/content/guide/configuration.mdx
 msgid "Package Exports"
 msgstr "Paketexports"
@@ -9248,15 +9321,28 @@ msgstr ""
 msgid "Panel content."
 msgstr "Inhalt des Panels."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid ""
+#~ "Parameters, request bodies, and responses can be <0/> references into the same"
+#~ " document, such as <1/>. Ardo doesn't load external references like <2/>. It "
+#~ "omits those entries, along with missing or circular references, and prints a "
+#~ "warning naming the operation and the reference."
+#~ msgstr ""
+#~ "Parameter, Request Bodies und Antworten können <0/>-Verweise in dasselbe "
+#~ "Dokument sein, etwa <1/>. Externe Verweise wie <2/> lädt Ardo nicht. Solche "
+#~ "Einträge lässt Ardo weg, ebenso fehlende oder zirkuläre Verweise, und gibt "
+#~ "eine Warnung mit Operation und Verweis aus."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
-"Parameters, request bodies, and responses can be <0/> references into the same"
-" document, such as <1/>. Ardo doesn't load external references like <2/>. It "
+"Parameters, request bodies, responses, and schemas can use local <0/> "
+"references such as <1/>. Ardo doesn't load external references like <2/>. It "
 "omits those entries, along with missing or circular references, and prints a "
 "warning naming the operation and the reference."
 msgstr ""
-"Parameter, Request Bodies und Antworten können <0/>-Verweise in dasselbe "
-"Dokument sein, etwa <1/>. Externe Verweise wie <2/> lädt Ardo nicht. Solche "
+"Parameter, Request Bodies, Antworten und Schemas können lokale <0/>-Verweise "
+"wie <1/> verwenden. Externe Verweise wie <2/> lädt Ardo nicht. Solche "
 "Einträge lässt Ardo weg, ebenso fehlende oder zirkuläre Verweise, und gibt "
 "eine Warnung mit Operation und Verweis aus."
 
@@ -9864,6 +9950,14 @@ msgstr "redirectFrom"
 msgid "redirects"
 msgstr "redirects"
 
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"Reference for Ardo's package root, virtual declarations, managed React, "
+"stylesheet, and TypeScript preset."
+msgstr ""
+"Referenz zu Ardos Paketwurzel, virtuellen Deklarationen, verwaltetem React, "
+"Stylesheet und TypeScript-Voreinstellung."
+
 #: docs/app/content/guide/components.mdx
 msgid "Reference material and saved information"
 msgstr "Referenzen und gespeicherte Informationen"
@@ -9957,6 +10051,10 @@ msgstr ""
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid "Remove API configuration."
 msgstr "Entferne die API-Konfiguration."
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid "Remove secrets and private examples before publishing."
+msgstr "Entferne vor der Veröffentlichung Zugangsdaten und private Beispiele."
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid "Remove these settings. They are not native configuration fields."
@@ -10092,8 +10190,21 @@ msgstr ""
 "Atom-/RSS-Feeds; siehe <0>News und Publikationen</0>."
 
 #: docs/app/content/guide/api-documentation.mdx
-msgid "request body description, required marker, and media types;"
-msgstr "Beschreibung, Pflichtfeldmarkierung und Medientypen des Request Bodys;"
+msgid ""
+"request and response media types and top-level schema properties, with names, "
+"types, required markers, and descriptions."
+msgstr ""
+"Medientypen von Anfragen und Antworten sowie Schemaeigenschaften der obersten "
+"Ebene mit Namen, Typen, Pflichtfeldmarkierungen und Beschreibungen."
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid "request body description and required marker;"
+msgstr "Beschreibung und Pflichtfeldmarkierung des Request Bodys;"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid "request body description, required marker, and media types;"
+#~ msgstr "Beschreibung, Pflichtfeldmarkierung und Medientypen des Request Bodys;"
 
 #: docs/app/content/guide/agent-ready.mdx
 msgid ""
@@ -10116,6 +10227,10 @@ msgstr "Erforderlicher Kartentitel."
 #~ msgstr ""
 #~ "Reserviert für Vite-nahe Integrationsdaten. Vite-Einstellungen gehören in "
 #~ "eine optionale <0/>, die Ardos CLI mit der eigenen Integration zusammenführt."
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid "response status codes and descriptions;"
+msgstr "Antwortstatuscodes und Beschreibungen;"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Responsive layout that works on any device"
@@ -10522,6 +10637,13 @@ msgid ""
 msgstr ""
 "Trennzeichen zwischen Seiten- und Website-Titel im <0/>. Die Seite „Getting "
 "Started“ ergibt beispielsweise <1/>."
+
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"Server HTML rendering APIs, including <0/>. See <1>Server React DOM APIs</1>."
+msgstr ""
+"APIs für serverseitiges HTML-Rendering, darunter <0/>. Siehe "
+"<1>React-DOM-APIs für den Server</1>."
 
 #: docs/app/content/guide/internationalization.mdx
 msgid "Server Render Context"
@@ -11308,6 +11430,13 @@ msgstr ""
 msgid "Static files on any static host."
 msgstr "Statische Dateien auf jedem statischen Host."
 
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"Static HTML rendering APIs, including <0/>. See <1>Static React DOM APIs</1>."
+msgstr ""
+"APIs für statisches HTML-Rendering, darunter <0/>. Siehe <1>statische "
+"React-DOM-APIs</1>."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid "Static i18n"
 msgstr "Statisches i18n"
@@ -11724,6 +11853,14 @@ msgstr ""
 "Das <0>Basic-Beispiel</0> enthält dieses Setup, eine Markdown-Anleitung und "
 "eine kleine React-Komponente. Es wird bei jeder Änderung getestet."
 
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"The <0>Package Exports table</0> links to the API documentation for each "
+"entry."
+msgstr ""
+"Die <0>Tabelle der Paketexports</0> verlinkt die API-Dokumentation für jeden "
+"Eintrag."
+
 #: docs/app/content/guide/configuration.mdx
 msgid "The 50 built-in content icons and the brand icons as React components."
 msgstr "Die 50 integrierten Inhaltsicons und Markenicons als React-Komponenten."
@@ -11789,6 +11926,16 @@ msgid ""
 msgstr ""
 "Der Build prüft alle internen Links und Sprungmarken im HTML. Mit <0><1/></0>"
 " lassen defekte Links den Build scheitern."
+
+#: docs/app/content/guide/api-documentation.mdx
+msgid ""
+"The build copies the original specification to <0/> or <1/> at the deployment "
+"root. The reference index links to it, as do the <2/> and <3/> files when "
+"published."
+msgstr ""
+"Der Build kopiert die ursprüngliche Spezifikation als <0/> oder <1/> in das "
+"Stammverzeichnis der Bereitstellung. Der Referenzindex verlinkt die Datei, "
+"ebenso <2/> und <3/>, sofern sie veröffentlicht werden."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -11915,6 +12062,18 @@ msgstr ""
 "standardmäßig dekorativ. Nutze <3/> oder <4/>, wenn sie ohne Text "
 "Informationen vermitteln."
 
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"The default UI stylesheet includes the reset and theme definitions. Ardo loads"
+" it automatically. Import <0/> in the root module when you need to choose its "
+"position in the cascade. See <1>Styling Overrides</1> for how to customize "
+"site styles."
+msgstr ""
+"Das Standard-UI-Stylesheet enthält den CSS-Reset und die Theme-Definitionen. "
+"Ardo lädt es automatisch. Importiere <0/> im Root-Modul, wenn du seine "
+"Position in der Kaskade bestimmen willst. Unter <1>Stile überschreiben</1> "
+"erfährst du, wie du die Stile der Website anpasst."
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid "The description of the page. Used for SEO meta tags."
 msgstr "Die Seitenbeschreibung für SEO-Meta-Tags."
@@ -12016,6 +12175,10 @@ msgstr ""
 "statt eine identische Umsetzung anzunehmen. Seitenorganisation und einige "
 "Pfade unterscheiden sich; kontrolliere Links nach der Neugenerierung."
 
+#: docs/app/content/guide/api-documentation.mdx
+msgid "The generated reference includes:"
+msgstr "Die generierte Referenz enthält:"
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "The generated sitemap lists the current major version only. Older versions can"
@@ -12061,9 +12224,10 @@ msgstr ""
 "der Hydration, so wie er die Felder eines Beitrags liest. Ohne den Export "
 "haben diese Seiten kein Frontmatter."
 
-#: docs/app/content/guide/api-documentation.mdx
-msgid "The initial static reference includes:"
-msgstr "Die statische Referenz enthält zunächst:"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/api-documentation.mdx
+#~ msgid "The initial static reference includes:"
+#~ msgstr "Die statische Referenz enthält zunächst:"
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -12159,6 +12323,18 @@ msgstr ""
 "sollte zwei vorgerenderte Seiten und keine defekten internen Links melden. Er "
 "prüft alle internen Links und Sprungmarken im generierten HTML. Sieh dir vor "
 "dem Deployment eine lokale Vorschau an:"
+
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"The package root provides <0/>, configuration types such as <1/>, and selected"
+" runtime and UI exports. See the <2>config</2>, <3>runtime</3>, and <4>UI</4> "
+"declarations for signatures and usage. Use <5/> and <6/> to import values in "
+"browser code."
+msgstr ""
+"Die Paketwurzel stellt <0/>, Konfigurationstypen wie <1/> und ausgewählte "
+"Runtime- und UI-Exporte bereit. Signaturen und Verwendung findest du in den "
+"Deklarationen für <2>Konfiguration</2>, <3>Runtime</3> und <4>UI</4>. "
+"Importiere Werte im Browsercode aus <5/> und <6/>."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -12768,6 +12944,18 @@ msgstr ""
 #~ "nicht versteckt. Die Anwendungshülle ist <1/>, kein Sprachdokument. <2/> "
 #~ "leitet bestehende Pfade ohne Sprachpräfix in Entwicklung und statischen "
 #~ "Builds zur Standardsprache um."
+
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"This type entry declares the modules and asset imports that Ardo provides "
+"during a build. Extending <0/> includes it automatically. For a custom "
+"TypeScript configuration, add <1/> to <2/>. For example, it supplies the type "
+"for <3>prepared image imports</3> such as <4/>."
+msgstr ""
+"Dieser Typeinstieg deklariert die Module und Asset-Importe, die Ardo beim "
+"Build bereitstellt. Wer <0/> erweitert, bindet ihn automatisch ein. Ergänze "
+"bei einer eigenen TypeScript-Konfiguration <1/> in <2/>. Der Einstieg liefert "
+"beispielsweise den Typ für <3>vorbereitete Bildimporte</3> wie <4/>."
 
 #: docs/app/content/guide/internationalization.mdx
 msgid ""

@@ -304,6 +304,11 @@ describe("Basic and optional API configuration as packed-package consumers", () 
     run(consumer, ["exec", "tsc", "--noEmit"])
     expect(run(consumer, ["build"])).not.toContain("broken internal link")
     expect(fs.existsSync(path.join(client, "api/index.html"))).toBe(true)
+    expect(fs.readFileSync(path.join(client, "openapi.yaml"), "utf8")).toBe(
+      fs.readFileSync(path.join(consumer, "openapi.yaml"), "utf8")
+    )
+    // The following recipes replace the config and no longer publish the spec.
+    fs.rmSync(path.join(consumer, "app/routes/api"), { recursive: true })
     assertDocRecipes(consumer, run)
   }, 240_000)
 

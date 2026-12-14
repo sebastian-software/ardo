@@ -5,8 +5,10 @@ import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
 
 import { createVersioningBuildOutputAssets, getVersioningRedirects } from "./build-versioning"
 import { missingSiteUrlNotice } from "../config/seo"
+import { getCurrentVersion } from "../config/versioning"
 import { createMarkdownRedirects } from "./markdown-redirects"
 import { createLlmsTextAssets, type LlmsTextOptions } from "./llms-text"
+import type { OpenApiSpecAsset } from "./openapi"
 import { createCurrentRouteIdentity, toAbsoluteUrl } from "./route-identity"
 import { generateSitemap } from "./sitemap"
 import { serializeJsonLd } from "../runtime/json-ld"
@@ -202,6 +204,14 @@ export function generateVercelRedirects(redirects: Array<{ from: string; to: str
   )}\n`
 }
 
+function openApiAssets(config: ResolvedConfig, spec?: OpenApiSpecAsset): BuildOutputAsset[] {
+  if (!spec) return []
+  const version = config.versioning === false ? undefined : getCurrentVersion(config.versioning)
+  const folder = version?.path.slice(config.deploymentBase.length)
+  // The reference index can live under the current version and link within its base.
+  return folder ? [spec, { ...spec, fileName: `${folder}${spec.fileName}` }] : [spec]
+}
+
 export function createBuildOutputAssets(
   entries: RouteManifestEntry[],
   config: ResolvedConfig,
@@ -211,6 +221,7 @@ export function createBuildOutputAssets(
     /** Those commit times by path relative to `routesDir`; read from Git when absent. */
     commits?: ReadonlyMap<string, number>
     agent?: Pick<AgentOutputs, "assets">
+    openApiSpec?: OpenApiSpecAsset
   } = {}
 ): BuildOutputAsset[] {
   const assets: BuildOutputAsset[] = []
@@ -233,11 +244,20 @@ export function createBuildOutputAssets(
     assets.push({ fileName: "robots.txt", source: generateRobots(config) })
   }
 
+  assets.push(...openApiAssets(config, llms.openApiSpec))
+
   if (config.seo.llms !== false) {
     const skillsIndexPublished = llms.agent?.assets.some(
       ({ fileName }) => `/${fileName}` === AGENT_SKILLS_INDEX_PATH
     )
-    assets.push(...createLlmsTextAssets(entries, config, { ...llms, skillsIndexPublished }))
+    assets.push(
+      ...createLlmsTextAssets(entries, config, {
+        ...llms,
+        openApiSpecUrl:
+          llms.openApiSpec == null ? undefined : toAbsoluteUrl(llms.openApiSpec.fileName, config),
+        skillsIndexPublished,
+      })
+    )
   }
 
   assets.push(...createVersioningBuildOutputAssets(config))

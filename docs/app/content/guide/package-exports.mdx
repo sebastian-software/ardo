@@ -1,0 +1,45 @@
+---
+title: Package Export Reference
+description: Reference for Ardo's package root, virtual declarations, managed React, stylesheet, and TypeScript preset.
+---
+
+# Package Export Reference
+
+The [Package Exports table](/en/guide/configuration#package-exports) links to the API documentation for each entry.
+
+## `ardo`
+
+The package root provides `resolveConfig`, configuration types such as `ArdoConfig`, and selected runtime and UI exports. See the [config](/en/api-reference#ardo-config), [runtime](/en/api-reference#ardo-runtime), and [UI](/en/api-reference#ardo-ui) declarations for signatures and usage. Use `ardo/runtime` and `ardo/ui` to import values in browser code.
+
+## `ardo/virtual`
+
+This type entry declares the modules and asset imports that Ardo provides during a build. Extending `ardo/tsconfig` includes it automatically. For a custom TypeScript configuration, add `"ardo/virtual"` to `compilerOptions.types`. For example, it supplies the type for [prepared image imports](/en/guide/images) such as `./assets/hero.jpg?ardo-image`.
+
+## `ardo/react`
+
+Import hooks, components, and types such as `useState`, `Suspense`, and `ReactNode` from `ardo/react` to use the same React installation as Ardo. See the [React API reference](https://react.dev/reference/react) for their signatures and behavior.
+
+## `ardo/react-dom`
+
+Import DOM APIs such as `createPortal` and `useFormStatus` from `ardo/react-dom`. The rendering subpaths use Ardo's managed React DOM installation.
+
+| Import path             | Exports and reference                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `ardo/react-dom/client` | `createRoot` and `hydrateRoot`. See [Client React DOM APIs](https://react.dev/reference/react-dom/client).                         |
+| `ardo/react-dom/server` | Server HTML rendering APIs, including `renderToString`. See [Server React DOM APIs](https://react.dev/reference/react-dom/server). |
+| `ardo/react-dom/static` | Static HTML rendering APIs, including `prerender`. See [Static React DOM APIs](https://react.dev/reference/react-dom/static).      |
+
+## `ardo/ui/styles.css`
+
+The default UI stylesheet includes the reset and theme definitions. Ardo loads it automatically. Import `"ardo/ui/styles.css"` in the root module when you need to choose its position in the cascade. See [Styling Overrides](/en/guide/theming) for how to customize site styles.
+
+## `ardo/tsconfig`
+
+Extend the preset in the documentation project's `tsconfig.json`. It enables strict type checking, sets Ardo as the JSX import source, and includes the Vite client and Ardo virtual declarations.
+
+```json
+{
+  "extends": "ardo/tsconfig",
+  "include": ["app", "ardo.config.ts"]
+}
+```

@@ -275,7 +275,9 @@ test("PO-backed guides keep localized metadata, outlines, search, and LLM text",
   const rootExport = await request.get("/llms-full.txt")
   expect(rootExport.ok()).toBe(true)
   const english = await rootExport.body()
-  expect(english.byteLength).toBeLessThan(700_000)
+  // Include all public entry points once, without the translated guides.
+  expect(english.byteLength).toBeLessThan(880_000)
+  expect(english.toString()).toContain("/api-reference/functions/usemdxcomponents/")
   expect(english.toString()).not.toMatch(/^Source:.*\/(?:de|fr|es)\//mu)
   expect(english.toString()).toContain("https://ardo-docs.dev/de/llms-full.txt")
 

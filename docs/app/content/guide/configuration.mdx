@@ -1044,22 +1044,22 @@ header, footer, and sidebar-section reference.
 
 Ardo keeps browser-safe runtime imports separate from build-time Node.js imports:
 
-| Import path          | Use it for                                                                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `ardo`               | Types plus the runtime and UI exports in one entry. It includes Node-only code; browser code imports `ardo/runtime` or `ardo/ui`.        |
-| `ardo/api`           | Native API projects, one-shot generation, declaration extraction, and documentation types.                                               |
-| `ardo/config`        | `defineArdoConfig` and the config types.                                                                                                 |
-| `ardo/vite`          | The `ardo()` Vite plugin, Vite's `defineConfig`, `defineCollection`, `highlightCode`, and build helpers.                                 |
-| `ardo/runtime`       | React providers, runtime hooks, `ArdoLink`, `useArdoPath`, `ArdoHead`, `ArdoScripts`, `ArdoMetaFunction`, and sidebar prev/next helpers. |
-| `ardo/ui`            | Default UI components, layout components, MDX components, `ArdoTheme`, and icon registration helpers.                                    |
-| `ardo/icons`         | The 50 built-in content icons and the brand icons as React components.                                                                   |
-| `ardo/theme`         | `vars`, the Vanilla Extract theme tokens for your own styles.                                                                            |
-| `ardo/mdx-provider`  | The MDX provider used to auto-register Ardo's MDX components.                                                                            |
-| `ardo/virtual`       | Type declarations for Ardo virtual modules.                                                                                              |
-| `ardo/react`         | React APIs and types from Ardo's managed React installation.                                                                             |
-| `ardo/react-dom`     | React DOM APIs, with `/client`, `/server`, and `/static` subpaths.                                                                       |
-| `ardo/ui/styles.css` | The default Ardo UI stylesheet. Every site loads it; import it yourself only to control cascade order.                                   |
-| `ardo/tsconfig`      | TypeScript preset for the docs package: `"extends": "ardo/tsconfig"`.                                                                    |
+| Import path                                                          | Use it for                                                                                                                               |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [`ardo`](/en/guide/package-exports#ardo)                             | Types plus the runtime and UI exports in one entry. It includes Node-only code; browser code imports `ardo/runtime` or `ardo/ui`.        |
+| [`ardo/api`](/en/api-reference#ardo-api)                             | Native API projects, one-shot generation, declaration extraction, and documentation types.                                               |
+| [`ardo/config`](/en/api-reference#ardo-config)                       | `defineArdoConfig` and the config types.                                                                                                 |
+| [`ardo/vite`](/en/api-reference#ardo-vite)                           | The `ardo()` Vite plugin, Vite's `defineConfig`, `defineCollection`, `highlightCode`, and build helpers.                                 |
+| [`ardo/runtime`](/en/api-reference#ardo-runtime)                     | React providers, runtime hooks, `ArdoLink`, `useArdoPath`, `ArdoHead`, `ArdoScripts`, `ArdoMetaFunction`, and sidebar prev/next helpers. |
+| [`ardo/ui`](/en/api-reference#ardo-ui)                               | Default UI components, layout components, MDX components, `ArdoTheme`, and icon registration helpers.                                    |
+| [`ardo/icons`](/en/api-reference#ardo-icons)                         | The 50 built-in content icons and the brand icons as React components.                                                                   |
+| [`ardo/theme`](/en/api-reference#ardo-theme)                         | `vars`, the Vanilla Extract theme tokens for your own styles.                                                                            |
+| [`ardo/mdx-provider`](/en/api-reference#ardo-mdx-provider)           | The MDX provider used to auto-register Ardo's MDX components.                                                                            |
+| [`ardo/virtual`](/en/guide/package-exports#ardo-virtual)             | Type declarations for Ardo virtual modules.                                                                                              |
+| [`ardo/react`](/en/guide/package-exports#ardo-react)                 | React APIs and types from Ardo's managed React installation.                                                                             |
+| [`ardo/react-dom`](/en/guide/package-exports#ardo-react-dom)         | React DOM APIs, with `/client`, `/server`, and `/static` subpaths.                                                                       |
+| [`ardo/ui/styles.css`](/en/guide/package-exports#ardo-ui-styles-css) | The default Ardo UI stylesheet. Every site loads it; import it yourself only to control cascade order.                                   |
+| [`ardo/tsconfig`](/en/guide/package-exports#ardo-tsconfig)           | TypeScript preset for the docs package: `"extends": "ardo/tsconfig"`.                                                                    |
 
 ---
 
