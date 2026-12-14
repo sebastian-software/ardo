@@ -76,9 +76,10 @@ const budgets = {
     // Full section search adds lazy text for all four locales; page eager JS is unchanged.
     // 2026-12: ardo/config exports the defineArdoConfig option types, which adds four
     // generated API reference pages per locale; page eager JS is unchanged.
-    budget: 3_150_000,
-    baseline:
-      "≈3,078,000 B (2026-12, ardo/config option types, local build; previously 3,026,171 B)",
+    // Custom Pages and the new route and collection API references ship in four locales.
+    // These are separate page chunks. Keep the per-page, entry and search limits unchanged.
+    budget: 3_300_000,
+    baseline: "≈3,180,000 B (2026-12, custom pages and typed route and collection APIs)",
   },
   searchIndexGzip: {
     // Loaded when a reader first focuses search, not with the page.
