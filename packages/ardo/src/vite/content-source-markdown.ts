@@ -23,8 +23,6 @@ export function createMaterializedMarkdown(input: {
   const data = parseNativeFrontmatter(parsed.frontMatter, parsed.frontMatterKind)
   const content = removeFrontmatter(input.file.content, parsed.frontMatterSpan)
   const frontmatter = {
-    editLink: false,
-    lastUpdated: false,
     ...(parsed.frontMatterSpan == null
       ? createDefaultFrontmatter(
           input.file,
@@ -70,7 +68,7 @@ function formatTitleFromFileName(relativePath: string): string {
   return formatTitleFromName(baseName.replace(/^\d+[-_. ]*/u, ""))
 }
 
-function serializeFrontmatter(frontmatter: Record<string, ContentSourceFrontmatterValue>): string {
+function serializeFrontmatter(frontmatter: Record<string, unknown>): string {
   // Double-quoted strings and no line folding keep earlier outputs for scalar fields unchanged.
   const yaml = stringify(frontmatter, {
     defaultKeyType: "PLAIN",

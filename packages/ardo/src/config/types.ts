@@ -442,6 +442,8 @@ export type PageFrontmatter = {
   outline?: [number, number] | boolean | number
   editLink?: boolean
   lastUpdated?: boolean
+  /** Original file of a generated Markdown route, relative to the project root. */
+  sourceFile?: string
   /** Set to false to hide the Copy page and View as Markdown actions on this page. */
   pageActions?: boolean
   sitemap?: boolean
@@ -501,6 +503,8 @@ export type PageData = {
   lastUpdated?: number
   filePath: string
   relativePath: string
+  /** Original file path relative to the project root, with forward slashes. */
+  sourcePath?: string
   /** URL of the page's Markdown file, when the build writes one; the page actions link to it. */
   markdownPath?: string
   /** Prepared responsive images of an opted-in Markdown page. */

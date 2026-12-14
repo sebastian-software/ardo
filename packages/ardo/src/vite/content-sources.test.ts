@@ -126,8 +126,6 @@ empty: null
     const generated = await fs.readFile(path.join(routesDir, "home", "index.md"), "utf8")
     expect(generated.split("---\n")[1]).toBe(
       [
-        "editLink: false",
-        "lastUpdated: false",
         'title: "Home"',
         "hero:",
         '  name: "Ardo"',

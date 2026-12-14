@@ -2,7 +2,13 @@ import { Children, Fragment, isValidElement, type ReactNode } from "react"
 import { ArdoLink } from "../runtime/page"
 import { useArdoPath } from "../runtime/page-context"
 
-import { useArdoLabels, useArdoPageData, useArdoSidebar, useArdoSiteConfig } from "../runtime/hooks"
+import {
+  type ArdoEditLink,
+  useArdoLabels,
+  useArdoPageData,
+  useArdoSidebar,
+  useArdoSiteConfig,
+} from "../runtime/hooks"
 import { useArdoLocale } from "../runtime/locale"
 import { getPrevNextLinks } from "../runtime/sidebar-utils"
 import { useBareContent } from "./BareContent"
@@ -20,7 +26,7 @@ import { ArdoVersionBanner } from "./site-controls"
 export type ArdoContentProps = {
   children: ReactNode
   /** Edit link configuration (overrides ArdoSiteConfig) */
-  editLink?: { pattern: string; text?: string }
+  editLink?: ArdoEditLink
   /** Last updated configuration (overrides ArdoSiteConfig) */
   lastUpdated?: { enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }
   /** Where to render edit/updated metadata (default: footer) */
@@ -68,7 +74,15 @@ export function ArdoContent({
     )
   }
 
-  const input: PageMetaInput = { pageData, editLink, lastUpdated, siteConfig, locale, labels }
+  const input: PageMetaInput = {
+    pageData,
+    editLink,
+    lastUpdated,
+    siteConfig,
+    locale,
+    labels,
+    path: pathname,
+  }
   const edit = resolveEditLink(input)
   const updated = resolveLastUpdated(input)
   const { prev, next } = getPrevNextLinks(sidebar, pathname, pageData?.frontmatter)

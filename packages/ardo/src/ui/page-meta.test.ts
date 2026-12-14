@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import type { PageData, PageFrontmatter } from "../config/types"
+import type { ArdoEditLinkPage } from "../runtime/hooks"
 
 import { resolveArdoLabels } from "./labels"
 import { resolveEditLink, resolveLastUpdated } from "./page-meta"
@@ -28,6 +29,40 @@ describe("resolveEditLink", () => {
       show: true,
       text: labels.page.edit,
     })
+  })
+
+  it("passes the original project-relative file, logical path, locale, and frontmatter to a callback", () => {
+    const pageData = {
+      ...page({ branch: "release-6" }),
+      sourcePath: "app/content/guide/setup guide.mdx",
+    }
+    const pattern = vi.fn(
+      ({ relativePath, frontmatter }: ArdoEditLinkPage) =>
+        `https://example.com/${String(frontmatter.branch)}/${relativePath
+          .split("/")
+          .map((part) => encodeURIComponent(part))
+          .join("/")}`
+    )
+    const input = { pageData, siteConfig, labels, path: "/de/guide/setup", locale: "de" }
+    expect(resolveEditLink({ ...input, editLink: { pattern } }).href).toBe(
+      "https://example.com/release-6/app/content/guide/setup%20guide.mdx"
+    )
+    expect(pattern).toHaveBeenCalledWith({
+      relativePath: "app/content/guide/setup guide.mdx",
+      path: "/de/guide/setup",
+      locale: "de",
+      frontmatter: { branch: "release-6" },
+    })
+    expect(resolveEditLink(input).href).toBe("https://example.com/edit/guide/setup%20guide.mdx")
+  })
+
+  it("hides the link when the callback returns undefined or frontmatter opts out", () => {
+    const pattern = vi.fn<() => string | undefined>()
+    const input = { labels, siteConfig: { editLink: { pattern } } }
+    expect(resolveEditLink({ ...input, pageData: page() }).show).toBe(false)
+    expect(pattern).toHaveBeenCalledTimes(1)
+    expect(resolveEditLink({ ...input, pageData: page({ editLink: false }) }).show).toBe(false)
+    expect(pattern).toHaveBeenCalledTimes(1)
   })
 
   it("prefers the component option and hides the link for editLink: false", () => {

@@ -205,7 +205,7 @@ children. It is the part of the page that hydrates in the browser.
 | `header`         | `ReactNode \| false`                                                               | Your own header in place of `ArdoHeader`, or `false` for none.                                           |
 | `sidebar`        | `ReactNode \| false`                                                               | Your own sidebar in place of `ArdoSidebar`, or `false` for none.                                         |
 | `footer`         | `ReactNode \| false`                                                               | Your own footer in place of `ArdoFooter`, or `false` for none.                                           |
-| `editLink`       | `{ pattern: string; text?: string }`                                               | Site-wide edit-link pattern for Markdown pages.                                                          |
+| `editLink`       | `ArdoEditLink`                                                                     | Site-wide edit-link pattern for Markdown pages.                                                          |
 | `lastUpdated`    | `{ enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }` | Site-wide last-updated display settings.                                                                 |
 | `pageActions`    | `boolean`                                                                          | Copy page and View as Markdown on Markdown pages. Defaults to `true`; see [Page Actions](#page-actions). |
 | `labels`         | `ArdoLabelsInput`                                                                  | Override default UI chrome strings.                                                                      |
@@ -436,19 +436,31 @@ document pages, and page frontmatter can opt out with `editLink: false` or `last
 </ArdoRoot>
 ```
 
-The `:path` placeholder receives the authored file path relative to `app/routes`
-(or your configured `routesDir`), including the file extension. Keep the repository
-and source-directory prefix in the pattern. Edit links remain optional.
+A string pattern replaces `:path` with the route file path relative to `app/routes`
+(or your configured `routesDir`). Ardo percent-encodes each segment and keeps the file extension.
 
-Last-updated dates use each file's latest Git commit. Fetch the full history in CI
-(for example, `fetch-depth: 0` with `actions/checkout`); source archives and files
-without history fall back to filesystem modification times. A build from a copy of the
-project reads the original's history with [`sourceRoot`](/en/guide/configuration#sourceroot).
-Dates use the site's language and UTC unless a different time zone is supplied in
-`formatOptions`.
-Generated API pages disable edit links and file dates. Materialized content
-disables them by default; its frontmatter mapping can opt in when a meaningful
-source pattern is configured.
+Use a function for [content sources](/en/guide/content-sources), collections, and generated routes.
+It receives `{ relativePath, path, locale, frontmatter }`. The `relativePath` is the original
+file path relative to the project root, and `path` is the route path returned by `useArdoPath()`.
+Encode each file path segment when building the URL, and return `undefined` to hide the link.
+
+```tsx title="JSX excerpt"
+<ArdoRoot
+  editLink={{
+    pattern: ({ relativePath }) =>
+      `https://github.com/example/project/edit/main/docs/${relativePath.split("/").map(encodeURIComponent).join("/")}`,
+  }}
+/>
+```
+
+Last-updated dates use each file's latest Git commit. Fetch the full history in CI with
+`fetch-depth: 0` in `actions/checkout`. Ordinary files without history use their modification
+time. Git-ignored routes omit the date unless Ardo has the original file's commit through
+a content mapping or [`sourceFile`](/en/guide/frontmatter#sourcefile).
+A build from a copy of the project reads the original's history with
+[`sourceRoot`](/en/guide/configuration#sourceroot). Dates use the site's language and UTC unless
+a different time zone is supplied in `formatOptions`. Generated API pages disable both links
+and dates.
 
 In frames narrower than `80rem`, the outline appears as an expandable
 "On this page" section below the title, and the edit link and last-updated date appear at the end
@@ -661,7 +673,7 @@ Your components read Ardo's state through hooks from `ardo/runtime`:
 | `useArdoLocale()`     | The active locale, including during server rendering.                                                    |
 | `useArdoContext()`    | The config, sidebar, and current page together.                                                          |
 
-An edit link built from the site settings and the current page:
+A custom edit link for a site that uses a string pattern:
 
 ```tsx
 import { useArdoPageData, useArdoSiteConfig } from "ardo/runtime"
@@ -669,12 +681,18 @@ import { useArdoPageData, useArdoSiteConfig } from "ardo/runtime"
 function MyEditLink() {
   const { editLink } = useArdoSiteConfig()
   const page = useArdoPageData()
-  if (!editLink?.pattern || !page?.relativePath || page.frontmatter.editLink === false) {
+  const pattern = editLink?.pattern
+  if (
+    typeof pattern !== "string" ||
+    !pattern ||
+    !page?.relativePath ||
+    page.frontmatter.editLink === false
+  ) {
     return null
   }
   const sourcePath = page.relativePath.split("/").map(encodeURIComponent).join("/")
-  const href = editLink.pattern.replace(":path", sourcePath)
-  return <a href={href}>{editLink.text ?? "Edit this page"}</a>
+  const href = pattern.replace(":path", sourcePath)
+  return <a href={href}>{editLink?.text ?? "Edit this page"}</a>
 }
 ```
 

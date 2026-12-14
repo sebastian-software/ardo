@@ -13,6 +13,7 @@ import type { ArdoConfig } from "../config/types"
 import { ArdoMDXComponentsContext, type ArdoMDXComponents } from "../mdx/components-context"
 import {
   ArdoConfigContext,
+  type ArdoEditLink,
   ArdoProvider,
   type ArdoSiteConfig,
   ArdoSiteConfigProvider,
@@ -61,7 +62,7 @@ export type ArdoRootProps = {
   /** 180×180 PNG for iOS home screens. Defaults to the generated owl icon. */
   appleTouchIcon?: string
   /** Edit link configuration (applied site-wide via ArdoSiteConfig) */
-  editLink?: { pattern: string; text?: string }
+  editLink?: ArdoEditLink
   /** Last updated configuration (applied site-wide via ArdoSiteConfig) */
   lastUpdated?: { enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }
   /**

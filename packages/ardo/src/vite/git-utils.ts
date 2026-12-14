@@ -46,7 +46,7 @@ const HISTORY_ARGS = ["log", "-z", `--format=${COMMIT_MARKER}%ct`, "--name-only"
 
 /**
  * Read commit dates only for tracked files that exist, keyed by their path relative to
- * `directory`; generated routes, and files the directory lacks, use file times.
+ * `directory`. Callers decide what to show when a file has no history.
  */
 export function getGitFileTimestamps(directory: string): Map<string, number> {
   const timestamps = new Map<string, number>()
@@ -67,6 +67,39 @@ export function getGitFileTimestamps(directory: string): Map<string, number> {
  * the next commit, reads each history once however often routes and outputs need it.
  */
 const histories = new Map<string, Promise<Map<string, number> | undefined>>()
+
+const CHECK_IGNORE_ARGS = ["check-ignore", "-z", "--stdin"]
+
+/** Git ignores paths independent of whether they exist, including generated files in a staged copy. */
+export function getGitIgnoredFiles(directory: string, files: readonly string[]): Set<string> {
+  if (files.length === 0) return new Set()
+  try {
+    return ignoredFiles(readGit(directory, CHECK_IGNORE_ARGS, ignoreInput(files)))
+  } catch {
+    // Exit 1 means none are ignored. A project outside a work tree has no ignore rules.
+    return new Set()
+  }
+}
+
+export async function readGitIgnoredFiles(
+  directory: string,
+  files: readonly string[]
+): Promise<Set<string>> {
+  if (files.length === 0) return new Set()
+  try {
+    return ignoredFiles(await runGit(directory, CHECK_IGNORE_ARGS, { input: ignoreInput(files) }))
+  } catch {
+    return new Set()
+  }
+}
+
+function ignoreInput(files: readonly string[]): string {
+  return `${files.join("\0")}\0`
+}
+
+function ignoredFiles(output: string): Set<string> {
+  return new Set(output.split("\0").filter(Boolean))
+}
 
 /**
  * The dates of `getGitFileTimestamps`, read without blocking the event loop. Git stops once
@@ -101,9 +134,11 @@ async function readHistory(directory: string): Promise<Map<string, number> | und
   try {
     const tracked = trackedFiles(directory, await runGit(directory, ["ls-files", "-z", "--", "."]))
     const read = createHistoryReader(tracked, timestamps)
-    await runGit(directory, [...HISTORY_ARGS, "--", "."], (token) => {
-      read(token)
-      return timestamps.size === tracked.size
+    await runGit(directory, [...HISTORY_ARGS, "--", "."], {
+      onToken(token) {
+        read(token)
+        return timestamps.size === tracked.size
+      },
     })
   } catch (error) {
     warnHistoryFailure(directory, error)
@@ -154,10 +189,12 @@ function warnHistoryFailure(directory: string, error: unknown): void {
 function runGit(
   directory: string,
   args: string[],
-  onToken?: (token: string) => boolean
+  { onToken, input }: { onToken?: (token: string) => boolean; input?: string } = {}
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn("git", args, { cwd: directory, stdio: ["ignore", "pipe", "pipe"] })
+    const child = spawn("git", args, { cwd: directory, stdio: ["pipe", "pipe", "pipe"] })
+    child.stdin.on("error", reject)
+    child.stdin.end(input)
     let output = ""
     let stderr = ""
     let done = false
@@ -192,11 +229,12 @@ function runGit(
   })
 }
 
-function readGit(directory: string, args: string[]): string {
+function readGit(directory: string, args: string[], input?: string): string {
   return execFileSync("git", args, {
     cwd: directory,
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
+    input,
+    stdio: [input == null ? "ignore" : "pipe", "pipe", "pipe"],
     // A long history can exceed any fixed limit, and a cut-off log would lose every date.
     maxBuffer: Number.POSITIVE_INFINITY,
   })

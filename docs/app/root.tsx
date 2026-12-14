@@ -51,13 +51,8 @@ export default function Root() {
   const locale = getI18n().locale
   const labels = translatedLabels()
   const pathname = useArdoPath()
-  const content = /^\/[^/]+\/(guide|compare)(?:\/(.*))?$/u.exec(pathname)
-  const article = content?.[2]?.replace(/\/$/u, "") ?? ""
   const reference = pathname.startsWith(`/${locale}/api-reference`)
   const news = pathname === `/${locale}/news` || pathname.startsWith(`/${locale}/news/`)
-  const editPattern = content
-    ? `https://github.com/sebastian-software/ardo/edit/main/docs/app/content/${content[1]}/${content[1] === "guide" && article === "releases" ? "releases/index" : article}.mdx`
-    : "https://github.com/sebastian-software/ardo/edit/main/docs/app/routes/:path"
   return (
     <ArdoRoot
       labels={labels}
@@ -65,7 +60,8 @@ export default function Root() {
       theme={theme}
       logo={logo}
       editLink={{
-        pattern: editPattern,
+        pattern: ({ relativePath }) =>
+          `https://github.com/sebastian-software/ardo/edit/main/docs/${relativePath.split("/").map(encodeURIComponent).join("/")}`,
         text: t`Edit this page on GitHub`,
       }}
       lastUpdated={{

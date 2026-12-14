@@ -6,8 +6,11 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import { resolveConfig } from "../config"
 import { createBuildOutputAssets } from "./build-outputs"
+import { createContentRouteLookup, materializeContentSources } from "./content-sources"
 import { createRouteManifestOptions, scanRouteManifest } from "./route-manifest"
 import { createRoutesModule } from "./routes-plugin"
+import { getRouteSources, readRouteSources } from "./route-sources"
+import { scanRoutesSync } from "./routes-core"
 
 const directories: string[] = []
 afterEach(() => {
@@ -23,22 +26,22 @@ function temporaryDirectory(prefix: string): string {
 
 const COMMITTED = Date.parse("2020-01-02T03:04:05Z")
 
-function git(directory: string, args: string[]): void {
+function git(directory: string, args: string[], at = "2020-01-02T03:04:05Z"): void {
   execFileSync("git", args, {
     cwd: directory,
     stdio: "ignore",
     env: {
       ...process.env,
-      GIT_AUTHOR_DATE: "2020-01-02T03:04:05Z",
-      GIT_COMMITTER_DATE: "2020-01-02T03:04:05Z",
+      GIT_AUTHOR_DATE: at,
+      GIT_COMMITTER_DATE: at,
     },
   })
 }
 
-function commitAll(directory: string): void {
+function commitAll(directory: string, at?: string): void {
   git(directory, ["init", "--quiet"])
   git(directory, ["add", "."])
-  git(directory, [
+  const commit = [
     "-c",
     "user.name=Test",
     "-c",
@@ -50,8 +53,9 @@ function commitAll(directory: string): void {
     "commit",
     "--quiet",
     "-m",
-    "Initial docs",
-  ])
+    "Update docs",
+  ]
+  git(directory, commit, at)
 }
 
 function write(file: string, content: string): void {
@@ -79,7 +83,73 @@ describe("route source metadata", () => {
     fs.utimesSync(source, generatedAt, generatedAt)
     const regenerated = createRoutesModule({ root: directory, routesDir })
     expect(regenerated).toContain(
-      `"relativePath":"guide/setup.mdx","lastUpdated":${generatedAt.getTime()}`
+      '"relativePath":"guide/setup.mdx","sourcePath":"app/routes/guide/setup.mdx"'
+    )
+  })
+
+  it("uses a generated locale route's source commit when its catalog and route are newer", async () => {
+    const root = temporaryDirectory("ardo-generated-source-")
+    const routesDir = path.join(root, "app/routes")
+    write(path.join(root, ".gitignore"), "/app/routes/\n")
+    write(path.join(root, "app/content/theming.mdx"), "# Theming")
+    write(path.join(root, "app/i18n/de.po"), "initial catalog")
+    commitAll(root)
+    write(path.join(root, "app/i18n/de.po"), "translated catalog")
+    commitAll(root, "2026-10-27T12:00:00Z")
+
+    const route = path.join(routesDir, "de/guide/theming.mdx")
+    const sourceFile = "app/content/theming.mdx"
+    write(
+      route,
+      `---
+sourceFile: ${sourceFile}
+---
+# Thema`
+    )
+    fs.utimesSync(route, copiedAt, copiedAt)
+    const ignored = path.join(routesDir, "generated.md")
+    write(ignored, "# Generated")
+    const outside = path.join(routesDir, "outside.md")
+    write(outside, "---\nsourceFile: ../outside.md\n---\n# Outside")
+    const sourceMissing = path.join(routesDir, "missing.md")
+    write(sourceMissing, "---\nsourceFile: app/content/missing.md\n---\n# Missing")
+    const options = {
+      root,
+      routesDir,
+      routes: scanRoutesSync({ dir: routesDir, rootDir: routesDir }),
+    }
+    const dates = await readRouteSources(options)
+    expect(dates).toStrictEqual(getRouteSources(options))
+    expect(dates.get(route)).toStrictEqual({
+      relativePath: "de/guide/theming.mdx",
+      sourcePath: sourceFile,
+      lastUpdated: COMMITTED,
+    })
+    expect(dates.get(ignored)?.lastUpdated).toBeUndefined()
+    expect(dates.get(outside)).toStrictEqual({
+      relativePath: "outside.md",
+      sourcePath: "app/routes/outside.md",
+      lastUpdated: undefined,
+    })
+    expect(dates.get(sourceMissing)?.lastUpdated).toBeUndefined()
+  })
+
+  it("finds the original path and commit for a single-file content mapping", async () => {
+    const root = temporaryDirectory("ardo-mapped-source-")
+    const routesDir = path.join(root, "app/routes")
+    write(path.join(root, ".gitignore"), "/app/routes/\n")
+    write(path.join(root, "decisions/first draft.md"), "# First")
+    commitAll(root)
+    const input = {
+      root,
+      routesDir,
+      sources: [{ from: "decisions/first draft.md", to: "intro" }],
+    }
+    await materializeContentSources(input)
+    const contentRoutes = createContentRouteLookup(input)
+    const module = createRoutesModule({ root, routesDir, contentRoutes })
+    expect(module).toContain(
+      '"relativePath":"intro/index.md","lastUpdated":1577934245000,"sourcePath":"decisions/first draft.md"'
     )
   })
 })

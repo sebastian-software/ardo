@@ -778,8 +778,9 @@ file at the same path under `sourceRoot`, and the detected [`buildHash`](#buildh
 repository's commit. Every copy of the project gets the same dates. A relative path resolves
 against the project root.
 
-A file that the source does not have, or that Git does not track there, keeps the copy's file time,
-as without the option. Such a time changes with every copy, and with it the client entry. With
+Ordinary pages without a corresponding tracked source file keep the copy's file time. A page
+date is omitted when Git ignores the file, or when a generated page's declared or mapped
+source file has no history. File times change with every copy, and with them the client entry. With
 `buildTime` set and every page file tracked, two builds of the same copy produce the same files.
 A path that is not a directory fails the build with
 `[ardo] sourceRoot must name an existing directory: <path>`.

@@ -69,6 +69,8 @@ export {
   useArdoTOC,
 } from "./runtime"
 export type {
+  ArdoEditLink,
+  ArdoEditLinkPage,
   ArdoLinkProps,
   ArdoMetaDescriptor,
   ArdoMetaFunction,
