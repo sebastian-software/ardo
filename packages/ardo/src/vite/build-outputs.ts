@@ -2,6 +2,8 @@ import type { ContentSignalsConfig, ResolvedConfig } from "../config/types"
 import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
 
 import { createVersioningBuildOutputAssets, getVersioningRedirects } from "./build-versioning"
+import { missingSiteUrlNotice } from "../config/seo"
+import { createMarkdownRedirects } from "./markdown-redirects"
 import { createLlmsTextAssets, type LlmsTextOptions } from "./llms-text"
 import { createCurrentRouteIdentity, toAbsoluteUrl } from "./route-identity"
 import { generateSitemap } from "./sitemap"
@@ -16,6 +18,16 @@ export { generateSitemap } from "./sitemap"
 export type BuildOutputAsset = {
   fileName: string
   source: string
+}
+
+export function reportBuildOutputNotices(
+  logger: { warn: (message: string) => void },
+  config: ResolvedConfig
+) {
+  const notice = missingSiteUrlNotice(config)
+  if (notice != null) console.log(`[ardo] ${notice}`)
+  const trailingSlash = trailingSlashWarning(config)
+  if (trailingSlash != null) logger.warn(trailingSlash)
 }
 
 /**
@@ -167,8 +179,10 @@ function netlifyRedirectField(value: string): string {
   return value.replaceAll(/[\s\p{Cc}#]/gu, (character) => encodeURIComponent(character))
 }
 
-export function generateNetlifyRedirects(redirects: Array<{ from: string; to: string }>) {
-  return `${redirects.map(({ from, to }) => `${netlifyRedirectField(from)} ${netlifyRedirectField(to)} 301`).join("\n")}\n`
+export type BuildRedirect = { from: string; to: string; force?: boolean }
+
+export function generateNetlifyRedirects(redirects: BuildRedirect[]) {
+  return `${redirects.map(({ from, to, force }) => `${netlifyRedirectField(from)} ${netlifyRedirectField(to)} 301${force === true ? "!" : ""}`).join("\n")}\n`
 }
 
 export function generateVercelRedirects(redirects: Array<{ from: string; to: string }>) {
@@ -222,22 +236,32 @@ export function createBuildOutputAssets(
   assets.push(...createVersioningBuildOutputAssets(config))
 
   const redirects = collectRedirects(entries, config)
-  if (redirects.length === 0) {
-    return assets
-  }
-
-  assets.push(...createRedirectAssets(redirects, config.deploymentBase))
+  if (redirects.length > 0)
+    assets.push(...createRedirectAssets(redirects, { entries, config, assets }))
 
   return assets
 }
 
 function createRedirectAssets(
   redirects: Array<{ from: string; to: string }>,
-  deploymentBase: string
+  input: RedirectAssetInput
 ): BuildOutputAsset[] {
+  const { deploymentBase } = input.config
+  const markdown = createMarkdownRedirects(redirects, {
+    ...input,
+    sourcePath: (from) => toRedirectSourcePath(from, deploymentBase),
+  })
+  const markdownRedirects = markdown.map(({ redirect }) => redirect)
+  // Encoding a fragment as %23 makes it part of the filename. Serve the static
+  // Markdown copy for these aliases instead of forcing a redirect to a missing file.
+  const netlify = [...redirects, ...markdownRedirects.filter(({ to }) => !to.includes("#"))]
   const assets: BuildOutputAsset[] = [
-    { fileName: "_redirects", source: generateNetlifyRedirects(redirects) },
-    { fileName: "vercel.json", source: generateVercelRedirects(redirects) },
+    { fileName: "_redirects", source: generateNetlifyRedirects(netlify) },
+    {
+      fileName: "vercel.json",
+      source: generateVercelRedirects([...redirects, ...markdownRedirects]),
+    },
+    ...markdown.map(({ asset }) => asset),
   ]
 
   for (const redirect of redirects) {
@@ -248,6 +272,12 @@ function createRedirectAssets(
   }
 
   return assets
+}
+
+type RedirectAssetInput = {
+  entries: RouteManifestEntry[]
+  config: ResolvedConfig
+  assets: BuildOutputAsset[]
 }
 
 function toRedirectAssetName(from: string, deploymentBase: string) {

@@ -1,5 +1,5 @@
 import { absoluteSiteUrl } from "./site-url"
-import type { ArdoConfig, SeoConfig } from "./types"
+import type { ArdoConfig, ResolvedConfig, SeoConfig } from "./types"
 
 /** Where discovery files live; `.well-known` is read at the origin root. */
 const AGENT_DISCOVERY_PATH = "/.well-known/ard.json"
@@ -40,6 +40,24 @@ export function validateAgentSkillsConfig(config: ArdoConfig, errors: string[]):
   if (directory !== undefined && (typeof directory !== "string" || directory.trim() === "")) {
     errors.push("seo.agentSkills.directory must be a non-empty folder path.")
   }
+}
+
+/** Publication features that depend on the origin, shared by build and check. */
+export function missingSiteUrlNotice(
+  config: Pick<ResolvedConfig, "deploymentBase" | "seo" | "siteUrl">
+): string | undefined {
+  if (config.siteUrl !== "") return undefined
+  const { seo } = config
+  const skipped = ["default canonical URLs"]
+  if (seo.sitemap !== false) {
+    skipped.push("sitemap.xml")
+    if (seo.robots !== false) skipped.push("the Sitemap: line in robots.txt")
+  }
+  if (seo.jsonLd !== false) skipped.push("page JSON-LD")
+  if (seo.agentDiscovery !== false && config.deploymentBase === "/")
+    skipped.push("/.well-known/ard.json and /.well-known/ai-catalog.json")
+  const llms = seo.llms === false ? "" : " The agent Markdown exports use relative URLs."
+  return `Set siteUrl to your published origin to enable ${skipped.join(", ")}.${llms}`
 }
 
 /**

@@ -198,15 +198,13 @@ describe("agent discovery files", () => {
     expect(entries[0].url).toBe(`${SITE}/ai.txt`)
   })
 
-  it("skips discovery without siteUrl with one info line when agentDiscovery is set explicitly", () => {
+  it("leaves reporting a missing siteUrl to the project-wide notice", () => {
     const config = resolveConfig({ title: "Example", seo: { agentDiscovery: true } }, project)
 
     const outputs = createAgentOutputs([page(config, "/", "markdown")], config)
 
     expect(discoveryFiles(outputs)).toStrictEqual([])
-    expect(outputs.notices).toStrictEqual([
-      "[ardo] Agent discovery files need siteUrl; skipping /.well-known/ard.json and /.well-known/ai-catalog.json.",
-    ])
+    expect(outputs.notices).toStrictEqual([])
     expect(config.agentDiscoveryUrl).toBeUndefined()
   })
 

@@ -19,6 +19,8 @@ type LinkContext = Pick<RouteManifestEntry, "publicPath" | "routePath"> & {
   format?: "md" | "mdx"
   routePaths?: ReadonlySet<string>
   routeHrefs?: ReadonlyMap<string, string>
+  markdownPaths?: (publicPath: string) => string | undefined
+  referenceSummary?: (href: string) => string | undefined
   filePath?: string
   findMarkdownFile?: (candidate: string) => string | undefined
 }
@@ -44,7 +46,12 @@ export function resolveLlmsContentLinks(
       const label = readMarkdownLinkLabel(original)
       if (label == null) return []
       const title = reference.title == null ? "" : ` "${escapeMarkdownLinkTitle(reference.title)}"`
-      return [{ ...reference.span, content: `${label}(<${destination}>${title})` }]
+      const summary =
+        entry.referenceSummary != null && isLoneListLink(bytes, reference.span)
+          ? entry.referenceSummary(destination)
+          : undefined
+      const suffix = summary == null ? "" : `: ${summary}`
+      return [{ ...reference.span, content: `${label}(<${destination}>${title})${suffix}` }]
     })
   let result = bytes
   for (const replacement of replacements.sort((left, right) => right.start - left.start))
@@ -56,8 +63,23 @@ export function resolveLlmsContentLinks(
   return result.toString()
 }
 
+function isLoneListLink(bytes: Buffer, { start, end }: { start: number; end: number }): boolean {
+  const startOfLine = bytes.lastIndexOf(0x0a, start - 1) + 1
+  const endOfLine = bytes.indexOf(0x0a, end)
+  return (
+    /^\s*[-+*]\s+$/u.test(bytes.toString("utf8", startOfLine, start)) &&
+    bytes.toString("utf8", end, endOfLine === -1 ? bytes.length : endOfLine).trim() === ""
+  )
+}
+
 function resolveDestination(destination: string, entry: LinkContext, config: LinkConfig) {
-  if (isAbsoluteUrl(destination)) return
+  const publicPage = new URL(entry.publicPath, config.siteUrl || localOrigin)
+  if (isAbsoluteUrl(destination)) {
+    const absoluteTarget = URL.parse(destination, publicPage)
+    return config.siteUrl !== "" && absoluteTarget?.origin === publicPage.origin
+      ? twinUrl(absoluteTarget, entry, config)
+      : undefined
+  }
   const fileDestination = resolveFileDestination(destination, entry, config)
   if (fileDestination != null) return fileDestination
   const scoped = config.versioning !== false && config.versioning.directories != null
@@ -75,11 +97,13 @@ function resolveDestination(destination: string, entry: LinkContext, config: Lin
     routeHrefs: entry.routeHrefs,
     trailingSlash: config.trailingSlash,
   }
-  const publicPage = new URL(entry.publicPath, config.siteUrl || localOrigin)
   const mounted = isMountedPath(destination, config)
   const href = mounted ? destination : resolveArdoHref(destination, page, entry.routePaths)
   const target = new URL(href, publicPage)
-  return config.siteUrl === "" ? target.pathname + target.search + target.hash : target.href
+  return (
+    twinUrl(target, entry, config) ??
+    (config.siteUrl === "" ? target.pathname + target.search + target.hash : target.href)
+  )
 }
 
 function resolveFileDestination(destination: string, entry: LinkContext, config: LinkConfig) {
@@ -88,12 +112,15 @@ function resolveFileDestination(destination: string, entry: LinkContext, config:
     entry.findMarkdownFile?.(candidate)
   )
   if (fileLink?.target == null) return
-  const pathname = spellPagePath(
-    fileLink.target,
-    config.trailingSlash ?? true,
-    config.deploymentBase
-  )
+  const pathname =
+    entry.markdownPaths?.(fileLink.target) ??
+    spellPagePath(fileLink.target, config.trailingSlash ?? true, config.deploymentBase)
   return absoluteSiteUrl(`${pathname}${fileLink.suffix}`, config.siteUrl)
+}
+
+function twinUrl(target: URL, entry: LinkContext, config: LinkConfig): string | undefined {
+  const twin = entry.markdownPaths?.(target.pathname)
+  if (twin != null) return absoluteSiteUrl(twin + target.search + target.hash, config.siteUrl)
 }
 
 function isMountedPath(destination: string, config: LinkConfig): boolean {

@@ -9798,6 +9798,17 @@ msgstr ""
 "JavaScript. Configura las redirecciones HTTP del CDN o del alojamiento fuera "
 "de Ardo."
 
+#: docs/app/content/guide/agent-instructions.mdx
+msgid ""
+"Set <0/> in <1/> to the published origin, such as <2/>. It enables canonical "
+"URLs, the sitemap, and absolute links in the Markdown exports. Agent discovery"
+" files are published when the site serves from the origin root."
+msgstr ""
+"Configura <0/> en <1/> con el origen público, como <2/>. Así se habilitan "
+"las URL canónicas, el sitemap y los enlaces absolutos en las exportaciones "
+"Markdown. Ardo publica los archivos de descubrimiento para agentes cuando el "
+"sitio se sirve desde la raíz del origen."
+
 #~ #@ obsolete-since: 2026-11-02
 #~ #: docs/app/content/guide/layout-and-navigation.mdx
 #~ msgid ""
@@ -9939,6 +9950,19 @@ msgid ""
 msgstr ""
 "Define <0/> para versionar áreas documentales completas mientras el resto del"
 " sitio sigue actualizado y sin versionar:"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Set <0/> to your published origin to enable canonical URLs, the sitemap, and "
+"absolute links in the Markdown exports. The site in this example serves from "
+"the domain root. For a subpath, such as a GitHub Pages project site, set <1/>."
+" See <2>Deployment</2> for hosting options."
+msgstr ""
+"Configura <0/> con el origen público para habilitar las URL canónicas, el "
+"sitemap y los enlaces absolutos en las exportaciones Markdown. El sitio de "
+"este ejemplo se sirve desde la raíz del dominio. Para una subruta, como la de"
+" un sitio de proyecto de GitHub Pages, usa <1/>. Consulta <2>Despliegue</2> "
+"para ver las opciones de alojamiento."
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Set <0/> when <1/> should be metadata-only."
@@ -11389,14 +11413,15 @@ msgstr ""
 "Configuración del sitio. Los puntos de entrada de Ardo la proporcionan desde "
 "<0/>; pásala explícitamente en pruebas y vistas previas."
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"The site serves from the domain root. For a subpath, such as a GitHub Pages "
-"project site, set <0/>; the <1>Deployment</1> guide covers every host."
-msgstr ""
-"El sitio se sirve desde la raíz del dominio. Para una subruta, como un sitio "
-"de proyecto de GitHub Pages, define <0/>. La guía de <1>despliegue</1> cubre "
-"los proveedores."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "The site serves from the domain root. For a subpath, such as a GitHub Pages "
+#~ "project site, set <0/>; the <1>Deployment</1> guide covers every host."
+#~ msgstr ""
+#~ "El sitio se sirve desde la raíz del dominio. Para una subruta, como un sitio "
+#~ "de proyecto de GitHub Pages, define <0/>. La guía de <1>despliegue</1> cubre "
+#~ "los proveedores."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""

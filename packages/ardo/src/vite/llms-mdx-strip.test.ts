@@ -13,7 +13,7 @@ describe("LLM Markdown projection", () => {
     expect(output).toContain("Text.")
   })
 
-  it("removes authored ESM and MDX wrappers while keeping static text and hyperlinks", () => {
+  it("removes authored ESM while keeping unknown JSX, static text, and hyperlinks", () => {
     const input =
       'import { Demo } from "./demo"\n\nexport const value = 1\n\n# Guide\n\n<Demo>\nKeep [this guide](/guide/start).\n</Demo>\n\n`<Demo />`\n'
     const result = stripMdxSyntaxOutsideCodeFences(input, "Guide")
@@ -22,7 +22,7 @@ describe("LLM Markdown projection", () => {
     expect(result).not.toContain("import { Demo }")
     expect(result).not.toContain("export const")
     expect(result).not.toContain("# Guide")
-    expect(result).not.toContain("\n<Demo>")
+    expect(result).toContain("\n<Demo>")
   })
 
   it.each([
@@ -47,7 +47,7 @@ describe("LLM Markdown projection", () => {
       const result = stripMdxSyntaxOutsideCodeFences(`${code}\n\n<Demo>After the fence.</Demo>`)
       expect(result).toContain(code)
       expect(result).toContain("After the fence.")
-      expect(result).not.toContain("<Demo>After")
+      expect(result).toContain("<Demo>After")
     }
   )
 
@@ -71,4 +71,80 @@ describe("LLM Markdown projection", () => {
       )
     }
   )
+})
+
+describe("MDX Markdown exports", () => {
+  it("keeps component content, props, and code without evaluating JavaScript", () => {
+    const source = [
+      'import Demo from "./demo"',
+      "",
+      'Install <Badge variant="info">Stable</Badge>. <Demo data-key="value">Keep me</Demo>.',
+      "",
+      '<Warning title="Node &amp; npm required">',
+      "  Keep this warning.",
+      "</Warning>",
+      "",
+      '<Card title="Start &amp; Learn" href="/guide/start">',
+      "  Install the framework.",
+      "</Card>",
+      "",
+      '<PackageManagers pkg="widget-lib" dev />',
+      "",
+      '<CodeBlock language="sh" code="widget init --yes" />',
+      "",
+      "<CodeBlock language=\"text\" code={'one\\ntwo'} />",
+      "",
+      "<Demo code={getOriginalValue()} />",
+    ].join("\n")
+    const markdown = stripMdxSyntaxOutsideCodeFences(source)
+
+    expect(markdown).toContain('Install `Stable`. <Demo data-key="value">Keep me</Demo>.')
+    expect(markdown).toContain("> [!WARNING]\n> **Node & npm required**\n> Keep this warning.")
+    expect(markdown).toContain("[Start & Learn](</guide/start>): Install the framework.")
+    expect(markdown).toContain(
+      "```bash\nnpm install -D widget-lib\npnpm add -D widget-lib\nyarn add -D widget-lib\nbun add -d widget-lib\n```"
+    )
+    expect(markdown).toContain("```sh\nwidget init --yes\n```")
+    expect(markdown).toContain("```text\none\ntwo\n```")
+    expect(markdown).toContain("<Demo code={getOriginalValue()} />")
+    expect(markdown).not.toContain("import Demo")
+  })
+
+  it("preserves the live examples in the component guide", async () => {
+    const source = await fs.readFile(
+      new URL("../../../../docs/app/content/guide/components.mdx", import.meta.url),
+      "utf8"
+    )
+    const markdown = stripMdxSyntaxOutsideCodeFences(source, "Components")
+
+    expect(markdown).toContain("**Keep related instructions together**")
+    expect(markdown).toContain("[Getting Started](</en/guide/getting-started>)")
+    expect(markdown).toContain("[Source repository](<https://github.com/sebastian-software/ardo>)")
+    expect(markdown).toContain("**pnpm**\n\n```bash\npnpm add ardo\n```")
+    expect(markdown).toContain("**Can I use React components?**")
+    expect(markdown).toContain(
+      "1. Create a home route in `app/routes`.\n2. Write a guide and link it from the home page."
+    )
+    expect(markdown).toContain("**Configuration** · **ardo.config.ts**")
+    expect(markdown).toContain("| `Archive`")
+    expect(markdown).toContain("[Layout & Navigation](/en/guide/layout-and-navigation)")
+    expect(markdown).toContain("bun add ardo\n```")
+  })
+
+  it("keeps ampersands in Markdown text and leaves code examples byte-for-byte", () => {
+    const source = [
+      "[Layout & Navigation](/guide/layout)",
+      "",
+      "| Category | Data & config |",
+      "| -------- | ------------- |",
+      "| HTML     | `&amp;`       |",
+      "",
+      "```mdx",
+      '<Warning title="&amp;">',
+      "  ``` code example",
+      "```",
+    ].join("\n")
+
+    expect(stripMdxSyntaxOutsideCodeFences(source)).toBe(source)
+  })
 })

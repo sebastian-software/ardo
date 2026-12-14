@@ -24,7 +24,7 @@ afterEach(() => {
  */
 function createProject(
   files: Record<string, string>,
-  site: Record<string, unknown> = { title: "Fixture" },
+  site: Record<string, unknown> = { title: "Fixture", siteUrl: "https://example.com" },
   pluginCall = `ardoPlugin(${JSON.stringify(site)})`
 ): string {
   const root = mkdtempSync(path.join(tmpdir(), "ardo-diagnostics-"))
@@ -101,6 +101,31 @@ describe("ardo check", () => {
     },
     slow
   )
+
+  it("reports a missing siteUrl once as an info finding and exits 0", async () => {
+    const root = createProject(
+      { "app/routes/index.md": cleanPage, "app/routes/guide.md": cleanPage },
+      { title: "Fixture", seo: { agentDiscovery: true } }
+    )
+    const io = capture()
+    const outcome = await runCli(["check", "--format", "json"], {
+      cwd: root,
+      prepareProjectConfig: prepare(root),
+      ...io,
+    })
+
+    expect(outcome).toStrictEqual({ type: "exit", code: 0 })
+    expect(JSON.parse(io.text())).toStrictEqual([
+      expect.objectContaining({
+        file: ".",
+        message: expect.stringMatching(
+          /siteUrl.*canonical.*sitemap\.xml.*robots\.txt.*ard\.json.*relative URLs/u
+        ),
+        rule: "site-url",
+        severity: "info",
+      }),
+    ])
+  })
 
   it(
     "reports invalid frontmatter at the declaring line and keeps the default warn policy exit 0",

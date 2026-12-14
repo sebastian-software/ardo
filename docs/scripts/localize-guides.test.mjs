@@ -51,7 +51,7 @@ import { Thing } from "./types"
       Guide: "Anleitung",
       "Before you start": "Bevor du beginnst",
       "Read the <0>guide</0> at <1>start</1> with <2/>.":
-        "Lies den <0>Guide</0> unter <1>Start</1> mit <2/>.",
+        "Lies den <0>Guide</0> unter <1>Start & Ziel</1> mit <2/>.",
       "Read <0>carefully</0>": "Bitte <0>aufpassen</0>",
       "Keep the backup.": "Behalte die Sicherung.",
       Complete: "Erledigt",
@@ -105,7 +105,7 @@ import { Thing } from "./types"
     assert.match(localized, /order: 3/)
     assert.doesNotMatch(localized, /redirectFrom:/)
     assert.match(localized, /## Bitte \*\*aufpassen\*\* \{#read-carefully\}/)
-    assert.match(localized, /\[Start\]\(\/de\/guide\/start\)/)
+    assert.match(localized, /\[Start & Ziel\]\(\/de\/guide\/start\)/)
     assert.match(localized, /<Counter title=\{"Zähler"\} \/>/)
     assert.match(localized, /import Counter from "\.\.\/\.\.\/\.\.\/components\/Counter"/)
     assert.match(localized, /Do not execute authored JavaScript/)

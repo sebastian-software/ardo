@@ -102,11 +102,12 @@ import { defineArdoConfig } from "ardo/config"
 export default defineArdoConfig({
   title: "My Documentation",
   description: "My awesome documentation site",
+  siteUrl: "https://docs.example.com",
   trailingSlash: true,
 })
 ```
 
-The site serves from the domain root. For a subpath, such as a GitHub Pages project site, set `base`; the [Deployment](/en/guide/deployment) guide covers every host.
+Set `siteUrl` to your published origin to enable canonical URLs, the sitemap, and absolute links in the Markdown exports. The site in this example serves from the domain root. For a subpath, such as a GitHub Pages project site, set `base`. See [Deployment](/en/guide/deployment) for hosting options.
 
 For extra Vite plugins or Vite-specific settings, use the [`vite`](/en/guide/configuration#vite) option in `ardo.config.ts` or add a `vite.config.ts`. The Ardo CLI
 adds its build integration automatically, so a custom Vite config does not need to call `ardo()`.

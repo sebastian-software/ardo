@@ -87,11 +87,6 @@ function createDiscoveryOutputs(
 function discoverySkipNotices(config: ResolvedConfig): string[] {
   // Discovery is on by default, so its skips stay silent unless the author opted in.
   if (config.seo.agentDiscovery !== true) return []
-  if (config.siteUrl === "") {
-    return [
-      "[ardo] Agent discovery files need siteUrl; skipping /.well-known/ard.json and /.well-known/ai-catalog.json.",
-    ]
-  }
   if (config.deploymentBase !== "/") {
     return [
       `[ardo] Agent discovery files are served from the origin root; skipping them for base ${config.deploymentBase}.`,

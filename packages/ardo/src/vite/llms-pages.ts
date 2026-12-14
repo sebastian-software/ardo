@@ -1,12 +1,15 @@
 import path from "node:path"
+import { prepareDocument } from "ferromark"
 import { assertRouteSegments } from "./path-utils"
 import type { ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
+import { absoluteSiteUrl } from "../config/site-url"
 
 import type { ContentRouteLookup } from "./content-sources"
 import { createMarkdownFileLookup } from "./markdown-file-links"
 import { resolveLlmsContentLinks } from "./llms-links"
 import { stripMdxSyntaxOutsideCodeFences } from "./llms-mdx-strip"
+import { isDynamicRoutePath } from "./route-manifest"
 
 type RenderedPage = { title: string; markdown: string }
 
@@ -28,7 +31,12 @@ export function createLlmsBodyRenderer(
   {
     stripped = new Map(),
     contentRoutes,
-  }: { stripped?: LlmsStrippedPages; contentRoutes?: ContentRouteLookup } = {}
+    referenceDirs = [],
+  }: {
+    stripped?: LlmsStrippedPages
+    contentRoutes?: ContentRouteLookup
+    referenceDirs?: readonly string[]
+  } = {}
 ): LlmsBodyRenderer {
   const markdownFiles = new Map(
     entries
@@ -37,6 +45,8 @@ export function createLlmsBodyRenderer(
   )
   const routePaths = collectRoutePaths(entries)
   const routeHrefs = createLlmsRouteHrefs(entries, config)
+  const markdownPaths = createPageMarkdownLookup(entries, config)
+  const referenceSummaries = createReferenceSummaries(entries, referenceDirs)
   const rendered = new Map<RouteManifestEntry, RenderedPage>()
   const strip = (entry: RouteManifestEntry, title: string) => {
     const cached = stripped.get(entry)
@@ -64,6 +74,8 @@ export function createLlmsBodyRenderer(
         ),
         routePaths,
         routeHrefs: routeHrefs(entry),
+        markdownPaths,
+        referenceSummary: referenceSummaries(entry),
         format: "md",
       },
       config
@@ -74,6 +86,87 @@ export function createLlmsBodyRenderer(
     return markdown
   }
   return render
+}
+
+/** Static Markdown routes that take part in the agent documentation exports. */
+export function isLlmsPage(
+  entry: RouteManifestEntry
+): entry is RouteManifestEntry & { source: "markdown" } {
+  return (
+    entry.source === "markdown" &&
+    entry.metadata.llms !== false &&
+    !isDynamicRoutePath(entry.routePath)
+  )
+}
+
+export function hasPageMarkdownFiles(config: ResolvedConfig): boolean {
+  const llms = config.seo.llms
+  return llms !== false && (typeof llms !== "object" || llms.pages !== false)
+}
+
+/** Match either spelling of an HTML URL to the generated Markdown file. */
+export function createPageMarkdownLookup(
+  entries: RouteManifestEntry[],
+  config: ResolvedConfig
+): (publicPath: string) => string | undefined {
+  const paths = new Map(
+    hasPageMarkdownFiles(config)
+      ? entries
+          .filter((entry) => isLlmsPage(entry))
+          .map((entry) => [markdownPathKey(entry.publicPath), toPageMarkdownPath(entry.publicPath)])
+      : []
+  )
+  return (publicPath) => paths.get(markdownPathKey(publicPath))
+}
+
+function createReferenceSummaries(entries: RouteManifestEntry[], referenceDirs: readonly string[]) {
+  const indexes = new Map(
+    referenceDirs.map((directory) => {
+      const dir = toPosixSegments(directory)
+      return [`${dir}/index.md`, dir]
+    })
+  )
+  const targets = new Map<string, RouteManifestEntry>()
+  if (indexes.size > 0) {
+    for (const target of entries.filter((candidate) => isLlmsPage(candidate))) {
+      targets.set(markdownPathKey(target.publicPath), target)
+      targets.set(markdownPathKey(toPageMarkdownPath(target.publicPath)), target)
+    }
+  }
+  return (entry: RouteManifestEntry) => {
+    const dir = indexes.get(toPosixSegments(entry.metadata.sourcePath))
+    if (dir == null) return
+    return (href: string) => {
+      const pathname = new URL(href, "https://ardo.invalid").pathname
+      const target = targets.get(markdownPathKey(pathname))
+      if (target == null || !toPosixSegments(target.metadata.sourcePath).startsWith(`${dir}/`))
+        return
+      return referenceSummary(target)
+    }
+  }
+}
+
+function referenceSummary(entry: RouteManifestEntry): string | undefined {
+  const content = entry.content.trimStart().replace(/^> \*\*Deprecated\.\*\*[^\n]*\n\s*/u, "")
+  const paragraph = entry.metadata.description ?? content.split(/\r?\n[^\S\r\n]*\r?\n/u, 1)[0]
+  if (paragraph === "" || /^(?:```|~~~|#{1,6}\s|[>|]|[-*+]\s)/u.test(paragraph)) return
+  const summary = prepareDocument(paragraph, { format: "md" })
+    .extractText({ includeBlockCode: false })
+    .text.replaceAll(/\s+/gu, " ")
+    .trim()
+  return summary === "" ? undefined : summary.replaceAll(/[\\*_`[\]<>]/gu, "\\$&")
+}
+
+function markdownPathKey(publicPath: string): string {
+  return absoluteSiteUrl(publicPath, "").replace(/\/+$/u, "")
+}
+
+export function toPosixSegments(value: string): string {
+  return value
+    .replaceAll("\\", "/")
+    .split("/")
+    .filter((segment) => segment !== "" && segment !== ".")
+    .join("/")
 }
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/u

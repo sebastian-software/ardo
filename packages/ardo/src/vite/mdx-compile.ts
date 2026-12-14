@@ -32,6 +32,7 @@ const routeBindings = [
   "_ardoFreeze",
   "_ardoMissingMdxReference",
   "_ardoFrontmatter",
+  "_ardoMarkdownPath",
   "_ardoPostMeta",
   "_ardoPostView",
   "_ardoPublications",
@@ -91,7 +92,7 @@ export async function prepareMdxRouteWithImages(input: MdxRouteInput): Promise<P
 export async function compileMdxRouteModuleWithCode(
   input: MdxRouteInput,
   prepared?: PreparedMdxRoute
-): Promise<{ code: string; map: JsxModuleMap }> {
+): Promise<{ code: string; map: JsxModuleMap; markdownPath?: string }> {
   const { route, images } = prepared ?? (await prepareMdxRouteWithImages(input))
   const codeHooks = await getArdoCodeHooks(input.markdownConfig, {
     languages: route.prepared.metadata.codeBlocks.map((block) => block.language),
@@ -130,7 +131,7 @@ function renderMdxRouteModule(
   input: MdxRouteInput,
   { prepared, frontmatter, renderOptions }: ReturnType<typeof prepareMdxRoute>,
   { codeHooks, images }: { codeHooks?: CodeHooks; images?: Record<string, PostImage> } = {}
-) {
+): { code: string; map: JsxModuleMap; markdownPath?: string } {
   const { componentPrefix: _componentPrefix, ...moduleOptions } = renderOptions
   const render = () =>
     prepared.renderModule(
@@ -152,18 +153,24 @@ function renderMdxRouteModule(
     throw locateContentError(input.id, input.source, error)
   }
   const metadata = createNativeMarkdownMetadata(input.source, frontmatter, result)
+  const pageFrontmatter = parsePageFrontmatterMetadata(metadata.frontmatter)
+  const markdownPath = pageFrontmatter.llms === false ? undefined : input.pageMarkdownPath
   return {
     code:
       formatMissingReference(result.code) +
       createRouteCode({
-        markdownConfig: input.markdownConfig,
         metadata,
-        pageMarkdownPath: input.pageMarkdownPath,
+        toc: buildToc(
+          metadata.headings,
+          resolveTocLevels(pageFrontmatter.outline, input.markdownConfig?.toc?.level)
+        ),
+        markdownPath,
         publicationPost: input.publicationPost,
         result,
         images,
       }),
     map: result.map,
+    ...(markdownPath === undefined ? {} : { markdownPath }),
   }
 }
 
@@ -180,9 +187,9 @@ function formatMissingReference(code: string): string {
 }
 
 function createRouteCode(input: {
-  markdownConfig: ArdoConfig["markdown"]
   metadata: NativeMarkdownMetadata
-  pageMarkdownPath: string | undefined
+  markdownPath: string | undefined
+  toc: ReturnType<typeof buildToc>
   publicationPost: PublicationPostBinding | undefined
   result: JsxModuleResult
   images?: Record<string, PostImage>
@@ -191,19 +198,12 @@ function createRouteCode(input: {
     bindings: new Set(input.result.bindings),
     exports: new Set(input.result.exports),
   }
-  const pageFrontmatter = parsePageFrontmatterMetadata(input.metadata.frontmatter)
-  const toc = buildToc(
-    input.metadata.headings,
-    resolveTocLevels(pageFrontmatter.outline, input.markdownConfig?.toc?.level)
-  )
   const frontmatter = scope.bindings.has("frontmatter")
     ? "frontmatter"
     : JSON.stringify(input.metadata.frontmatter)
   // `llms: false` removes the page's Markdown file, so the page has no link to it either.
   const markdownPath =
-    input.pageMarkdownPath != null && pageFrontmatter.llms !== false
-      ? ` markdownPath={${JSON.stringify(input.pageMarkdownPath)}}`
-      : ""
+    input.markdownPath === undefined ? "" : ` markdownPath={${JSON.stringify(input.markdownPath)}}`
   const post = input.publicationPost
   if (post?.view != null && (scope.exports.has("meta") || scope.bindings.has("meta")))
     throw new Error(
@@ -221,7 +221,7 @@ function createRouteCode(input: {
     ...(input.images == null || Object.keys(input.images).length === 0
       ? []
       : [`const _ardoImages = ${JSON.stringify(input.images)};`]),
-    `const _ardoToc = ${JSON.stringify(toc)};`,
+    `const _ardoToc = ${JSON.stringify(input.toc)};`,
     ...createDataExport("frontmatter", "_ardoFrontmatter", scope),
     ...createDataExport("toc", "_ardoToc", scope),
     ...createHandleExport(input.metadata.frontmatter, scope),

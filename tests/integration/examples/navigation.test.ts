@@ -13,9 +13,12 @@ afterEach(() => {
 })
 
 describe("public CLI document identity and dotted navigation", () => {
-  it.each([false, true])(
-    "keeps Dev and Preview consistent with locales=%s",
-    async (localized) => {
+  it.each([
+    { localized: false, base: "/project/", locales: [""], outputDir: "" },
+    { localized: true, base: "/project/v6/", locales: ["en", "de"], outputDir: "v6/en/" },
+  ])(
+    "keeps Dev and Preview consistent with locales=$localized",
+    async ({ localized, base, locales, outputDir }) => {
       const directory = createNavigationProject(localized)
       directories.push(directory)
       execFileSync("pnpm", ["--config.verifyDepsBeforeRun=false", "exec", "ardo", "build"], {
@@ -23,8 +26,6 @@ describe("public CLI document identity and dotted navigation", () => {
         stdio: "pipe",
         timeout: 120_000,
       })
-      const base = localized ? "/project/v6/" : "/project/"
-      const locales = localized ? ["en", "de"] : [""]
       const pages = locales.flatMap((locale) => {
         const prefix = locale === "" ? "" : `${locale}/`
         const identity = [
@@ -90,12 +91,18 @@ describe("public CLI document identity and dotted navigation", () => {
           ? [...pages, { pathname: base, contains: ["url=/project/v6/en/"] }]
           : pages,
       })
-      const output = path.join(directory, "build/client", localized ? "v6/en" : "")
+      const output = path.join(directory, "build/client", outputDir)
       expect(fs.readFileSync(path.join(output, "guide/index.html/index.html"), "utf8")).toContain(
         "Literal index route"
       )
       const llms = fs.readFileSync(path.join(directory, "build/client/llms-full.txt"), "utf8")
-      expect(llms).toContain(`guide/release-6.0/>`)
+      const release = "guide/release-6.0.md"
+      expect(llms).toContain(
+        `[Release](<https://docs.example.test/project/${outputDir}${release}>)`
+      )
+      expect(fs.readFileSync(path.join(output, release), "utf8")).toContain(
+        "Source: https://docs.example.test"
+      )
     },
     180_000
   )

@@ -8,10 +8,17 @@ import { spellPagePath } from "../runtime/trailing-slash"
 import { formatTitleFromName } from "../shared/title-case"
 import { resolveSectionLabel } from "../ui/section-kinds"
 import { shiftHeadings } from "./llms-headings"
-import { createLlmsBodyRenderer, toPageMarkdownFileName, toPageMarkdownPath } from "./llms-pages"
+import {
+  createLlmsBodyRenderer,
+  hasPageMarkdownFiles,
+  isLlmsPage,
+  toPageMarkdownFileName,
+  toPageMarkdownPath,
+  toPosixSegments,
+} from "./llms-pages"
 import { type ReadingOrderEntry, sortByReadingOrder } from "./reading-order"
 import { toAbsoluteUrl } from "./route-identity"
-import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
+import type { RouteManifestEntry } from "./route-manifest"
 
 type LlmsRouteEntry = { source: "markdown" } & RouteManifestEntry
 
@@ -98,8 +105,8 @@ export function createLlmsTextAssets(
   // Each page's body is rendered once, and its stripped Markdown also serves the versioned copy.
   const stripped: LlmsStrippedPages = new Map()
   const renderBody = createLlmsBodyRenderer(entries, config, {
+    ...options,
     stripped,
-    contentRoutes: options.contentRoutes,
   })
   const assets = [
     { fileName: llmsAssets.indexFileName, source: generateLlmsTxt(entries, config, options) },
@@ -113,7 +120,7 @@ export function createLlmsTextAssets(
   }
 
   // Page files sit at their own URLs, so versioned indexes link to the same files.
-  if (resolveLlmsConfig(config).pages) {
+  if (hasPageMarkdownFiles(config)) {
     assets.push(...createLlmsPageAssets(entries, config, renderBody))
   }
 
@@ -147,8 +154,8 @@ function createVersionedLlmsAssets(
         entries,
         versionedConfig,
         createLlmsBodyRenderer(entries, versionedConfig, {
+          ...options,
           stripped,
-          contentRoutes: options.contentRoutes,
         })
       ),
     })
@@ -165,6 +172,7 @@ function createLlmsPageAssets(
   config: ResolvedConfig,
   renderBody: LlmsBodyRenderer
 ): LlmsTextAsset[] {
+  const index = toAbsoluteUrl(`/${getLlmsAssetNames(config).indexFileName}`, config)
   return getLlmsEntries(entries, config).map(({ entry }) => {
     const title = getEntryTitle(entry)
     const description = entry.metadata.description
@@ -172,7 +180,7 @@ function createLlmsPageAssets(
     if (description != null) {
       lines.push(description, "")
     }
-    lines.push(`Source: ${toAbsolutePageUrl(entry.publicPath, config)}`, "")
+    lines.push(`Source: ${toAbsolutePageUrl(entry.publicPath, config)}`, `Index: ${index}`, "")
     const content = renderBody(entry, title)
     if (content.trim() !== "") {
       lines.push(content, "")
@@ -182,14 +190,6 @@ function createLlmsPageAssets(
       source: `${lines.join("\n").trimEnd()}\n`,
     }
   })
-}
-
-/**
- * Whether the build writes a Markdown file for each page. The build runs this only when
- * `seo.llms` is not `false`; a page also needs `llms` not `false` in its frontmatter.
- */
-export function hasPageMarkdownFiles(config: ResolvedConfig): boolean {
-  return config.seo.llms !== false && resolveLlmsConfig(config).pages
 }
 
 function resolveLlmsConfig(config: ResolvedConfig): ResolvedLlmsConfig {
@@ -210,12 +210,7 @@ function getLlmsEntries(
   config: ResolvedConfig
 ): Array<ReadingOrderEntry<LlmsRouteEntry>> {
   return sortByReadingOrder(
-    entries.filter(
-      (entry): entry is LlmsRouteEntry =>
-        entry.source === "markdown" &&
-        entry.metadata.llms !== false &&
-        !isDynamicRoutePath(entry.routePath)
-    ),
+    entries.filter((entry) => isLlmsPage(entry)),
     {
       localeIds: config.i18n === false ? undefined : config.i18n.locales.map((locale) => locale.id),
       sectionOrder: config.sidebar.sectionOrder,
@@ -250,14 +245,6 @@ function collapseReferences(
     else index.referencePages = (index.referencePages ?? 0) + 1
   }
   return links
-}
-
-function toPosixSegments(value: string): string {
-  return value
-    .replaceAll("\\", "/")
-    .split("/")
-    .filter((segment) => segment !== "" && segment !== ".")
-    .join("/")
 }
 
 function createHeaderLines(llmsConfig: ResolvedLlmsConfig, config: ResolvedConfig): string[] {
