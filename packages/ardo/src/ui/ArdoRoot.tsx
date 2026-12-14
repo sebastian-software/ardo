@@ -93,7 +93,12 @@ export type ArdoRootProps = {
    * Without either, Ardo renders one section per top-level route folder.
    */
   sidebar?: false | ReactNode
-  /** Site chrome children: ArdoHeader, ArdoSidebar, ArdoFooter, and optional content overrides. */
+  /**
+   * Replace the current page with custom content. Pass `null` to leave the page slot empty.
+   * To wrap the page, include `ArdoOutlet` in the custom content.
+   */
+  content?: ReactNode
+  /** Ardo chrome and extra elements. An explicit `ArdoOutlet` sets the page's position. */
   children?: ReactNode
 }
 
@@ -147,8 +152,9 @@ type RootChrome = {
   sidebar: ReactNode
 }
 
-function splitRootChildren(children: ReactNode): RootChrome {
+function splitRootChildren(children: ReactNode, pageContent: ReactNode): RootChrome {
   const content: ReactNode[] = []
+  let outletIndex = -1
   let footer: ReactNode
   let header: ReactNode
   let sidebar: ReactNode
@@ -158,20 +164,22 @@ function splitRootChildren(children: ReactNode): RootChrome {
       header = child
     } else if (isArdoSidebarElement(child)) {
       sidebar = child
-    } else if (isArdoFooterElement(child)) {
+    } else if (isValidElement(child) && child.type === ArdoFooter) {
       footer = child
+    } else if (isValidElement(child) && child.type === ArdoOutlet) {
+      outletIndex = outletIndex === -1 ? content.length : outletIndex
     } else {
       warnSidebarLikeChild(child)
       content.push(child)
     }
   }
 
-  return {
-    content: content.length === 0 ? undefined : content.length === 1 ? content[0] : <>{content}</>,
-    footer,
-    header,
-    sidebar,
-  }
+  content.splice(
+    Math.max(0, outletIndex),
+    0,
+    <Fragment key="outlet">{pageContent === undefined ? <ArdoOutlet /> : pageContent}</Fragment>
+  )
+  return { content, footer, header, sidebar }
 }
 
 function flattenRootChildren(children: ReactNode): ReactNode[] {
@@ -188,10 +196,6 @@ function flattenRootChildren(children: ReactNode): ReactNode[] {
 
 function isArdoHeaderElement(child: ReactNode): child is ReactElement<ArdoHeaderProps> {
   return isValidElement<ArdoHeaderProps>(child) && child.type === ArdoHeader
-}
-
-function isArdoFooterElement(child: ReactNode): boolean {
-  return isValidElement(child) && child.type === ArdoFooter
 }
 
 /** A `header` prop wins over an `ArdoHeader` child; `false` leaves the header out. */
@@ -279,6 +283,7 @@ export function ArdoRoot({
   header,
   footer,
   sidebar: sidebarProp,
+  content: pageContent,
   children,
 }: ArdoRootProps) {
   const config = resolveRootConfig(configProp ?? use(ArdoConfigContext))
@@ -286,7 +291,7 @@ export function ArdoRoot({
   use(ArdoDocumentIconsContext)?.({ icon, appleTouchIcon })
   const pathname = useArdoPath()
   const routeChrome = useRouteChrome()
-  const chrome = useMemo(() => splitRootChildren(children), [children])
+  const chrome = useMemo(() => splitRootChildren(children, pageContent), [children, pageContent])
   const showChrome = routeChrome !== false
   const { bare: isBareLayout, fullWidth: resolvedFullWidth } = usePageLayout(pathname, fullWidth)
   const sidebar = useMemo(
@@ -326,7 +331,7 @@ export function ArdoRoot({
           footer={resolvedFooter}
         >
           <ArdoMDXComponentsContext value={components ?? {}}>
-            {chrome.content ?? <ArdoOutlet />}
+            {chrome.content}
           </ArdoMDXComponentsContext>
         </ArdoLayout>
       </ArdoProvider>

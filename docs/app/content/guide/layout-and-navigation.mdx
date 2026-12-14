@@ -214,7 +214,8 @@ children. It is the part of the page that hydrates in the browser.
 | `className`      | `string`                                                                           | Replace the default layout class.                                                                        |
 | `config`         | `ArdoConfig`                                                                       | The site config. Ardo's entries provide it from `ardo.config.ts`; pass it in tests and previews.         |
 | `components`     | `ArdoMDXComponents`                                                                | Add to or replace the default Markdown component set, including its wrapper.                             |
-| `children`       | `ReactNode`                                                                        | `ArdoHeader`, `ArdoSidebar`, `ArdoFooter`, and optional content overrides.                               |
+| `content`        | `ReactNode`                                                                        | Replace the page content. Use `null` to leave the page slot empty.                                       |
+| `children`       | `ReactNode`                                                                        | Ardo chrome and elements alongside the page. Use `ArdoOutlet` to position the page among them.           |
 
 ## Header
 
@@ -520,7 +521,9 @@ export default function Root() {
 }
 ```
 
-`header`, `sidebar`, and `footer` take any React element, or `false` to leave that part out. As children, `ArdoRoot` recognizes only Ardo's own `ArdoHeader`, `ArdoSidebar`, and `ArdoFooter`; any other child replaces the page content. Keep `ArdoRoot` around your components: it provides the context the runtime hooks below read.
+`header`, `sidebar`, and `footer` take any React element, or `false` to leave that part out. As children, `ArdoHeader`, `ArdoSidebar`, and `ArdoFooter` fill the corresponding shell slots. Keep `ArdoRoot` around your components so they can use Ardo's runtime hooks.
+
+Add a notice or toast host as a child to render it after the page. Place a direct `ArdoOutlet` child from `ardo/runtime` to choose where the page appears among those children. To replace the page or wrap it in your own component, use the `content` prop. For example, `content={<PageFrame><ArdoOutlet /></PageFrame>}` renders the page inside your frame.
 
 Footer `message` and `copyright` props render as React content, so plain strings are escaped. If you need footer markup from a trusted source, use `trustedMessageHtml` or `trustedCopyrightHtml`; do not pass user- or CMS-provided content to those props.
 
