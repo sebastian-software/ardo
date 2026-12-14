@@ -8224,6 +8224,14 @@ msgstr "Muster lernen, die anderswo nicht helfen;"
 msgid "lede"
 msgstr "lede"
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Level 2 through 4 headings with an ID show a link to the section on hover or "
+"keyboard focus."
+msgstr ""
+"Überschriften der Ebenen 2 bis 4 mit einer ID zeigen beim Überfahren mit der"
+" Maus oder bei Tastaturfokus einen Link zum Abschnitt."
+
 #: docs/app/content/guide/markdown.mdx
 msgid "Line Highlighting"
 msgstr "Zeilen hervorheben"
@@ -12122,6 +12130,15 @@ msgstr ""
 msgid "The Basic Example"
 msgstr "Das Basic-Beispiel"
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The breadcrumb above the article title follows the active sidebar section and "
+"its nested groups. Ancestors with their own page link to it."
+msgstr ""
+"Der Navigationspfad über dem Artikeltitel folgt dem aktiven Bereich der "
+"Seitenleiste und seinen verschachtelten Gruppen. Übergeordnete Einträge mit "
+"eigener Seite verlinken dorthin."
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "The build checks every internal link and anchor in the generated HTML before "
@@ -14396,14 +14413,24 @@ msgstr "Seitenverhältnis als CSS-Wert <0/>. Standardwert ist <1/>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
-"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
-"fragment break, and search results only point to the page. Ardo renders no "
-"separate anchor-link icon, so this option does not hide anything visual."
+"With <0/>, headings get no <1/> or section link. The outline is empty, links "
+"to a heading fragment break, and search results only point to the page."
 msgstr ""
-"Mit <0/> erhalten Überschriften kein <1/>. Die Gliederung bleibt leer, Links "
-"auf ein Überschriftenfragment funktionieren nicht mehr, und Suchtreffer "
-"zeigen nur noch auf die Seite. Ardo rendert kein eigenes Ankerlink-Symbol, "
-"diese Option blendet also nichts Sichtbares aus."
+"Mit <0/> erhalten Überschriften weder eine <1/> noch einen Abschnittslink. "
+"Die Gliederung ist leer, Links zu einem Überschriftenfragment funktionieren "
+"nicht mehr und Suchergebnisse führen nur zur Seite."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+#~ "fragment break, and search results only point to the page. Ardo renders no "
+#~ "separate anchor-link icon, so this option does not hide anything visual."
+#~ msgstr ""
+#~ "Mit <0/> erhalten Überschriften kein <1/>. Die Gliederung bleibt leer, Links "
+#~ "auf ein Überschriftenfragment funktionieren nicht mehr, und Suchtreffer "
+#~ "zeigen nur noch auf die Seite. Ardo rendert kein eigenes Ankerlink-Symbol, "
+#~ "diese Option blendet also nichts Sichtbares aus."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "With <0/>, the page layout decides how search looks:"

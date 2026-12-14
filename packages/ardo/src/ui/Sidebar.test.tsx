@@ -16,7 +16,7 @@ import {
   ArdoSidebarGroup,
   ArdoSidebarLink,
   ArdoSidebarSection,
-  resolveArdoSidebarItems,
+  resolveArdoSidebarNavigation,
 } from "./Sidebar"
 import { resolveArdoLabels } from "./labels"
 import { getSidebarScrollTop } from "./sidebar-scroll"
@@ -328,7 +328,7 @@ describe("ArdoSidebar", () => {
   it("leaves out the tabs when there is only one section", () => {
     const view = renderSidebar(generatedSection("guide"))
 
-    expect(view).not.toContain('aria-label="Documentation sections"')
+    expect(view).not.toContain("ardo-sidebar-tabs")
     expect(view).toContain("Getting Started")
   })
 
@@ -378,7 +378,7 @@ describe("getSidebarScrollTop", () => {
 })
 
 it("reads prev/next and breadcrumb labels from markup inside a sidebar link", () => {
-  const items = resolveArdoSidebarItems(
+  const { items } = resolveArdoSidebarNavigation(
     <ArdoSidebar>
       <ArdoSidebarLink to="/guide/config">
         <code>ardo()</code> options
@@ -409,7 +409,7 @@ it("uses the same localized generated items for the visible sidebar and page nav
     </ArdoSidebarGroup>
   )
   const currentPath = "/de/guide/en/example"
-  const items = resolveArdoSidebarItems(<ArdoSidebar>{children}</ArdoSidebar>, currentPath)
+  const { items } = resolveArdoSidebarNavigation(<ArdoSidebar>{children}</ArdoSidebar>, currentPath)
   expect(items).toStrictEqual([
     {
       text: "Guide",
@@ -439,7 +439,10 @@ it("uses transformed labels, badges, and ordering in the sidebar and page naviga
   expect(html).toContain("setup-item")
   expect(html).not.toContain("Intro")
   expect(html).toContain('href="https://example.com/roadmap"')
-  const resolved = resolveArdoSidebarItems(<ArdoSidebar>{child}</ArdoSidebar>, "/setup")
+  const { items: resolved } = resolveArdoSidebarNavigation(
+    <ArdoSidebar>{child}</ArdoSidebar>,
+    "/setup"
+  )
   expect(getPrevNextLinks(resolved, "/setup")).toMatchObject({ next: { text: "Roadmap" } })
 })
 

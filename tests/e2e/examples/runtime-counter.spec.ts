@@ -128,7 +128,7 @@ test("document scrolling keeps site chrome, the outline, and the footer in the d
   await expect(skipLink).toBeVisible()
   await expect(skipLink).toHaveAttribute("href", "#main-content")
 
-  await page.getByRole("link", { name: "Middle section" }).click()
+  await page.getByRole("link", { name: "Middle section", exact: true }).click()
   await expect(page).toHaveURL(/#middle-section$/)
   await expect(main).toHaveCount(1)
   await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
@@ -155,7 +155,7 @@ test("document scrolling keeps site chrome, the outline, and the footer in the d
     1
   )
 
-  await page.getByRole("link", { name: "First section" }).click()
+  await page.getByRole("link", { name: "First section", exact: true }).click()
   await expect(page).toHaveURL(/#first-section$/)
   const firstTocLink = page.locator('.ardo-toc a[href="#first-section"]')
   const firstHeading = page.locator("#first-section")

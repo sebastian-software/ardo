@@ -15,7 +15,7 @@ import {
 } from "./toc-navigation"
 
 export type ArdoTOCProps = {
-  /** Label for the TOC heading (default: "On this page") */
+  /** Visible TOC label (default: "On this page"). */
   label?: string
   /** Use a native disclosure for the compact outline above an article. */
   collapsible?: boolean
@@ -75,14 +75,10 @@ export function ArdoTOC(props: ArdoTOCProps = {}) {
   }
 
   return (
-    <aside ref={desktopRef} className={`ardo-toc ${styles.toc}`}>
-      <div>
-        <h3 className={styles.tocTitle}>{label}</h3>
-        <nav aria-label={labels.toc.navLabel}>
-          <TOCItems items={toc} activeId={activeId} onClickItem={handleClickItem} />
-        </nav>
-      </div>
-    </aside>
+    <nav ref={desktopRef} className={`ardo-toc ${styles.toc}`} aria-label={labels.toc.navLabel}>
+      <p className={styles.tocTitle}>{label}</p>
+      <TOCItems items={toc} activeId={activeId} onClickItem={handleClickItem} />
+    </nav>
   )
 }
 

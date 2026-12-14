@@ -28,7 +28,7 @@ import type { ArdoLogo } from "./HeaderLogo"
 import { type ArdoLabelsInput, resolveArdoLabels } from "./labels"
 import { ArdoLayout, type ArdoScrollMode } from "./Layout"
 import { ArdoRootContext } from "./layout-context"
-import { ArdoSidebar, isArdoSidebarElement, resolveArdoSidebarItems } from "./Sidebar"
+import { ArdoSidebar, isArdoSidebarElement, resolveArdoSidebarNavigation } from "./Sidebar"
 import { warnForeignSidebar, warnSidebarLikeChild } from "./sidebar-warnings"
 import { ArdoTheme } from "./Theme"
 import type { ArdoThemeProps } from "./theme/theme-css"
@@ -269,7 +269,7 @@ export function ArdoRoot({
       withGeneratedSections(resolveSidebarSlot(sidebarProp ?? chrome.sidebar), config, pathname),
     [sidebarProp, chrome.sidebar, config, pathname]
   )
-  const sidebarItems = useSidebarItems(sidebar, pathname)
+  const { items: sidebarItems, section: sidebarSection } = useSidebarNavigation(sidebar, pathname)
   // Search lives in the header now. The sidebar no longer carries it.
   const resolvedSidebar = isBareLayout ? undefined : sidebar
   const resolvedHeader = showChrome ? resolveHeaderSlot(header ?? chrome.header) : null
@@ -286,7 +286,7 @@ export function ArdoRoot({
   const content = (
     <>
       {theme != null && <ArdoTheme {...theme} />}
-      <ArdoProvider config={config} sidebar={sidebarItems}>
+      <ArdoProvider config={config} sidebar={sidebarItems} sidebarSection={sidebarSection}>
         <ArdoLayout
           className={className}
           scrollMode={scrollMode}
@@ -314,12 +314,12 @@ export function ArdoRoot({
   return import.meta.env?.DEV === true ? <ArdoRootContext value>{root}</ArdoRootContext> : root
 }
 
-/** The active section's items, for prev/next links and breadcrumbs. */
-function useSidebarItems(sidebar: ReactNode, pathname: string) {
+/** The active sidebar, for prev/next links and breadcrumbs. */
+function useSidebarNavigation(sidebar: ReactNode, pathname: string) {
   // Server only: the generated sidebars these come from load before hydration.
   const record = use(ArdoGeneratedSidebarRecorderContext)
   return useMemo(
-    () => resolveArdoSidebarItems(sidebar, pathname, record),
+    () => resolveArdoSidebarNavigation(sidebar, pathname, record),
     [sidebar, pathname, record]
   )
 }

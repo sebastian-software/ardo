@@ -160,7 +160,10 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
 
   return (
     <SidebarContext value={contextValue}>
-      <aside className={joinClassNames("ardo-sidebar", styles.sidebar, className)}>
+      <aside
+        className={joinClassNames("ardo-sidebar", styles.sidebar, className)}
+        aria-label={labels.sidebar.sections}
+      >
         {/* A single section needs no switcher; its tree gets the full width. */}
         {tabItems.length > 1 && <SidebarTabs items={tabItems} />}
         <div className={`ardo-sidebar-panel ${styles.sidebarPanel}`}>
@@ -668,24 +671,28 @@ export function isArdoSidebarElement(child: ReactNode): child is ReactElement<Ar
 }
 
 /**
- * The items of the sidebar's active section, for prev/next links and breadcrumbs. `record`
- * receives the generated sidebars they come from.
+ * The sidebar's active section and items, for breadcrumbs and prev/next links. `record`
+ * receives the generated sidebars the items come from.
  */
-export function resolveArdoSidebarItems(
+export function resolveArdoSidebarNavigation(
   sidebar: ReactNode,
   currentPath: string,
   record?: GeneratedSidebarRecorder
-): SidebarItemType[] {
-  if (!isArdoSidebarElement(sidebar)) return []
+): { items: SidebarItemType[]; section?: Pick<SidebarItemType, "text" | "link"> } {
+  if (!isArdoSidebarElement(sidebar)) return { items: [] }
 
   const sections = getSidebarSectionElements(sidebar.props.children)
   if (sections.length === 0) {
-    return sidebarItemsFromChildren(sidebar.props.children, currentPath, record)
+    return { items: sidebarItemsFromChildren(sidebar.props.children, currentPath, record) }
   }
 
   const [firstSection] = sections
   const activeSection = findMatchingSidebarSection(sections, currentPath) ?? firstSection
-  return sidebarItemsFromChildren(activeSection.props.children, currentPath, record)
+  const { children, label, to } = activeSection.props
+  return {
+    items: sidebarItemsFromChildren(children, currentPath, record),
+    section: { text: label, link: routePathToString(to) },
+  }
 }
 
 function getSidebarSectionElements(

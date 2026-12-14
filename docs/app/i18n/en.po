@@ -351,6 +351,10 @@ msgstr "dark mode included, for fellow night owls"
 msgid "Dismiss banner"
 msgstr "Dismiss banner"
 
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Docs navigation"
+msgstr "Docs navigation"
+
 #: docs/app/i18n/messages.ts
 msgid "docs should live in your repo and go through review"
 msgstr "docs should live in your repo and go through review"
@@ -533,12 +537,17 @@ msgid "Light"
 msgstr "Light"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Link to section: {heading}"
+msgstr "Link to section: {heading}"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Links"
 msgstr "Links"
 
-#: docs/app/i18n/labels.ts#translatedLabels
-msgid "Main navigation"
-msgstr "Main navigation"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/i18n/labels.ts#translatedLabels
+#~ msgid "Main navigation"
+#~ msgstr "Main navigation"
 
 #: docs/app/i18n/messages.ts
 msgid "Markdown and MDX guides"

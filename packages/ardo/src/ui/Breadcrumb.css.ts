@@ -1,23 +1,37 @@
 import { style } from "@vanilla-extract/css"
 
 import { vars } from "./theme/contract.css"
-import { compactFrame, frameResponsive } from "./page-frame"
 
 export const breadcrumb = style({
-  display: "none",
+  marginBottom: vars.space.md,
+  fontSize: vars.fontSize.sm,
+  color: vars.color.textLighter,
+})
+
+export const breadcrumbList = style({
+  display: "flex",
   alignItems: "center",
   flexWrap: "wrap",
+  gap: vars.space.sm,
+  listStyle: "none",
+  margin: 0,
+  padding: 0,
+})
+
+export const breadcrumbItem = style({
+  display: "flex",
+  alignItems: "center",
   minWidth: 0,
   overflowWrap: "anywhere",
   gap: vars.space.sm,
-  fontSize: vars.fontSize.sm,
-  color: vars.color.textLighter,
-  marginBottom: vars.space.md,
-  ...frameResponsive({
-    [compactFrame]: {
-      display: "flex",
-    },
-  }),
+})
+
+export const breadcrumbLink = style({
+  color: "inherit",
+  textDecoration: "none",
+  selectors: {
+    "&:hover, &:focus-visible": { textDecoration: "underline", color: vars.color.text },
+  },
 })
 
 export const breadcrumbSeparator = style({

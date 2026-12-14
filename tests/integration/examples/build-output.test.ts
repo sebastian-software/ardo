@@ -54,6 +54,8 @@ describe("real CLI build output and preview", () => {
         "",
         '<section data-note="internal-prop-only">',
         "",
+        "## Rendered section",
+        "",
         "For untrusted Markdown, enable sanitize.",
         "",
         "[Start](/guide/getting-started/)",
@@ -66,6 +68,11 @@ describe("real CLI build output and preview", () => {
     const client = path.join(directory, "build/client")
     const html = fs.readFileSync(path.join(client, "guide/rendering/index.html"), "utf8")
     expect(html).toContain('rel="alternate" type="text/markdown" href="/guide/rendering.md"')
+    expect(html).toContain('aria-label="Link to section: Rendered section"')
+    const markdown = fs.readFileSync(path.join(client, "guide/rendering.md"), "utf8")
+    expect(markdown).toContain("## Rendered section")
+    expect(markdown).not.toContain("Link to section:")
+    expect(markdown).not.toContain("ardo-heading-anchor")
     const home = fs.readFileSync(path.join(client, "index.html"), "utf8")
     expect(home).not.toContain('type="text/markdown"')
     const full = fs.readFileSync(path.join(client, "llms-full.txt"), "utf8")
@@ -77,8 +84,29 @@ describe("real CLI build output and preview", () => {
     expect(chunks).toHaveLength(1)
     const search = fs.readFileSync(path.join(client, "assets", chunks[0]), "utf8")
     expect(search).toContain("For untrusted Markdown, enable sanitize.")
+    expect(search).toContain("Rendered section")
+    expect(search).not.toContain("Link to section:")
+    expect(search).not.toContain("ardo-heading-anchor")
     expect(search).not.toContain("internal-prop-only")
     expect(search).not.toContain("export const handle")
+  })
+
+  it("omits generated heading IDs and links when Markdown anchors are disabled", () => {
+    const directory = project()
+    configure(directory, { markdown: { anchor: false }, linkCheck: { enabled: false } })
+    fs.writeFileSync(
+      path.join(directory, "app/routes/guide/anchor-test.md"),
+      "# Anchor test\n\n## Section\n\n### Subsection\n\n#### Details\n"
+    )
+    build(directory)
+    const html = fs.readFileSync(
+      path.join(directory, "build/client/guide/anchor-test/index.html"),
+      "utf8"
+    )
+    expect(html).toContain("<h2>Section</h2>")
+    expect(html).toContain("<h3>Subsection</h3>")
+    expect(html).toContain("<h4>Details</h4>")
+    expect(html).not.toContain("ardo-heading-anchor")
   })
 
   it("preserves explicit output files and still cleans the default build", () => {

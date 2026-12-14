@@ -2,6 +2,7 @@ import { use } from "react"
 
 import type { builtInMdxNames } from "./built-in-names"
 import { ArdoMDXComponentsContext, type ArdoMDXComponents } from "./components-context"
+import { markdownHeading } from "./MarkdownHeading"
 import { MarkdownListItem } from "./MarkdownListItem"
 import { SmartLink } from "./SmartLink"
 
@@ -36,6 +37,9 @@ const builtIns = {
 
   // MDX element overrides — styled via tag selectors in content.css.ts
   a: SmartLink,
+  h2: markdownHeading("h2"),
+  h3: markdownHeading("h3"),
+  h4: markdownHeading("h4"),
   li: MarkdownListItem,
   table: ArdoContentTable,
   img: ArdoImage,
@@ -67,7 +71,7 @@ const builtIns = {
   FileTree: ArdoFileTree,
   PackageManagers: ArdoPackageManagers,
 } satisfies Record<
-  (typeof builtInMdxNames)[number] | "wrapper" | "a" | "li" | "table" | "img",
+  (typeof builtInMdxNames)[number] | "wrapper" | "a" | "h2" | "h3" | "h4" | "li" | "table" | "img",
   unknown
 >
 

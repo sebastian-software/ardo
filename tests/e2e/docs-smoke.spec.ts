@@ -3,6 +3,54 @@ import { expect, test } from "@playwright/test"
 const docsBasePath = "/v6/en"
 const gettingStartedPath = `${docsBasePath}/guide/getting-started`
 
+test("heading links work on hover and by keyboard without adding text to outlines or Copy page", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(`${docsBasePath}/guide/theming/`)
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  const heading = page.getByRole("heading", { name: "Callout box in MDX", level: 4, exact: true })
+  const link = heading.getByRole("link", { name: "Link to section: Callout box in MDX" })
+  await expect(link).toHaveAttribute("href", "#callout-box-in-mdx")
+  await expect(link).toHaveCSS("opacity", "0")
+  await heading.hover()
+  await expect(link).toHaveCSS("opacity", "1")
+  await page.getByRole("heading", { level: 1 }).hover()
+  await heading.evaluate((element) => {
+    element.tabIndex = -1
+    element.focus()
+  })
+  await page.keyboard.press("Tab")
+  await expect(link).toBeFocused()
+  await expect(link).toHaveCSS("opacity", "1")
+  await page.keyboard.press("Enter")
+  await expect(page).toHaveURL(/#callout-box-in-mdx$/u)
+  await expect(page.getByRole("navigation", { name: "Table of contents" })).not.toContainText(
+    "Link to section:"
+  )
+  await page.getByRole("button", { name: "Copy page", exact: true }).click()
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain("#### Callout box in MDX")
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).not.toContain("Link to section:")
+  expect(copied).not.toContain("ardo-heading-anchor")
+})
+
+test("deep API pages show the versioned breadcrumb on desktop", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(`${docsBasePath}/api-reference/types/tocitem/`)
+  const trail = page.getByRole("navigation", { name: "Breadcrumb", exact: true })
+  await expect(trail).toBeVisible()
+  await expect(trail.getByRole("listitem")).toHaveText(["API reference", "Types", "TOCItem"])
+  await expect(trail.locator('[aria-current="page"]')).toHaveText("TOCItem")
+  const reference = trail.getByRole("link", { name: "API reference", exact: true })
+  await expect(reference).toHaveAttribute("href", `${docsBasePath}/api-reference/`)
+  await reference.click()
+  await expect(page).toHaveURL(`${docsBasePath}/api-reference/`)
+})
+
 test("versioned agent onboarding is available in HTML and machine-readable documentation", async ({
   page,
   request,
@@ -99,7 +147,7 @@ test("a built page loads only its section's sidebar and hydrates it unchanged", 
   const preload = page.locator('link[rel="modulepreload"][href*="generated-sidebars"]')
   await expect(preload).toHaveCount(1)
   const sidebarChunk = (await preload.getAttribute("href")) ?? ""
-  const navigation = page.getByRole("navigation", { name: "Main navigation" }).first()
+  const navigation = page.getByRole("navigation", { name: "Docs navigation" }).first()
   const serverRendered = await navigation.innerHTML()
   expect(serverRendered).toContain("Getting Started")
 

@@ -971,8 +971,10 @@ markdown: {
 
 Generate `id` attributes for Markdown and MDX headings. Heading ids drive the page outline, `#fragment` deep links, and search results that point to a section.
 
+Level 2 through 4 headings with an ID show a link to the section on hover or keyboard focus.
+
 > [!WARNING]
-> With `anchor: false`, headings get no `id`. The outline is empty, links to a heading fragment break, and search results only point to the page. Ardo renders no separate anchor-link icon, so this option does not hide anything visual.
+> With `anchor: false`, headings get no `id` or section link. The outline is empty, links to a heading fragment break, and search results only point to the page.
 
 ### markdown.toc
 
