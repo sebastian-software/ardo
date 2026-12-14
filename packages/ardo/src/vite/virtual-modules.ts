@@ -215,9 +215,9 @@ export async function loadVirtualModule(
   return undefined
 }
 
-function searchIndexModule(id: string, searchIndex: SearchDoc[]): string {
-  const locale = id.includes("?locale=")
-    ? decodeURIComponent(id.slice(id.indexOf("?locale=") + "?locale=".length))
+function searchIndexModule(moduleId: string, searchIndex: SearchDoc[]): string {
+  const locale = moduleId.includes("?locale=")
+    ? decodeURIComponent(moduleId.slice(moduleId.indexOf("?locale=") + "?locale=".length))
     : undefined
   const docs = locale == null ? searchIndex : searchIndex.filter((doc) => doc.localeId === locale)
   // Group page-level fields before section text so repeated prefixes compress together.
