@@ -278,17 +278,13 @@ theme toggle, and everything inside `ArdoHeaderActions`, such as social links.
 
 ### Version controls
 
-With [`versioning`](/en/guide/configuration#versioning) configured, the version switcher sits at the
-end of the sidebar instead of the header. Bare pages show it in the footer. Pages of an older
-version start with a banner that links to the same page in the latest version.
+With [`versioning`](/en/guide/configuration#versioning) configured, the version switcher opens the selected version's start page. It sits at the end of the sidebar and in the footer of bare pages. Pages of an older version start with a banner that links to the same page in the latest version.
 
 Custom layouts can place the same pieces themselves: `ArdoVersionSwitcher` is the plain select,
 `ArdoVersionControl` adds the visible label, and `ArdoVersionBanner` is the older-version notice.
 Each renders nothing unless the build has two or more versions.
 
-The version and language selects load the other page as soon as a reader picks an option from the
-list. Arrow keys on the closed select only move the selection: Enter or leaving the field loads the
-page, and Escape restores the current option.
+The version and language selects navigate as soon as a reader picks an option from the list. Arrow keys on the closed select move the selection. Enter or leaving the field loads the page, and Escape restores the current option.
 
 ## Page and Content Width
 

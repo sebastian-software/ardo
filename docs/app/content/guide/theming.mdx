@@ -145,28 +145,23 @@ const theme: ArdoThemeProps = {
 
 ## Your Own Root
 
-`ArdoRoot` renders the theme for you. A root that composes its own shell, for example from `ArdoProvider` and `ArdoLayout`, renders `<ArdoTheme>` with the same props, gives `ArdoHeader` its `logo`, and passes the favicon to `ArdoRootLayout`, which renders the HTML shell:
+Pass your theme and custom shell components to `ArdoRoot`. It supplies the generated sidebar sections, page title, outline, and previous and next links.
 
 ```tsx title="app/root.tsx"
-import type { ReactNode } from "ardo/react"
-import { ArdoRootLayout, ArdoTheme } from "ardo/ui"
-
-import icon from "./assets/icon.svg"
-import { SiteShell } from "./site-shell"
-
-export function Layout({ children }: { children: ReactNode }) {
-  return <ArdoRootLayout icon={icon}>{children}</ArdoRootLayout>
-}
+import { ArdoFooter, ArdoHeader, ArdoRoot, ArdoSidebar } from "ardo/ui"
 
 export default function Root() {
   return (
-    <>
-      <ArdoTheme color="blue" neutral="slate" />
-      <SiteShell />
-    </>
+    <ArdoRoot theme={{ color: "blue", neutral: "slate" }}>
+      <ArdoHeader title="My Docs" />
+      <ArdoSidebar />
+      <ArdoFooter message="Released under the MIT License." />
+    </ArdoRoot>
   )
 }
 ```
+
+See [Layout & Navigation](/en/guide/layout-and-navigation#replace-parts-of-the-chrome) for the header, sidebar, and footer slots.
 
 ## CSS Variables
 

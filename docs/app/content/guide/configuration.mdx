@@ -499,9 +499,9 @@ Enables a small major-version documentation model. Ardo builds the current docs 
 version path, exposes the configured versions to the version switcher, emits `/versions.json`,
 and generates a static `/index.html` redirect to the current version by default.
 
-Each version can declare `locales`: omit it to preserve the current locale, use `[]` for an unlocalized archive, or list supported locale IDs to retain the current language when available and otherwise choose the first supported language. The version switcher sits at the end of the sidebar, in the footer of bare pages, and in the menu
-on narrow screens. List versions newest first: the first entry counts as the latest version, and
-the pages of every other version show a banner that links to the same page in the latest one.
+The version switcher opens the selected version's start page. Omit `locales` to preserve the current locale, use `[]` for an unlocalized archive, or list supported locale IDs so Ardo keeps the current language when available and otherwise picks the first listed language.
+
+The switcher sits at the end of the sidebar, in the footer of bare pages, and in the menu on narrow screens. List versions newest first. The first entry counts as the latest version, and every older version shows a banner linking to the same page in the latest one.
 
 ```ts
 defineArdoConfig({

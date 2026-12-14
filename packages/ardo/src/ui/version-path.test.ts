@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { getLocaleFromPath, getLocalizedPath, getVersionHref } from "./version-path"
+import {
+  getLocaleFromPath,
+  getLocalizedPath,
+  getVersionHref,
+  getVersionStartHref,
+} from "./version-path"
 
 describe("getLocalizedPath", () => {
   it("replaces the visible locale while preserving the equivalent nested route", () => {
@@ -27,4 +32,32 @@ it("removes locale prefixes for older unlocalized versions and selects a support
   )
   expect(getVersionHref("/guide/setup", "/v6/", { locales: ["en"] })).toBe("/v6/en/guide/setup")
   expect(getVersionHref("/de", "/v5/", { locale: "de", locales: [] })).toBe("/v5/")
+})
+
+describe("getVersionStartHref", () => {
+  it("uses the archived version's root for an unlocalized version", () => {
+    expect(getVersionStartHref({ path: "/v5/", locales: [] }, "de", { trailingSlash: true })).toBe(
+      "/v5/"
+    )
+  })
+
+  it("preserves supported locales and otherwise picks the first available locale", () => {
+    const version = { path: "/docs/v6/", locales: ["en", "de"] }
+    expect(getVersionStartHref(version, "de", { trailingSlash: true })).toBe("/docs/v6/de/")
+    expect(getVersionStartHref(version, "fr", { trailingSlash: false })).toBe("/docs/v6/en")
+    expect(getVersionStartHref(version, undefined, {})).toBe("/docs/v6/en/")
+  })
+
+  it("retains the active locale when the target does not declare supported locales", () => {
+    expect(getVersionStartHref({ path: "/v2/" }, "de", {})).toBe("/v2/de/")
+  })
+
+  it("keeps the deployment root's slash", () => {
+    expect(
+      getVersionStartHref({ path: "/docs/" }, undefined, {
+        trailingSlash: false,
+        deploymentBase: "/docs/",
+      })
+    ).toBe("/docs/")
+  })
 })

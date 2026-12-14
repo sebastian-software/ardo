@@ -546,15 +546,16 @@ msgstr ""
 "<0/> muestra la navegación Markdown y API generada de una sección principal."
 " Para navegación manual, combina enlaces y grupos:"
 
-#: docs/app/content/guide/theming.mdx
-msgid ""
-"<0/> renders the theme for you. A root that composes its own shell, for "
-"example from <1/> and <2/>, renders <3/> with the same props, gives <4/> its "
-"<5/>, and passes the favicon to <6/>, which renders the HTML shell:"
-msgstr ""
-"<0/> renderiza el tema automáticamente. Una raíz compuesta con <1/> y <2/> "
-"renderiza <3/> con las mismas props, pasa <5/> a <4/> y el favicon al shell "
-"<6/>:"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/theming.mdx
+#~ msgid ""
+#~ "<0/> renders the theme for you. A root that composes its own shell, for "
+#~ "example from <1/> and <2/>, renders <3/> with the same props, gives <4/> its "
+#~ "<5/>, and passes the favicon to <6/>, which renders the HTML shell:"
+#~ msgstr ""
+#~ "<0/> renderiza el tema automáticamente. Una raíz compuesta con <1/> y <2/> "
+#~ "renderiza <3/> con las mismas props, pasa <5/> a <4/> y el favicon al shell "
+#~ "<6/>:"
 
 #: docs/app/content/guide/content-sources.mdx
 msgid ""
@@ -5347,22 +5348,23 @@ msgstr ""
 "icono; los demás conservan el nombre de carpeta. La pestaña abre el índice "
 "o la primera página."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Each version can declare <0/>: omit it to preserve the current locale, use "
-"<1/> for an unlocalized archive, or list supported locale IDs to retain the "
-"current language when available and otherwise choose the first supported "
-"language. The version switcher sits at the end of the sidebar, in the footer "
-"of bare pages, and in the menu on narrow screens. List versions newest first: "
-"the first entry counts as the latest version, and the pages of every other "
-"version show a banner that links to the same page in the latest one."
-msgstr ""
-"Cada versión puede definir <0/>: omítelo para conservar el idioma, usa <1/> "
-"para un archivo sin prefijo o enumera los idiomas admitidos. Si el idioma "
-"actual no está disponible, se elige el primero. El selector aparece al final "
-"de la barra lateral, en el pie de páginas libres y en el menú móvil. Ordena"
-" las versiones de más reciente a más antigua; las antiguas muestran un aviso"
-" hacia la misma página de la última versión."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Each version can declare <0/>: omit it to preserve the current locale, use "
+#~ "<1/> for an unlocalized archive, or list supported locale IDs to retain the "
+#~ "current language when available and otherwise choose the first supported "
+#~ "language. The version switcher sits at the end of the sidebar, in the footer "
+#~ "of bare pages, and in the menu on narrow screens. List versions newest first: "
+#~ "the first entry counts as the latest version, and the pages of every other "
+#~ "version show a banner that links to the same page in the latest one."
+#~ msgstr ""
+#~ "Cada versión puede definir <0/>: omítelo para conservar el idioma, usa <1/> "
+#~ "para un archivo sin prefijo o enumera los idiomas admitidos. Si el idioma "
+#~ "actual no está disponible, se elige el primero. El selector aparece al final "
+#~ "de la barra lateral, en el pie de páginas libres y en el menú móvil. Ordena"
+#~ " las versiones de más reciente a más antigua; las antiguas muestran un aviso"
+#~ " hacia la misma página de la última versión."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid ""
@@ -8599,6 +8601,15 @@ msgstr ""
 "Pasa un array cuando los paquetes necesiten configuraciones TypeScript o "
 "prefijos de rutas separados:"
 
+#: docs/app/content/guide/theming.mdx
+msgid ""
+"Pass your theme and custom shell components to <0/>. It supplies the generated"
+" sidebar sections, page title, outline, and previous and next links."
+msgstr ""
+"Pasa tu tema y tus componentes de diseño a <0/>. El componente proporciona "
+"las secciones generadas de la barra lateral, el título, el índice de la "
+"página y los enlaces a las páginas anterior y siguiente."
+
 #: docs/app/content/guide/components.mdx
 msgid "Passed to the registered SVG component."
 msgstr "Se pasan al componente SVG registrado."
@@ -9637,6 +9648,13 @@ msgid ""
 msgstr ""
 "<0>Diseño y navegación</0> describe la composición y <1>Temas</1> la "
 "paleta. Los ejemplos heredan los ajustes sin un tema de vista previa separado."
+
+#: docs/app/content/guide/theming.mdx
+msgid ""
+"See <0>Layout & Navigation</0> for the header, sidebar, and footer slots."
+msgstr ""
+"Consulta <0>Diseño y navegación</0> para ver los slots de la cabecera, la "
+"barra lateral y el pie de página."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "See the <0>Frontmatter Reference</0> for all available options."
@@ -11318,6 +11336,18 @@ msgstr ""
 "Título del sitio usado en el <0/> predeterminado y la cabecera. Defínelo en "
 "<1/> cuando el nombre del paquete no sirva como título."
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"The switcher sits at the end of the sidebar, in the footer of bare pages, and "
+"in the menu on narrow screens. List versions newest first. The first entry "
+"counts as the latest version, and every older version shows a banner linking "
+"to the same page in the latest one."
+msgstr ""
+"El selector aparece al final de la barra lateral, en el pie de las páginas "
+"sin diseño de documentación y en el menú de las pantallas estrechas. Coloca"
+" primero la versión más reciente. Cada versión anterior muestra un aviso "
+"con un enlace a la misma página de la versión más reciente."
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
 "The title of the page. Used in the browser tab and as the <0/> if not provided"
@@ -11384,17 +11414,42 @@ msgstr ""
 " de entorno. Para usar una, asígnala tú mismo. <1/> es importante, porque "
 "una variable vacía desactivaría el hash en lugar de recurrir a Git."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "The version and language selects load the other page as soon as a reader picks"
+#~ " an option from the list. Arrow keys on the closed select only move the "
+#~ "selection: Enter or leaving the field loads the page, and Escape restores the "
+#~ "current option."
+#~ msgstr ""
+#~ "Los selects de versión e idioma cargan la otra página en cuanto se elige una"
+#~ " opción de la lista. Con el select cerrado, las flechas solo mueven la "
+#~ "selección: Enter o salir del campo carga la página, y Escape restaura la "
+#~ "opción actual."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
-"The version and language selects load the other page as soon as a reader picks"
-" an option from the list. Arrow keys on the closed select only move the "
-"selection: Enter or leaving the field loads the page, and Escape restores the "
-"current option."
+"The version and language selects navigate as soon as a reader picks an option "
+"from the list. Arrow keys on the closed select move the selection. Enter or "
+"leaving the field loads the page, and Escape restores the current option."
 msgstr ""
-"Los selects de versión e idioma cargan la otra página en cuanto se elige una"
-" opción de la lista. Con el select cerrado, las flechas solo mueven la "
-"selección: Enter o salir del campo carga la página, y Escape restaura la "
-"opción actual."
+"Los selectores de versión e idioma abren la página en cuanto eliges una "
+"opción de la lista. Cuando el selector está cerrado, las flechas cambian la "
+"selección. Pulsa Intro o sal del campo para abrir la página. Escape "
+"restablece la opción actual."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"The version switcher opens the selected version's start page. Omit <0/> to "
+"preserve the current locale, use <1/> for an unlocalized archive, or list "
+"supported locale IDs so Ardo keeps the current language when available and "
+"otherwise picks the first listed language."
+msgstr ""
+"El selector de versiones abre la página de inicio de la versión elegida. "
+"Omite <0/> para conservar el idioma actual, usa <1/> para un archivo sin "
+"prefijo de idioma o enumera los identificadores de idioma admitidos. Ardo "
+"conserva el idioma actual si está disponible y, en caso contrario, elige el "
+"primero de la lista."
 
 #: docs/app/content/guide/components.mdx
 msgid "The view left of the divider. Required."
@@ -12782,14 +12837,28 @@ msgstr "Con <0/>, decide el diseño:"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
-"With <0><1/></0> configured, the version switcher sits at the end of the "
-"sidebar instead of the header. Bare pages show it in the footer. Pages of an "
-"older version start with a banner that links to the same page in the latest "
-"version."
+"With <0><1/></0> configured, the version switcher opens the selected version's"
+" start page. It sits at the end of the sidebar and in the footer of bare "
+"pages. Pages of an older version start with a banner that links to the same "
+"page in the latest version."
 msgstr ""
-"Con <0><1/></0>, el selector aparece al final de la navegación o en el pie de"
-" páginas libres. Las versiones antiguas muestran un aviso hacia la misma "
-"página de la última versión."
+"Cuando configuras <0><1/></0>, el selector abre la página de inicio de la "
+"versión elegida. Aparece al final de la barra lateral y en el pie de las "
+"páginas sin diseño de documentación. Las versiones anteriores muestran al "
+"principio un aviso con un enlace a la misma página de la versión más "
+"reciente."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "With <0><1/></0> configured, the version switcher sits at the end of the "
+#~ "sidebar instead of the header. Bare pages show it in the footer. Pages of an "
+#~ "older version start with a banner that links to the same page in the latest "
+#~ "version."
+#~ msgstr ""
+#~ "Con <0><1/></0>, el selector aparece al final de la navegación o en el pie de"
+#~ " páginas libres. Las versiones antiguas muestran un aviso hacia la misma "
+#~ "página de la última versión."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""

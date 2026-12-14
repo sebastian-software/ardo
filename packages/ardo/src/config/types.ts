@@ -94,7 +94,7 @@ export type DocumentationVersion = {
   id: string
   /** Human-readable label shown in the version switcher. Defaults to id. */
   label?: string
-  /** Supported URL locale prefixes. Empty means unlocalized; omitted preserves the current path. */
+  /** Supported URL locale prefixes. Empty means unlocalized; omitted preserves the active locale. */
   locales?: string[]
   /** Public path for this major documentation version, such as "/v3/". */
   path: string

@@ -15,7 +15,7 @@ import {
   useVersionChoice,
   versionLabel,
 } from "./site-controls-state"
-import { getLocalizedPath, getVersionHref } from "./version-path"
+import { getLocalizedPath, getVersionHref, getVersionStartHref } from "./version-path"
 
 export type ArdoVersionSwitcherProps = {
   /** Additional CSS classes for the control. */
@@ -28,22 +28,19 @@ export type ArdoVersionControlProps = ArdoVersionSwitcherProps & {
 }
 
 /**
- * Documentation version select. It keeps the reader on the same page in the
- * target version and renders nothing unless two or more versions exist.
+ * Documentation version select. It opens the target version's start page and
+ * renders nothing unless two or more versions exist.
  */
 export function ArdoVersionSwitcher({ className }: ArdoVersionSwitcherProps) {
   const choice = useVersionChoice()
-  const pathname = useArdoPath()
   const labels = useArdoLabels()
   const activeLocale = useArdoLocale()
-  const i18n = useArdoConfig().i18n
-  const locale = i18n === false || i18n == null ? undefined : activeLocale
+  const config = useArdoConfig()
+  const locale = config.i18n ? activeLocale : undefined
   const select = useNavigationSelect(choice?.current.id ?? "", (id) => {
     const target = choice?.versions.find((version) => version.id === id)
     if (target == null) return
-    globalThis.location.assign(
-      `${getVersionHref(pathname, target.path, { locale, locales: target.locales })}${globalThis.location.search}${globalThis.location.hash}`
-    )
+    globalThis.location.assign(getVersionStartHref(target, locale, config))
   })
   if (choice == null) return null
   const { versions } = choice
