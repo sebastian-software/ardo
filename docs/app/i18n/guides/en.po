@@ -893,9 +893,10 @@ msgstr ""
 "Ferromark directly. For route content, use Ardo's Vite integration and public "
 "runtime hooks."
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid "<0/>, <1/>, <2/>, and optional content overrides."
-msgstr "<0/>, <1/>, <2/>, and optional content overrides."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid "<0/>, <1/>, <2/>, and optional content overrides."
+#~ msgstr "<0/>, <1/>, <2/>, and optional content overrides."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "<0/>, <1/>, <2/>, or <3/> to hide search. Default <4/>."
@@ -909,17 +910,28 @@ msgstr ""
 "<0/>, <1/>, and <2/> take a preset name or an OKLCH hue angle from <3/> to "
 "<4/>:"
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "<0/>, <1/>, and <2/> take any React element, or <3/> to leave that part out. "
+#~ "As children, <4/> recognizes only Ardo's own <5/>, <6/>, and <7/>; any other "
+#~ "child replaces the page content. Keep <8/> around your components: it provides"
+#~ " the context the runtime hooks below read."
+#~ msgstr ""
+#~ "<0/>, <1/>, and <2/> take any React element, or <3/> to leave that part out. "
+#~ "As children, <4/> recognizes only Ardo's own <5/>, <6/>, and <7/>; any other "
+#~ "child replaces the page content. Keep <8/> around your components: it provides"
+#~ " the context the runtime hooks below read."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "<0/>, <1/>, and <2/> take any React element, or <3/> to leave that part out. "
-"As children, <4/> recognizes only Ardo's own <5/>, <6/>, and <7/>; any other "
-"child replaces the page content. Keep <8/> around your components: it provides"
-" the context the runtime hooks below read."
+"As children, <4/>, <5/>, and <6/> fill the corresponding shell slots. Keep "
+"<7/> around your components so they can use Ardo's runtime hooks."
 msgstr ""
 "<0/>, <1/>, and <2/> take any React element, or <3/> to leave that part out. "
-"As children, <4/> recognizes only Ardo's own <5/>, <6/>, and <7/>; any other "
-"child replaces the page content. Keep <8/> around your components: it provides"
-" the context the runtime hooks below read."
+"As children, <4/>, <5/>, and <6/> fill the corresponding shell slots. Keep "
+"<7/> around your components so they can use Ardo's runtime hooks."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid "<0/>, <1/>, or <2/> builds without the <3>build cache</3>."
@@ -1220,6 +1232,14 @@ msgstr "<0>Default:</0> disabled"
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
+"<0>Default:</0> enabled with anchor checking. The level is <1/> when <2/> is "
+"set and <3/> otherwise."
+msgstr ""
+"<0>Default:</0> enabled with anchor checking. The level is <1/> when <2/> is "
+"set and <3/> otherwise."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
 "<0>Default:</0> invalid documented fields warn; unknown fields are ignored for"
 " compatibility; every <1/> rule warns."
 msgstr ""
@@ -1484,9 +1504,14 @@ msgstr "<0>Output directory:</0> <1/>"
 msgid "<0>pnpm</0>"
 msgstr "<0>pnpm</0>"
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid "<0>pnpm</0> (recommended) or npm/yarn"
+#~ msgstr "<0>pnpm</0> (recommended) or npm/yarn"
+
 #: docs/app/content/guide/getting-started.mdx
-msgid "<0>pnpm</0> (recommended) or npm/yarn"
-msgstr "<0>pnpm</0> (recommended) or npm/yarn"
+msgid "<0>pnpm</0> 12 for the steps below"
+msgstr "<0>pnpm</0> 12 for the steps below"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "<0>Publish directory:</0> <1/>"
@@ -1650,24 +1675,40 @@ msgid "2. Install dependencies"
 msgstr "2. Install dependencies"
 
 #: docs/app/content/guide/getting-started.mdx
-msgid "3. Add package scripts"
-msgstr "3. Add package scripts"
+msgid "3. Add optional Ardo configuration"
+msgstr "3. Add optional Ardo configuration"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid "3. Add package scripts"
+#~ msgstr "3. Add package scripts"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid "4. Add optional Ardo configuration"
+#~ msgstr "4. Add optional Ardo configuration"
 
 #: docs/app/content/guide/getting-started.mdx
-msgid "4. Add optional Ardo configuration"
-msgstr "4. Add optional Ardo configuration"
+msgid "4. Create app files"
+msgstr "4. Create app files"
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "404 on Page Refresh"
 msgstr "404 on Page Refresh"
 
-#: docs/app/content/guide/getting-started.mdx
-msgid "5. Create app files"
-msgstr "5. Create app files"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid "5. Create app files"
+#~ msgstr "5. Create app files"
 
 #: docs/app/content/guide/getting-started.mdx
-msgid "6. Create your first pages"
-msgstr "6. Create your first pages"
+msgid "5. Create your first pages"
+msgstr "5. Create your first pages"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid "6. Create your first pages"
+#~ msgstr "6. Create your first pages"
 
 #: docs/app/content/guide/components.mdx
 msgid "A <0/> and matching <1/>."
@@ -2079,6 +2120,18 @@ msgid "Add a Feature with a Recipe"
 msgstr "Add a Feature with a Recipe"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Add a notice or toast host as a child to render it after the page. Place a "
+"direct <0/> child from <1/> to choose where the page appears among those "
+"children. To replace the page or wrap it in your own component, use the <2/> "
+"prop. For example, <3/> renders the page inside your frame."
+msgstr ""
+"Add a notice or toast host as a child to render it after the page. Place a "
+"direct <0/> child from <1/> to choose where the page appears among those "
+"children. To replace the page or wrap it in your own component, use the <2/> "
+"prop. For example, <3/> renders the page inside your frame."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Add a Page"
 msgstr "Add a Page"
 
@@ -2362,15 +2415,16 @@ msgstr ""
 "Ardo's own plugins. Arrays and objects are combined; for a single value set in"
 " both places, such as <5/> or one <6/> key, the value from <7/> wins."
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"Any TypeScript 6 or newer typechecks an Ardo site. The optional <0>API "
-"documentation</0> needs a pinned TypeScript 7.1 nightly; switch to it when you"
-" add <1/>."
-msgstr ""
-"Any TypeScript 6 or newer typechecks an Ardo site. The optional <0>API "
-"documentation</0> needs a pinned TypeScript 7.1 nightly; switch to it when you"
-" add <1/>."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Any TypeScript 6 or newer typechecks an Ardo site. The optional <0>API "
+#~ "documentation</0> needs a pinned TypeScript 7.1 nightly; switch to it when you"
+#~ " add <1/>."
+#~ msgstr ""
+#~ "Any TypeScript 6 or newer typechecks an Ardo site. The optional <0>API "
+#~ "documentation</0> needs a pinned TypeScript 7.1 nightly; switch to it when you"
+#~ " add <1/>."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
@@ -2494,13 +2548,14 @@ msgstr ""
 "router. Ardo renders every page to HTML at build time, and each link loads the"
 " next prerendered document, which then hydrates."
 
-#: docs/app/content/guide/agent-instructions.mdx
-msgid ""
-"Ardo 6 has no <0/> starter. Sites created by an older starter are ordinary "
-"Ardo projects and upgrade with these instructions."
-msgstr ""
-"Ardo 6 has no <0/> starter. Sites created by an older starter are ordinary "
-"Ardo projects and upgrade with these instructions."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "Ardo 6 has no <0/> starter. Sites created by an older starter are ordinary "
+#~ "Ardo projects and upgrade with these instructions."
+#~ msgstr ""
+#~ "Ardo 6 has no <0/> starter. Sites created by an older starter are ordinary "
+#~ "Ardo projects and upgrade with these instructions."
 
 #~ #@ obsolete-since: 2026-12-10
 #~ #: docs/app/content/guide/configuration.mdx
@@ -2562,6 +2617,16 @@ msgstr ""
 #: docs/app/content/compare/nimbus.mdx
 msgid "Ardo 6.5.0"
 msgstr "Ardo 6.5.0"
+
+#: docs/app/content/guide/markdown.mdx
+msgid ""
+"Ardo accepts either <0/> or <1/> for a route with the same filename stem. Use "
+"the actual file extension if you also want the link to work when browsing the "
+"source on GitHub."
+msgstr ""
+"Ardo accepts either <0/> or <1/> for a route with the same filename stem. Use "
+"the actual file extension if you also want the link to work when browsing the "
+"source on GitHub."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "ardo add prints version-matched recipes; it writes no files."
@@ -2674,6 +2739,14 @@ msgstr ""
 "React rendering errors replace the failed tree with an independent recovery "
 "view, even when the custom root is broken. Recoverable hydration mismatches "
 "remain React's responsibility and do not trigger this view."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Ardo chrome and elements alongside the page. Use <0/> to position the page "
+"among them."
+msgstr ""
+"Ardo chrome and elements alongside the page. Use <0/> to position the page "
+"among them."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -2940,13 +3013,26 @@ msgstr ""
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
-"Ardo manages React, React DOM, and Vite as its own dependencies. Its CLI "
-"starts the development server, builds the static site, and previews the "
-"generated client output:"
+"Ardo manages React, React DOM, and Vite as its own dependencies. Any "
+"TypeScript 6 or newer typechecks an Ardo site. The optional <0>API "
+"documentation</0> needs a pinned TypeScript 7.1 nightly; switch to it when you"
+" add <1/>."
 msgstr ""
-"Ardo manages React, React DOM, and Vite as its own dependencies. Its CLI "
-"starts the development server, builds the static site, and previews the "
-"generated client output:"
+"Ardo manages React, React DOM, and Vite as its own dependencies. Any "
+"TypeScript 6 or newer typechecks an Ardo site. The optional <0>API "
+"documentation</0> needs a pinned TypeScript 7.1 nightly; switch to it when you"
+" add <1/>."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "Ardo manages React, React DOM, and Vite as its own dependencies. Its CLI "
+#~ "starts the development server, builds the static site, and previews the "
+#~ "generated client output:"
+#~ msgstr ""
+#~ "Ardo manages React, React DOM, and Vite as its own dependencies. Its CLI "
+#~ "starts the development server, builds the static site, and previews the "
+#~ "generated client output:"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
@@ -4778,9 +4864,25 @@ msgstr ""
 "License for use as part of Ardo. They are not covered by Ardo's MIT license. "
 "See <0>ICONS-LICENSE.md</0> for redistribution terms and attribution."
 
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Create <0/> before installing dependencies so pnpm can run esbuild's build "
+"script. In a pnpm workspace, add the <1/> entry to the existing root policy."
+msgstr ""
+"Create <0/> before installing dependencies so pnpm can run esbuild's build "
+"script. In a pnpm workspace, add the <1/> entry to the existing root policy."
+
 #: docs/app/content/guide/deployment.mdx
 msgid "Create <0/> in your repository:"
 msgstr "Create <0/> in your repository:"
+
+#: docs/app/content/guide/getting-started.mdx
+msgid ""
+"Create <0/> with the project settings and Ardo's scripts for development, "
+"production builds, and preview."
+msgstr ""
+"Create <0/> with the project settings and Ardo's scripts for development, "
+"production builds, and preview."
 
 #: docs/app/content/guide/publications.mdx
 msgid "Create <0/>:"
@@ -5555,23 +5657,53 @@ msgid ""
 msgstr ""
 "Export your data before replacing a directory that contains work you need."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "Extend <0/> in <1/>; it sets <2/> and Ardo's type declarations. TypeScript is "
+#~ "a development tool: the Basic example only depends on Ardo at runtime. Any "
+#~ "TypeScript 6 or newer typechecks a site; keep the project's version. Native "
+#~ "API documentation needs the pinned TypeScript 7.1 nightly from <3>API "
+#~ "Documentation</3>, which the Basic example already uses."
+#~ msgstr ""
+#~ "Extend <0/> in <1/>; it sets <2/> and Ardo's type declarations. TypeScript is "
+#~ "a development tool: the Basic example only depends on Ardo at runtime. Any "
+#~ "TypeScript 6 or newer typechecks a site; keep the project's version. Native "
+#~ "API documentation needs the pinned TypeScript 7.1 nightly from <3>API "
+#~ "Documentation</3>, which the Basic example already uses."
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
 "Extend <0/> in <1/>; it sets <2/> and Ardo's type declarations. TypeScript is "
 "a development tool: the Basic example only depends on Ardo at runtime. Any "
-"TypeScript 6 or newer typechecks a site; keep the project's version. Native "
-"API documentation needs the pinned TypeScript 7.1 nightly from <3>API "
-"Documentation</3>, which the Basic example already uses."
+"TypeScript 6 or newer typechecks a site; keep the project's version. The Basic"
+" example uses stable TypeScript 6. For native API documentation, switch to the"
+" pinned TypeScript 7.1 nightly from <3>API Documentation</3>."
 msgstr ""
 "Extend <0/> in <1/>; it sets <2/> and Ardo's type declarations. TypeScript is "
 "a development tool: the Basic example only depends on Ardo at runtime. Any "
-"TypeScript 6 or newer typechecks a site; keep the project's version. Native "
-"API documentation needs the pinned TypeScript 7.1 nightly from <3>API "
-"Documentation</3>, which the Basic example already uses."
+"TypeScript 6 or newer typechecks a site; keep the project's version. The Basic"
+" example uses stable TypeScript 6. For native API documentation, switch to the"
+" pinned TypeScript 7.1 nightly from <3>API Documentation</3>."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "External"
 msgstr "External"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "External links are out of scope, because their availability depends on "
+#~ "third-party servers rather than on the build. Links to the other versions in "
+#~ "<0><1/></0> count as present, because each version is deployed on its own. A "
+#~ "link that leaves the deployment base, such as <2/> on a site served below "
+#~ "<3/>, is reported. Each finding names the file and line it comes from."
+#~ msgstr ""
+#~ "External links are out of scope, because their availability depends on "
+#~ "third-party servers rather than on the build. Links to the other versions in "
+#~ "<0><1/></0> count as present, because each version is deployed on its own. A "
+#~ "link that leaves the deployment base, such as <2/> on a site served below "
+#~ "<3/>, is reported. Each finding names the file and line it comes from."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -5579,13 +5711,17 @@ msgid ""
 "third-party servers rather than on the build. Links to the other versions in "
 "<0><1/></0> count as present, because each version is deployed on its own. A "
 "link that leaves the deployment base, such as <2/> on a site served below "
-"<3/>, is reported. Each finding names the file and line it comes from."
+"<3/>, is reported. Findings name the route source file and include the line "
+"and column when the link is authored in Markdown. With <4/>, broken links fail"
+" the build."
 msgstr ""
 "External links are out of scope, because their availability depends on "
 "third-party servers rather than on the build. Links to the other versions in "
 "<0><1/></0> count as present, because each version is deployed on its own. A "
 "link that leaves the deployment base, such as <2/> on a site served below "
-"<3/>, is reported. Each finding names the file and line it comes from."
+"<3/>, is reported. Findings name the route source file and include the line "
+"and column when the link is authored in Markdown. With <4/>, broken links fail"
+" the build."
 
 #: docs/app/content/guide/components.mdx
 msgid "Extra arguments appended to the end of the command."
@@ -7275,6 +7411,18 @@ msgstr "Line Highlighting"
 #: docs/app/content/guide/markdown.mdx
 msgid "Line Numbers"
 msgstr "Line Numbers"
+
+#: docs/app/content/guide/markdown.mdx
+msgid "Link to another page"
+msgstr "Link to another page"
+
+#: docs/app/content/guide/markdown.mdx
+msgid ""
+"Link to the Markdown or MDX file relative to the file you are editing. Ardo "
+"turns the file path into the page URL and keeps any query string or <0/>."
+msgstr ""
+"Link to the Markdown or MDX file relative to the file you are editing. Ardo "
+"turns the file path into the page URL and keeps any query string or <0/>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid "linkCheck"
@@ -9035,6 +9183,18 @@ msgstr ""
 
 #: docs/app/content/guide/images.mdx
 msgid ""
+"Relative image paths in Markdown and the MDX <0/> component work without "
+"configuration. Ardo copies the original files to <1/> with a content hash. Set"
+" <2/> in <3/> to generate responsive variants. Publications always prepare "
+"their images."
+msgstr ""
+"Relative image paths in Markdown and the MDX <0/> component work without "
+"configuration. Ardo copies the original files to <1/> with a content hash. Set"
+" <2/> in <3/> to generate responsive variants. Publications always prepare "
+"their images."
+
+#: docs/app/content/guide/images.mdx
+msgid ""
 "Relative paths resolve beside the original Markdown file; paths starting with "
 "<0/> resolve inside <1/>. Add framing and preset overrides in the page's <2/> "
 "frontmatter map, keyed by the image path. See <3>publication images</3> for "
@@ -9162,6 +9322,10 @@ msgstr "Replace the default header class."
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Replace the default layout class."
 msgstr "Replace the default layout class."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid "Replace the page content. Use <0/> to leave the page slot empty."
+msgstr "Replace the page content. Use <0/> to leave the page slot empty."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Replacement"
@@ -9772,15 +9936,16 @@ msgstr "Set the same basename in <0/>:"
 msgid "Set to <0/> to hide the theme toggle. Defaults to <1/>."
 msgstr "Set to <0/> to hide the theme toggle. Defaults to <1/>."
 
-#: docs/app/content/guide/images.mdx
-msgid ""
-"Set top-level <0/> in <1/> to prepare local Markdown images and the <2/> MDX "
-"component. Existing documentation keeps its normal image URLs when this option"
-" is absent. Publications always prepare their images."
-msgstr ""
-"Set top-level <0/> in <1/> to prepare local Markdown images and the <2/> MDX "
-"component. Existing documentation keeps its normal image URLs when this option"
-" is absent. Publications always prepare their images."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/images.mdx
+#~ msgid ""
+#~ "Set top-level <0/> in <1/> to prepare local Markdown images and the <2/> MDX "
+#~ "component. Existing documentation keeps its normal image URLs when this option"
+#~ " is absent. Publications always prepare their images."
+#~ msgstr ""
+#~ "Set top-level <0/> in <1/> to prepare local Markdown images and the <2/> MDX "
+#~ "component. Existing documentation keeps its normal image URLs when this option"
+#~ " is absent. Publications always prepare their images."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -11372,15 +11537,28 @@ msgstr ""
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"These instructions cover Ardo 6 for three jobs: a new documentation site, "
-"documentation added to an existing repository, and an upgrade from an earlier "
-"major. People hand their agent the setup prompt from <0>Getting Started</0>, "
-"and the agent follows this page."
+"These instructions cover a new Ardo 6 documentation site, adoption in an "
+"existing repository, and an upgrade from an earlier major. <0>Getting "
+"Started</0> provides a setup prompt that points to <1/>, the entry point for "
+"choosing the right version."
 msgstr ""
-"These instructions cover Ardo 6 for three jobs: a new documentation site, "
-"documentation added to an existing repository, and an upgrade from an earlier "
-"major. People hand their agent the setup prompt from <0>Getting Started</0>, "
-"and the agent follows this page."
+"These instructions cover a new Ardo 6 documentation site, adoption in an "
+"existing repository, and an upgrade from an earlier major. <0>Getting "
+"Started</0> provides a setup prompt that points to <1/>, the entry point for "
+"choosing the right version."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "These instructions cover Ardo 6 for three jobs: a new documentation site, "
+#~ "documentation added to an existing repository, and an upgrade from an earlier "
+#~ "major. People hand their agent the setup prompt from <0>Getting Started</0>, "
+#~ "and the agent follows this page."
+#~ msgstr ""
+#~ "These instructions cover Ardo 6 for three jobs: a new documentation site, "
+#~ "documentation added to an existing repository, and an upgrade from an earlier "
+#~ "major. People hand their agent the setup prompt from <0>Getting Started</0>, "
+#~ "and the agent follows this page."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -12542,13 +12720,14 @@ msgstr ""
 "full pages, but snippets usually need to render without that page chrome. To "
 "embed an imported MDX file as a plain content snippet in TSX, wrap it in <3/>:"
 
-#: docs/app/content/guide/getting-started.mdx
-msgid ""
-"When you use pnpm, add a build-script allowlist so esbuild can prepare Vite's "
-"native dependency:"
-msgstr ""
-"When you use pnpm, add a build-script allowlist so esbuild can prepare Vite's "
-"native dependency:"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/getting-started.mdx
+#~ msgid ""
+#~ "When you use pnpm, add a build-script allowlist so esbuild can prepare Vite's "
+#~ "native dependency:"
+#~ msgstr ""
+#~ "When you use pnpm, add a build-script allowlist so esbuild can prepare Vite's "
+#~ "native dependency:"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid ""
@@ -12679,11 +12858,22 @@ msgstr ""
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"With pnpm, add the esbuild build-script policy from <0>manual "
-"installation</0>. Do not copy Ardo's entire workspace policy."
+"With pnpm, add the esbuild build-script policy from <0>manual installation</0>"
+" before installing dependencies. For an existing pnpm workspace, add it to the"
+" existing root policy."
 msgstr ""
-"With pnpm, add the esbuild build-script policy from <0>manual "
-"installation</0>. Do not copy Ardo's entire workspace policy."
+"With pnpm, add the esbuild build-script policy from <0>manual installation</0>"
+" before installing dependencies. For an existing pnpm workspace, add it to the"
+" existing root policy."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "With pnpm, add the esbuild build-script policy from <0>manual "
+#~ "installation</0>. Do not copy Ardo's entire workspace policy."
+#~ msgstr ""
+#~ "With pnpm, add the esbuild build-script policy from <0>manual "
+#~ "installation</0>. Do not copy Ardo's entire workspace policy."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""

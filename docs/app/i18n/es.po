@@ -833,9 +833,15 @@ msgid "Serve it"
 msgstr "Publica"
 
 #: docs/app/i18n/messages.ts
-msgid "Set up Ardo in this repository following https://ardo-docs.dev/llms.txt."
+msgid "Set up Ardo in this repository following https://ardo-docs.dev/agent.md."
 msgstr ""
-"Configura Ardo en este repositorio siguiendo https://ardo-docs.dev/llms.txt."
+"Configura Ardo en este repositorio siguiendo https://ardo-docs.dev/agent.md."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/i18n/messages.ts
+#~ msgid "Set up Ardo in this repository following https://ardo-docs.dev/llms.txt."
+#~ msgstr ""
+#~ "Configura Ardo en este repositorio siguiendo https://ardo-docs.dev/llms.txt."
 
 #: docs/app/i18n/messages.ts
 msgid "Setup prompt"
