@@ -1,5 +1,29 @@
 # Changelog
 
+## [6.12.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.11.0...ardo-v6.12.0) (2026-12-14)
+
+
+### Features
+
+* prepare responsive images from ordinary imports in TSX routes ([#842](https://github.com/sebastian-software/ardo/issues/842)) ([085f00d](https://github.com/sebastian-software/ardo/commit/085f00d7c057946a1d7678067da0510dea7bbfdf)), closes [#775](https://github.com/sebastian-software/ardo/issues/775)
+* publish focused agent indexes by language, section and version ([#852](https://github.com/sebastian-software/ardo/issues/852)) ([cbeb42e](https://github.com/sebastian-software/ardo/commit/cbeb42e3f05074fd2c027fb092af233144e98123))
+
+
+### Bug Fixes
+
+* catch broken routes, content and configuration in ardo check ([#847](https://github.com/sebastian-software/ardo/issues/847)) ([a486186](https://github.com/sebastian-software/ardo/commit/a4861860f2953ee9468b7c9c4d43a344f8d0131f))
+* diagnose frontmatter mistakes and guide migrations to Ardo 6 ([#851](https://github.com/sebastian-software/ardo/issues/851)) ([0a3bb4b](https://github.com/sebastian-software/ardo/commit/0a3bb4b7262eba3377c12a6cb91a2fca0e637a91))
+* keep keyboard focus inside dialogs and increase focus contrast ([#846](https://github.com/sebastian-software/ardo/issues/846)) ([d1f02e5](https://github.com/sebastian-software/ardo/commit/d1f02e5b7d6a9e441be417b1647ee1552b0ed99d))
+* make Markdown pages discoverable and preserve MDX content ([#848](https://github.com/sebastian-software/ardo/issues/848)) ([6f74c7c](https://github.com/sebastian-software/ardo/commit/6f74c7cd797f7b8a97c39d83b4273d90b164641e))
+* open mobile navigation at the current page and enlarge touch targets ([#850](https://github.com/sebastian-software/ardo/issues/850)) ([f588d75](https://github.com/sebastian-software/ardo/commit/f588d752816783fa123c32957c0e33bf492b537e))
+* open version start pages and document the supported layout slots ([#845](https://github.com/sebastian-software/ardo/issues/845)) ([521684a](https://github.com/sebastian-software/ardo/commit/521684a33577df4fe22373618385a153e35a5f24))
+* preserve page content, resolve local assets and links, and streamline Ardo setup ([#844](https://github.com/sebastian-software/ardo/issues/844)) ([59484d3](https://github.com/sebastian-software/ardo/commit/59484d3e53556739a08d9111a48817bded701913))
+
+
+### Tests
+
+* wait for API publication and file watcher registration ([#849](https://github.com/sebastian-software/ardo/issues/849)) ([4c6ffaf](https://github.com/sebastian-software/ardo/commit/4c6ffafd318ce26bb06dc9acca4e4bd2809a9548))
+
 ## [6.11.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.10.1...ardo-v6.11.0) (2026-12-11)
 
 
