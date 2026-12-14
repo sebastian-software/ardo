@@ -220,15 +220,26 @@ msgstr ""
 "have names, portraits, professional titles, biographies, links, and optional "
 "AT DIDs."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/frontmatter.mdx
+#~ msgid ""
+#~ "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
+#~ " shows search as an icon. <1/> is the documentation layout with sidebar and "
+#~ "outline. The home page at <2/> always uses the bare layout."
+#~ msgstr ""
+#~ "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
+#~ " shows search as an icon. <1/> is the documentation layout with sidebar and "
+#~ "outline. The home page at <2/> always uses the bare layout."
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
 "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
-" shows search as an icon. <1/> is the documentation layout with sidebar and "
-"outline. The home page at <2/> always uses the bare layout."
+" shows search as an icon. Set <1/> on the home page at <2/> to use the "
+"documentation layout with sidebar and outline."
 msgstr ""
 "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
-" shows search as an icon. <1/> is the documentation layout with sidebar and "
-"outline. The home page at <2/> always uses the bare layout."
+" shows search as an icon. Set <1/> on the home page at <2/> to use the "
+"documentation layout with sidebar and outline."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -5438,6 +5449,10 @@ msgstr ""
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: <0/>"
 msgstr "Default: <0/>"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "Default: <0/> for <1/> and <2/> for other pages"
+msgstr "Default: <0/> for <1/> and <2/> for other pages"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: every <0><1/></0> rule is on"

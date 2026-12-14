@@ -247,10 +247,10 @@ describe("createMdxPlugin", () => {
     expect(view).toContain('data-toc="section"')
   })
 
-  it("exports a route handle for a frontmatter layout", async () => {
-    const module = await loadRoute("---\nlayout: bare\n---\nText")
+  it.each(["bare", "default"])("exports a route handle for the %s layout", async (layout) => {
+    const module = await loadRoute(`---\nlayout: ${layout}\n---\nText`)
 
-    expect(module.handle).toStrictEqual({ layout: "bare" })
+    expect(module.handle).toStrictEqual({ layout })
   })
 
   it.each(["reading", "page"])("exports the %s content width", async (contentWidth) => {

@@ -215,16 +215,28 @@ msgstr ""
 "portrait, un titre professionnel, une biographie, des liens et des DID AT "
 "facultatifs."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/frontmatter.mdx
+#~ msgid ""
+#~ "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
+#~ " shows search as an icon. <1/> is the documentation layout with sidebar and "
+#~ "outline. The home page at <2/> always uses the bare layout."
+#~ msgstr ""
+#~ "<0/> retire la barre latérale et le rail droit, comme sur une page "
+#~ "d’accueil ; la recherche devient une icône dans l’en-tête. <1/> affiche "
+#~ "la documentation avec barre latérale et sommaire. L’accueil à <2/> utilise"
+#~ " toujours la mise en page bare."
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
 "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
-" shows search as an icon. <1/> is the documentation layout with sidebar and "
-"outline. The home page at <2/> always uses the bare layout."
+" shows search as an icon. Set <1/> on the home page at <2/> to use the "
+"documentation layout with sidebar and outline."
 msgstr ""
-"<0/> retire la barre latérale et le rail droit, comme sur une page "
-"d’accueil ; la recherche devient une icône dans l’en-tête. <1/> affiche "
-"la documentation avec barre latérale et sommaire. L’accueil à <2/> utilise"
-" toujours la mise en page bare."
+"<0/> retire la barre latérale et le volet droit, comme sur une page "
+"d’accueil ; la recherche apparaît sous forme d’icône dans l’en-tête. "
+"Utilisez <1/> sur la page d’accueil à <2/> pour afficher la documentation "
+"avec sa barre latérale et son sommaire."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -5513,6 +5525,10 @@ msgstr ""
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: <0/>"
 msgstr "Valeur par défaut : <0/>"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "Default: <0/> for <1/> and <2/> for other pages"
+msgstr "Valeur par défaut : <0/> pour <1/> et <2/> pour les autres pages"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: every <0><1/></0> rule is on"

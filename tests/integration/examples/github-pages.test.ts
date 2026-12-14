@@ -12,6 +12,12 @@ describe("github-pages fixture build", () => {
   let buildSucceeded = false
 
   beforeAll(() => {
+    const routes = path.join(__dirname, "app", "routes")
+    fs.unlinkSync(path.join(routes, "home.tsx"))
+    fs.writeFileSync(
+      path.join(routes, "index.mdx"),
+      "---\ntitle: Introduction\nlayout: default\n---\n\nStart here.\n"
+    )
     execSync("pnpm --config.verifyDepsBeforeRun=false exec ardo build", {
       cwd: __dirname,
       stdio: "pipe",
@@ -34,6 +40,13 @@ describe("github-pages fixture build", () => {
       fs.existsSync(path.join(buildClientDir, "guide", "markdown-features", "index.html"))
     ).toBe(true)
     expect(fs.existsSync(path.join(buildClientDir, "ardo"))).toBe(false)
+  })
+
+  it("renders a documentation sidebar on a root MDX route with layout: default", () => {
+    const html = fs.readFileSync(path.join(buildClientDir, "index.html"), "utf8")
+    expect(html).toContain('class="ardo-content-title ')
+    expect(html).toContain('class="ardo-sidebar ')
+    expect(html).toContain("Introduction")
   })
 
   it("keeps GitHub Pages basename in generated links and asset references", () => {

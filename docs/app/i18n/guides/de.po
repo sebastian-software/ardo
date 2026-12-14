@@ -216,16 +216,28 @@ msgstr ""
 "gemeinsame Profile aus der Konfiguration. Autoren können Namen, Porträts, "
 "Berufsbezeichnungen, Biografien, Links und optionale AT-DIDs haben."
 
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/frontmatter.mdx
+#~ msgid ""
+#~ "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
+#~ " shows search as an icon. <1/> is the documentation layout with sidebar and "
+#~ "outline. The home page at <2/> always uses the bare layout."
+#~ msgstr ""
+#~ "<0/> entfernt Seitenleiste und rechte Seitenspalte wie auf einer Landingpage; "
+#~ "die Kopfzeile zeigt die Suche als Icon. <1/> ist das Dokumentationslayout mit "
+#~ "Seitenleiste und Inhaltsverzeichnis. Die Startseite unter <2/> nutzt immer das"
+#~ " Bare-Layout."
+
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""
 "<0/> drops the sidebar and the page rail, as on a landing page, and the header"
-" shows search as an icon. <1/> is the documentation layout with sidebar and "
-"outline. The home page at <2/> always uses the bare layout."
+" shows search as an icon. Set <1/> on the home page at <2/> to use the "
+"documentation layout with sidebar and outline."
 msgstr ""
-"<0/> entfernt Seitenleiste und rechte Seitenspalte wie auf einer Landingpage; "
-"die Kopfzeile zeigt die Suche als Icon. <1/> ist das Dokumentationslayout mit "
-"Seitenleiste und Inhaltsverzeichnis. Die Startseite unter <2/> nutzt immer das"
-" Bare-Layout."
+"<0/> entfernt die Seitenleiste und die rechte Spalte wie auf einer "
+"Landingpage; die Kopfzeile zeigt die Suche als Symbol. Mit <1/> verwendet die "
+"Startseite unter <2/> das Dokumentationslayout mit Seitenleiste und "
+"Inhaltsverzeichnis."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -5513,6 +5525,10 @@ msgstr ""
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: <0/>"
 msgstr "Standard: <0/>"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid "Default: <0/> for <1/> and <2/> for other pages"
+msgstr "Standard: <0/> für <1/> und <2/> für alle anderen Seiten"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "Default: every <0><1/></0> rule is on"

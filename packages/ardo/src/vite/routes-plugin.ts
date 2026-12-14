@@ -121,7 +121,7 @@ export function ardoRoutesPlugin(
         return `import { renderPage as render } from ${entry};
 import { withRenderContext } from ${JSON.stringify(normalizePath(serverContext))};
 export { getStaticPaths, routes } from ${entry};
-export const renderPage = (path, options) => withRenderContext({ path, render: () => render(path, options) });\n`
+export const renderPage = (path, options) => withRenderContext({ path, staticNotFound: options.notFound, render: () => render(path, options) });\n`
       }
       return null
     },

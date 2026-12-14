@@ -103,16 +103,17 @@ export type ArdoRootProps = {
 }
 
 /**
- * Bare layout: no sidebar, no section tabs — used for the home page and any
- * other marketing-style routes (TSX or MDX). Falls back to the legacy
- * hardcoded home detection if a route hasn't opted in via `handle.layout`.
- * A missing page keeps the header and footer but has no section to show in
- * the sidebar.
+ * Home pages default to the bare layout. The route handle and frontmatter
+ * can opt into the documentation layout. Missing pages keep site chrome
+ * without a documentation sidebar.
  */
 function usePageLayout(pathname: string, fullWidth: boolean) {
-  const { handle, error } = useArdoPage()
+  const { handle, frontmatter, error } = useArdoPage()
+  const layout = handle?.layout ?? frontmatter?.layout
   return {
-    bare: handle?.layout === "bare" || pathname === "/" || pathname === "" || error != null,
+    bare:
+      error != null ||
+      (layout === "default" ? false : layout === "bare" || pathname === "/" || pathname === ""),
     fullWidth: handle?.fullWidth ?? fullWidth,
   }
 }
