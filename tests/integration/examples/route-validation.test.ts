@@ -172,7 +172,10 @@ function checkProject(): string {
   fs.rmSync(path.join(directory, "app/routes"), { recursive: true })
   fs.rmSync(path.join(directory, "app/root.tsx"), { force: true })
   writeRoute(directory, "home.md", "# Home\n")
-  fs.writeFileSync(path.join(directory, "ardo.config.ts"), 'export default { siteUrl: "https://docs.example.com" }')
+  fs.writeFileSync(
+    path.join(directory, "ardo.config.ts"),
+    'export default { siteUrl: "https://docs.example.com" }'
+  )
   return directory
 }
 
