@@ -1,4 +1,4 @@
-import { style } from "@vanilla-extract/css"
+import { globalStyle, style } from "@vanilla-extract/css"
 
 import { vars } from "./theme/contract.css"
 import { frameResponsive, narrowFrame, wideFrame } from "./page-frame"
@@ -7,7 +7,15 @@ export const toc = style({
   width: "100%",
 })
 
+const compactTocHeight = "2.75rem"
+const compactTocTop = "var(--ardo-outline-top, 0px)"
+
 export const compactToc = style({
+  position: "sticky",
+  top: compactTocTop,
+  zIndex: 2,
+  height: compactTocHeight,
+  background: vars.color.bg,
   marginBottom: vars.space.xl,
   borderTop: `1px solid ${vars.color.borderLight}`,
   borderBottom: `1px solid ${vars.color.borderLight}`,
@@ -18,7 +26,12 @@ export const compactToc = style({
 })
 
 export const compactSummary = style({
-  padding: `${vars.space.md} 0`,
+  paddingInline: vars.space.sm,
+  lineHeight: `calc(${compactTocHeight} - 2px)`,
+  listStylePosition: "inside",
+  whiteSpace: "nowrap",
+  overflow: "hidden",
+  textOverflow: "ellipsis",
   cursor: "pointer",
   color: vars.color.text,
   fontWeight: 600,
@@ -28,7 +41,25 @@ export const compactSummary = style({
   },
 })
 
-export const compactNav = style({ paddingBottom: vars.space.md })
+export const compactNav = style({
+  position: "absolute",
+  top: "100%",
+  insetInline: 0,
+  maxHeight: `min(60dvh, calc(100dvh - ${compactTocTop} - ${compactTocHeight}))`,
+  overflowY: "auto",
+  overscrollBehaviorY: "contain",
+  background: vars.color.bg,
+  border: `1px solid ${vars.color.borderLight}`,
+  borderRadius: `0 0 ${vars.radius.base} ${vars.radius.base}`,
+  boxShadow: vars.color.shadowMd,
+  padding: vars.space.sm,
+})
+
+globalStyle(`${compactToc} ~ .ardo-content-body :is(h2, h3, h4, h5, h6)[id]`, {
+  ...frameResponsive({
+    [narrowFrame]: { scrollMarginTop: compactTocHeight },
+  }),
+})
 
 export const tocTitle = style({
   fontSize: vars.fontSize.xs,

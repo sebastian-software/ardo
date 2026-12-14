@@ -103,7 +103,7 @@ export const pageRail = style({
   position: "sticky",
   top: vars.space.xl,
   alignSelf: "start",
-  maxHeight: `calc(100vh - ${vars.layout.headerHeight} - ${vars.space["2xl"]})`,
+  maxHeight: `calc(100dvh - ${vars.layout.headerHeight} - ${vars.space["2xl"]})`,
   padding: `${vars.space.xs} 0 ${vars.space.lg}`,
   overflowY: "auto",
   // No background, border, radius or shadow — the right column is a column,

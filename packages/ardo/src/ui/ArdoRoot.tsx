@@ -76,7 +76,7 @@ export type ArdoRootProps = {
   tocLabel?: string
   /** Additional CSS classes for the layout */
   className?: string
-  /** Choose the viewport shell (default) or let the document scroll. */
+  /** Use document scrolling at every width. By default, only compact frames use it. */
   scrollMode?: ArdoScrollMode
   /** Use a viewport-wide shell (default). A route's handle.fullWidth takes precedence. */
   fullWidth?: boolean

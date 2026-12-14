@@ -161,7 +161,7 @@ export type ArdoLayoutProps = {
   /** Sidebar content */
   sidebar?: ReactNode
   /**
-   * Footer content. It renders inside the scrolling `<main>`, so a custom `<footer>` needs
+   * Footer content. It renders inside `<main>`, so a custom `<footer>` needs
    * `role="contentinfo"` to stay a landmark; `ArdoFooter` sets it.
    */
   footer?: ReactNode
@@ -169,7 +169,7 @@ export type ArdoLayoutProps = {
   children: ReactNode
   /** Render a plain main element with document scrolling for bare routes. */
   bare?: boolean
-  /** Use the document as the scroll container instead of the viewport shell. */
+  /** Use the document as the scroll container at every width. */
   scrollMode?: ArdoScrollMode
   /** Use a viewport-wide shell (default). Set false for a centered page-width shell. */
   fullWidth?: boolean

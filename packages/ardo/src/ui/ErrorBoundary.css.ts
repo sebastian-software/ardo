@@ -3,7 +3,7 @@ import { style } from "@vanilla-extract/css"
 import { vars } from "./theme/contract.css"
 
 export const root = style({
-  minHeight: "calc(100vh - 6rem)",
+  minHeight: "calc(100dvh - 6rem)",
   display: "flex",
   alignItems: "center",
   justifyContent: "center",

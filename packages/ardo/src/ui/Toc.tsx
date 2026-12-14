@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import type { TOCItem } from "../config/types"
 
@@ -7,7 +7,12 @@ import { flattenToc } from "../markdown/toc"
 import { useArdoLabels, useArdoSiteConfig, useArdoTOC } from "../runtime/hooks"
 import { useDomToc } from "./dom-toc"
 import * as styles from "./Toc.css"
-import { findPassedHeadingId, resolveTocScrollRegion, scrollToHeading } from "./toc-navigation"
+import {
+  findPassedHeadingId,
+  resolveTocScrollRegion,
+  revealActiveTocLink,
+  scrollToHeading,
+} from "./toc-navigation"
 
 export type ArdoTOCProps = {
   /** Label for the TOC heading (default: "On this page") */
@@ -42,7 +47,13 @@ export function ArdoTOC(props: ArdoTOCProps = {}) {
   const toc = useDomToc(useArdoTOC(), { source, scope })
   const siteConfig = useArdoSiteConfig()
   const labels = useArdoLabels()
-  const { activeId, handleClickItem } = useActiveHeading(toc)
+  const compactRef = useRef<HTMLDetailsElement>(null)
+  const desktopRef = useRef<HTMLElement>(null)
+  const { activeId, handleClickItem, scrollSnapshot } = useActiveHeading(toc, compactRef)
+
+  useEffect(() => {
+    if (desktopRef.current != null) revealActiveTocLink(desktopRef.current)
+  }, [activeId, scrollSnapshot])
 
   const label = labelProp ?? siteConfig.tocLabel ?? labels.toc.label
 
@@ -53,6 +64,7 @@ export function ArdoTOC(props: ArdoTOCProps = {}) {
   if (collapsible) {
     return (
       <CompactTOC
+        ref={compactRef}
         label={label}
         navLabel={labels.toc.navLabel}
         items={toc}
@@ -63,7 +75,7 @@ export function ArdoTOC(props: ArdoTOCProps = {}) {
   }
 
   return (
-    <aside className={`ardo-toc ${styles.toc}`}>
+    <aside ref={desktopRef} className={`ardo-toc ${styles.toc}`}>
       <div>
         <h3 className={styles.tocTitle}>{label}</h3>
         <nav aria-label={labels.toc.navLabel}>
@@ -75,7 +87,7 @@ export function ArdoTOC(props: ArdoTOCProps = {}) {
 }
 
 /** The heading whose section is in view, paused while an outline click scrolls the page. */
-function useActiveHeading(toc: TOCItem[]) {
+function useActiveHeading(toc: TOCItem[], compactRef: RefObject<HTMLDetailsElement | null>) {
   const [activeId, setActiveId] = useState<string>("")
   const scrollSnapshot = useSyncExternalStore(
     subscribeToScrollRegion,
@@ -100,33 +112,35 @@ function useActiveHeading(toc: TOCItem[]) {
       .filter((element) => element != null)
     if (headingElements.length === 0) return
 
-    const bandBottomMargin = Math.round(scrollRegion.height * 0.85)
-    const observer = new IntersectionObserver(
-      () => {
-        if (isClickScrollingRef.current) return
-        // A heading that leaves the band downwards (scrolling up) reports no entry, so read the
-        // section from the heading positions instead of from the entries.
-        const bandBottom =
-          (scrollRegion.root?.getBoundingClientRect().top ?? 0) +
-          scrollRegion.height -
-          bandBottomMargin
-        setActiveId(findPassedHeadingId(headingElements, bandBottom) ?? "")
-      },
-      {
-        root: scrollRegion.root,
-        // Vertical percentage margins resolve against width; pixels keep the band nonempty.
-        rootMargin: `-20px 0px -${bandBottomMargin}px 0px`,
-        threshold: 0,
-      }
-    )
+    const bandHeight = getHeadingBandHeight(scrollRegion, compactRef.current?.offsetHeight ?? 0)
+    const updateActiveHeading = () => {
+      if (isClickScrollingRef.current) return
+      const rootTop = scrollRegion.root?.getBoundingClientRect().top ?? 0
+      setActiveId(findPassedHeadingId(headingElements, rootTop + bandHeight) ?? "")
+    }
+    const bandTop = 20
+    const bandBottomMargin = scrollRegion.height - bandHeight
+    const observer = new IntersectionObserver(updateActiveHeading, {
+      root: scrollRegion.root,
+      // Vertical percentage margins resolve against width; pixels keep the band nonempty.
+      rootMargin: `-${bandTop}px 0px -${bandBottomMargin}px 0px`,
+      threshold: 0,
+    })
 
     for (const element of headingElements) {
       observer.observe(element)
     }
+
+    const stopWatchingJumps = watchScrollJumps(
+      scrollRegion.root,
+      bandHeight - bandTop,
+      updateActiveHeading
+    )
     return () => {
       observer.disconnect()
+      stopWatchingJumps()
     }
-  }, [toc, scrollSnapshot])
+  }, [toc, compactRef, scrollSnapshot])
 
   useEffect(() => () => endClickScrollRef.current?.(), [])
 
@@ -148,19 +162,72 @@ function useActiveHeading(toc: TOCItem[]) {
     endClickScrollRef.current = onScrollEnd
   }
 
-  return { activeId, handleClickItem }
+  return { activeId, handleClickItem, scrollSnapshot }
+}
+
+function getHeadingBandHeight(
+  { root, height }: ReturnType<typeof resolveTocScrollRegion>,
+  outlineHeight: number
+) {
+  const minimum = height - Math.round(height * 0.85)
+  if (outlineHeight === 0) return minimum
+
+  const scrollPadding =
+    Number.parseFloat(getComputedStyle(root ?? document.documentElement).scrollPaddingTop) || 0
+  // Include the anchor inset below the compact trigger and allow for rounded scroll offsets.
+  return Math.min(height, Math.max(minimum, outlineHeight + scrollPadding + 1))
+}
+
+function watchScrollJumps(root: HTMLElement | null, bandSize: number, onJump: () => void) {
+  const scroller = root ?? document
+  const readScrollTop = () => root?.scrollTop ?? globalThis.scrollY
+  let previousScrollTop = readScrollTop()
+  let frame = 0
+
+  // Large scroll jumps can skip the observer's band entirely.
+  const onScroll = () => {
+    const currentScrollTop = readScrollTop()
+    const distance = Math.abs(currentScrollTop - previousScrollTop)
+    previousScrollTop = currentScrollTop
+    if (distance < bandSize || frame !== 0) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      onJump()
+    })
+  }
+  scroller.addEventListener("scroll", onScroll, { passive: true })
+  return () => {
+    scroller.removeEventListener("scroll", onScroll)
+    cancelAnimationFrame(frame)
+  }
 }
 
 function CompactTOC({
   label,
   navLabel,
-  ...items
-}: TOCItemsProps & { label: string; navLabel: string }) {
+  items,
+  activeId,
+  onClickItem,
+  ref,
+}: TOCItemsProps & {
+  label: string
+  navLabel: string
+  ref: RefObject<HTMLDetailsElement | null>
+}) {
+  const activeHeading =
+    activeId === "" ? undefined : flattenToc(items).find((item) => item.id === activeId)
   return (
-    <details className={`ardo-page-outline ${styles.compactToc}`}>
-      <summary className={styles.compactSummary}>{label}</summary>
+    <details ref={ref} className={`ardo-page-outline ${styles.compactToc}`}>
+      <summary className={styles.compactSummary}>{activeHeading?.text ?? label}</summary>
       <nav aria-label={navLabel} className={styles.compactNav}>
-        <TOCItems {...items} />
+        <TOCItems
+          items={items}
+          activeId={activeId}
+          onClickItem={(id) => {
+            if (ref.current != null) ref.current.open = false
+            onClickItem(id)
+          }}
+        />
       </nav>
     </details>
   )
