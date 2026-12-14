@@ -154,10 +154,11 @@ async function assertPackedBasic(
   run(consumer, ["exec", "ardo", "--version"])
   // The recipes ship inside the tarball, so the installed CLI lists and prints them.
   const recipeList = run(consumer, ["exec", "ardo", "add"])
-  for (const name of ["api-reference", "locale", "version"]) {
+  for (const name of ["api-reference", "locale", "migrate-docs", "version"]) {
     expect(recipeList).toMatch(new RegExp(`^\\s+${name}\\s+\\S`, "mu"))
   }
   expect(run(consumer, ["exec", "ardo", "add", "locale"])).toContain("name: locale")
+  expect(run(consumer, ["exec", "ardo", "add", "migrate-docs"])).toContain("sidebars.js")
   // TypeScript stays an optional peer: Ardo never installs it for a Basic site.
   expect(installed.dependencies.typescript).toBeUndefined()
   expect(fs.existsSync(path.join(consumer, "node_modules/oxc-parser"))).toBe(false)

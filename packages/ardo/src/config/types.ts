@@ -369,7 +369,7 @@ export type RedirectConfig = {
 export type DiagnosticLevel = "error" | "ignore" | "warn"
 
 export type FrontmatterValidationConfig = {
-  /** How to report unsupported frontmatter keys. Defaults to `ignore` for compatibility. */
+  /** How to report unsupported frontmatter keys. Defaults to `ignore` for build and `warn` for check. */
   unknown?: DiagnosticLevel
   /** How to report known frontmatter keys with an invalid value. Defaults to `warn`. */
   invalid?: DiagnosticLevel

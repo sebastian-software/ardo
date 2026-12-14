@@ -11,7 +11,7 @@ import {
 } from "vite"
 
 import { type ContentError, isContentError } from "../markdown/content-error"
-import { prepareProjectConfig } from "./project-config"
+import { configLoadError, prepareProjectConfig } from "./project-config"
 
 export type ViteCommand = "build" | "dev"
 
@@ -132,7 +132,9 @@ export async function runViteCommand(
 }
 
 async function buildProject(inline: InlineConfig, root: string): Promise<ViteCommandResult> {
-  const builder = await createBuilder(inline)
+  const builder = await createBuilder(inline).catch((error: unknown) => {
+    throw configLoadError(error)
+  })
   try {
     await builder.buildApp()
   } catch (error) {
@@ -162,7 +164,9 @@ export function viteBuildErrors(error: unknown): unknown[] {
 
 /** Serve until the dev server closes, for example through its `q` shortcut. */
 async function startDevServer(inline: InlineConfig): Promise<ViteCommandResult> {
-  const server = await createServer(inline)
+  const server = await createServer(inline).catch((error: unknown) => {
+    throw configLoadError(error)
+  })
   await server.listen()
   server.printUrls()
   server.bindCLIShortcuts({ print: true })

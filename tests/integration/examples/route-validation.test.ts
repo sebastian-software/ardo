@@ -12,8 +12,8 @@ afterEach(() => {
     fs.rmSync(directory, { recursive: true, force: true })
 })
 
-function project(): string {
-  const directory = fs.realpathSync(createTestProject())
+function project(replaceRoutes = false): string {
+  const directory = fs.realpathSync(createTestProject(undefined, { replaceRoutes }))
   directories.push(directory)
   return directory
 }
@@ -39,6 +39,22 @@ function build(directory: string) {
 }
 
 describe("real CLI route validation", () => {
+  it("reports invalid frontmatter at a relative source location and ignores unknown keys by default", () => {
+    const directory = project(true)
+    writeRoute(
+      directory,
+      "index.md",
+      '---\ntitle: Page\n"order": first\ntitel: Page\n---\n\n## Details\n'
+    )
+    const result = build(directory)
+
+    expect(result.status, result.output).toBe(0)
+    expect(result.output).toContain(
+      'app/routes/index.md:3:1 order: expected a number, got "first".'
+    )
+    expect(result.output).not.toContain('Unknown field "titel"')
+  })
+
   it.each([
     { existing: "home.tsx", added: "index.mdx", url: "/" },
     {

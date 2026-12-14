@@ -58,6 +58,7 @@ const removedOptions: Record<string, string> = {
   typedoc: `The typedoc option was removed. Configure api in ardo.config.ts instead; see ${guideUrl}/releases/migrate-from-typedoc`,
   srcDir: `The srcDir option was removed; it never changed where Ardo reads pages. Keep pages in app/routes/, or set routesDir. See ${guideUrl}/configuration#routesdir`,
   head: `The head option was removed; Ardo 6 renders no tags from it. Export meta from app/root.tsx or a route, typed as ArdoMetaFunction from ardo/runtime. See ${guideUrl}/configuration#head`,
+  githubPages: `The githubPages option was removed. Set base: "/repo/" for a GitHub Pages project site. See ${guideUrl}/releases/upgrade-to-v6#configure-the-base-path-once`,
 }
 
 /**

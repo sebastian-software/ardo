@@ -8,9 +8,7 @@ order: 6
 
 Frontmatter keeps page-specific decisions close to the page. Use it for titles, descriptions, sidebar order, layout, the page outline, edit links, and build output.
 
-Ardo normalizes documented frontmatter once for route metadata, sidebars, search, redirects, sitemap,
-and LLM output. Invalid values are reported with the source file during production builds. Unknown
-fields remain compatible by default, but can be made visible or blocking in [Configuration](/en/guide/configuration#validation).
+Ardo normalizes documented frontmatter for route metadata, sidebars, search, redirects, sitemap, and LLM output. Both `ardo check` and `ardo build` report invalid values with their source location and what the field accepts. `ardo check` also warns about unknown fields and suggests the closest known spelling when it finds one. Set the policy for both commands in [Configuration](/en/guide/configuration#validation).
 
 ## Basic Usage
 

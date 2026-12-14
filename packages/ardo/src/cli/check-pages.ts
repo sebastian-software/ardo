@@ -99,7 +99,7 @@ async function inspectPage(
     const entry = await createManifestEntry(filePath, snapshot.routesDir, options)
     if (entry == null) return { findings }
     const source = await readFile(filePath, "utf8")
-    findings.push(...frontmatterFindings(entry, { file, source, snapshot }))
+    findings.push(...frontmatterFindings(entry, file, snapshot))
     const page = await checkPageModule(filePath, source, snapshot.resolvedConfig)
     return {
       entry,
@@ -124,28 +124,23 @@ async function inspectPage(
   }
 }
 
-function frontmatterFindings(
-  entry: RouteManifestEntry,
-  {
-    file,
-    source,
-    snapshot,
-  }: {
-    file: string
-    source: string
-    snapshot: ProjectSnapshot
-  }
-) {
+function frontmatterFindings(entry: RouteManifestEntry, file: string, snapshot: ProjectSnapshot) {
   return (entry.frontmatterDiagnostics ?? []).flatMap((diagnostic) => {
     const severity = toSeverity(
-      resolveDiagnosticLevel(diagnostic.kind, snapshot.resolvedConfig.validation?.frontmatter)
+      resolveDiagnosticLevel(
+        diagnostic.kind,
+        snapshot.resolvedConfig.validation?.frontmatter,
+        "warn"
+      )
     )
     return severity === undefined
       ? []
       : [
           createFinding({
             file,
-            line: frontmatterFieldLine(source, diagnostic.field),
+            line: diagnostic.line,
+            column: diagnostic.column,
+            expected: diagnostic.expected,
             message: diagnostic.message,
             rule: "frontmatter",
             severity,
@@ -196,18 +191,4 @@ async function checkPageModule(
     needsBundle: result.needsBundle,
     needsRuntimeComponents: result.runtimeComponents.some((name) => !builtIns.has(name)),
   }
-}
-
-/** The line that declares a frontmatter field, or undefined when the field is not written there. */
-function frontmatterFieldLine(source: string, field: string): number | undefined {
-  const lines = source.split(/\r?\n/u)
-  if (lines[0]?.trimEnd() !== "---") return undefined
-  const escaped = field.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)
-  const declaration = new RegExp(`^${escaped}\\s*:`, "u")
-  for (let index = 1; index < lines.length; index += 1) {
-    const line = lines[index] ?? ""
-    if (line.trimEnd() === "---") break
-    if (declaration.test(line)) return index + 1
-  }
-  return undefined
 }

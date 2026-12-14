@@ -1,5 +1,8 @@
+import path from "node:path"
+
 import type { ResolvedConfig } from "../config/types"
 import type { RouteManifestEntry } from "./route-manifest"
+import { normalizePath } from "./path-utils"
 
 export type BuildDiagnosticContext = {
   error: (message: string) => never
@@ -12,7 +15,7 @@ export function reportFrontmatterDiagnostics(
   config: ResolvedConfig
 ) {
   const policy = config.validation?.frontmatter
-  const diagnosticsByLevel = collectDiagnosticsByLevel(manifest, policy)
+  const diagnosticsByLevel = collectDiagnosticsByLevel(manifest, policy, config.root)
   reportDiagnostics(context, {
     diagnosticsByLevel,
     level: "warn",
@@ -27,7 +30,8 @@ export function reportFrontmatterDiagnostics(
 
 function collectDiagnosticsByLevel(
   manifest: RouteManifestEntry[],
-  policy: NonNullable<ResolvedConfig["validation"]>["frontmatter"]
+  policy: NonNullable<ResolvedConfig["validation"]>["frontmatter"],
+  root: string
 ): Map<"error" | "warn", string[]> {
   const diagnosticsByLevel = new Map<"error" | "warn", string[]>()
 
@@ -37,7 +41,10 @@ function collectDiagnosticsByLevel(
       if (level === "ignore") continue
 
       const messages = diagnosticsByLevel.get(level) ?? []
-      messages.push(`${entry.filePath}: ${diagnostic.message}`)
+      const file = normalizePath(path.relative(root, entry.filePath))
+      const line = diagnostic.line === undefined ? "" : `:${diagnostic.line}`
+      const column = diagnostic.column === undefined ? "" : `:${diagnostic.column}`
+      messages.push(`${file}${line}${column} ${diagnostic.message}`)
       diagnosticsByLevel.set(level, messages)
     }
   }
@@ -47,9 +54,10 @@ function collectDiagnosticsByLevel(
 
 export function resolveDiagnosticLevel(
   kind: "invalid" | "unknown",
-  policy: NonNullable<ResolvedConfig["validation"]>["frontmatter"]
+  policy: NonNullable<ResolvedConfig["validation"]>["frontmatter"],
+  unknownDefault: "ignore" | "warn" = "ignore"
 ) {
-  return kind === "unknown" ? (policy?.unknown ?? "ignore") : (policy?.invalid ?? "warn")
+  return kind === "unknown" ? (policy?.unknown ?? unknownDefault) : (policy?.invalid ?? "warn")
 }
 
 function reportDiagnostics(

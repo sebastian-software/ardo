@@ -5,6 +5,7 @@ export const lintRuleIds = [
   "heading-skip",
   "code-language",
   "shell-prompt",
+  "colon-callout",
 ] as const
 
 export type LintRuleId = (typeof lintRuleIds)[number]

@@ -182,12 +182,17 @@ title: Guide
       {
         field: "order",
         kind: "invalid",
-        message: 'Invalid value for frontmatter field "order".',
+        expected: "a number",
+        message: 'order: expected a number, got "first".',
+        line: 2,
+        column: 1,
       },
       {
         field: "titlle",
         kind: "unknown",
-        message: 'Unsupported frontmatter field "titlle".',
+        message: 'Unknown field "titlle". Did you mean "title"?',
+        line: 3,
+        column: 1,
       },
     ])
   })

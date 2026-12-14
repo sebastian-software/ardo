@@ -87,7 +87,7 @@ describe("ardo add", () => {
     const { stdout, stderr } = io.text()
     expect(stdout).toBe("")
     expect(stderr).toContain('Unknown recipe "missing"')
-    expect(stderr).toContain("api-reference, locale, version")
+    expect(stderr).toContain("api-reference, locale, migrate-docs, version")
     for (const spy of spies) expect(spy).not.toHaveBeenCalled()
   })
 

@@ -25,10 +25,11 @@ const stepHeadings = [
 describe("shipped agent recipes", () => {
   const recipes = listRecipes()
 
-  it("ships exactly the first three recipes", () => {
+  it("ships the setup and migration recipes", () => {
     expect(recipes.map((recipe) => recipe.name)).toStrictEqual([
       "api-reference",
       "locale",
+      "migrate-docs",
       "version",
     ])
   })
@@ -66,10 +67,10 @@ describe("shipped agent recipes", () => {
   )
 
   it.each(recipes.map((recipe) => [recipe.name, recipe] as const))(
-    "%s verifies with the build and mentions ardo check only as optional",
+    "%s verifies with the build and describes how to run ardo check",
     (_name, recipe) => {
       expect(recipe.markdown).toMatch(/## Verify[\s\S]*pnpm build/u)
-      expect(recipe.markdown).toMatch(/## Verify[\s\S]*`ardo check` is available/u)
+      expect(recipe.markdown).toMatch(/## Verify[\s\S]*ardo check/u)
     }
   )
 
