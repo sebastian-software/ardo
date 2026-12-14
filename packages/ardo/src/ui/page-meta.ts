@@ -1,6 +1,4 @@
-import type { useArdoLabels, useArdoPageData, useArdoSiteConfig } from "../runtime/hooks"
-
-export type EditLinkOption = { pattern: string; text?: string }
+import type { ArdoEditLink, ArdoSiteConfig, useArdoLabels, useArdoPageData } from "../runtime/hooks"
 
 export type LastUpdatedOption = {
   enabled?: boolean
@@ -11,37 +9,44 @@ export type LastUpdatedOption = {
 /** What the article footer and the page rail need to show a page's edit link and date. */
 export type PageMetaInput = {
   pageData: ReturnType<typeof useArdoPageData>
-  siteConfig: ReturnType<typeof useArdoSiteConfig>
+  siteConfig: ArdoSiteConfig
   labels: ReturnType<typeof useArdoLabels>
   /** Overrides the site's `editLink`. */
-  editLink?: EditLinkOption
+  editLink?: ArdoEditLink
   /** Overrides the site's `lastUpdated`. */
   lastUpdated?: LastUpdatedOption
   locale?: string
+  path?: string
 }
 
-/**
- * The edit link of the current page: the `editLink` pattern with `:path` replaced by the page's
- * source path, each segment percent-encoded. Hidden when the page sets `editLink: false`.
- */
+/** Resolve the edit URL for the current Markdown page, honoring its opt-out. */
 export function resolveEditLink(input: PageMetaInput) {
   const resolved = input.editLink ?? input.siteConfig.editLink
-  const pattern = resolved?.pattern ?? ""
-  const relativePath = input.pageData?.relativePath ?? ""
-  const show =
-    input.pageData?.frontmatter.editLink !== false && pattern !== "" && relativePath !== ""
+  const page = input.pageData
+  const pattern = resolved?.pattern
+  let href: string | undefined
+  if (page != null && page.relativePath !== "" && page.frontmatter.editLink !== false) {
+    if (typeof pattern === "function") {
+      href = pattern({
+        relativePath: page.sourcePath ?? page.relativePath,
+        path: input.path ?? "/",
+        locale: input.locale ?? "en",
+        frontmatter: page.frontmatter,
+      })
+    } else if (pattern) {
+      href = pattern.replace(
+        ":path",
+        page.relativePath
+          .split("/")
+          .map((part) => encodeURIComponent(part))
+          .join("/")
+      )
+    }
+  }
   return {
-    href: show
-      ? pattern.replace(
-          ":path",
-          relativePath
-            .split("/")
-            .map((part) => encodeURIComponent(part))
-            .join("/")
-        )
-      : undefined,
+    href: href || undefined,
     text: resolved?.text ?? input.labels.page.edit,
-    show,
+    show: Boolean(href),
   }
 }
 

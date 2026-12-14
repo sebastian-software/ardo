@@ -2,7 +2,7 @@ import type { ReactNode } from "react"
 
 import { useArdoLabels, useArdoPageData, useArdoSiteConfig } from "../runtime/hooks"
 import { useArdoLocale } from "../runtime/locale"
-import { useArdoPage } from "../runtime/page-context"
+import { useArdoPage, useArdoPath } from "../runtime/page-context"
 import { ChromeIcon } from "./chrome-icons"
 import { ArdoContent, type ArdoContentProps } from "./Content"
 import * as styles from "./DocPage.css"
@@ -121,7 +121,7 @@ function ArdoPageRail({
   hideToc = false,
   tocSource,
 }: {
-  editLink?: { pattern: string; text?: string }
+  editLink?: ArdoContentProps["editLink"]
   lastUpdated?: { enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }
   tocLabel?: string
   hideToc?: boolean
@@ -131,7 +131,8 @@ function ArdoPageRail({
   const locale = useArdoLocale()
   const labels = useArdoLabels()
   const pageData = useArdoPageData()
-  const edit = resolveEditLink({ pageData, editLink, siteConfig, labels })
+  const path = useArdoPath()
+  const edit = resolveEditLink({ pageData, editLink, siteConfig, labels, locale, path })
   const updated = resolveLastUpdated({ pageData, lastUpdated, siteConfig, locale, labels })
   const hasMeta = edit.show || updated.show
 

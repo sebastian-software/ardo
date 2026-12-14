@@ -55,8 +55,8 @@ export type ArdoPage = {
   frontmatter?: Readonly<Record<string, unknown>>
   /** Path of the page without the base path, starting with a slash. */
   path: string
-  /** Source identity and modification time from the route table, sent to the client in the page data. */
-  source?: { relativePath: string; lastUpdated: number }
+  /** Source identity and optional modification time from the route table, sent to the client. */
+  source?: { relativePath: string; sourcePath?: string; lastUpdated?: number }
 }
 
 export const ArdoPageContext = createContext<ArdoPage>({ base: "/", path: "/" })

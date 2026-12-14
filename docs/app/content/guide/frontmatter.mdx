@@ -271,6 +271,21 @@ lastUpdated: false
 ---
 ```
 
+### sourceFile
+
+- Type: `string`
+
+A Markdown route generator can declare the original file's project-relative path.
+Ardo reads that file's Git history for the last-updated date and passes its path to
+[edit link callbacks](/en/guide/layout-and-navigation#edit-links-and-last-updated).
+Ardo omits the date when the source has no Git history.
+
+```yaml
+---
+sourceFile: app/content/guide/getting-started.mdx
+---
+```
+
 ### pageActions
 
 - Type: `boolean`

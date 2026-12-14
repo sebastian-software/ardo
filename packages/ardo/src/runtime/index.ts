@@ -20,7 +20,7 @@ export {
   useArdoSiteConfig,
   useArdoTOC,
 } from "./hooks"
-export type { ArdoSiteConfig } from "./hooks"
+export type { ArdoEditLink, ArdoEditLinkPage, ArdoSiteConfig } from "./hooks"
 
 export { useArdoLocale } from "./locale"
 

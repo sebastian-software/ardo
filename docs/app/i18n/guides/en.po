@@ -1846,6 +1846,10 @@ msgstr ""
 "source share a directory:"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
+msgid "A custom edit link for a site that uses a string pattern:"
+msgstr "A custom edit link for a site that uses a string pattern:"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "A custom shell does not include <0/>'s theme bootstrap or favicons. Prefer "
 "wrapping <1/> unless the site needs full control over the document."
@@ -1861,19 +1865,20 @@ msgstr ""
 "A declaration that several entry points export belongs to the first one. "
 "Ardo's own <0>API reference</0> uses this for <1/>, <2/>, and <3/>."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"A file that the source does not have, or that Git does not track there, keeps "
-"the copy's file time, as without the option. Such a time changes with every "
-"copy, and with it the client entry. With <0/> set and every page file tracked,"
-" two builds of the same copy produce the same files. A path that is not a "
-"directory fails the build with <1/>."
-msgstr ""
-"A file that the source does not have, or that Git does not track there, keeps "
-"the copy's file time, as without the option. Such a time changes with every "
-"copy, and with it the client entry. With <0/> set and every page file tracked,"
-" two builds of the same copy produce the same files. A path that is not a "
-"directory fails the build with <1/>."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "A file that the source does not have, or that Git does not track there, keeps "
+#~ "the copy's file time, as without the option. Such a time changes with every "
+#~ "copy, and with it the client entry. With <0/> set and every page file tracked,"
+#~ " two builds of the same copy produce the same files. A path that is not a "
+#~ "directory fails the build with <1/>."
+#~ msgstr ""
+#~ "A file that the source does not have, or that Git does not track there, keeps "
+#~ "the copy's file time, as without the option. Such a time changes with every "
+#~ "copy, and with it the client entry. With <0/> set and every page file tracked,"
+#~ " two builds of the same copy produce the same files. A path that is not a "
+#~ "directory fails the build with <1/>."
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid ""
@@ -1929,6 +1934,18 @@ msgid ""
 msgstr ""
 "A GitHub Pages project site lives under the repository name, for example <0/>."
 " Set that path as <1/> in <2/>:"
+
+#: docs/app/content/guide/frontmatter.mdx
+msgid ""
+"A Markdown route generator can declare the original file's project-relative "
+"path. Ardo reads that file's Git history for the last-updated date and passes "
+"its path to <0>edit link callbacks</0>. Ardo omits the date when the source "
+"has no Git history."
+msgstr ""
+"A Markdown route generator can declare the original file's project-relative "
+"path. Ardo reads that file's Git history for the last-updated date and passes "
+"its path to <0>edit link callbacks</0>. Ardo omits the date when the source "
+"has no Git history."
 
 #~ #@ obsolete-since: 2026-11-10
 #~ #: docs/app/content/guide/agent-instructions.mdx
@@ -2136,6 +2153,16 @@ msgstr ""
 "A sticky header stays in document flow, so it needs no extra top padding. A "
 "fixed header is outside that flow; reserve its height once in the site wrapper"
 " with <0/>. For an MDX route that owns its chrome, export:"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"A string pattern replaces <0/> with the route file path relative to <1/> (or "
+"your configured <2/>). Ardo percent-encodes each segment and keeps the file "
+"extension."
+msgstr ""
+"A string pattern replaces <0/> with the route file path relative to <1/> (or "
+"your configured <2/>). Ardo percent-encodes each segment and keeps the file "
+"extension."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -2471,9 +2498,10 @@ msgstr ""
 "warning and is left out of the structured data; the author link and the Atom "
 "feed render as before."
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid "An edit link built from the site settings and the current page:"
-msgstr "An edit link built from the site settings and the current page:"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid "An edit link built from the site settings and the current page:"
+#~ msgstr "An edit link built from the site settings and the current page:"
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -3490,6 +3518,16 @@ msgstr ""
 "Ardo uses standard MDX modules, so reusable content snippets work without a "
 "custom syntax or plugin. Put shared fragments in a <0/> directory and import "
 "them wherever you need the same content."
+
+#: docs/app/content/guide/content-sources.mdx
+msgid ""
+"Ardo uses the original file's Git history for the last-updated date. An "
+"<0>edit link callback</0> receives the original file's project-relative path. "
+"Both settings apply to collection routes too."
+msgstr ""
+"Ardo uses the original file's Git history for the last-updated date. An "
+"<0>edit link callback</0> receives the original file's project-relative path. "
+"Both settings apply to collection routes too."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -7584,25 +7622,26 @@ msgstr "lang"
 msgid "Languages"
 msgstr "Languages"
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid ""
-"Last-updated dates use each file's latest Git commit. Fetch the full history "
-"in CI (for example, <0/> with <1/>); source archives and files without history"
-" fall back to filesystem modification times. A build from a copy of the "
-"project reads the original's history with <2><3/></2>. Dates use the site's "
-"language and UTC unless a different time zone is supplied in <4/>. Generated "
-"API pages disable edit links and file dates. Materialized content disables "
-"them by default; its frontmatter mapping can opt in when a meaningful source "
-"pattern is configured."
-msgstr ""
-"Last-updated dates use each file's latest Git commit. Fetch the full history "
-"in CI (for example, <0/> with <1/>); source archives and files without history"
-" fall back to filesystem modification times. A build from a copy of the "
-"project reads the original's history with <2><3/></2>. Dates use the site's "
-"language and UTC unless a different time zone is supplied in <4/>. Generated "
-"API pages disable edit links and file dates. Materialized content disables "
-"them by default; its frontmatter mapping can opt in when a meaningful source "
-"pattern is configured."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "Last-updated dates use each file's latest Git commit. Fetch the full history "
+#~ "in CI (for example, <0/> with <1/>); source archives and files without history"
+#~ " fall back to filesystem modification times. A build from a copy of the "
+#~ "project reads the original's history with <2><3/></2>. Dates use the site's "
+#~ "language and UTC unless a different time zone is supplied in <4/>. Generated "
+#~ "API pages disable edit links and file dates. Materialized content disables "
+#~ "them by default; its frontmatter mapping can opt in when a meaningful source "
+#~ "pattern is configured."
+#~ msgstr ""
+#~ "Last-updated dates use each file's latest Git commit. Fetch the full history "
+#~ "in CI (for example, <0/> with <1/>); source archives and files without history"
+#~ " fall back to filesystem modification times. A build from a copy of the "
+#~ "project reads the original's history with <2><3/></2>. Dates use the site's "
+#~ "language and UTC unless a different time zone is supplied in <4/>. Generated "
+#~ "API pages disable edit links and file dates. Materialized content disables "
+#~ "them by default; its frontmatter mapping can opt in when a meaningful source "
+#~ "pattern is configured."
 
 #~ #@ obsolete-since: 2026-11-08
 #~ #: docs/app/content/guide/layout-and-navigation.mdx
@@ -7622,6 +7661,24 @@ msgstr ""
 #~ "disable edit links and file dates. Materialized content disables them by "
 #~ "default; its frontmatter mapping can opt in when a meaningful source pattern "
 #~ "is configured."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Last-updated dates use each file's latest Git commit. Fetch the full history "
+"in CI with <0/> in <1/>. Ordinary files without history use their modification"
+" time. Git-ignored routes omit the date unless Ardo has the original file's "
+"commit through a content mapping or <2><3/></2>. A build from a copy of the "
+"project reads the original's history with <4><5/></4>. Dates use the site's "
+"language and UTC unless a different time zone is supplied in <6/>. Generated "
+"API pages disable both links and dates."
+msgstr ""
+"Last-updated dates use each file's latest Git commit. Fetch the full history "
+"in CI with <0/> in <1/>. Ordinary files without history use their modification"
+" time. Git-ignored routes omit the date unless Ardo has the original file's "
+"commit through a content mapping or <2><3/></2>. A build from a copy of the "
+"project reads the original's history with <4><5/></4>. Dates use the site's "
+"language and UTC unless a different time zone is supplied in <6/>. Generated "
+"API pages disable both links and dates."
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid "lastUpdated"
@@ -8687,6 +8744,22 @@ msgstr ""
 " module statements, or HTML that the static projection would omit, supply the "
 "complete portable article as Markdown in <0/>. The build reports missing "
 "replacements."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ordinary pages without a corresponding tracked source file keep the copy's "
+"file time. A page date is omitted when Git ignores the file, or when a "
+"generated page's declared or mapped source file has no history. File times "
+"change with every copy, and with them the client entry. With <0/> set and "
+"every page file tracked, two builds of the same copy produce the same files. A"
+" path that is not a directory fails the build with <1/>."
+msgstr ""
+"Ordinary pages without a corresponding tracked source file keep the copy's "
+"file time. A page date is omitted when Git ignores the file, or when a "
+"generated page's declared or mapped source file has no history. File times "
+"change with every copy, and with them the client entry. With <0/> set and "
+"every page file tracked, two builds of the same copy produce the same files. A"
+" path that is not a directory fails the build with <1/>."
 
 #: docs/app/content/guide/images.mdx
 msgid ""
@@ -10691,6 +10764,10 @@ msgstr "Source files and configuration examples"
 msgid "Source repository"
 msgstr "Source repository"
 
+#: docs/app/content/guide/frontmatter.mdx
+msgid "sourceFile"
+msgstr "sourceFile"
+
 #: docs/app/content/guide/configuration.mdx
 msgid "sourceRoot"
 msgstr "sourceRoot"
@@ -11178,15 +11255,16 @@ msgstr ""
 "The <0/> passed to <1/> reaches the header and the mobile menu unless the "
 "header sets its own <2/>."
 
-#: docs/app/content/guide/layout-and-navigation.mdx
-msgid ""
-"The <0/> placeholder receives the authored file path relative to <1/> (or your"
-" configured <2/>), including the file extension. Keep the repository and "
-"source-directory prefix in the pattern. Edit links remain optional."
-msgstr ""
-"The <0/> placeholder receives the authored file path relative to <1/> (or your"
-" configured <2/>), including the file extension. Keep the repository and "
-"source-directory prefix in the pattern. Edit links remain optional."
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid ""
+#~ "The <0/> placeholder receives the authored file path relative to <1/> (or your"
+#~ " configured <2/>), including the file extension. Keep the repository and "
+#~ "source-directory prefix in the pattern. Edit links remain optional."
+#~ msgstr ""
+#~ "The <0/> placeholder receives the authored file path relative to <1/> (or your"
+#~ " configured <2/>), including the file extension. Keep the repository and "
+#~ "source-directory prefix in the pattern. Edit links remain optional."
 
 #: docs/app/content/guide/troubleshooting.mdx
 msgid ""
@@ -12776,6 +12854,18 @@ msgid ""
 "Use a callout for a short piece of guidance that belongs next to the task."
 msgstr ""
 "Use a callout for a short piece of guidance that belongs next to the task."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Use a function for <0>content sources</0>, collections, and generated routes. "
+"It receives <1/>. The <2/> is the original file path relative to the project "
+"root, and <3/> is the route path returned by <4/>. Encode each file path "
+"segment when building the URL, and return <5/> to hide the link."
+msgstr ""
+"Use a function for <0>content sources</0>, collections, and generated routes. "
+"It receives <1/>. The <2/> is the original file path relative to the project "
+"root, and <3/> is the route path returned by <4/>. Encode each file path "
+"segment when building the URL, and return <5/> to hide the link."
 
 #: docs/app/content/guide/markdown.mdx
 msgid ""

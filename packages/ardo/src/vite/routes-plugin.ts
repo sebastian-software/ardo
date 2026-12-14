@@ -1,12 +1,13 @@
 import type { Plugin, ViteDevServer } from "vite"
 
-import { existsSync, statSync } from "node:fs"
+import { existsSync } from "node:fs"
 import path from "node:path"
 import type { ResolvedConfig } from "../config/types"
+import type { ContentRouteLookup } from "./content-sources"
 import { resolveRoutePublicPath } from "../shared/route-links"
 
 import { findArdoPackageRoot } from "./managed-runtime"
-import { getGitFileTimestamps, readGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
+import { getRouteSources, readRouteSources } from "./route-sources"
 import { isPathInsideDirectory, normalizePath, resolveRoutesDir } from "./path-utils"
 import { isDynamicRoutePath, DYNAMIC_ROUTE_WARNING } from "./route-manifest"
 import { type RouteInfo, scanRoutesSync } from "./routes-core"
@@ -60,7 +61,7 @@ type VirtualId = keyof typeof RESOLVED
  */
 export function ardoRoutesPlugin(
   options: ArdoRoutesPluginOptions = {},
-  state?: { resolvedConfig?: ResolvedConfig }
+  state?: { resolvedConfig?: ResolvedConfig; contentRoutes?: ContentRouteLookup }
 ): Plugin {
   let root = process.cwd()
   let routesDir = resolveRoutesDir(root, options.routesDir)
@@ -87,15 +88,14 @@ export function ardoRoutesPlugin(
 
     async load(id) {
       if (id === RESOLVED[VIRTUAL_ROUTES_ID]) {
-        const config = state?.resolvedConfig
-        return createRoutesModule({
+        const input = {
           root,
           routesDir,
-          config,
+          config: state?.resolvedConfig,
           routes: scan.read(this.environment?.name, id),
-          // Keys are relative to the routes directory, which a staged copy shares with its source.
-          timestamps: await readGitFileTimestamps(sourceHistoryDirectory(routesDir, config)),
-        })
+          contentRoutes: state?.contentRoutes,
+        }
+        return createRoutesModule({ ...input, sources: await readRouteSources(input) })
       }
       if (id === RESOLVED[VIRTUAL_CLIENT_ROUTES_ID]) {
         return createClientRoutesModule({
@@ -133,6 +133,14 @@ export const renderPage = (path, options) => withRenderContext({ path, render: (
       }
       server.watcher.on("add", handleChange)
       server.watcher.on("unlink", handleChange)
+      server.watcher.on("change", (changedPath: string) => {
+        if (!isRouteFile(changedPath, routesDir)) return
+        // Changing a Markdown file can change its source declaration. The content watcher
+        // sends the reload; the route table only needs to discard its stale metadata.
+        const environment = server.environments.ssr
+        const module = environment?.moduleGraph.getModuleById(RESOLVED[VIRTUAL_ROUTES_ID])
+        if (module != null) environment.moduleGraph.invalidateModule(module)
+      })
     },
   }
 }
@@ -146,23 +154,19 @@ export function createRoutesModule({
   routesDir,
   config,
   routes = scanRoutesSync({ dir: routesDir, rootDir: routesDir }),
-  // Keys are relative to the routes directory, which a staged copy shares with its source.
-  timestamps = getGitFileTimestamps(sourceHistoryDirectory(routesDir, config)),
+  contentRoutes,
+  sources = getRouteSources({ root, routesDir, config, routes, contentRoutes }),
 }: {
   root: string
   routesDir: string
   config?: ResolvedConfig
   routes?: readonly RouteInfo[]
-  /** Last commit times by path relative to the routes directory; read from Git when absent. */
-  timestamps?: ReadonlyMap<string, number>
+  contentRoutes?: ContentRouteLookup
+  sources?: ReturnType<typeof getRouteSources>
 }) {
   const publicPaths = new Map<string, string>()
   const entries = sortRoutes(routes).map((route) => {
-    const relativePath = normalizePath(path.relative(routesDir, route.filePath))
-    const source = {
-      relativePath,
-      lastUpdated: timestamps.get(relativePath) ?? statSync(route.filePath).mtimeMs,
-    }
+    const source = sources.get(route.filePath)
     let mountedPath = route.path
     let identityFields = ""
     // The browser derives the same public path from the logical path for links.

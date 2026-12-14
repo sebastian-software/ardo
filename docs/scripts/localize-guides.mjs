@@ -70,7 +70,7 @@ function fence(code, info = "") {
 }
 
 /** Lower Palamedes' translated JSX into generated MDX, without executing authored JavaScript. */
-export function localizeGuide(source, { filename, destination, locale, i18n }) {
+export function localizeGuide(source, { filename, destination, locale, i18n, sourceFile }) {
   const native = analyzeMdxNative(source, filename, mdxOptions)
   assert.deepEqual(native.diagnostics, [], `Native MDX diagnostics in ${filename}`)
   assert.ok(native.code, `Missing native MDX output for ${filename}`)
@@ -84,6 +84,7 @@ export function localizeGuide(source, { filename, destination, locale, i18n }) {
     autolinkLiterals: true,
   })
   const frontmatter = parseYaml(prepared.metadata.frontMatter ?? "") ?? {}
+  if (sourceFile != null) frontmatter.sourceFile = sourceFile
   // Historical unlocalized aliases belong to the default English document once.
   if (locale !== "en") delete frontmatter.redirectFrom
   const headingIds = prepared.metadata.outline.map((heading) => heading.id)
@@ -452,6 +453,7 @@ export async function generateGuides() {
         destination,
         locale,
         i18n,
+        sourceFile: path.relative(docs, filename).split(path.sep).join("/"),
       })
       prepareDocument(generated, {
         format: "mdx",
@@ -489,7 +491,7 @@ export async function generateGuides() {
       await mkdir(path.dirname(destination), { recursive: true })
       await writeFile(destination, generated)
     }
-    // Ignored routes have no Git history; retain the latest authored source/catalog date.
+    // Sitemap entries still read the generated file time when the route has no Git history.
     if (Math.trunc((await stat(destination)).mtimeMs) !== timestamp)
       await utimes(destination, timestamp / 1000, timestamp / 1000)
   }

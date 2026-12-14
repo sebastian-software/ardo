@@ -1,6 +1,6 @@
 import { createContext, type ReactNode, use, useMemo } from "react"
 
-import type { ArdoConfig, PageData, SidebarItem, TOCItem } from "../config/types"
+import type { ArdoConfig, PageData, PageFrontmatter, SidebarItem, TOCItem } from "../config/types"
 import type { ArdoLogo } from "../ui/HeaderLogo"
 import type { ArdoLabels } from "../ui/labels"
 
@@ -138,6 +138,7 @@ export function ArdoPageDataProvider({
       content: "",
       filePath: source?.relativePath ?? "",
       relativePath: source?.relativePath ?? "",
+      sourcePath: source?.sourcePath,
       lastUpdated: source?.lastUpdated,
       markdownPath,
       ...(images == null ? {} : { images }),
@@ -158,8 +159,24 @@ export function ArdoPageDataProvider({
 // ArdoSiteConfig — cross-cutting content settings (editLink, lastUpdated, TOC)
 // =============================================================================
 
+export type ArdoEditLinkPage = {
+  /** Original file path relative to the project root, with forward slashes. */
+  relativePath: string
+  /** Route path without the site's base, as returned by `useArdoPath()`. */
+  path: string
+  /** Active route locale, or the site's language outside a localized site. */
+  locale: string
+  frontmatter: Readonly<PageFrontmatter>
+}
+
+export type ArdoEditLink = {
+  /** A string with a route-relative `:path`, or a function that returns the complete URL. */
+  pattern: string | ((page: ArdoEditLinkPage) => string | undefined)
+  text?: string
+}
+
 export type ArdoSiteConfig = {
-  editLink?: { pattern: string; text?: string }
+  editLink?: ArdoEditLink
   labels?: ArdoLabels
   /** Header and mobile menu logo. */
   logo?: ArdoLogo

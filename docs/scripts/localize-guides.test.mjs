@@ -6,6 +6,7 @@ import path from "node:path"
 import { analyzeMdxNative, compileCatalogModule } from "@palamedes/core-node"
 import { createI18n } from "@palamedes/core"
 import { prepareDocument } from "ferromark"
+import { parse as parseYaml } from "yaml"
 import { contentSections, generateGuides, localizeGuide, mdxOptions } from "./localize-guides.mjs"
 
 const options = {
@@ -139,6 +140,12 @@ test("all generated content routes retain source code, links, and heading identi
       const localized = prepareDocument(
         await readFile(new URL(`../app/routes/${locale}/${file}`, import.meta.url), "utf8"),
         options
+      )
+      const sourceFile = `app/content/${file.split(path.sep).join("/")}`
+      assert.equal(
+        parseYaml(localized.metadata.frontMatter).sourceFile,
+        sourceFile,
+        `${locale}/${file}: original source file`
       )
       assert.deepEqual(
         localized.metadata.codeBlocks,
