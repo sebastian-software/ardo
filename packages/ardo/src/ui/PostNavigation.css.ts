@@ -27,7 +27,7 @@ export const link = style({
       background: vars.color.bgSoft,
       fontWeight: 600,
     },
-    "&:focus-visible": { outline: `2px solid ${vars.color.accent}`, outlineOffset: "2px" },
+    "&:focus-visible": { outline: `2px solid ${vars.color.focusRing}`, outlineOffset: "2px" },
   },
 })
 export const archive = style([

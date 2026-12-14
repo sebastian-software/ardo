@@ -76,4 +76,48 @@ test.describe("mobile navigation", () => {
     ).toBeVisible()
     await expectNoSeriousViolations(page)
   })
+
+  for (const [triggerName, dialogName] of [
+    ["Toggle menu", "Ardo navigation menu"],
+    ["Search", "Search"],
+  ] as const) {
+    test(`${dialogName} contains keyboard focus and makes the page inert`, async ({ page }) => {
+      await page.goto(gettingStarted)
+      const trigger = page.locator(`header button[aria-label="${triggerName}"]`).last()
+      await trigger.tap()
+      const dialog = page.getByRole("dialog", { name: dialogName, exact: true })
+      await expect(dialog).toBeVisible()
+      expect(await dialog.evaluate((element) => element.matches(":modal"))).toBe(true)
+      expect(
+        await trigger.evaluate((element: HTMLButtonElement) => {
+          element.focus()
+          return document.activeElement === element
+        })
+      ).toBe(false)
+
+      for (const key of ["Tab", "Shift+Tab"]) {
+        for (let press = 0; press < 30; press++) {
+          await page.keyboard.press(key)
+          await expect(dialog.locator(":focus")).toHaveCount(1)
+        }
+      }
+
+      await page.keyboard.press("Escape")
+      await expect(dialog).toHaveCount(0)
+      await expect(trigger).toBeFocused()
+    })
+  }
+
+  test("tapping the drawer backdrop closes it and restores the trigger", async ({ page }) => {
+    await page.goto("/en/")
+    const trigger = page.getByRole("button", { name: "Toggle menu", exact: true })
+    await trigger.tap()
+    const drawer = page.getByRole("dialog", { name: "Ardo navigation menu", exact: true })
+    await expect(drawer).toBeVisible()
+    const bounds = await drawer.boundingBox()
+    expect(bounds?.height).toBe(page.viewportSize()?.height)
+    await page.touchscreen.tap(page.viewportSize()!.width - 1, page.viewportSize()!.height / 2)
+    await expect(drawer).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  })
 })

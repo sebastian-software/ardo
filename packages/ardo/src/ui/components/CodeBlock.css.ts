@@ -52,11 +52,6 @@ globalStyle(`${codeWrapper} pre`, {
   background: "transparent !important",
 })
 
-globalStyle(`${codeWrapper} pre:focus-visible`, {
-  outline: `2px solid ${vars.color.ring}`,
-  outlineOffset: "-2px",
-})
-
 globalStyle(`${codeBlock}[data-wrap] pre`, {
   whiteSpace: "pre-wrap",
   overflowWrap: "anywhere",
@@ -133,6 +128,11 @@ globalStyle(`${s} pre`, {
   lineHeight: 1.7,
   color: vars.color.text,
   background: "transparent !important",
+})
+
+globalStyle(`${codeWrapper} pre:focus-visible, ${s} pre:focus-visible`, {
+  outline: `2px solid ${vars.color.focusRing}`,
+  outlineOffset: "-2px",
 })
 
 globalStyle(`${s} pre code`, {

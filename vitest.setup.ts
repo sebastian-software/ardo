@@ -2,6 +2,16 @@ if (typeof Element !== "undefined" && Element.prototype.scrollIntoView == null) 
   Element.prototype.scrollIntoView = function scrollIntoView() {}
 }
 
+// jsdom only reflects dialog attributes; browser tests cover the modal top layer.
+if (typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal == null) {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true
+  }
+  HTMLDialogElement.prototype.close = function close() {
+    this.open = false
+  }
+}
+
 // Node 24+ exposes global `localStorage`/`sessionStorage` that are `undefined`
 // unless `--localstorage-file` is passed. Under Node 26 those globals are
 // present and shadow jsdom's Web Storage, so DOM tests (and the components

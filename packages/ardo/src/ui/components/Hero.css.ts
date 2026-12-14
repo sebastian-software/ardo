@@ -132,9 +132,8 @@ export const heroAction = style({
   transition: `all ${vars.transition.base}`,
   selectors: {
     "&:focus-visible": {
-      // Forced-colors mode drops box-shadow but paints this outline in a system color.
-      outline: "2px solid transparent",
-      boxShadow: `0 0 0 3px ${vars.color.ring}`,
+      outline: `2px solid ${vars.color.focusRing}`,
+      outlineOffset: "2px",
     },
   },
 })
@@ -147,9 +146,6 @@ export const heroActionBrand = style({
     "&:hover": {
       boxShadow: `${vars.color.shadowMd}, 0 12px 28px -6px color-mix(in oklch, ${vars.color.brand} 55%, transparent), inset 0 1px 0 oklch(1 0 0 / 0.18)`,
       filter: "brightness(1.05)",
-    },
-    "&:focus-visible": {
-      boxShadow: `0 0 0 3px ${vars.color.ring}, ${vars.color.shadowMd}`,
     },
   },
   "@media": {

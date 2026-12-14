@@ -44,11 +44,11 @@ globalStyle("::selection", {
 })
 
 globalStyle(":focus-visible", {
-  outline: `2px solid ${vars.color.brand}`,
+  outline: `2px solid ${vars.color.focusRing}`,
   outlineOffset: "2px",
 })
 
 globalStyle("button:focus-visible, a:focus-visible", {
-  outline: `2px solid ${vars.color.brand}`,
+  outline: `2px solid ${vars.color.focusRing}`,
   outlineOffset: "2px",
 })

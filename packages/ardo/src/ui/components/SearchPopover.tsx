@@ -34,7 +34,7 @@ export function SearchPopover({
           top: viewport?.offsetTop ?? 0,
         })
       )
-      setPortalTarget(el.closest<HTMLElement>('[role="dialog"]') ?? document.body)
+      setPortalTarget(el.closest<HTMLElement>('dialog, [role="dialog"]') ?? document.body)
     }
 
     updatePosition()

@@ -169,7 +169,7 @@ export const tableScroll = style({
   background: vars.color.bg,
   selectors: {
     "&:focus-visible": {
-      outline: `2px solid ${vars.color.ring}`,
+      outline: `2px solid ${vars.color.focusRing}`,
       outlineOffset: "2px",
     },
   },

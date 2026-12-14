@@ -26,6 +26,7 @@ export const vars = createGlobalThemeContract(
       brandGradient: null,
       brandInk: null,
       ring: null,
+      focusRing: null,
       accent: null,
       bg: null,
       bgSoft: null,
