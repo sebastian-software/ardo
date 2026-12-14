@@ -251,10 +251,16 @@ function createRedirectAssets(
     ...input,
     sourcePath: (from) => toRedirectSourcePath(from, deploymentBase),
   })
-  const providerRedirects = [...redirects, ...markdown.map(({ redirect }) => redirect)]
+  const markdownRedirects = markdown.map(({ redirect }) => redirect)
+  // Encoding a fragment as %23 makes it part of the filename. Serve the static
+  // Markdown copy for these aliases instead of forcing a redirect to a missing file.
+  const netlify = [...redirects, ...markdownRedirects.filter(({ to }) => !to.includes("#"))]
   const assets: BuildOutputAsset[] = [
-    { fileName: "_redirects", source: generateNetlifyRedirects(providerRedirects) },
-    { fileName: "vercel.json", source: generateVercelRedirects(providerRedirects) },
+    { fileName: "_redirects", source: generateNetlifyRedirects(netlify) },
+    {
+      fileName: "vercel.json",
+      source: generateVercelRedirects([...redirects, ...markdownRedirects]),
+    },
     ...markdown.map(({ asset }) => asset),
   ]
 

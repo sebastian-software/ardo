@@ -544,7 +544,8 @@ describe("build outputs", () => {
     expect(assets.get("old-guide.md")).toBe(assets.get("guide.md"))
     expect(assets.has("external.md")).toBe(false)
     expect(assets.has("old-home.md")).toBe(false)
-    expect(assets.get("_redirects")).toContain("/docs/legacy.md /docs/guide.md%23overview 301!")
+    expect(assets.get("_redirects")).not.toContain("/docs/legacy.md ")
+    expect(assets.get("_redirects")).toContain("/docs/old-guide.md /docs/guide.md 301!")
     expect(JSON.parse(assets.get("vercel.json") ?? "{}").redirects).toContainEqual({
       source: "/docs/legacy.md",
       destination: "/docs/guide.md#overview",
