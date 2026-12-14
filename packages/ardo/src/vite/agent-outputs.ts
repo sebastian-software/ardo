@@ -28,10 +28,16 @@ export function createAgentOutputs(
 ): AgentOutputs {
   const skills = createSkillOutputs(config)
   const discovery = createDiscoveryOutputs(entries, config, skills.indexPublished)
+  const assets = [...skills.assets, ...discovery.assets]
+  const notices = [...skills.notices, ...discovery.notices]
+  if (assets.length > 0)
+    notices.push(
+      "[ardo] Publishing .well-known/ files. Some hosts and upload actions skip hidden folders. Include them in your deployment."
+    )
   return {
-    assets: [...skills.assets, ...discovery.assets],
+    assets,
     warnings: skills.warnings,
-    notices: [...skills.notices, ...discovery.notices],
+    notices,
   }
 }
 

@@ -45,7 +45,7 @@ describe("createAgentOutputs for Agent Skills", () => {
         { fileName: ".well-known/agent-skills/ardo/SKILL.md", source: skill },
       ],
       warnings: [],
-      notices: [],
+      notices: [expect.stringContaining(".well-known/")],
     })
   })
 
