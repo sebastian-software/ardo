@@ -52,6 +52,7 @@ function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
       ? entry.metadata.sourcePath
       : entry.metadata.sourcePath.slice(entry.sourceLocaleId.length + 1)
   const routeGroup = createSectionFromSourcePath(sourcePath)
+  const sectionLabel = entry.metadata._ardoApi?.section ?? routeGroup
   const text =
     entry.searchText ??
     readNativeMarkdownMetadata(
@@ -90,7 +91,8 @@ function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
         ...(section.anchor == null ? {} : { anchor: section.anchor }),
         headingHierarchy,
         ...(entry.metadata.localeId == null ? {} : { localeId: entry.metadata.localeId }),
-        ...(routeGroup == null ? {} : { routeGroup, section: routeGroup }),
+        ...(routeGroup == null ? {} : { routeGroup }),
+        ...(sectionLabel == null ? {} : { section: sectionLabel }),
         ...(entry.metadata.versionId == null ? {} : { versionId: entry.metadata.versionId }),
       },
     ]

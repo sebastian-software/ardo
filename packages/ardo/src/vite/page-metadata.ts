@@ -39,6 +39,20 @@ const structuredFrontmatterNormalizers: Record<
   string,
   (value: unknown) => PageFrontmatterMetadata | undefined
 > = {
+  _ardoApi(value) {
+    if (
+      !isRecord(value) ||
+      typeof value.section !== "string" ||
+      (value.category !== undefined && typeof value.category !== "string")
+    )
+      return
+    return {
+      _ardoApi: {
+        section: value.section,
+        ...(value.category == null ? {} : { category: value.category }),
+      },
+    }
+  },
   banner: normalizeBanner,
   contentWidth: (value) =>
     value === "reading" || value === "page" ? { contentWidth: value } : undefined,

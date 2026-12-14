@@ -85,6 +85,68 @@ describe("declaration API documentation", () => {
     expect(page("index.md")).toContain("## `my-lib/runtime`\n\n### Functions")
   })
 
+  it("keeps standalone props separate from namespace members and links translated props headings", async () => {
+    const entry = await declaration(
+      "ui.d.ts",
+      `
+      export { CardProps } from "./components.js"
+      export * as cards from "./components.js"
+    `
+    )
+    await declaration(
+      "components.d.ts",
+      `
+      export interface CardProps { label: string }
+      export declare function Card(props: CardProps): React.ReactElement
+      export declare function useCard(props: CardProps): CardProps
+    `
+    )
+    const result = await generateDeclarationDocs(
+      {
+        entryPoints: [entry],
+        labels: { props: "Propriétés du bouton" },
+      },
+      temporary
+    )
+    expect(result.pages.map((page) => page.path)).toContain("interfaces/cardprops.md")
+    expect(result.pages.map((page) => page.path)).not.toContain("namespaces/cards/cardprops.md")
+    expect(
+      result.pages.find((page) => page.path === "namespaces/cards/card.md")?.content
+    ).toContain("## Propriétés du bouton")
+    expect(
+      result.pages.find((page) => page.path === "namespaces/cards/usecard.md")?.content
+    ).toContain("(/api-reference/namespaces/cards/card#propriétés-du-bouton)")
+  })
+
+  it("keeps equally named namespaces in unnamed entry points separate", async () => {
+    const one = await declaration("one.d.ts", 'export * as utils from "./first.js"')
+    const two = await declaration("two.d.ts", 'export * as utils from "./second.js"')
+    await declaration(
+      "first.d.ts",
+      `
+      export const first: true
+      export { shared } from "./shared.js"
+    `
+    )
+    await declaration(
+      "second.d.ts",
+      `
+      export const second: true
+      export { shared } from "./shared.js"
+    `
+    )
+    await declaration("shared.d.ts", "export declare function shared(): void")
+    const { pages } = await generateDeclarationDocs({ entryPoints: [one, two] }, temporary)
+    const left = pages.find((page) => page.path === "namespaces/utils/index.md")?.content
+    const right = pages.find((page) => page.path === "namespaces/utils-2/index.md")?.content
+    expect(left).toContain("[first](/api-reference/namespaces/utils/first)")
+    expect(left).toContain("[shared](/api-reference/namespaces/utils/shared)")
+    expect(left).not.toContain("[second]")
+    expect(right).toContain("[second](/api-reference/namespaces/utils-2/second)")
+    expect(right).toContain("[shared](/api-reference/namespaces/utils-2/shared)")
+    expect(right).not.toContain("[first]")
+  })
+
   it("documents PascalCase decorators and factories as functions, not components", async () => {
     const entry = await declaration(
       "api.d.ts",

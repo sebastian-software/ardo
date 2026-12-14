@@ -17,6 +17,7 @@ export const knownFrontmatterFields = new Set([
   "images",
   "feedContent",
   "_ardoPost",
+  "_ardoApi",
   "banner",
   "canonical",
   "collapsed",
@@ -83,6 +84,7 @@ export const booleanFrontmatterFields = new Set([
 const paginationExpectation = 'false, a string, or an object with string "text" and "link" keys'
 const structuredFrontmatterExpectations: Record<string, string> = {
   _ardoPost: "an object",
+  _ardoApi: 'an object with a string "section" and an optional string "category"',
   authors: "an array of strings",
   banner: 'a non-empty string or an object with a non-empty "content" string',
   contentWidth: '"reading" or "page"',

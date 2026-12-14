@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import type { ApiDeclaration, ApiProperty, ApiSignature } from "./types"
 
-import { renderDeclarationDocs } from "./renderer"
+import { renderDeclarationDocs } from "./renderer-project"
 
 const noComment = { description: "", tags: [] }
 
@@ -40,7 +40,7 @@ function render(item: Partial<ApiDeclaration>): string {
     source: { file: "src/index.ts", line: 1 },
     ...item,
   }
-  const page = renderDeclarationDocs([declaration], "api-reference", "API").find(
+  const page = renderDeclarationDocs([declaration], "api-reference", { title: "API" }).find(
     (entry) => entry.path !== "index.md"
   )
   return page?.content ?? ""
@@ -184,7 +184,7 @@ it("links repeated component props to the complete exported type without losing 
       },
     ],
     "api",
-    "API"
+    { title: "API" }
   )
   const read = (name: string) => pages.find((page) => page.path === `${name}.md`)?.content
   expect(read("interfaces/config")).toContain("## Properties")

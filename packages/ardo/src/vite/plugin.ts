@@ -110,7 +110,7 @@ export function ardoPlugin(options: ArdoPluginOptions = {}): Plugin[] {
   addContentSourcePlugin(plugins, contentSources, routesDirOption)
   checkRoutesOption(routes)
   plugins.push(ardoRoutesPlugin({ routesDir: routesDirOption }, state))
-  addApiPlugin(plugins, { api, routesDirOption })
+  addApiPlugin(plugins, { api, routesDirOption, i18n: siteConfig.i18n })
 
   plugins.push(
     ardoCodeBlockPlugin(siteConfig.markdown),

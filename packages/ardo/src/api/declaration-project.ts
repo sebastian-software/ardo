@@ -30,6 +30,7 @@ export type DeclarationBinding = {
   request?: string
   module?: DeclarationModule
   declaration?: boolean
+  start?: number
 }
 
 export type DeclarationModule = {
@@ -61,9 +62,10 @@ export type ResolvedDeclaration = {
   records: DeclarationRecord[]
 }
 
-type ResolvedSymbol = {
+export type ResolvedSymbol = {
   declaration?: ResolvedDeclaration
   namespace?: DeclarationModule
+  namespaceExport?: { module: DeclarationModule; start: number }
 }
 
 export class DeclarationReader {
@@ -132,7 +134,7 @@ export class DeclarationReader {
   async exportsOf(
     module: DeclarationModule,
     seen = new Set<string>()
-  ): Promise<Map<string, ResolvedDeclaration>> {
+  ): Promise<Map<string, ResolvedSymbol>> {
     if (seen.has(module.id)) return new Map()
     const next = new Set(seen).add(module.id)
     const result = await this.explicitExports(module)
@@ -148,32 +150,32 @@ export class DeclarationReader {
     return result
   }
 
-  private async explicitExports(
-    module: DeclarationModule
-  ): Promise<Map<string, ResolvedDeclaration>> {
+  private async explicitExports(module: DeclarationModule): Promise<Map<string, ResolvedSymbol>> {
     if (module.exportAssignment != null)
       this.report(module, "Documentation pages for export = entry points are not supported.")
-    const result = new Map<string, ResolvedDeclaration>()
+    const result = new Map<string, ResolvedSymbol>()
     for (const [name, binding] of module.exports) {
       const symbol = await this.resolveBinding(module, binding, new Set())
-      const declaration = symbol?.declaration
-      if (declaration != null) result.set(name, declaration)
-      else if (symbol?.namespace != null)
-        this.report(module, `Namespace re-exports aren't documented yet: ${name}.`)
-      else this.report(module, `Could not resolve public export ${name}.`)
+      if (symbol?.declaration != null) result.set(name, symbol)
+      else if (symbol?.namespace != null) {
+        result.set(name, {
+          ...symbol,
+          namespaceExport: { module, start: binding.start ?? 0 },
+        })
+      } else this.report(module, `Could not resolve public export ${name}.`)
     }
     return result
   }
 
   private appendWildcard(
     module: DeclarationModule,
-    source: Map<string, ResolvedDeclaration>,
-    state: { result: Map<string, ResolvedDeclaration>; ambiguous: Set<string> }
+    source: Map<string, ResolvedSymbol>,
+    state: { result: Map<string, ResolvedSymbol>; ambiguous: Set<string> }
   ): void {
     for (const [name, declaration] of source) {
       if (name === "default" || module.exports.has(name) || state.ambiguous.has(name)) continue
       const previous = state.result.get(name)
-      if (previous != null && !sameDeclaration(previous, declaration)) {
+      if (previous != null && !sameSymbol(previous, declaration)) {
         state.result.delete(name)
         state.ambiguous.add(name)
         this.report(module, `Ambiguous wildcard export ${name} was omitted.`)

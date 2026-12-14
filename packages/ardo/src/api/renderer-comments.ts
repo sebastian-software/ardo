@@ -1,8 +1,10 @@
 /** JSDoc comments and property tables in generated API pages. */
+import type { ApiLabels } from "./labels"
 import type { ApiComment, ApiProperty } from "./types"
 
 import { getTag } from "./comments"
 import {
+  type ApiRenderContext,
   codeBlock,
   escapeTags,
   inlineCode,
@@ -16,38 +18,47 @@ import { LINK_TAG } from "./type-links"
 export type SectionHeading = "##" | "###"
 
 /** Deprecation note, description, and remarks. */
-export function renderDescription(comment: ApiComment, links: Links): string[] {
+export function renderDescription(
+  comment: ApiComment,
+  { links, labels }: ApiRenderContext
+): string[] {
   const lines: string[] = []
   const deprecated = getTag(comment, "deprecated")
-  if (deprecated != null) lines.push(`> **Deprecated.** ${renderLinks(deprecated, links)}`, "")
+  if (deprecated != null)
+    lines.push(`> **${labels.deprecatedNote}** ${renderLinks(deprecated, links)}`, "")
   if (comment.description !== "") lines.push(renderLinks(comment.description, links), "")
   const remarks = getTag(comment, "remarks")
   if (remarks != null) lines.push(renderLinks(remarks, links), "")
   const since = getTag(comment, "since")
-  if (since != null && since !== "") lines.push(`Added in ${escapeTags(since)}.`, "")
+  if (since != null && since !== "") lines.push(labels.addedIn(escapeTags(since)), "")
   return lines
 }
 
 /** Thrown errors, examples, and related references, after the reference sections. */
 export function renderSections(
   comment: ApiComment,
-  links: Links,
+  { links, labels }: ApiRenderContext,
   heading: SectionHeading
 ): string[] {
   const lines: string[] = []
   const throws = tagTexts(comment, "throws")
   if (throws.length > 0)
     lines.push(
-      `${heading} Throws`,
+      `${heading} ${labels.throws}`,
       "",
       ...throws.map((text) => `- ${renderThrows(text, links)}`),
       ""
     )
   for (const example of tagTexts(comment, "example"))
-    lines.push(`${heading} Example`, "", exampleCode(example), "")
+    lines.push(`${heading} ${labels.example}`, "", exampleCode(example), "")
   const see = tagTexts(comment, "see")
   if (see.length > 0)
-    lines.push(`${heading} See also`, "", ...see.map((text) => `- ${renderSee(text, links)}`), "")
+    lines.push(
+      `${heading} ${labels.seeAlso}`,
+      "",
+      ...see.map((text) => `- ${renderSee(text, links)}`),
+      ""
+    )
   return lines
 }
 
@@ -84,37 +95,41 @@ function oneLine(text: string): string {
 
 export function renderComment(
   comment: ApiComment,
-  links: Links,
+  context: ApiRenderContext,
   heading: SectionHeading
 ): string[] {
-  return [...renderDescription(comment, links), ...renderSections(comment, links, heading)]
+  return [...renderDescription(comment, context), ...renderSections(comment, context, heading)]
 }
-export function propertyTable(properties: ApiProperty[], links: Links): string[] {
+export function propertyTable(
+  properties: ApiProperty[],
+  { links, labels }: ApiRenderContext
+): string[] {
   return memberTable(
     properties.map((property) => [
       inlineCode(property.name),
       typeCode(property.type, links),
-      property.optional ? "No" : "Yes",
-      renderLinks(propertyDescription(property), links),
-    ])
+      property.optional ? labels.no : labels.yes,
+      renderLinks(propertyDescription(property, labels), links),
+    ]),
+    labels
   )
 }
 
-function propertyDescription(property: ApiProperty): string {
+function propertyDescription(property: ApiProperty, labels: ApiLabels): string {
   const defaultValue =
     getTag(property.comment, "defaultValue") ?? getTag(property.comment, "default")
   const deprecated = getTag(property.comment, "deprecated")
   const since = getTag(property.comment, "since")
   const see = tagTexts(property.comment, "see")
   return [
-    property.readonly ? "Readonly." : "",
-    property.static ? "Static." : "",
-    property.abstract === true ? "Abstract." : "",
+    property.readonly ? labels.readonly : "",
+    property.static ? labels.static : "",
+    property.abstract === true ? labels.abstract : "",
     withoutFences(property.comment.description).prose,
-    defaultValue == null ? "" : `Default: ${inlineCode(defaultValue)}.`,
-    deprecated == null ? "" : `Deprecated: ${deprecated}.`,
-    since == null || since === "" ? "" : `Added in ${since}.`,
-    see.length === 0 ? "" : `See ${see.map((text) => oneLine(text)).join(", ")}.`,
+    defaultValue == null ? "" : labels.defaultValue(inlineCode(defaultValue)),
+    deprecated == null ? "" : labels.deprecated(deprecated),
+    since == null || since === "" ? "" : labels.addedIn(since),
+    see.length === 0 ? "" : labels.see(see.map((text) => oneLine(text)).join(", ")),
   ]
     .filter(Boolean)
     .join(" ")
@@ -124,7 +139,7 @@ function propertyDescription(property: ApiProperty): string {
  * A table cell holds one line of prose. A property's `@example` and fenced
  * code in its description follow the table instead.
  */
-export function propertyExamples(properties: ApiProperty[]): string[] {
+export function propertyExamples(properties: ApiProperty[], labels: ApiLabels): string[] {
   const lines: string[] = []
   for (const property of properties) {
     const examples = [
@@ -132,7 +147,7 @@ export function propertyExamples(properties: ApiProperty[]): string[] {
       ...tagTexts(property.comment, "example").map((text) => exampleCode(text)),
     ]
     if (examples.length === 0) continue
-    lines.push(`### ${inlineCode(property.name)} example`, "")
+    lines.push(`### ${labels.propertyExample(inlineCode(property.name))}`, "")
     for (const example of examples) lines.push(example, "")
   }
   return lines

@@ -1,6 +1,6 @@
 import type { ApiComment, ApiDeclaration, ApiExtractionDiagnostic } from "./types"
 
-import { displayCode, TYPE_NAME } from "./renderer-markdown"
+import { displayCode, TYPE_NAME, typeNames } from "./renderer-markdown"
 
 /** `{@link Target}`, `{@link Target | label}`, `{@linkcode Target label}`. */
 export const LINK_TAG = /\{@link(?:code|plain)?\b([^}]+)\}/gu
@@ -16,30 +16,72 @@ export function selectDeclaration<T extends { declaration: ApiDeclaration }>(
   from: ApiDeclaration
 ): T | undefined {
   if (candidates.length <= 1) return candidates.at(0)
+  const local = candidates.filter(({ declaration }) => sameNamespace(declaration, from))
+  const scoped = local.length > 0 ? local : candidates
+  if (scoped.length === 1) return scoped.at(0)
   const preferences = [
     (item: ApiDeclaration) => item === from,
+    (item: ApiDeclaration) =>
+      item.namespaceEntryPoint != null && item.namespaceEntryPoint === from.namespaceEntryPoint,
     (item: ApiDeclaration) => item.source.file === from.source.file,
     (item: ApiDeclaration) => item.importPath === from.importPath,
   ]
   for (const prefer of preferences) {
-    const matches = candidates.filter((candidate) => prefer(candidate.declaration))
+    const matches = scoped.filter((candidate) => prefer(candidate.declaration))
     if (matches.length === 1) return matches[0]
   }
   return undefined
+}
+
+export function accessibleDeclaration<T extends { declaration: ApiDeclaration }>(
+  candidates: readonly T[],
+  from: ApiDeclaration,
+  name: string
+): T | undefined {
+  return selectDeclaration(
+    name.includes(".")
+      ? candidates
+      : candidates.filter(
+          ({ declaration }) => declaration.namespace == null || sameNamespace(declaration, from)
+        ),
+    from
+  )
+}
+
+export function sameNamespace(left: ApiDeclaration, right: ApiDeclaration): boolean {
+  return (
+    (left.namespace === undefined && right.namespace === undefined) ||
+    (left.namespace != null &&
+      left.importPath === right.importPath &&
+      left.namespaceEntryPoint === right.namespaceEntryPoint &&
+      left.namespace.length === right.namespace?.length &&
+      left.namespace.every((name, index) => name === right.namespace?.[index]))
+  )
+}
+
+export function fullApiName(item: ApiDeclaration): string {
+  return item.namespace == null
+    ? item.name
+    : [...item.namespace, item.exportName ?? item.name].join(".")
 }
 
 /** Report each documented name a page refers to that several declarations share. */
 export function ambiguousReferences(items: ApiDeclaration[]): ApiExtractionDiagnostic[] {
   const byName = new Map<string, Array<{ declaration: ApiDeclaration }>>()
   for (const item of items) {
-    const candidates = byName.get(item.name) ?? []
-    candidates.push({ declaration: item })
-    byName.set(item.name, candidates)
+    for (const name of new Set([item.name, fullApiName(item)])) {
+      const candidates = byName.get(name) ?? []
+      candidates.push({ declaration: item })
+      byName.set(name, candidates)
+    }
   }
   const diagnostics: ApiExtractionDiagnostic[] = []
   for (const item of items) {
     for (const name of referencedNames(item)) {
-      const candidates = byName.get(name) ?? []
+      const candidates = (byName.get(name) ?? []).filter(
+        ({ declaration }) =>
+          name.includes(".") || declaration.namespace == null || sameNamespace(declaration, item)
+      )
       if (candidates.length < 2 || selectDeclaration(candidates, item) != null) continue
       const sources = candidates.map(
         ({ declaration }) => declaration.importPath ?? declaration.source.file
@@ -69,7 +111,8 @@ function referencedNames(item: ApiDeclaration): Set<string> {
   }
   const names = new Set<string>()
   for (const type of types)
-    for (const match of displayCode(type).matchAll(TYPE_NAME)) names.add(match[0])
+    for (const match of displayCode(type).matchAll(TYPE_NAME))
+      for (const name of typeNames(match[0])) names.add(name)
   for (const comment of comments) for (const name of linkTargets(comment)) names.add(name)
   return names
 }

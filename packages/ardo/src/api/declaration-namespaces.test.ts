@@ -93,7 +93,7 @@ describe("declaration namespace resolution", () => {
     ])
   })
 
-  it("names namespace re-exports of an entry point as not documented yet", async () => {
+  it("extracts members and nested namespaces for both module namespace re-export forms", async () => {
     const result = await extract(
       `
       import * as helpers from "./helpers";
@@ -103,14 +103,25 @@ describe("declaration namespace resolution", () => {
     `,
       {
         "helpers.d.ts": "export declare const ONE: 1;",
-        "utils.d.ts": "export declare function add(a: number, b: number): number;",
+        "utils.d.ts": `
+          export declare function add(a: number, b: number): number;
+          export * as inner from "./helpers";
+          export * as circular from "./entry";
+          declare const hidden: string;
+        `,
       }
     )
-    expect(result.items.map((item) => item.name)).toStrictEqual(["kept"])
-    expect(result.diagnostics.map((item) => item.message)).toStrictEqual([
-      "Namespace re-exports aren't documented yet: utils.",
-      "Namespace re-exports aren't documented yet: helpers.",
+    expect(result.items.map(({ name, namespace, kind }) => [namespace, name, kind])).toStrictEqual([
+      [undefined, "utils", "namespace"],
+      [["utils"], "add", "function"],
+      [["utils"], "inner", "namespace"],
+      [["utils", "inner"], "ONE", "variable"],
+      [["utils"], "circular", "namespace"],
+      [undefined, "helpers", "namespace"],
+      [["helpers"], "ONE", "variable"],
+      [undefined, "kept", "function"],
     ])
+    expect(result.diagnostics).toStrictEqual([])
   })
 
   it("resolves qualified export assignments and dotted namespace declarations", async () => {

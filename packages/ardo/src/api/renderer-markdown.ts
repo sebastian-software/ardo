@@ -1,19 +1,26 @@
 /** Markdown building blocks for generated API pages. */
+import type { ApiLabels } from "./labels"
 
 /** Page URL of each documented name, as resolved from the page being rendered. */
 export type Links = { get: (name: string) => string | undefined }
 
-/** A documented name in type text: capitalized, and not a member, property key, or string. */
-export const TYPE_NAME = /(?<![\w$."'`])[A-Z][\w$]*/gu
+export type ApiRenderContext = { labels: ApiLabels; links: Links }
+
+/** Qualified names and the capitalized bare names used for types. */
+export const TYPE_NAME = /(?<![\w$."'`])(?:[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+|[A-Z][\w$]*)/gu
+
+export function typeNames(name: string): string[] {
+  const head = name.split(".")[0]
+  return head !== name && /^[A-Z]/u.test(head) ? [name, head] : [name]
+}
 
 /** Name, type, required and description rows; drops the description column when every cell is empty. */
-export function memberTable(rows: string[][]): string[] {
+export function memberTable(rows: string[][], labels: ApiLabels): string[] {
   const described = rows.some((row) => row[3] !== "")
-  const headers = described
-    ? ["Name", "Type", "Required", "Description"]
-    : ["Name", "Type", "Required"]
+  const headers = [labels.name, labels.memberType, labels.required]
+  if (described) headers.push(labels.description)
   return [
-    tableRow(headers),
+    tableRow(headers.map((value) => cell(value))),
     tableRow(headers.map(() => "---")),
     ...rows.map((row) => tableRow(row.slice(0, headers.length).map((value) => cell(value)))),
   ]
@@ -46,18 +53,27 @@ export function typeCode(type: string, links: Links): string {
   const text = compactType(type)
   const segments: string[] = []
   let last = 0
-  let linked = false
   for (const match of text.matchAll(TYPE_NAME)) {
-    const url = links.get(match[0])
-    if (url == null) continue
+    const target = resolveTypeLink(match[0], links)
+    if (target == null) continue
     segments.push(...codeSegment(text.slice(last, match.index)))
-    segments.push(`[${inlineCode(match[0])}](${url})`)
-    last = match.index + match[0].length
-    linked = true
+    segments.push(`[${inlineCode(target.name)}](${target.url})`)
+    last = match.index + target.name.length
   }
-  if (!linked) return inlineCode(text)
+  if (last === 0) return inlineCode(text)
   segments.push(...codeSegment(text.slice(last)))
   return segments.join("")
+}
+
+function resolveTypeLink(
+  reference: string,
+  links: Links
+): { name: string; url: string } | undefined {
+  for (const name of typeNames(reference)) {
+    const url = links.get(name)
+    if (url != null) return { url, name }
+  }
+  return undefined
 }
 
 /** Code for the text between links, keeping the spaces around it outside the code span. */

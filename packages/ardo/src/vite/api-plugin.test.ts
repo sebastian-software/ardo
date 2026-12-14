@@ -6,10 +6,14 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { resolveConfig } from "../config"
 import { NativeApiProject } from "../api/native-project"
 import { createApiPlugin } from "./api-plugin"
 import { ardoPlugin } from "./plugin"
+import { createRouteManifestOptions } from "./route-manifest"
 import { createRoutesModule } from "./routes-plugin"
+import { generateSearchIndex } from "./search-index"
+import { generateContextSidebars } from "./sidebar-index"
 
 let temporary: string
 const plugins: Plugin[] = []
@@ -121,6 +125,163 @@ describe("native API build and development plugin", () => {
       'id: "app/routes/api-reference/functions/read.md", path: "/api-reference/functions/read"'
     )
     expect(await readPage()).toContain("Read a value.")
+  })
+
+  it("localizes API pages, namespace groups, and search using the output locale", async () => {
+    await fs.writeFile(
+      path.join(temporary, "src/helpers.ts"),
+      `
+      export interface Options { count: number }
+      /** Public source comment. */
+      export function add(options: Options): Options { return options }
+      export const PI = 3.14
+    `
+    )
+    await fs.writeFile(
+      path.join(temporary, "src/index.ts"),
+      `
+      import * as helpers from "./helpers.js"
+      /** Namespace source comment. */
+      export * as utils from "./helpers.js"
+      export { helpers }
+      export declare function read(value: utils.Options): helpers.Options
+      import type * as utils from "./helpers.js"
+    `
+    )
+    const cases = [
+      {
+        id: "en",
+        title: "API Reference",
+        functions: "Functions",
+        namespaces: "Namespaces",
+        params: "Parameters",
+        returns: "Returns",
+        headers: "Name | Type | Required",
+        required: "Yes",
+      },
+      {
+        id: "de",
+        title: "API-Referenz",
+        functions: "Funktionen",
+        namespaces: "Namensräume",
+        params: "Parameter",
+        returns: "Rückgabewert",
+        headers: "Name | Typ | Erforderlich",
+        required: "Ja",
+      },
+      {
+        id: "es",
+        title: "Referencia de la API",
+        functions: "Funciones",
+        namespaces: "Espacios de nombres",
+        params: "Parámetros",
+        returns: "Valor devuelto",
+        headers: "Nombre | Tipo | Obligatorio",
+        required: "Sí",
+      },
+      {
+        id: "fr",
+        title: "Référence de l’API",
+        functions: "Fonctions",
+        namespaces: "Espaces de noms",
+        params: "Paramètres",
+        returns: "Valeur de retour",
+        headers: "Nom | Type | Obligatoire",
+        required: "Oui",
+      },
+      {
+        id: "it",
+        title: "API personalizzate",
+        functions: "Funzioni",
+        namespaces: "Namespaces",
+        params: "Parametri",
+        returns: "Returns",
+        headers: "Name | Type | Required",
+        required: "Yes",
+        custom: {
+          title: "API personalizzate",
+          labels: { function: "Funzioni", parameters: "Parametri" },
+        },
+      },
+    ]
+    const i18n = { defaultLocale: "en", locales: cases.map(({ id }) => ({ id })) }
+    const api = cases.map(({ id, custom }) => ({
+      entryPoints: { "my-lib": "./src/index.ts" },
+      tsconfig: "./tsconfig.json",
+      out: `${id}/api-reference`,
+      ...custom,
+    }))
+    for (const plugin of ardoPlugin({ api, i18n }).filter(({ name }) => name === "ardo:api"))
+      await configure(plugin, "build")
+    const routesDir = path.join(temporary, "app/routes")
+    const options = createRouteManifestOptions(
+      resolveConfig(
+        {
+          title: "Test",
+          i18n,
+          versioning: {
+            current: "v6",
+            directories: ["api-reference"],
+            versions: [{ id: "v6", path: "/v6/" }],
+          },
+        },
+        temporary
+      )
+    )
+    const sidebars = await generateContextSidebars(routesDir, options)
+    const search = await generateSearchIndex(routesDir, options)
+    for (const test of cases) {
+      const ref = `/${test.id}/api-reference`
+      const read = (file: string) => fs.readFile(path.join(routesDir, ref.slice(1), file), "utf8")
+      const index = await read("index.md")
+      expect(index).toContain(`# ${test.title}`)
+      expect(index).toContain(`### ${test.functions}`)
+      expect(index).toContain(`### ${test.namespaces}`)
+      expect(index).toContain(`[utils](${ref}/namespaces/utils)`)
+      const utils = await read("namespaces/utils/index.md")
+      expect(utils).toContain("Namespace source comment.")
+      expect(utils).toContain(`[add](${ref}/namespaces/utils/add)`)
+      expect(await read("namespaces/helpers/index.md")).toContain(
+        `[PI](${ref}/namespaces/helpers/pi)`
+      )
+      const add = await read("namespaces/utils/add.md")
+      expect(add).toContain('import { utils } from "my-lib"')
+      expect(add).toContain("Public source comment.")
+      expect(add).toContain(`## ${test.params}`)
+      expect(add).toContain(`## ${test.returns}`)
+      expect(add).toContain(`| ${test.headers} |`)
+      expect(add).toContain(
+        `| [\` Options \`](${ref}/namespaces/utils/options) | ${test.required} |`
+      )
+      const readMarkdown = await read("functions/read.md")
+      expect(readMarkdown).toContain(`[\` utils.Options \`](${ref}/namespaces/utils/options)`)
+      expect(readMarkdown).toContain(`[\` helpers.Options \`](${ref}/namespaces/helpers/options)`)
+      expect(sidebars[`${test.id}:api-reference`]).toContainEqual(
+        expect.objectContaining({
+          text: test.functions,
+          items: [
+            expect.objectContaining({ text: "read", publicPath: `/v6${ref}/functions/read` }),
+          ],
+        })
+      )
+      expect(sidebars[`${test.id}:api-reference`]).toContainEqual(
+        expect.objectContaining({
+          text: test.namespaces,
+          items: expect.arrayContaining([
+            expect.objectContaining({ text: "utils", link: `${ref}/namespaces/utils` }),
+          ]),
+        })
+      )
+      expect(search).toContainEqual(
+        expect.objectContaining({
+          pageTitle: "read",
+          localeId: test.id,
+          title: test.params,
+          section: `${test.title} > ${test.functions}`,
+          routePath: "/api-reference/functions/read",
+        })
+      )
+    }
   })
 
   it("updates source docs, keeps successful pages on errors, recovers, removes exports, and cleans up listeners", async () => {
