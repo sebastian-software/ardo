@@ -17,6 +17,14 @@ afterEach(async () => {
     await fs.rm(temporary, { force: true, recursive: true, maxRetries: 5, retryDelay: 50 })
 })
 
+async function waitForWatchedFile(watcher: ViteDevServer["watcher"], file: string): Promise<void> {
+  // Chokidar can list the parent directory before it starts watching this file.
+  const directory = path.dirname(file)
+  await expect
+    .poll(() => watcher.getWatched()[directory], { timeout: 10_000 })
+    .toContain(path.basename(file))
+}
+
 describe("native API with the real Vite filesystem watcher", () => {
   it("updates independent package projects without overwriting the other package's documentation", async () => {
     temporary = await fs.mkdtemp(path.join(os.tmpdir(), "ardo-native-monorepo-watch-"))
@@ -57,16 +65,15 @@ describe("native API with the real Vite filesystem watcher", () => {
       root: temporary,
       configFile: false,
       plugins,
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, ws: false },
       logLevel: "silent",
     })
     const page = (name: string) => path.join(temporary!, `app/routes/api/${name}/functions/read.md`)
     const betaBefore = await fs.stat(page("beta"), { bigint: true })
-    await expect
-      .poll(() => Object.keys(server?.watcher.getWatched() ?? {}), { timeout: 10_000 })
-      .toContain(path.join(temporary, "alpha/src"))
+    const alpha = sources.get("alpha")!
+    await waitForWatchedFile(server.watcher, alpha)
     await fs.writeFile(
-      sources.get("alpha")!,
+      alpha,
       '/** Updated alpha documentation. */\nexport function read() { return "alpha"; }'
     )
     await expect
@@ -75,8 +82,10 @@ describe("native API with the real Vite filesystem watcher", () => {
     expect(await fs.readFile(page("alpha"), "utf8")).toContain("string")
     const betaAfter = await fs.stat(page("beta"), { bigint: true })
     expect(betaAfter.mtimeNs).toBe(betaBefore.mtimeNs)
+    const beta = sources.get("beta")!
+    await waitForWatchedFile(server.watcher, beta)
     await fs.writeFile(
-      sources.get("beta")!,
+      beta,
       "/** Updated beta documentation. */\nexport function read() { return true; }"
     )
     await expect
@@ -104,8 +113,9 @@ describe("native API with the real Vite filesystem watcher", () => {
         include: ["src/**/*"],
       })
     )
+    const source = path.join(temporary, "src/index.ts")
     await fs.writeFile(
-      path.join(temporary, "src/index.ts"),
+      source,
       'import { value } from "./value.js";\nexport function read() { return value; }'
     )
     const dependency = path.join(temporary, "src/value.ts")
@@ -114,29 +124,28 @@ describe("native API with the real Vite filesystem watcher", () => {
       root: temporary,
       configFile: false,
       plugins: [createApiPlugin(true)],
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, ws: false },
       logLevel: "silent",
     })
     const page = path.join(temporary, "app/routes/api-reference/functions/read.md")
     expect(await fs.readFile(page, "utf8")).toContain("number")
-    await expect
-      .poll(() => Object.keys(server?.watcher.getWatched() ?? {}), { timeout: 10_000 })
-      .toContain(path.join(temporary, "src"))
+    await waitForWatchedFile(server.watcher, dependency)
     await fs.writeFile(dependency, 'export const value = "updated";')
     await expect
       .poll(async () => fs.readFile(page, "utf8"), { timeout: 10_000 })
       .toContain("string")
+    await waitForWatchedFile(server.watcher, source)
     await fs.writeFile(
-      path.join(temporary, "src/index.ts"),
+      source,
       'import { value } from "./value.js";\n/** Updated live documentation. */\nexport function read() { return value; }'
     )
     await expect
       .poll(async () => fs.readFile(page, "utf8"), { timeout: 10_000 })
       .toContain("Updated live documentation.")
+    const previousWatcher = server.watcher
     await server.restart()
-    await expect
-      .poll(() => Object.keys(server?.watcher.getWatched() ?? {}), { timeout: 10_000 })
-      .toContain(path.join(temporary, "src"))
+    expect(server.watcher).not.toBe(previousWatcher)
+    await waitForWatchedFile(server.watcher, dependency)
     await fs.writeFile(dependency, "export const value = true;")
     await expect
       .poll(async () => fs.readFile(page, "utf8"), { timeout: 10_000 })
