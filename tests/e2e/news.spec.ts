@@ -122,3 +122,26 @@ test("release articles keep responsive images and usable navigation on a narrow 
   await menu.getByRole("link", { name: "News", exact: true }).click()
   await expect(page).toHaveURL(/\/en\/news\/$/)
 })
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`post metadata links match the content links in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme })
+    await page.goto("/en/news/ardo-6/")
+    await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${colorScheme}\\b`, "u"))
+    const content = page.locator(".ardo-post-body p a").first()
+    const color = await content.evaluate((link) => getComputedStyle(link).color)
+    const author = page.locator('.ardo-post a[rel="author"]')
+    await expect(author).toHaveCSS("color", color)
+    await expect(author).toHaveCSS(
+      "text-underline-offset",
+      await content.evaluate((link) => getComputedStyle(link).textUnderlineOffset)
+    )
+    expect(
+      await page
+        .locator(".ardo-post a")
+        .evaluateAll((links) => [...new Set(links.map((link) => getComputedStyle(link).color))])
+    ).toEqual([color])
+    await page.goto("/en/news/")
+    await expect(page.locator('.ardo-post-list a[rel="author"]').first()).toHaveCSS("color", color)
+  })
+}

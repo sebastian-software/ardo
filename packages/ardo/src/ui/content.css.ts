@@ -80,7 +80,10 @@ globalStyle(`${c} p`, {
   textWrap: "pretty",
 })
 
-globalStyle(`${c} a`, {
+// Post metadata shares prose links without inheriting paragraph and list styles.
+export const contentLinks = style({})
+const links = `:where(.${ardoContent}, .${contentLinks}) a`
+globalStyle(links, {
   color: vars.color.brand,
   textDecoration: "underline",
   textDecorationColor: `color-mix(in oklch, ${vars.color.brand} 35%, transparent)`,
@@ -89,7 +92,7 @@ globalStyle(`${c} a`, {
   transition: `text-decoration-color ${vars.transition.fast}`,
 })
 
-globalStyle(`${c} a:hover`, {
+globalStyle(`${links}:hover`, {
   textDecorationColor: vars.color.brand,
 })
 
