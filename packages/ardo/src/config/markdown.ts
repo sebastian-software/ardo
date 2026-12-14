@@ -49,13 +49,12 @@ export type MarkdownConfig = {
    */
   mermaid?: boolean | { config?: Readonly<Record<string, unknown>> }
   /**
-   * Generate `id` attributes for Markdown and MDX headings. Default: `true`.
+   * Generate heading IDs and section links for Markdown and MDX. Default: `true`.
    *
    * Heading ids drive the page outline, `#fragment` deep links, and search
    * results that point to a section. With `false`, headings get no `id`, the
-   * outline is empty, links to a heading fragment break, and search results
-   * only point to the page. Ardo renders no separate anchor-link UI, so there
-   * is nothing visual to hide with this option.
+   * section links are hidden, the outline is empty, and search results
+   * only point to the page.
    */
   anchor?: boolean
   /** Table of contents configuration */

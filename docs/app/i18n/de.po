@@ -356,6 +356,10 @@ msgstr "Dunkelmodus inklusive, für andere Nachteulen"
 msgid "Dismiss banner"
 msgstr "Banner schließen"
 
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Docs navigation"
+msgstr "Dokumentationsnavigation"
+
 #: docs/app/i18n/messages.ts
 msgid "docs should live in your repo and go through review"
 msgstr "deine Dokumentation im Repository liegen und durch Reviews gehen soll"
@@ -540,12 +544,17 @@ msgid "Light"
 msgstr "Hell"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Link to section: {heading}"
+msgstr "Link zum Abschnitt: {heading}"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Links"
 msgstr "Links"
 
-#: docs/app/i18n/labels.ts#translatedLabels
-msgid "Main navigation"
-msgstr "Hauptnavigation"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/i18n/labels.ts#translatedLabels
+#~ msgid "Main navigation"
+#~ msgstr "Hauptnavigation"
 
 #: docs/app/i18n/messages.ts
 msgid "Markdown and MDX guides"

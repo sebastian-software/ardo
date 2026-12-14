@@ -1,3 +1,4 @@
+import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 
 import { expectNoSeriousViolations } from "./axe"
@@ -43,6 +44,20 @@ test.describe("desktop pages", () => {
       await expectNoSeriousViolations(page)
     })
   }
+
+  test("the guide has distinct landmarks and keeps rail labels out of the heading list", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(gettingStarted)
+    await expect(page.getByRole("navigation", { name: "Docs navigation" })).toBeVisible()
+    await expect(
+      page.getByRole("navigation", { name: "Table of contents", exact: true })
+    ).toBeVisible()
+    await expect(page.getByRole("heading", { name: /^(?:Page|On this page)$/u })).toHaveCount(0)
+    const { violations } = await new AxeBuilder({ page }).withRules(["landmark-unique"]).analyze()
+    expect(violations).toStrictEqual([])
+  })
 
   test("inline search results have no serious accessibility violations", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })

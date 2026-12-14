@@ -8089,6 +8089,14 @@ msgstr "Learning patterns that don't transfer to your other work"
 msgid "lede"
 msgstr "lede"
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Level 2 through 4 headings with an ID show a link to the section on hover or "
+"keyboard focus."
+msgstr ""
+"Level 2 through 4 headings with an ID show a link to the section on hover or "
+"keyboard focus."
+
 #: docs/app/content/guide/markdown.mdx
 msgid "Line Highlighting"
 msgstr "Line Highlighting"
@@ -11936,6 +11944,14 @@ msgstr ""
 msgid "The Basic Example"
 msgstr "The Basic Example"
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The breadcrumb above the article title follows the active sidebar section and "
+"its nested groups. Ancestors with their own page link to it."
+msgstr ""
+"The breadcrumb above the article title follows the active sidebar section and "
+"its nested groups. Ancestors with their own page link to it."
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "The build checks every internal link and anchor in the generated HTML before "
@@ -14147,13 +14163,22 @@ msgstr "Width-to-height ratio as a CSS <0/> value. Defaults to <1/>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
-"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
-"fragment break, and search results only point to the page. Ardo renders no "
-"separate anchor-link icon, so this option does not hide anything visual."
+"With <0/>, headings get no <1/> or section link. The outline is empty, links "
+"to a heading fragment break, and search results only point to the page."
 msgstr ""
-"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
-"fragment break, and search results only point to the page. Ardo renders no "
-"separate anchor-link icon, so this option does not hide anything visual."
+"With <0/>, headings get no <1/> or section link. The outline is empty, links "
+"to a heading fragment break, and search results only point to the page."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+#~ "fragment break, and search results only point to the page. Ardo renders no "
+#~ "separate anchor-link icon, so this option does not hide anything visual."
+#~ msgstr ""
+#~ "With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+#~ "fragment break, and search results only point to the page. Ardo renders no "
+#~ "separate anchor-link icon, so this option does not hide anything visual."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "With <0/>, the page layout decides how search looks:"

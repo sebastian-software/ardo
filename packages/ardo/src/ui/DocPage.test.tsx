@@ -150,6 +150,10 @@ describe("documentation page source metadata and compact outline", () => {
     expect(html.match(/January 15, 2026/g)).toHaveLength(2)
     expect(html).toContain('<details class="ardo-page-outline')
     expect(html).toContain('href="#install"')
+    expect(html).toContain('<div class="ardo-page-rail ')
+    expect(html).toContain('<nav class="ardo-toc ')
+    expect(html).not.toContain("<aside")
+    expect(html).not.toMatch(/<h[23][^>]*>(?:Page|On this page)</u)
   })
 
   it("respects outline opt-out for both compact and desktop navigation", () => {

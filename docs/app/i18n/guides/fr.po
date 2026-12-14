@@ -8183,6 +8183,14 @@ msgstr "apprendre des modèles peu réutilisables ailleurs ;"
 msgid "lede"
 msgstr "lede"
 
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Level 2 through 4 headings with an ID show a link to the section on hover or "
+"keyboard focus."
+msgstr ""
+"Les titres de niveau 2 à 4 munis d’un identifiant affichent un lien vers la"
+" section au survol ou lors de la prise de focus au clavier."
+
 #: docs/app/content/guide/markdown.mdx
 msgid "Line Highlighting"
 msgstr "Surligner des lignes"
@@ -12097,6 +12105,15 @@ msgstr ""
 msgid "The Basic Example"
 msgstr "L’exemple Basic"
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The breadcrumb above the article title follows the active sidebar section and "
+"its nested groups. Ancestors with their own page link to it."
+msgstr ""
+"Le fil d’Ariane au-dessus du titre de l’article suit la section active de "
+"la barre latérale et ses groupes imbriqués. Chaque élément parent qui "
+"possède sa propre page renvoie à celle-ci."
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "The build checks every internal link and anchor in the generated HTML before "
@@ -14329,14 +14346,24 @@ msgstr ""
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
-"With <0/>, headings get no <1/>. The outline is empty, links to a heading "
-"fragment break, and search results only point to the page. Ardo renders no "
-"separate anchor-link icon, so this option does not hide anything visual."
+"With <0/>, headings get no <1/> or section link. The outline is empty, links "
+"to a heading fragment break, and search results only point to the page."
 msgstr ""
-"Avec <0/>, les titres n’ont pas d’<1/>. Le plan est vide, les liens vers "
-"un fragment de titre ne fonctionnent plus et les résultats de recherche ne "
-"pointent que vers la page. Ardo n’affiche pas d’icône d’ancre distincte"
-" : cette option ne masque donc rien de visible."
+"Avec <0/>, les titres n’ont ni <1/> ni lien vers la section. Le sommaire est"
+" vide, les liens vers un fragment de titre cessent de fonctionner et les "
+"résultats de recherche renvoient uniquement à la page."
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "With <0/>, headings get no <1/>. The outline is empty, links to a heading "
+#~ "fragment break, and search results only point to the page. Ardo renders no "
+#~ "separate anchor-link icon, so this option does not hide anything visual."
+#~ msgstr ""
+#~ "Avec <0/>, les titres n’ont pas d’<1/>. Le plan est vide, les liens vers "
+#~ "un fragment de titre ne fonctionnent plus et les résultats de recherche ne "
+#~ "pointent que vers la page. Ardo n’affiche pas d’icône d’ancre distincte"
+#~ " : cette option ne masque donc rien de visible."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "With <0/>, the page layout decides how search looks:"

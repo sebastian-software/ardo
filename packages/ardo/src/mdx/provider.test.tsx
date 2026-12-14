@@ -68,3 +68,28 @@ it("gives Markdown task checkboxes the name of their own visible content", () =>
   expect(screen.getByRole("link", { name: "docs" }).getAttribute("href")).toBe("/docs")
   expect(screen.getByText("Ordinary bullet").tagName).toBe("LI")
 })
+
+function Headings() {
+  const { h2: H2, h3: H3, h4: H4 } = useMDXComponents()
+  return (
+    <>
+      <H2 id="start">
+        Run <code>setup</code>
+      </H2>
+      <H3>Without an ID</H3>
+      <H4 id="référence">More details</H4>
+    </>
+  )
+}
+
+it("names heading links without changing heading names or linking headings without an ID", () => {
+  render(<Headings />)
+  expect(screen.getByRole("heading", { name: "Run setup" }).id).toBe("start")
+  expect(
+    screen.getByRole("link", { name: "Link to section: Run setup" }).getAttribute("href")
+  ).toBe("#start")
+  expect(
+    screen.getByRole("link", { name: "Link to section: More details" }).getAttribute("href")
+  ).toBe("#r%C3%A9f%C3%A9rence")
+  expect(screen.getAllByRole("link")).toHaveLength(2)
+})

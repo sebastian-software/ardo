@@ -10,6 +10,7 @@ import { useArdoPage } from "./page-context"
 type ArdoContextValue = {
   config: ArdoConfig
   sidebar: SidebarItem[]
+  sidebarSection?: Pick<SidebarItem, "text" | "link">
   currentPage?: PageData
 }
 
@@ -62,10 +63,7 @@ export function useArdoTOC(): TOCItem[] {
 /** The current Markdown page, independent of `ArdoProvider`. */
 const ArdoPageDataContext = createContext<PageData | undefined>(undefined)
 
-type ArdoProviderProps = {
-  config: ArdoConfig
-  sidebar: SidebarItem[]
-  currentPage?: PageData
+type ArdoProviderProps = ArdoContextValue & {
   children: ReactNode
 }
 
@@ -73,10 +71,16 @@ type ArdoProviderProps = {
  * Provides the site config, the sidebar, and the current page to Ardo's hooks. `ArdoRoot`
  * renders it; render it yourself only in tests and isolated previews.
  */
-export function ArdoProvider({ config, sidebar, currentPage, children }: ArdoProviderProps) {
+export function ArdoProvider({
+  config,
+  sidebar,
+  sidebarSection,
+  currentPage,
+  children,
+}: ArdoProviderProps) {
   const contextValue = useMemo(
-    () => ({ config, sidebar, currentPage }),
-    [config, currentPage, sidebar]
+    () => ({ config, sidebar, sidebarSection, currentPage }),
+    [config, currentPage, sidebar, sidebarSection]
   )
   return <ArdoContext value={contextValue}>{children}</ArdoContext>
 }

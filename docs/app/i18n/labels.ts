@@ -23,6 +23,7 @@ export function translatedLabels(): ArdoLabels {
       copyMarkdown: t`Copy page`,
       viewMarkdown: t`View as Markdown`,
       copyMarkdownFailed: t`Copying failed. Open the Markdown version instead.`,
+      sectionLink: (heading) => t`Link to section: ${heading}`,
     },
     breadcrumb: {
       label: t`Breadcrumb`,
@@ -128,7 +129,7 @@ export function translatedLabels(): ArdoLabels {
       collapse: t`Collapse`,
       expand: t`Expand`,
       sections: t`Documentation sections`,
-      mainNavigation: t`Main navigation`,
+      mainNavigation: t`Docs navigation`,
     },
     siteControls: {
       appearance: t`Appearance`,

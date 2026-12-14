@@ -129,10 +129,10 @@ function ArdoPageRail({
   if (!hasMeta && hideToc) return null
 
   return (
-    <aside className={`ardo-page-rail ${styles.pageRail}`}>
+    <div className={`ardo-page-rail ${styles.pageRail}`}>
       {hasMeta && (
         <section className={`ardo-page-rail-section ${styles.pageRailSection}`}>
-          <h2 className={styles.pageRailTitle}>{labels.page.label}</h2>
+          <p className={styles.pageRailTitle}>{labels.page.label}</p>
           <PageEditLink edit={edit} className={styles.pageRailLink} />
           <PageLastUpdated updated={updated} className={styles.pageRailText} block />
         </section>
@@ -142,7 +142,7 @@ function ArdoPageRail({
           <ArdoTOC label={tocLabel} source={tocSource} />
         </section>
       )}
-    </aside>
+    </div>
   )
 }
 

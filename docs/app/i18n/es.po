@@ -359,6 +359,10 @@ msgstr "modo oscuro incluido, para los noctámbulos"
 msgid "Dismiss banner"
 msgstr "Cerrar el banner"
 
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Docs navigation"
+msgstr "Navegación de la documentación"
+
 #: docs/app/i18n/messages.ts
 msgid "docs should live in your repo and go through review"
 msgstr "tu documentación debe vivir en el repositorio y pasar por revisión"
@@ -544,12 +548,17 @@ msgid "Light"
 msgstr "Claro"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Link to section: {heading}"
+msgstr "Enlace a la sección: {heading}"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Links"
 msgstr "Enlaces"
 
-#: docs/app/i18n/labels.ts#translatedLabels
-msgid "Main navigation"
-msgstr "Navegación principal"
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/i18n/labels.ts#translatedLabels
+#~ msgid "Main navigation"
+#~ msgstr "Navegación principal"
 
 #: docs/app/i18n/messages.ts
 msgid "Markdown and MDX guides"

@@ -30,6 +30,8 @@ export type ArdoLabels = {
     viewMarkdown: string
     /** Shown when the page's Markdown cannot be copied. */
     copyMarkdownFailed: string
+    /** Accessible name of the link to a heading. */
+    sectionLink?: (heading: string) => string
   }
 
   publication: {
@@ -173,6 +175,8 @@ export type ArdoLabels = {
 /** Partial overrides for each label group; missing entries keep the English defaults. */
 export type ArdoLabelsInput = { [Group in keyof ArdoLabels]?: Partial<ArdoLabels[Group]> }
 
+export const defaultSectionLink = (heading: string) => `Link to section: ${heading}`
+
 export const defaultArdoLabels: ArdoLabels = {
   page: {
     edit: "Edit this page",
@@ -184,6 +188,7 @@ export const defaultArdoLabels: ArdoLabels = {
     copyMarkdown: "Copy page",
     viewMarkdown: "View as Markdown",
     copyMarkdownFailed: "Copying failed. Open the Markdown version instead.",
+    sectionLink: defaultSectionLink,
   },
   publication: {
     authors: "Authors",
@@ -267,7 +272,7 @@ export const defaultArdoLabels: ArdoLabels = {
     collapse: "Collapse",
     expand: "Expand",
     sections: "Documentation sections",
-    mainNavigation: "Main navigation",
+    mainNavigation: "Docs navigation",
   },
   siteControls: {
     appearance: "Appearance",
