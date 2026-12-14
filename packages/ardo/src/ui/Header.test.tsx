@@ -12,7 +12,7 @@ import { type ArdoHeaderSearchMode, resolveHeaderSearch } from "./header-search-
 import { type ArdoLayoutVariant, ArdoLayoutVariantContext } from "./layout-context"
 
 vi.mock("./components/Search", () => ({
-  ArdoSearch: () => <input aria-label="Search input" />,
+  SearchField: () => <input aria-label="Search input" />,
 }))
 
 vi.mock("./components/search-recovery", () => ({ getSearchRecoveryQuery: vi.fn() }))

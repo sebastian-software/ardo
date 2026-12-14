@@ -26,6 +26,7 @@ export type SearchDoc = {
   localeId?: string
   routeGroup?: string
   section?: string
+  table?: true
   versionId?: string
 }
 
@@ -82,6 +83,7 @@ function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
         pageTitle,
         content: joinSearchTextParts([title, pageTitle, ...headingHierarchy, body]),
         excerpt,
+        ...(startsWithTable(section.content) ? { table: true } : {}),
         path: pathWithAnchor,
         publicPath: publicPathWithAnchor,
         routePath: entry.routePath,
@@ -142,6 +144,11 @@ function splitTextSections(extraction: TextExtraction): SearchSection[] {
   }
 
   return sections
+}
+
+/** Native extraction separates cells with tabs and rows with newlines. */
+function startsWithTable(content: string): boolean {
+  return /^[^\n\t]+\t[^\n]*\n[^\n\t]+\t/u.test(content.trimStart())
 }
 
 function joinSearchTextParts(parts: string[]): string {

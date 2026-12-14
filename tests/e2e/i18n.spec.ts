@@ -109,7 +109,7 @@ for (const language of languages) {
     await page.goto(`/v6/${language.id}/guide/getting-started/`)
     expect(indexes).toEqual([])
     await page.getByRole("combobox", { name: language.search, exact: true }).fill(language.query)
-    const results = page.getByRole("listbox").getByRole("option")
+    const results = page.getByRole("listbox").locator('a[role="option"]')
     await expect(results.first()).toBeVisible()
     for (const href of await results.evaluateAll((elements) =>
       elements.map((element) => element.getAttribute("href"))

@@ -16,7 +16,7 @@ import { ArdoMobileNavigation } from "./MobileNavigation"
 import { ArdoTOC } from "./Toc"
 
 vi.mock("./components/Search", () => ({
-  ArdoSearch: () => <input aria-label="Search input" />,
+  SearchField: () => <input aria-label="Search input" />,
 }))
 
 function Page({ children, path = "/guide" }: { children: ReactNode; path?: string }) {

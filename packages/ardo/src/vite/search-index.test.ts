@@ -47,6 +47,32 @@ describe("generateSearchIndex", () => {
     })
   })
 
+  it("identifies table-led sections without marking prose that introduces a table", async () => {
+    await writeRoute(
+      "generated.md",
+      [
+        "## Props",
+        "",
+        "| Name | Type |",
+        "| --- | --- |",
+        "| dark | string |",
+        "",
+        "## Guide",
+        "",
+        "The theme supports multiple color schemes.",
+        "",
+        "| Name | Type |",
+        "| --- | --- |",
+        "| dark | string |",
+      ].join("\n")
+    )
+
+    const [props, guide] = await generateSearchIndex(routesDir)
+    expect(props).toMatchObject({ title: "Props", table: true })
+    expect(guide).toMatchObject({ title: "Guide" })
+    expect(guide.table).toBeUndefined()
+  })
+
   it("keeps the full text in content and caps the excerpt at 1,000 characters", async () => {
     const words = Array.from({ length: 400 }, (_, index) => `word${index} 🚀`).join(" ")
     await writeRoute("long.md", `---\ntitle: Long\n---\n\n${words}`)

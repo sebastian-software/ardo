@@ -47,6 +47,10 @@ msgid "{label}: {first} left of the divider, {second} right of it"
 msgstr "{label} : {first} à gauche du séparateur, {second} à droite"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "{shown} of {total} results"
+msgstr "{shown} résultats sur {total}"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "{title} navigation menu"
 msgstr "Menu de navigation : {title}"
 
@@ -847,6 +851,10 @@ msgid "Setup prompt"
 msgstr "Prompt d’installation"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Show more results"
+msgstr "Afficher plus de résultats"
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Site navigation"
 msgstr "Navigation du site"
 
@@ -972,8 +980,21 @@ msgid "TIP"
 msgstr "CONSEIL"
 
 #: docs/app/i18n/labels.ts#translatedLabels
-msgid "to close"
-msgstr "pour fermer"
+msgid "to clear the query"
+msgstr "pour effacer la recherche"
+
+#~ #@ obsolete-since: 2026-12-14
+#~ #: docs/app/i18n/labels.ts#translatedLabels
+#~ msgid "to close"
+#~ msgstr "pour fermer"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "to close results"
+msgstr "pour fermer les résultats"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "to close search"
+msgstr "pour fermer la recherche"
 
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "to navigate"
@@ -990,6 +1011,10 @@ msgstr "Afficher ou masquer le menu"
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "Toggle theme"
 msgstr "Changer de thème"
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Try a different spelling or fewer words."
+msgstr "Essayez une autre orthographe ou utilisez moins de mots."
 
 #: docs/app/i18n/messages.ts
 msgid "Typed content collections"

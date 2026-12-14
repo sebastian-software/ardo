@@ -1,11 +1,12 @@
 export type SearchKeyboardAction =
   | { index: number; type: "select-index" }
   | { path: string; type: "navigate" }
+  | { type: "show-more" }
   | { type: "close" }
   | { type: "none" }
 
 export type SearchKeyboardResult = {
-  path: string
+  path?: string
 }
 
 export function getSearchOptionId(listboxId: string, resultId: string, index: number) {
@@ -55,8 +56,9 @@ export function getSearchKeyboardAction({
         : { type: "none" }
     case "Enter": {
       const selectedResult = getResultAtIndex(results, selectedIndex)
-      return selectedResult == null
-        ? { type: "none" }
+      if (selectedResult == null) return { type: "none" }
+      return selectedResult.path == null
+        ? { type: "show-more" }
         : { type: "navigate", path: selectedResult.path }
     }
     case "Escape":

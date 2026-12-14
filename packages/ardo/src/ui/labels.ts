@@ -1,3 +1,5 @@
+import { defaultSearchLabels } from "./default-search-labels"
+
 export type ArdoContainerLabels = {
   tip: string
   warning: string
@@ -119,6 +121,8 @@ export type ArdoLabels = {
     clear: string
     closeOverlay: string
     close: string
+    escapeClear: string
+    escapeCloseSearch: string
     label: string
     loading: string
     loadError: string
@@ -126,9 +130,12 @@ export type ArdoLabels = {
     noResults: (query: string) => string
     placeholder: string
     resultCount: (count: number) => string
+    shownResultCount: (shown: number, total: number) => string
     results: string
     retry: string
     select: string
+    showMore: string
+    tryAnotherQuery: string
   }
   sidebar: {
     collapse: string
@@ -251,22 +258,7 @@ export const defaultArdoLabels: ArdoLabels = {
     navigationMenu: "Navigation menu",
     titledNavigationMenu: (title) => `${title} navigation menu`,
   },
-  search: {
-    sectionLabel: (section) => section,
-    clear: "Clear search",
-    closeOverlay: "Close search",
-    close: "to close",
-    label: "Search",
-    loading: "Searching…",
-    loadError: "Search could not load. Reload the page to try again.",
-    navigate: "to navigate",
-    noResults: (query) => `No results found for "${query}"`,
-    placeholder: "Search...",
-    resultCount: (count) => `${String(count)} ${count === 1 ? "result" : "results"}`,
-    results: "Search results",
-    retry: "Reload search",
-    select: "to select",
-  },
+  search: defaultSearchLabels,
   sidebar: {
     collapse: "Collapse",
     expand: "Expand",

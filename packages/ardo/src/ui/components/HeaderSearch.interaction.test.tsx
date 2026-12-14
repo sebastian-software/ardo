@@ -40,17 +40,21 @@ describe("ArdoHeaderSearch overlay", () => {
 
     await user.click(screen.getByRole("button", { name: "Search" }))
     const input = await screen.findByRole("combobox", { name: "Search" })
+    expect(screen.getByText("to close search")).toBeTruthy()
     await user.type(input, "install")
     expect(await screen.findByRole("listbox", { name: "Search results" })).toBeTruthy()
 
+    expect(screen.getByText("to close results")).toBeTruthy()
     await user.keyboard("{Escape}")
     expect(screen.queryByRole("listbox", { name: "Search results" })).toBeNull()
     expect(screen.getByRole("dialog")).toBeTruthy()
     expect(document.activeElement).toBe(input)
+    expect(screen.getByText("to clear the query")).toBeTruthy()
 
     await user.keyboard("{Escape}")
     expect(screen.getByRole("dialog")).toBeTruthy()
     expect(input.getAttribute("value")).toBe("")
+    expect(screen.getByText("to close search")).toBeTruthy()
 
     await user.keyboard("{Escape}")
     expect(screen.queryByRole("dialog")).toBeNull()
