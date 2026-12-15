@@ -42,7 +42,7 @@ for (const locale of ["en", "de", "fr", "es"]) {
         )
         await expect(
           page
-            .locator('a[href*="/guide/publications/"], a[href*="/guide/releases/upgrade-to-v7/"]')
+            .locator('a[href*="/guide/publications/"], a[href*="/guide/releases/upgrade-to-v6/"]')
             .first()
         ).toHaveAttribute("href", new RegExp(`^/v7/${locale}/guide/`))
       }
