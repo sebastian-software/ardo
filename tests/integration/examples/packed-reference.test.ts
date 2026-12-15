@@ -241,7 +241,7 @@ describe("Basic and optional API configuration as packed-package consumers", () 
       fs.mkdirSync(path.dirname(destination), { recursive: true })
       fs.writeFileSync(destination, manualFile(guide, file, language))
     }
-    const installArdo = /^<PackageManagers pkg="ardo@6" \/>$/mu.exec(guide)
+    const installArdo = /^<PackageManagers pkg="ardo@7" \/>$/mu.exec(guide)
     const installTypeScript = /^<PackageManagers pkg="(typescript@6)" dev \/>$/mu.exec(guide)
     assert(installArdo, "Missing manual Ardo installation command")
     assert(installTypeScript, "Missing manual TypeScript installation command")

@@ -18,7 +18,7 @@ second starter template.
   Upgrade when requested; preserve the application's routes, styling, and
   scripts when adding documentation.
 - Start with <https://ardo-docs.dev/agent.md> and follow the instructions for
-  the selected major, such as <https://ardo-docs.dev/v6/en/guide/agent-instructions.md>.
+  the selected major, such as <https://ardo-docs.dev/v7/en/guide/agent-instructions.md>.
 - Ardo 5, 4, and 3 predate the Agent Instructions page and localized paths.
   For one of those majors, start at <https://ardo-docs.dev/v5/>,
   <https://ardo-docs.dev/v4/>, or <https://ardo-docs.dev/v3/> and follow its
@@ -39,10 +39,10 @@ Inspect repository instructions, package manager, workspace boundaries, and
 existing build configuration before writing files. Follow the agent guide's
 new-site, adoption, or upgrade path and load only the relevant feature recipes.
 
-Ardo 6 uses `ardo.config.ts`, `app/root.tsx`, and file routes in `app/routes`.
+Ardo 7 uses `ardo.config.ts`, `app/root.tsx`, and file routes in `app/routes`.
 Ensure `/` has a home route or an intentional redirect. Ardo supplies its React,
 React DOM, and Vite runtime; use `ardo/react`, `ardo/react-dom`, and `ardo/vite`
-when the instructions require those APIs. Ardo 6 owns its routing and supplies
+when the instructions require those APIs. Ardo 7 owns its routing and supplies
 its entry files.
 
 Reuse components local to the docs package or installed component packages.

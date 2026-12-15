@@ -300,9 +300,9 @@ key a message, so that `i18n:extract` finds it:
 ```ts
 // app/blog/tag-label.ts
 import { t } from "@palamedes/core/macro"
-import type { PublicationTagLabel } from "ardo/config"
+import type { ArdoPublicationTagLabel } from "ardo/config"
 
-const tagLabel: PublicationTagLabel = (key) => {
+const tagLabel: ArdoPublicationTagLabel = (key) => {
   switch (key) {
     case "design":
       return t`Design`
@@ -350,10 +350,10 @@ The `defaults` of a post contain a `BlogPosting` JSON-LD entry, `{ "script:ld+js
 
 ```tsx
 // app/blog/BlogPost.tsx
-import type { PublicationPostMetaArgs, PublicationPostProps } from "ardo/config"
+import type { ArdoPublicationPostMetaArgs, ArdoPublicationPostProps } from "ardo/config"
 import type { ArdoMetaDescriptor } from "ardo/runtime"
 
-export default function BlogPost({ post, children }: PublicationPostProps) {
+export default function BlogPost({ post, children }: ArdoPublicationPostProps) {
   return (
     <article>
       <h1>{post.title}</h1>
@@ -368,7 +368,7 @@ export default function BlogPost({ post, children }: PublicationPostProps) {
 const keep = (entry: ArdoMetaDescriptor) =>
   "tagName" in entry || "script:ld+json" in entry || !("title" in entry)
 
-export function meta({ post, publication, defaults }: PublicationPostMetaArgs) {
+export function meta({ post, publication, defaults }: ArdoPublicationPostMetaArgs) {
   return [{ title: `${post.title} – ${publication.name}` }, ...defaults.filter(keep)]
 }
 ```
@@ -376,10 +376,10 @@ export function meta({ post, publication, defaults }: PublicationPostMetaArgs) {
 ```tsx
 // app/blog/BlogTag.tsx
 import { t } from "@palamedes/core/macro"
-import type { PublicationTagMetaArgs, PublicationTagProps } from "ardo/config"
+import type { ArdoPublicationTagMetaArgs, ArdoPublicationTagProps } from "ardo/config"
 import type { ArdoMetaDescriptor } from "ardo/runtime"
 
-export default function BlogTag({ label, posts }: PublicationTagProps) {
+export default function BlogTag({ label, posts }: ArdoPublicationTagProps) {
   return (
     <main>
       <h1>{label}</h1>
@@ -397,13 +397,13 @@ export default function BlogTag({ label, posts }: PublicationTagProps) {
 const notTitle = (descriptor: ArdoMetaDescriptor) =>
   "tagName" in descriptor || !("title" in descriptor)
 
-export function meta({ label, defaults }: PublicationTagMetaArgs) {
+export function meta({ label, defaults }: ArdoPublicationTagMetaArgs) {
   return [{ title: t`Posts about ${label}` }, ...defaults.filter(notTitle)]
 }
 ```
 
 The `meta` function runs during rendering, so it can translate like `label` does. The module
-types `PublicationIndexModule`, `PublicationPostModule`, and `PublicationTagModule` from
+types `ArdoPublicationIndexModule`, `ArdoPublicationPostModule`, and `ArdoPublicationTagModule` from
 `ardo/config` describe the exports. When an export does not match its type, the generated
 route fails the site's type check. Every page and module shares the publication data, so Ardo
 freezes it, and its lists are read-only: sort a copy, such as `[...publication.posts].sort(…)`.
@@ -436,9 +436,9 @@ Without the export, these pages have no frontmatter.
 
 ```tsx
 // app/blog/BlogTag.tsx
-import type { PublicationTagFrontmatterArgs } from "ardo/config"
+import type { ArdoPublicationTagFrontmatterArgs } from "ardo/config"
 
-export function frontmatter({ tag }: PublicationTagFrontmatterArgs) {
+export function frontmatter({ tag }: ArdoPublicationTagFrontmatterArgs) {
   return { counterpart: `https://de.example.com/blog/tags/${tag.key}/` }
 }
 ```

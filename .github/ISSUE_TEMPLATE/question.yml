@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check the [documentation](https://ardo-docs.dev/v6/en/guide/troubleshooting/) and [existing issues](https://github.com/sebastian-software/ardo/issues?q=is%3Aissue) first.
+        Please check the [documentation](https://ardo-docs.dev/v7/en/guide/troubleshooting/) and [existing issues](https://github.com/sebastian-software/ardo/issues?q=is%3Aissue) first.
 
   - type: textarea
     id: question

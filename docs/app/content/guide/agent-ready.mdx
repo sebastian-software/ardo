@@ -19,7 +19,7 @@ Ardo prefixes the Markdown URLs with your deployment `base`. Set `siteUrl` for a
 | `/guide/start.md` or `/index.md`       | One file per Markdown or MDX page. Directory roots use `index.md`.                                                             | Set `seo.llms.pages: false` to skip page files and link HTML, or `llms: false` in frontmatter to exclude a page from all exports.           |
 | `/de/llms.txt` and `/de/llms-full.txt` | Per-locale files linked from the root exports. Identical generated reference pages use the default-language index.             | Set `seo.llms.locales` to the locale IDs that should have separate files. The root remains available in the default locale.                 |
 | `/guide/llms-full.txt`                 | A section export when you list its top-level route segment in `seo.llms.sections`. The index links to generated section files. | Omit `sections` or remove the section.                                                                                                      |
-| `/v6/llms.txt` and `/v6/llms-full.txt` | Versioning adds copies under the current version path. The index names the version and links to older indexes.                 | Set `versioning.versions[].llms` to an archived index filename if it differs from the current one, or `false` for a snapshot with no index. |
+| `/v7/llms.txt` and `/v7/llms-full.txt` | Versioning adds copies under the current version path. The index names the version and links to older indexes.                 | Set `versioning.versions[].llms` to an archived index filename if it differs from the current one, or `false` for a snapshot with no index. |
 
 Ardo removes MDX imports and exports, converts supported components to Markdown, and preserves unknown JSX.
 

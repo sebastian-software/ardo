@@ -194,12 +194,13 @@ export function routePrelude(input: {
   const { context, filePath, modules, view, type } = input
   const ui = ["ArdoPublicationTags", ...(view == null ? ["ArdoPostList"] : [])]
   const types = [
-    ...(view == null ? [] : [`Publication${type}Module`]),
-    ...(modules.tagLabel == null ? [] : ["PublicationTagLabel"]),
+    ...(view == null ? [] : [`ArdoPublication${type}Module`]),
+    ...(modules.tagLabel == null ? [] : ["ArdoPublicationTagLabel"]),
   ]
   return [
     'import type { ArdoMetaDescriptor } from "ardo/runtime"',
-    `import { ${[...ui, ...types.map((name) => `type ${name}`)].join(", ")} } from "ardo/ui"`,
+    `import { ${ui.join(", ")} } from "ardo/ui"`,
+    ...(types.length === 0 ? [] : [`import type { ${types.join(", ")} } from "ardo/config"`]),
     'import { publications } from "virtual:ardo/publication"',
     ...(view == null
       ? []
@@ -210,10 +211,10 @@ export function routePrelude(input: {
     `const publication = publications[${JSON.stringify(publicationKey(context))}]`,
     ...(view == null
       ? ["const View = ArdoPostList"]
-      : [`const site: Publication${type}Module = view`, "const View = site.default"]),
+      : [`const site: ArdoPublication${type}Module = view`, "const View = site.default"]),
     modules.tagLabel == null
       ? "const label = (key: string) => key"
-      : "const label: PublicationTagLabel = tagLabel",
+      : "const label: ArdoPublicationTagLabel = tagLabel",
     'export const handle = { layout: "bare" }',
   ]
 }

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 
-const guide = "/v6/en/guide/getting-started/"
-const api = "/v6/en/api-reference/types/ardoconfig/"
+const guide = "/v7/en/guide/getting-started/"
+const api = "/v7/en/api-reference/types/ardoconfig/"
 const news = "/de/news/ardo-6/"
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" })

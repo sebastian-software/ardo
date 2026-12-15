@@ -53,7 +53,7 @@ for (const language of languages) {
     browser,
     baseURL,
   }) => {
-    const pathname = `/v6/${language.id}/guide/internationalization/`
+    const pathname = `/v7/${language.id}/guide/internationalization/`
     const staticContext = await browser.newContext({ javaScriptEnabled: false, baseURL })
     try {
       const staticPage = await staticContext.newPage()
@@ -74,7 +74,7 @@ for (const language of languages) {
           staticPage.locator(`link[rel="alternate"][hreflang="${alternative.id}"]`)
         ).toHaveAttribute(
           "href",
-          `https://ardo-docs.dev/v6/${alternative.id}/guide/internationalization/`
+          `https://ardo-docs.dev/v7/${alternative.id}/guide/internationalization/`
         )
       }
     } finally {
@@ -106,7 +106,7 @@ for (const language of languages) {
     page.on("request", (request) => {
       if (/search-index_locale_/.test(request.url())) indexes.push(request.url())
     })
-    await page.goto(`/v6/${language.id}/guide/getting-started/`)
+    await page.goto(`/v7/${language.id}/guide/getting-started/`)
     expect(indexes).toEqual([])
     await page.getByRole("combobox", { name: language.search, exact: true }).fill(language.query)
     const results = page.getByRole("listbox").locator('a[role="option"]')
@@ -114,12 +114,12 @@ for (const language of languages) {
     for (const href of await results.evaluateAll((elements) =>
       elements.map((element) => element.getAttribute("href"))
     )) {
-      expect(href).toMatch(new RegExp(`^/(?:v6/)?${language.id}/`))
+      expect(href).toMatch(new RegExp(`^/(?:v7/)?${language.id}/`))
     }
     expect(indexes).toHaveLength(1)
     expect(indexes[0]).toContain(`search-index_locale_${language.id}-`)
     await results.first().click()
-    await expect(page).toHaveURL(new RegExp(`/(?:v6/)?${language.id}/`))
+    await expect(page).toHaveURL(new RegExp(`/(?:v7/)?${language.id}/`))
     await expect(page.locator("html")).toHaveAttribute("lang", language.id)
   })
 }
@@ -127,12 +127,12 @@ for (const language of languages) {
 test("language switching retains the article, query and stable heading anchor", async ({
   page,
 }) => {
-  await page.goto("/v6/en/guide/internationalization/?example=1#static-language-routes")
+  await page.goto("/v7/en/guide/internationalization/?example=1#static-language-routes")
   for (const [index, language] of languages.entries()) {
     const next = languages[(index + 1) % languages.length]
     await page.getByRole("combobox", { name: language.language, exact: true }).selectOption(next.id)
     await expect(page).toHaveURL(
-      new RegExp(`/v6/${next.id}/guide/internationalization/\\?example=1#static-language-routes$`)
+      new RegExp(`/v7/${next.id}/guide/internationalization/\\?example=1#static-language-routes$`)
     )
     await expect(page.locator("#static-language-routes")).toBeInViewport()
     await expect(page.locator("html")).toHaveAttribute("lang", next.id)
@@ -143,7 +143,7 @@ test("mobile language controls and the logo retain the selected language without
   page,
 }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto("/v6/de/guide/internationalization/")
+  await page.goto("/v7/de/guide/internationalization/")
   await page
     .getByRole("banner")
     .last()
@@ -153,7 +153,7 @@ test("mobile language controls and the logo retain the selected language without
     .getByRole("dialog")
     .getByRole("combobox", { name: "Sprache", exact: true })
     .selectOption("es")
-  await expect(page).toHaveURL(/\/v6\/es\/guide\/internationalization\/$/)
+  await expect(page).toHaveURL(/\/v7\/es\/guide\/internationalization\/$/)
   await page
     .getByRole("banner")
     .last()
@@ -166,14 +166,14 @@ test("mobile language controls and the logo retain the selected language without
 })
 
 test("legacy links preserve query and fragment", async ({ page }) => {
-  await page.goto("/v6/guide/getting-started/?from=legacy#production-build")
-  await expect(page).toHaveURL(/\/v6\/en\/guide\/getting-started\/\?from=legacy#production-build$/)
+  await page.goto("/v7/guide/getting-started/?from=legacy#production-build")
+  await expect(page).toHaveURL(/\/v7\/en\/guide\/getting-started\/\?from=legacy#production-build$/)
 })
 
 test("the version switcher opens the archived version's start page directly", async ({ page }) => {
   test.skip(process.env.ARDO_E2E_PAGES_ARTIFACT !== "true", "Requires the prepared Pages artifact")
 
-  await page.goto("/v6/de/guide/images/?from=version#inline-previews")
+  await page.goto("/v7/de/guide/images/?from=version#inline-previews")
   const versionResponse = page.waitForResponse(
     (response) =>
       response.request().isNavigationRequest() && new URL(response.url()).pathname.startsWith("/v5")
@@ -207,7 +207,7 @@ test("a failed catalog offers document reload and recovers the translated page",
 }) => {
   const catalog = "**/palamedes-m-*.de-*.js"
   await page.route(catalog, (route) => route.abort())
-  await page.goto("/v6/de/guide/internationalization/")
+  await page.goto("/v7/de/guide/internationalization/")
   await expect(page.getByRole("alert")).toBeVisible()
   const reload = page.getByRole("link", { name: "Reload page", exact: true })
   await expect(reload).toHaveAttribute("target", "_self")
@@ -224,13 +224,13 @@ test("PO-backed German guides retain interactive components and source edit link
 }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await page.goto("/v6/de/guide/components/")
+  await page.goto("/v7/de/guide/components/")
   await expect(
     page.getByRole("heading", { level: 1, name: "Komponenten", exact: true })
   ).toBeVisible()
   await expect(
     page.locator("#gallery-hero").getByRole("link", { name: "Guide lesen", exact: true })
-  ).toHaveAttribute("href", "/v6/de/guide/getting-started/")
+  ).toHaveAttribute("href", "/v7/de/guide/getting-started/")
   await expect(
     page.locator("#gallery-hero").getByRole("link", { name: "Quellcode ansehen", exact: true })
   ).toBeVisible()
@@ -258,7 +258,7 @@ test("PO-backed guides keep localized metadata, outlines, search, and LLM text",
   page,
   request,
 }) => {
-  await page.goto("/v6/de/guide/internationalization/")
+  await page.goto("/v7/de/guide/internationalization/")
   await expect(page).toHaveTitle("Internationalisierung | Ardo")
   await expect(page.getByRole("link", { name: "Layout und Navigation", exact: true })).toBeVisible()
   await expect(page.getByRole("link", { name: "Theming", exact: true })).toBeVisible()
@@ -287,11 +287,11 @@ test("PO-backed guides keep localized metadata, outlines, search, and LLM text",
   // The generated reference now has localized headings, so it belongs in this export.
   expect(text).not.toMatch(/^Source:.*\/(?:en|fr|es)\/api-reference\//mu)
   expect(text).toContain(
-    "Source: https://ardo-docs.dev/v6/de/api-reference/functions/getprevnextlinks/"
+    "Source: https://ardo-docs.dev/v7/de/api-reference/functions/getprevnextlinks/"
   )
   expect(text).toContain("### Parameter\n\n| Name | Typ | Erforderlich |")
   expect(text).toContain("Gepflegt werden nur die englische MDX-Quelle")
-  expect(text).toContain("https://ardo-docs.dev/v6/de/guide/internationalization/")
+  expect(text).toContain("https://ardo-docs.dev/v7/de/guide/internationalization/")
   expect(text).toContain("app/content/guide/")
 })
 
@@ -299,7 +299,7 @@ test("the German API reference localizes its groups and keeps long identifiers i
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto("/v6/de/api-reference/functions/getprevnextlinks/")
+  await page.goto("/v7/de/api-reference/functions/getprevnextlinks/")
   await expect(page.locator(".ardo-breadcrumb")).toContainText("Funktionen")
   await expect(page.getByRole("heading", { name: "Rückgabewert", exact: true })).toBeVisible()
   const sidebar = page.locator(".ardo-sidebar")

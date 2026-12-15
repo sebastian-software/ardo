@@ -88,7 +88,7 @@ export function useArdoHrefResolver(): (to: string) => string {
 }
 
 /** Whether `to` names the current page, or with `end: false` one of its ancestors. */
-export function useIsActivePath(to: string, end = false): boolean {
+export function useArdoActivePath(to: string, end = false): boolean {
   return useActivePathMatch(to, end) !== undefined
 }
 

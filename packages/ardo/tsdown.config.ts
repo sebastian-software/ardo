@@ -22,7 +22,7 @@ const { default: getTsgoPath } = (await import(
 export default defineConfig({
   entry: {
     index: "src/index.ts",
-    "config/index": "src/config/index.ts",
+    "config/index": "src/config/public.ts",
     "vite/index": "src/vite/index.ts",
     "runtime/index": "src/runtime/index.ts",
     "ui/index": "src/ui/index.ts",

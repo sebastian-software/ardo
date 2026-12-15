@@ -477,7 +477,7 @@ function sidebarItemsContainPath(items: SidebarItemType[], currentPath: string):
   )
 }
 
-/** Page paths match with or without the folder slash, as in `useIsActivePath`. */
+/** Page paths match with or without the folder slash, as in `useArdoActivePath`. */
 function isSamePagePath(link: string | undefined, currentPath: string): boolean {
   return link != null && link !== "" && trimTrailingSlash(link) === trimTrailingSlash(currentPath)
 }

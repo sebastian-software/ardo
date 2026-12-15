@@ -289,7 +289,7 @@ function runUnknownCommand(command: string, stderr: Pick<NodeJS.WriteStream, "wr
   stderr.write(`Unknown command "${command}".`)
   if (command === "init" || command === "create") {
     stderr.write(
-      "\nAsk your coding agent: Set up Ardo in this repository following https://ardo-docs.dev/agent.md.\nGetting Started: https://ardo-docs.dev/v6/en/guide/getting-started/\n"
+      "\nAsk your coding agent: Set up Ardo in this repository following https://ardo-docs.dev/agent.md.\nGetting Started: https://ardo-docs.dev/v7/en/guide/getting-started/\n"
     )
   } else {
     const suggestion = suggestOptionName(command, Object.keys(commands))

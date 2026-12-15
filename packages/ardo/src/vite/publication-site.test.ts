@@ -105,7 +105,8 @@ describe("publication route modules", () => {
     const result = await preparePublication(p)
     const index = routeAt(result.routes, "app/routes/news/index.tsx").content
     expect(index).toContain('import * as view from "../../blog/Overview.tsx"')
-    expect(index).toContain("const site: PublicationIndexModule = view")
+    expect(index).toContain('import type { ArdoPublicationIndexModule } from "ardo/config"')
+    expect(index).toContain("const site: ArdoPublicationIndexModule = view")
     expect(index).toContain(
       "return site.meta == null ? defaults : site.meta({ publication, defaults })"
     )
@@ -383,8 +384,8 @@ describe("tag archives", () => {
     const design = routeAt(result.routes, "app/routes/news/tags/design/index.tsx").content
     expect(design).toContain('import * as view from "../../../../blog/Tag.tsx"')
     expect(design).toContain('import tagLabel from "../../../../blog/tag-label.ts"')
-    expect(design).toContain("const site: PublicationTagModule = view")
-    expect(design).toContain("const label: PublicationTagLabel = tagLabel")
+    expect(design).toContain("const site: ArdoPublicationTagModule = view")
+    expect(design).toContain("const label: ArdoPublicationTagLabel = tagLabel")
     // The label and the default title are resolved when the page renders, not at build time.
     expect(design).toContain("const tagLabel = label(tag.key)")
     expect(design).toContain('{ title: tagLabel + " | News | Example" }')

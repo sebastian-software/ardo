@@ -87,11 +87,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme })
-    await page.goto("/v6/en/guide/getting-started/")
+    await page.goto("/v7/en/guide/getting-started/")
     await expect(page.locator("html")).toHaveClass(new RegExp(`\\b${colorScheme}\\b`, "u"))
     await checkTabStopContrast(page, guideStops)
 
-    await page.goto("/v6/en/guide/components/")
+    await page.goto("/v7/en/guide/components/")
     await checkTabStopContrast(page, componentStops)
   })
 }

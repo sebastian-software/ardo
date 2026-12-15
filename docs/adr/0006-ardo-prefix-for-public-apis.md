@@ -1,4 +1,4 @@
-# ADR 0006: Ardo Prefix for All Public APIs
+# ADR 0006: Ardo Prefix for Components, Hooks and Content Types
 
 ## Status
 
@@ -10,7 +10,9 @@ Public components had inconsistent names. Some were generic (`Header`, `Footer`,
 
 ## Decision
 
-All public components, hooks, and types receive the `Ardo` prefix. The export path is renamed from `ardo/theme` to `ardo/ui`.
+Public components and content types use the `Ardo` prefix. Hooks start with `useArdo`. Plain functions such as `navigateTo` and `registerIcons` and configuration options such as `MarkdownConfig` keep their names. Use `useArdoContext` to read context. The context object stays private.
+
+The root `ardo` entry exports types only. Import components from `ardo/ui` and runtime hooks and providers from `ardo/runtime`.
 
 ## Consequences
 

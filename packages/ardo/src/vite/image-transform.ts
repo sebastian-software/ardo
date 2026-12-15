@@ -57,7 +57,7 @@ function imageImports(program: ESTree.Program) {
     const source = statement.source.value
     for (const specifier of statement.specifiers) {
       if (
-        (source === "ardo" || source === "ardo/ui") &&
+        source === "ardo/ui" &&
         specifier.type === "ImportSpecifier" &&
         specifier.importKind !== "type" &&
         specifier.imported.type === "Identifier" &&

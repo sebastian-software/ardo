@@ -1819,6 +1819,10 @@ msgstr ""
 "<0>Upgrade auf Ardo 6</0> von Ardo 5: statischer Build ohne React Router und "
 "weniger Anwendungsdateien."
 
+#: docs/app/content/guide/releases/index.mdx
+msgid "<0>Upgrade to Ardo 7</0>"
+msgstr "<0>Upgrade auf Ardo 7</0>"
+
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "<0>VitePress</0>"
 msgstr "<0>VitePress</0>"
@@ -2922,10 +2926,6 @@ msgstr ""
 #~ "Ardo 6 rendert diese Tags nicht mehr. Exportiere stattdessen <0/> aus <1/> "
 #~ "oder einer Route mit dem Typ <2/> aus <3/>."
 
-#: docs/app/content/guide/agent-instructions.mdx
-msgid "Ardo 6 Project Rules"
-msgstr "Projektregeln für Ardo 6"
-
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
@@ -2973,6 +2973,10 @@ msgstr ""
 #: docs/app/content/compare/nimbus.mdx
 msgid "Ardo 6.5.0"
 msgstr "Ardo 6.5.0"
+
+#: docs/app/content/guide/agent-instructions.mdx
+msgid "Ardo 7 Project Rules"
+msgstr "Projektregeln für Ardo 7"
 
 #: docs/app/content/guide/markdown.mdx
 msgid ""
@@ -7229,10 +7233,10 @@ msgstr ""
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
-"Hand the setup prompt to your coding agent, or install Ardo 6 by hand in a few"
+"Hand the setup prompt to your coding agent, or install Ardo 7 by hand in a few"
 " files."
 msgstr ""
-"Gib deinem Coding-Agenten den Setup-Prompt oder installiere Ardo 6 mit wenigen"
+"Gib deinem Coding-Agenten den Setup-Prompt oder installiere Ardo 7 mit wenigen"
 " Dateien von Hand."
 
 #: docs/app/content/guide/getting-started.mdx
@@ -10098,14 +10102,14 @@ msgid ""
 "Read the repository's manifest and lockfile to identify its installed Ardo "
 "version. For a new site, use the latest published release unless a version or "
 "major was requested; then select its matching documentation and Basic example."
-" These instructions apply when that selected major is Ardo 6. For an existing "
+" These instructions apply when that selected major is Ardo 7. For an existing "
 "site, retain the installed major unless the task includes an upgrade."
 msgstr ""
 "Lies Manifest und Lockdatei des Repositorys, um die installierte Ardo-Version "
 "zu bestimmen. Nutze für eine neue Website die neueste veröffentlichte "
 "Version, sofern keine bestimmte Version oder Hauptversion gewünscht ist. "
 "Wähle dann die passende Dokumentation und das passende Basic-Beispiel. Diese "
-"Anleitung gilt, wenn die gewählte Hauptversion Ardo 6 ist. Behalte bei "
+"Anleitung gilt, wenn die gewählte Hauptversion Ardo 7 ist. Behalte bei "
 "bestehenden Websites die installierte Hauptversion bei, sofern die Aufgabe "
 "kein Upgrade umfasst."
 
@@ -11254,10 +11258,10 @@ msgstr "Erstelle deine Dokumentation mit einem Assistenten oder manuell."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"Set up, adopt, or upgrade Ardo 6 with a coding agent, from version-matched "
+"Set up, adopt, or upgrade Ardo 7 with a coding agent, from version-matched "
 "instructions and the tested Basic example."
 msgstr ""
-"Ardo 6 mit einem Coding-Agenten einrichten, ergänzen oder aktualisieren – "
+"Ardo 7 mit einem Coding-Agenten einrichten, ergänzen oder aktualisieren – "
 "anhand versionsgleicher Anleitungen und des getesteten Basic-Beispiels."
 
 #: docs/app/content/guide/configuration.mdx
@@ -12638,18 +12642,6 @@ msgstr ""
 "prüft alle internen Links und Sprungmarken im generierten HTML. Sieh dir vor "
 "dem Deployment eine lokale Vorschau an:"
 
-#: docs/app/content/guide/package-exports.mdx
-msgid ""
-"The package root provides <0/>, configuration types such as <1/>, and selected"
-" runtime and UI exports. See the <2>config</2>, <3>runtime</3>, and <4>UI</4> "
-"declarations for signatures and usage. Use <5/> and <6/> to import values in "
-"browser code."
-msgstr ""
-"Die Paketwurzel stellt <0/>, Konfigurationstypen wie <1/> und ausgewählte "
-"Runtime- und UI-Exporte bereit. Signaturen und Verwendung findest du in den "
-"Deklarationen für <2>Konfiguration</2>, <3>Runtime</3> und <4>UI</4>. "
-"Importiere Werte im Browsercode aus <5/> und <6/>."
-
 #: docs/app/content/guide/components.mdx
 msgid ""
 "The page around these examples is the live layout example: header, section "
@@ -12735,6 +12727,16 @@ msgstr ""
 #~ "schon vorhanden ist, untersucht das Projekt, bestätigt den Plan mit dir, "
 #~ "wendet die Änderung an und prüft den Build."
 
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"The root exports only types, including <0/> and <1/>. See the <2>config</2>, "
+"<3>runtime</3>, and <4>UI</4> references. Import hooks from <5/> and "
+"components from <6/>."
+msgstr ""
+"Die Paketwurzel exportiert nur Typen, darunter <0/> und <1/>. Siehe die "
+"Referenzen für <2>Konfiguration</2>, <3>Runtime</3> und <4>UI</4>. Importiere"
+" Hooks aus <5/> und Komponenten aus <6/>."
+
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
 "The root module at <0/> exports the root component as <1/>. It can also export"
@@ -12759,15 +12761,15 @@ msgstr ""
 #: docs/app/content/guide/images.mdx
 msgid ""
 "The same import remains a URL in <0/> or <1/>. Ardo recognizes direct default "
-"imports passed to a named <2/> import from <3/> or <4/> in the same TSX or JSX"
-" file. Put prop spreads before <5/> so they cannot override it. Plain strings "
-"and dynamic expressions keep their usual URL behavior."
+"imports passed to a named <2/> import from <3/> in the same TSX or JSX file. "
+"Put prop spreads before <4/> so they cannot override it. Plain strings and "
+"dynamic expressions keep their usual URL behavior."
 msgstr ""
 "In <0/> oder <1/> bleibt derselbe Import eine URL. Ardo erkennt direkte "
 "Standardimporte, die du in derselben TSX- oder JSX-Datei an die namentlich aus"
-" <3/> oder <4/> importierte Komponente <2/> übergibst. Setze Prop-Spreads vor"
-" <5/>, damit sie den Wert nicht überschreiben. Einfache Zeichenketten und "
-"dynamische Ausdrücke bleiben URLs."
+" <3/> importierte Komponente <2/> übergibst. Setze Prop-Spreads vor <4/>, "
+"damit sie den Wert nicht überschreiben. Einfache Zeichenketten und dynamische"
+" Ausdrücke bleiben URLs."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
@@ -12900,10 +12902,10 @@ msgstr ""
 
 #: docs/app/content/guide/internationalization.mdx
 msgid ""
-"The V6 deployment uses <0/>, <1/>, <2/>, and <3/>. Older documentation "
+"The V7 deployment uses <0/>, <1/>, <2/>, and <3/>. Older documentation "
 "versions retain their original language and URLs."
 msgstr ""
-"Die V6-Veröffentlichung nutzt <0/>, <1/>, <2/> und <3/>. Ältere "
+"Die V7-Veröffentlichung nutzt <0/>, <1/>, <2/> und <3/>. Ältere "
 "Dokumentationsversionen behalten ihre ursprüngliche Sprache und ihre URLs."
 
 #: docs/app/content/guide/configuration.mdx
@@ -13074,13 +13076,13 @@ msgstr ""
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"These instructions cover a new Ardo 6 documentation site, adoption in an "
+"These instructions cover a new Ardo 7 documentation site, adoption in an "
 "existing repository, and an upgrade from an earlier major. <0>Getting "
 "Started</0> provides a setup prompt that points to <1/>, the entry point for "
 "choosing the right version."
 msgstr ""
 "Diese Anleitung führt dich durch die Einrichtung einer neuen "
-"Ardo-6-Dokumentationssite, die Integration in ein bestehendes Repository und "
+"Ardo-7-Dokumentationssite, die Integration in ein bestehendes Repository und "
 "das Upgrade von einer früheren Hauptversion. Unter <0>Erste Schritte</0> "
 "findest du den Prompt für die Einrichtung. Er verweist auf <1/>, wo du die "
 "Anleitung für die passende Version findest."
@@ -13514,12 +13516,8 @@ msgid "TypeDoc plugins, sorting, category/group order, and Markdown options"
 msgstr "TypeDoc-Plugins, Sortierung, Kategorien, Gruppen und Markdown-Optionen"
 
 #: docs/app/content/guide/configuration.mdx
-msgid ""
-"Types plus the runtime and UI exports in one entry. It includes Node-only "
-"code; browser code imports <0/> or <1/>."
-msgstr ""
-"Typen, Runtime und UI zusammen. Enthält Node-Code; Browsercode nutzt <0/> "
-"oder <1/>."
+msgid "Types only. Import hooks from <0/> and components from <1/>."
+msgstr "Nur Typen. Importiere Hooks aus <0/> und Komponenten aus <1/>."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "TypeScript API docs"

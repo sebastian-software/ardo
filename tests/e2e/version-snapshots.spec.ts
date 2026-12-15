@@ -42,3 +42,21 @@ test.describe("preserved documentation releases", () => {
     expect(await full.text()).toContain("Getting Started")
   })
 })
+
+test("the v6 reference keeps its original type names and search assets", async ({ page }) => {
+  test.skip(process.env.ARDO_E2E_PAGES_ARTIFACT !== "true", "Requires the prepared Pages artifact")
+  const failures: string[] = []
+  page.on("pageerror", (error) => failures.push(error.message))
+  page.on("response", (response) => {
+    if (new URL(response.url()).pathname.startsWith("/v6/") && response.status() >= 400)
+      failures.push(response.url())
+  })
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto("/v6/en/api-reference/types/tocitem/")
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("TOCItem")
+  await page.getByRole("combobox", { name: "Search", exact: true }).fill("markdown")
+  await expect(
+    page.getByRole("listbox", { name: "Search results" }).getByRole("option").first()
+  ).toBeVisible()
+  expect(failures).toEqual([])
+})

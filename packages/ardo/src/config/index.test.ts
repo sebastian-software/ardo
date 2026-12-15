@@ -7,7 +7,7 @@ describe("resolveConfig", () => {
   it("rejects removed TypeDoc configuration supplied through a config file", () => {
     const legacy = { title: "Test", typedoc: true }
     expect(() => resolveConfig(legacy, "/project")).toThrow(
-      "The typedoc option was removed. Configure api in ardo.config.ts instead; see https://ardo-docs.dev/v6/guide/releases/migrate-from-typedoc"
+      "The typedoc option was removed. Configure api in ardo.config.ts instead; see https://ardo-docs.dev/v7/guide/releases/migrate-from-typedoc"
     )
   })
   it("resolves config with defaults", () => {

@@ -3,7 +3,7 @@
   "files": [
     "src/ui/index.ts",
     "src/runtime/index.ts",
-    "src/config/index.ts",
+    "src/config/public.ts",
     "src/vite/index.ts",
     "src/ui/theme/index.ts",
     "src/icons/index.ts",

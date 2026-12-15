@@ -1795,6 +1795,10 @@ msgstr ""
 "<0>Actualizar a Ardo 6</0> desde Ardo 5: build estático sin React Router y "
 "menos archivos."
 
+#: docs/app/content/guide/releases/index.mdx
+msgid "<0>Upgrade to Ardo 7</0>"
+msgstr "<0>Actualizar a Ardo 7</0>"
+
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "<0>VitePress</0>"
 msgstr "<0>VitePress</0>"
@@ -2889,10 +2893,6 @@ msgstr ""
 #~ "Ardo 6 ya no renderiza estas etiquetas. Exporta <0/> desde <1/> o una ruta con"
 #~ " el tipo <2/> de <3/>."
 
-#: docs/app/content/guide/agent-instructions.mdx
-msgid "Ardo 6 Project Rules"
-msgstr "Reglas de los proyectos Ardo 6"
-
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
@@ -2939,6 +2939,10 @@ msgstr ""
 #: docs/app/content/compare/nimbus.mdx
 msgid "Ardo 6.5.0"
 msgstr "Ardo 6.5.0"
+
+#: docs/app/content/guide/agent-instructions.mdx
+msgid "Ardo 7 Project Rules"
+msgstr "Reglas de los proyectos Ardo 7"
 
 #: docs/app/content/guide/markdown.mdx
 msgid ""
@@ -7147,11 +7151,11 @@ msgstr ""
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
-"Hand the setup prompt to your coding agent, or install Ardo 6 by hand in a few"
+"Hand the setup prompt to your coding agent, or install Ardo 7 by hand in a few"
 " files."
 msgstr ""
 "Entrega el prompt de instalación a tu agente de programación o instala Ardo "
-"6 a mano con unos pocos archivos."
+"7 a mano con unos pocos archivos."
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
@@ -10004,14 +10008,14 @@ msgid ""
 "Read the repository's manifest and lockfile to identify its installed Ardo "
 "version. For a new site, use the latest published release unless a version or "
 "major was requested; then select its matching documentation and Basic example."
-" These instructions apply when that selected major is Ardo 6. For an existing "
+" These instructions apply when that selected major is Ardo 7. For an existing "
 "site, retain the installed major unless the task includes an upgrade."
 msgstr ""
 "Lee el manifiesto y el archivo de bloqueo del repositorio para identificar la "
 "versión de Ardo instalada. Para un sitio nuevo, usa la última versión "
 "publicada salvo que se pida otra versión concreta; elige después la "
 "documentación y el ejemplo Basic correspondientes. Estas instrucciones se "
-"aplican cuando la versión principal elegida es Ardo 6. En un sitio existente,"
+"aplican cuando la versión principal elegida es Ardo 7. En un sitio existente,"
 " conserva la versión principal instalada salvo que la tarea incluya "
 "actualizarla."
 
@@ -11162,10 +11166,10 @@ msgstr "Crea la documentación con un asistente o manualmente."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"Set up, adopt, or upgrade Ardo 6 with a coding agent, from version-matched "
+"Set up, adopt, or upgrade Ardo 7 with a coding agent, from version-matched "
 "instructions and the tested Basic example."
 msgstr ""
-"Instala, integra o actualiza Ardo 6 con un agente de programación, "
+"Instala, integra o actualiza Ardo 7 con un agente de programación, "
 "instrucciones de la misma versión y el ejemplo Basic probado."
 
 #: docs/app/content/guide/configuration.mdx
@@ -12538,19 +12542,6 @@ msgstr ""
 " interno roto. Comprueba cada enlace y ancla del HTML generado. "
 "Previsualízalo localmente antes de desplegar:"
 
-#: docs/app/content/guide/package-exports.mdx
-msgid ""
-"The package root provides <0/>, configuration types such as <1/>, and selected"
-" runtime and UI exports. See the <2>config</2>, <3>runtime</3>, and <4>UI</4> "
-"declarations for signatures and usage. Use <5/> and <6/> to import values in "
-"browser code."
-msgstr ""
-"La raíz del paquete ofrece <0/>, tipos de configuración como <1/> y una "
-"selección de exportaciones del entorno de ejecución y de la interfaz. "
-"Consulta las declaraciones de <2>configuración</2>, <3>ejecución</3> e "
-"<4>interfaz</4> para ver sus firmas y su uso. Usa <5/> y <6/> para importar "
-"valores en el código del navegador."
-
 #: docs/app/content/guide/components.mdx
 msgid ""
 "The page around these examples is the live layout example: header, section "
@@ -12635,6 +12626,16 @@ msgstr ""
 #~ "existe, examina el proyecto, confirma el plan contigo, aplica el cambio y "
 #~ "verifica la compilación."
 
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"The root exports only types, including <0/> and <1/>. See the <2>config</2>, "
+"<3>runtime</3>, and <4>UI</4> references. Import hooks from <5/> and "
+"components from <6/>."
+msgstr ""
+"La raíz del paquete solo exporta tipos, entre ellos <0/> y <1/>. Consulta las"
+" referencias de <2>configuración</2>, <3>ejecución</3> e <4>interfaz</4>. "
+"Importa los hooks desde <5/> y los componentes desde <6/>."
+
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
 "The root module at <0/> exports the root component as <1/>. It can also export"
@@ -12658,16 +12659,15 @@ msgstr ""
 #: docs/app/content/guide/images.mdx
 msgid ""
 "The same import remains a URL in <0/> or <1/>. Ardo recognizes direct default "
-"imports passed to a named <2/> import from <3/> or <4/> in the same TSX or JSX"
-" file. Put prop spreads before <5/> so they cannot override it. Plain strings "
-"and dynamic expressions keep their usual URL behavior."
+"imports passed to a named <2/> import from <3/> in the same TSX or JSX file. "
+"Put prop spreads before <4/> so they cannot override it. Plain strings and "
+"dynamic expressions keep their usual URL behavior."
 msgstr ""
 "La misma importación sigue siendo una URL en <0/> o <1/>. Ardo reconoce las "
 "importaciones predeterminadas que pasas directamente a <2/> en el mismo "
-"archivo TSX o JSX cuando importas el componente por nombre desde <3/> o <4/>. "
-"Coloca las expansiones de props antes de <5/> para que no sobrescriban su "
-"valor. Las cadenas simples y las expresiones dinámicas siguen funcionando "
-"como URL."
+"archivo TSX o JSX cuando importas el componente por nombre desde <3/>. Coloca "
+"las expansiones de props antes de <4/> para que no sobrescriban su valor. Las "
+"cadenas simples y las expresiones dinámicas siguen funcionando como URL."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
@@ -12802,10 +12802,10 @@ msgstr ""
 
 #: docs/app/content/guide/internationalization.mdx
 msgid ""
-"The V6 deployment uses <0/>, <1/>, <2/>, and <3/>. Older documentation "
+"The V7 deployment uses <0/>, <1/>, <2/>, and <3/>. Older documentation "
 "versions retain their original language and URLs."
 msgstr ""
-"El despliegue V6 usa <0/>, <1/>, <2/> y <3/>. Las versiones anteriores de la "
+"El despliegue V7 usa <0/>, <1/>, <2/> y <3/>. Las versiones anteriores de la "
 "documentación conservan su idioma y sus URL originales."
 
 #: docs/app/content/guide/configuration.mdx
@@ -12971,13 +12971,13 @@ msgstr ""
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"These instructions cover a new Ardo 6 documentation site, adoption in an "
+"These instructions cover a new Ardo 7 documentation site, adoption in an "
 "existing repository, and an upgrade from an earlier major. <0>Getting "
 "Started</0> provides a setup prompt that points to <1/>, the entry point for "
 "choosing the right version."
 msgstr ""
 "Estas instrucciones explican cómo crear un sitio de documentación con Ardo "
-"6, incorporarlo a un repositorio existente o actualizarlo desde una versión "
+"7, incorporarlo a un repositorio existente o actualizarlo desde una versión "
 "principal anterior. La guía de <0>inicio</0> incluye un prompt de "
 "configuración que enlaza a <1/> para elegir la versión adecuada."
 
@@ -13401,12 +13401,8 @@ msgid "TypeDoc plugins, sorting, category/group order, and Markdown options"
 msgstr "Plugins TypeDoc, orden, categorías, grupos y opciones Markdown"
 
 #: docs/app/content/guide/configuration.mdx
-msgid ""
-"Types plus the runtime and UI exports in one entry. It includes Node-only "
-"code; browser code imports <0/> or <1/>."
-msgstr ""
-"Tipos, ejecución e interfaz juntos. Incluye código Node; el navegador usa "
-"<0/> o <1/>."
+msgid "Types only. Import hooks from <0/> and components from <1/>."
+msgstr "Solo tipos. Importa los hooks desde <0/> y los componentes desde <1/>."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "TypeScript API docs"

@@ -44,7 +44,7 @@ for (const locale of ["en", "de", "fr", "es"]) {
           page
             .locator('a[href*="/guide/publications/"], a[href*="/guide/releases/upgrade-to-v6/"]')
             .first()
-        ).toHaveAttribute("href", new RegExp(`^/v6/${locale}/guide/`))
+        ).toHaveAttribute("href", new RegExp(`^/v7/${locale}/guide/`))
       }
 
       for (const feed of ["atom", "rss"]) {
@@ -54,7 +54,7 @@ for (const locale of ["en", "de", "fr", "es"]) {
         expect(xml).toContain("e26831f6-8a6f-45c9-9683-c51b25f88161")
         expect(xml).toContain("b84b6328-070e-46de-97d6-7edcc1000d60")
         expect(xml).toContain(`https://ardo-docs.dev/${locale}/news/ardo-6-1/`)
-        expect(xml).toContain(`https://ardo-docs.dev/v6/${locale}/guide/publications/`)
+        expect(xml).toContain(`https://ardo-docs.dev/v7/${locale}/guide/publications/`)
         expect(xml).toContain("Sharp")
         expect(xml).toContain("libvips")
         expect(xml).toContain(".jpg")
@@ -82,12 +82,12 @@ test("news navigation crosses route scopes and preserves its article when switch
     "Ardo 6.1: Platz für Neuigkeiten"
   )
   await page.getByRole("banner").getByRole("link", { name: "Anleitung", exact: true }).click()
-  await expect(page).toHaveURL(/\/v6\/de\/guide\/getting-started\/$/)
+  await expect(page).toHaveURL(/\/v7\/de\/guide\/getting-started\/$/)
   await expect(page.getByRole("combobox", { name: "Version", exact: true })).toBeVisible()
 
   // A former versioned homepage now enters the documentation, while its logo returns to the site.
-  await page.goto("/v6/de/")
-  await expect(page).toHaveURL(/\/v6\/de\/guide\//)
+  await page.goto("/v7/de/")
+  await expect(page).toHaveURL(/\/v7\/de\/guide\//)
   await page
     .getByRole("banner")
     .getByRole("link", { name: /^Ardo(?: Ardo)?$/ })

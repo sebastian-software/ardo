@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const docsBasePath = "/v6/en"
+const docsBasePath = "/v7/en"
 const gettingStartedPath = `${docsBasePath}/guide/getting-started`
 
 test("heading links work on hover and by keyboard without adding text to outlines or Copy page", async ({
@@ -40,11 +40,11 @@ test("heading links work on hover and by keyboard without adding text to outline
 
 test("deep API pages show the versioned breadcrumb on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto(`${docsBasePath}/api-reference/types/tocitem/`)
+  await page.goto(`${docsBasePath}/api-reference/types/ardotocitem/`)
   const trail = page.getByRole("navigation", { name: "Breadcrumb", exact: true })
   await expect(trail).toBeVisible()
-  await expect(trail.getByRole("listitem")).toHaveText(["API reference", "Types", "TOCItem"])
-  await expect(trail.locator('[aria-current="page"]')).toHaveText("TOCItem")
+  await expect(trail.getByRole("listitem")).toHaveText(["API reference", "Types", "ArdoTOCItem"])
+  await expect(trail.locator('[aria-current="page"]')).toHaveText("ArdoTOCItem")
   const reference = trail.getByRole("link", { name: "API reference", exact: true })
   await expect(reference).toHaveAttribute("href", `${docsBasePath}/api-reference/`)
   await reference.click()
@@ -64,7 +64,7 @@ test("versioned agent onboarding is available in HTML and machine-readable docum
   expect(agent.ok()).toBe(true)
   const entry = await agent.text()
   expect(entry).toContain("# Set up Ardo with a coding agent")
-  const versionedInstructions = "https://ardo-docs.dev/v6/en/guide/agent-instructions.md"
+  const versionedInstructions = "https://ardo-docs.dev/v7/en/guide/agent-instructions.md"
   expect(entry).toContain(versionedInstructions)
   const markdown = await request.get(new URL(versionedInstructions).pathname)
   expect(markdown.ok()).toBe(true)
@@ -74,7 +74,7 @@ test("versioned agent onboarding is available in HTML and machine-readable docum
   expect(index.ok()).toBe(true)
   const indexText = await index.text()
   const header = indexText.split("\n").slice(0, 10).join("\n")
-  expect(header).toContain("Current documentation version: 6.x (v6).")
+  expect(header).toContain("Current documentation version: 7.x (v7).")
   expect(header).toContain(versionedInstructions)
   expect(header).toContain("https://ardo-docs.dev/.well-known/agent-skills/index.json")
   expect(indexText).toContain("https://ardo-docs.dev/v5/llms.txt")
@@ -92,7 +92,7 @@ test("versioned agent onboarding is available in HTML and machine-readable docum
   }
 
   // The former Basic Example page redirects to its section of the instructions.
-  await page.goto("/v6/guide/reference-projects")
+  await page.goto("/v7/guide/reference-projects")
   await expect(page).toHaveURL(`${docsBasePath}/guide/agent-instructions/`)
   await expect(page.getByRole("heading", { level: 2, name: "The Basic Example" })).toBeVisible()
 })
@@ -193,7 +193,7 @@ test("built docs persist the selected theme and navigate search by keyboard", as
   const selected = page.getByRole("listbox", { name: "Search results" }).getByRole("option").nth(1)
   await expect(selected).toHaveAttribute("aria-selected", "true")
   const target = (await selected.getAttribute("href")) ?? ""
-  expect(target).toMatch(/^\/v6\/en\/guide\//)
+  expect(target).toMatch(/^\/v7\/en\/guide\//)
   await searchInput.press("Enter")
   await expect(page).toHaveURL(new URL(target, page.url()).href)
 
@@ -219,7 +219,7 @@ test("mobile docs navigation opens as a dialog and restores route navigation", a
 
   await menu.getByRole("link", { name: "Markdown & MDX" }).click()
 
-  await expect(page).toHaveURL(/\/v6\/en\/guide\/markdown/)
+  await expect(page).toHaveURL(/\/v7\/en\/guide\/markdown/)
   await expect(menu).toBeHidden()
 })
 
