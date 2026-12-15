@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.13.1](https://github.com/sebastian-software/ardo/compare/ardo-v6.13.0...ardo-v6.13.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* update CLI tracking and align native API test fixtures ([#870](https://github.com/sebastian-software/ardo/issues/870)) ([013fd5b](https://github.com/sebastian-software/ardo/commit/013fd5b3f40df0a344c8e54b9c591d9e065aaf3e))
+
+
+### CI/CD
+
+* refresh v6 build and test dependencies and workflow pins ([#871](https://github.com/sebastian-software/ardo/issues/871)) ([4b79379](https://github.com/sebastian-software/ardo/commit/4b79379d90698b4e92bc03870c9c802993673a6d))
+
 ## [6.13.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.12.0...ardo-v6.13.0) (2026-12-14)
 
 
