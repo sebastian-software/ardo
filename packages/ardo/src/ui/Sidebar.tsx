@@ -15,7 +15,8 @@ import {
 } from "react"
 
 import { matchesPath, type PathMatch } from "./path-match"
-import type { LinkTarget, SidebarItem as SidebarItemType } from "../config/types"
+import type { LinkTarget } from "../shared/link-target"
+import type { SidebarItem as SidebarItemType } from "../config/types"
 import type { ArdoGeneratedSidebarProps } from "./GeneratedSidebar"
 import type { GeneratedSidebarRecorder } from "./generated-sidebar-data"
 

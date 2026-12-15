@@ -1,4 +1,4 @@
-import type { OptionalLinkTarget } from "../../config/types"
+import type { OptionalLinkTarget } from "../../shared/link-target"
 import type { ReactNode } from "react"
 
 import { useArdoLabels } from "../../runtime/hooks"

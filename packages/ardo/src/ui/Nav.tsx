@@ -1,4 +1,4 @@
-import type { OptionalLinkTarget } from "../config/types"
+import type { OptionalLinkTarget } from "../shared/link-target"
 import { matchesPath, type PathMatch } from "./path-match"
 import type { ReactNode } from "react"
 

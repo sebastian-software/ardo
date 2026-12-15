@@ -1,15 +1,11 @@
-import type { LinkTarget } from "../../config/types"
+import type { HeroAction } from "../../shared/link-target"
 import { isValidElement, type ReactElement, type ReactNode } from "react"
 import { ArdoLink } from "../../runtime/page"
 
 import { joinClassNames } from "../classnames"
 import * as styles from "./Hero.css"
 
-export type ArdoHeroAction = LinkTarget & {
-  /** Button text */
-  text: string
-  /** Visual theme: "brand" for primary, "alt" for secondary */
-  theme?: "alt" | "brand"
+export type ArdoHeroAction = HeroAction & {
   /** Optional icon as ReactNode (e.g. a Streamline Core component) */
   icon?: ReactNode
 }

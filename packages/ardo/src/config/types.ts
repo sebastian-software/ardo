@@ -1,3 +1,4 @@
+import type { HeroAction, LinkTarget, OptionalLinkTarget } from "../shared/link-target"
 import type { ApiPageMetadata } from "../api/types"
 import type { UserConfig } from "vite"
 
@@ -11,9 +12,6 @@ export type { MarkdownConfig } from "./markdown"
 // =============================================================================
 // Sidebar Types (for data-driven sidebar)
 // =============================================================================
-
-export type LinkTarget = { to: string; href?: never } | { href: string; to?: never }
-export type OptionalLinkTarget = { to?: string; href?: never } | { href: string; to?: never }
 
 export type SidebarItem = OptionalLinkTarget & {
   text: string
@@ -483,12 +481,7 @@ export type PageFrontmatter = {
     text?: string
     tagline?: string
     image?: { light: string; dark: string } | string
-    actions?: Array<
-      LinkTarget & {
-        text: string
-        theme?: "alt" | "brand"
-      }
-    >
+    actions?: HeroAction[]
   }
   features?: Array<
     OptionalLinkTarget & {
