@@ -9,7 +9,7 @@ export default function HomePage() {
       name="Three Sections"
       text="Section tabs fixture"
       tagline="Three sections like Ferroni: guide, perf and adr."
-      actions={[{ text: "Get Started", link: "/guide/getting-started", theme: "brand" }]}
+      actions={[{ text: "Get Started", to: "/guide/getting-started", theme: "brand" }]}
     />
   )
 }

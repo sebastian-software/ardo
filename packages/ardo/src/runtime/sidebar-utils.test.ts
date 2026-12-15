@@ -8,9 +8,9 @@ const sidebar: SidebarItem[] = [
   {
     text: "Rust",
     items: [
-      { text: "Start", link: "/rust/getting-started/" },
-      { text: "Configuration", link: "/rust/configuration" },
-      { text: "Pipelines", link: "/rust/pipelines/" },
+      { text: "Start", to: "/rust/getting-started/" },
+      { text: "Configuration", to: "/rust/configuration" },
+      { text: "Pipelines", to: "/rust/pipelines/" },
     ],
   },
 ]
@@ -21,8 +21,8 @@ describe("documentation route matching", () => {
     (path) => {
       expect(findCurrentSidebarItem(sidebar, path)?.text).toBe("Configuration")
       expect(getPrevNextLinks(sidebar, path)).toStrictEqual({
-        prev: { text: "Start", link: "/rust/getting-started/" },
-        next: { text: "Pipelines", link: "/rust/pipelines/" },
+        prev: { text: "Start", to: "/rust/getting-started/" },
+        next: { text: "Pipelines", to: "/rust/pipelines/" },
       })
     }
   )
@@ -36,14 +36,14 @@ describe("documentation route matching", () => {
   it("lets page frontmatter hide, rename, or replace a neighbour", () => {
     const path = "/rust/configuration"
     expect(getPrevNextLinks(sidebar, path, { prev: false, next: "Build" })).toStrictEqual({
-      next: { text: "Build", link: "/rust/pipelines/" },
+      next: { text: "Build", to: "/rust/pipelines/" },
     })
     expect(
-      getPrevNextLinks(sidebar, "/rust/missing/", { next: { text: "Home", link: "/" } })
-    ).toStrictEqual({ next: { text: "Home", link: "/" } })
+      getPrevNextLinks(sidebar, "/rust/missing/", { next: { text: "Home", to: "/" } })
+    ).toStrictEqual({ next: { text: "Home", to: "/" } })
     // A string names the sidebar neighbour; without one there is nothing to link.
     expect(getPrevNextLinks(sidebar, "/rust/getting-started/", { prev: "Back" })).toStrictEqual({
-      next: { text: "Configuration", link: "/rust/configuration" },
+      next: { text: "Configuration", to: "/rust/configuration" },
     })
   })
 

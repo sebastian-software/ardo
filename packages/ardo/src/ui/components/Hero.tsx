@@ -1,20 +1,11 @@
+import type { HeroAction } from "../../shared/link-target"
 import { isValidElement, type ReactElement, type ReactNode } from "react"
 import { ArdoLink } from "../../runtime/page"
-import { isExternalUrl } from "../../shared/url"
 
 import { joinClassNames } from "../classnames"
 import * as styles from "./Hero.css"
 
-/** Internal route path */
-type RoutePath = string
-
-export type ArdoHeroAction = {
-  /** Button text */
-  text: string
-  /** Link destination - internal route path or external URL */
-  link: RoutePath
-  /** Visual theme: "brand" for primary, "alt" for secondary */
-  theme?: "alt" | "brand"
+export type ArdoHeroAction = HeroAction & {
   /** Optional icon as ReactNode (e.g. a Streamline Core component) */
   icon?: ReactNode
 }
@@ -49,9 +40,7 @@ export type ArdoHeroProps = {
   version?: string
 }
 
-function HeroActionButton({ action }: { action: ArdoHeroAction }) {
-  const link = action.link
-  const isExternal = typeof link === "string" && isExternalUrl(link)
+export function HeroActionButton({ action }: { action: ArdoHeroAction }) {
   const cls = `${styles.heroAction} ${action.theme === "alt" ? styles.heroActionAlt : styles.heroActionBrand}`
   const content = (
     <>
@@ -60,15 +49,15 @@ function HeroActionButton({ action }: { action: ArdoHeroAction }) {
     </>
   )
 
-  if (isExternal) {
+  if (action.href != null) {
     return (
-      <a href={link} className={cls} target="_blank" rel="noopener noreferrer">
+      <a href={action.href} className={cls} target="_blank" rel="noopener noreferrer">
         {content}
       </a>
     )
   }
   return (
-    <ArdoLink to={link} className={cls}>
+    <ArdoLink to={action.to} className={cls}>
       {content}
     </ArdoLink>
   )
@@ -104,8 +93,8 @@ export function HeroImage({ image, name }: Pick<ArdoHeroProps, "image" | "name">
  *   tagline="Build beautiful documentation sites with React."
  *   image="/logo.svg"
  *   actions={[
- *     { text: "Get Started", link: "/guide/getting-started", theme: "brand", icon: <ArrowRight size={16} /> },
- *     { text: "GitHub", link: "https://github.com/...", theme: "alt", icon: <Github size={16} /> }
+ *     { text: "Get Started", to: "/guide/getting-started", theme: "brand", icon: <ArrowRight size={16} /> },
+ *     { text: "GitHub", href: "https://github.com/...", theme: "alt", icon: <Github size={16} /> }
  *   ]}
  * />
  * ```
@@ -131,8 +120,7 @@ export function ArdoHero({
           {(actions?.length ?? 0) > 0 && (
             <div className={styles.heroActions}>
               {actions?.map((action) => {
-                const key =
-                  typeof action.link === "string" ? `${action.link}-${action.text}` : action.text
+                const key = `${action.to ?? action.href}-${action.text}`
                 return <HeroActionButton key={key} action={action} />
               })}
             </div>

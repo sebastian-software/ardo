@@ -53,6 +53,14 @@ msgstr "<0/> y <1/>"
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
+"<0/> and <1/> accept a literal path prefix, a regular expression or a "
+"function. The prefix <2/> matches <3/> but excludes <4/> and <5/>."
+msgstr ""
+"<0/> y <1/> aceptan un prefijo de ruta literal, una expresión regular o una "
+"función. El prefijo <2/> coincide con <3/>, pero excluye <4/> y <5/>."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
 "<0/> and <1/> accept these React slots. Omit a slot to retain its default; "
 "pass <2/> or <3/> to omit it."
 msgstr ""
@@ -9487,10 +9495,11 @@ msgstr ""
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "Pass an <0/> with navigation links. <1/> takes a page path in <2/>, which gets"
-" the base path, or any URL in <3/>. Social links go into <4/>:"
+" the base path, or an external URL in <3/>. Social links go into <4/>:"
 msgstr ""
-"Pasa <0/> con enlaces. <1/> añade la base a <2/>; <3/> acepta cualquier URL. "
-"Coloca los enlaces sociales en <4/>:"
+"Pasa un <0/> con enlaces de navegación. <1/> añade la ruta base a la ruta de"
+" <2/>. Usa <3/> para las URL externas y <4/> para los enlaces a redes "
+"sociales."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Pass an <0/> with your own text:"
@@ -9516,6 +9525,11 @@ msgstr ""
 #: docs/app/content/guide/components.mdx
 msgid "Passed to the registered SVG component."
 msgstr "Se pasan al componente SVG registrado."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid "Passing an options object enables <0/> unless you set <1/>."
+msgstr ""
+"Al pasar un objeto de opciones se activa <0/>, salvo que establezcas <1/>."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -13539,6 +13553,15 @@ msgstr "Información urgente que requiere atención inmediata."
 #: docs/app/content/guide/markdown.mdx
 msgid "URLs are automatically converted to links: <0/>"
 msgstr "Las URL se convierten automáticamente en enlaces: <0/>"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Use <0/> for internal paths and <1/> for external URLs on navigation links, "
+"cards, hero actions and sidebar items."
+msgstr ""
+"Usa <0/> para rutas internas y <1/> para URL externas en los enlaces de "
+"navegación, las tarjetas, las acciones de portada y los elementos de la barra"
+" lateral."
 
 #: docs/app/content/guide/components.mdx
 msgid "Use <0/> for related snippets with their own file names:"

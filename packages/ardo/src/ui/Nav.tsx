@@ -1,3 +1,5 @@
+import type { OptionalLinkTarget } from "../shared/link-target"
+import { matchesPath, type PathMatch } from "./path-match"
 import type { ReactNode } from "react"
 
 import { useArdoLabels } from "../runtime/hooks"
@@ -6,9 +8,6 @@ import { useActivePathMatch, useArdoPath } from "../runtime/page-context"
 
 import { joinClassNames } from "./classnames"
 import * as styles from "./Nav.css"
-
-/** Internal page path such as `/guide`. */
-type RoutePath = string
 
 // =============================================================================
 // Nav Component
@@ -50,17 +49,13 @@ export function ArdoNav({ children, className, label }: ArdoNavProps) {
 // NavLink Component
 // =============================================================================
 
-export type ArdoNavLinkProps = {
-  /** Internal page path such as `/guide` */
-  to?: RoutePath
-  /** External URL (uses anchor tag) */
-  href?: string
+export type ArdoNavLinkProps = OptionalLinkTarget & {
   /** Link text or children */
   children: ReactNode
   /** Additional CSS classes */
   className?: string
-  /** Active state match pattern */
-  activeMatch?: string
+  /** Segment prefix, regular expression or pathname predicate */
+  activeMatch?: PathMatch
 }
 
 /**
@@ -83,7 +78,7 @@ export function ArdoNavLink({ to, href, children, className, activeMatch }: Ardo
   const ariaCurrent =
     pathMatch === "page"
       ? "page"
-      : pathMatch === "ancestor" || matchesActiveMatch(pathname, activeMatch)
+      : pathMatch === "ancestor" || (activeMatch != null && matchesPath(pathname, activeMatch))
         ? "true"
         : undefined
   const isActive = ariaCurrent !== undefined
@@ -115,16 +110,4 @@ export function ArdoNavLink({ to, href, children, className, activeMatch }: Ardo
 
   // Text-only (no link)
   return <span className={baseClassName}>{children}</span>
-}
-
-function matchesActiveMatch(pathname: string, activeMatch: string | undefined): boolean {
-  if (activeMatch == null || activeMatch === "") {
-    return false
-  }
-
-  try {
-    return new RegExp(activeMatch, "u").test(pathname)
-  } catch {
-    return pathname.startsWith(activeMatch)
-  }
 }

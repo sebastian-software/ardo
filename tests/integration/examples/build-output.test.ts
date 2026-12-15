@@ -153,7 +153,7 @@ export default defineConfig({ environments: {
           fs
             .readFileSync(localizedHome, "utf8")
             .replace('"../Counter"', '"../../Counter"')
-            .replaceAll('link: "/guide/', 'link: "/en/guide/')
+            .replaceAll('to: "/guide/', 'to: "/en/guide/')
         )
       }
       // Legacy Vite output settings must not override Ardo's configured build directory in preview.

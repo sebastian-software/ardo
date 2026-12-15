@@ -92,10 +92,10 @@ Badges add a compact status to a sentence. They stay inline: <Badge>New</Badge> 
 Use linked cards for navigation and static cards for a short summary. The grid collapses to one column on small screens.
 
 <CardGroup cols={2}>
-  <Card title="Getting Started" icon="Rocket" href="/en/guide/getting-started">
+  <Card title="Getting Started" icon="Rocket" to="/en/guide/getting-started">
     Set up a documentation site with an assistant or follow the manual steps.
   </Card>
-  <Card title="Configuration" icon="Settings" href="/en/guide/configuration">
+  <Card title="Configuration" icon="Settings" to="/en/guide/configuration">
     Configure routes, API reference, metadata, and deployment output.
   </Card>
   <Card title="Local components" icon="Code">
@@ -112,7 +112,7 @@ Use linked cards for navigation and static cards for a short summary. The grid c
 
 ```mdx
 <CardGroup cols={2}>
-  <Card title="Getting Started" icon="Rocket" href="/guide/getting-started">
+  <Card title="Getting Started" icon="Rocket" to="/guide/getting-started">
     Set up a documentation site.
   </Card>
   <Card title="Local components" icon="Code">
@@ -121,15 +121,15 @@ Use linked cards for navigation and static cards for a short summary. The grid c
 </CardGroup>
 ```
 
-| Component   | Prop        | Type                  | Purpose                                                              |
-| ----------- | ----------- | --------------------- | -------------------------------------------------------------------- |
-| `CardGroup` | `cols`      | `1 \| 2 \| 3 \| 4`    | Preferred number of columns on wide screens. Defaults to `2`.        |
-| `CardGroup` | `children`  | `ReactNode`           | Cards to render in the responsive grid.                              |
-| `Card`      | `title`     | `string`              | Required card heading.                                               |
-| `Card`      | `href`      | `string`              | Optional internal or external destination. Makes the card clickable. |
-| `Card`      | `icon`      | `string \| ReactNode` | Registered icon name or custom React node.                           |
-| `Card`      | `children`  | `ReactNode`           | Body content.                                                        |
-| `Card`      | `className` | `string`              | Additional CSS class.                                                |
+| Component   | Prop         | Type                  | Purpose                                                              |
+| ----------- | ------------ | --------------------- | -------------------------------------------------------------------- |
+| `CardGroup` | `cols`       | `1 \| 2 \| 3 \| 4`    | Preferred number of columns on wide screens. Defaults to `2`.        |
+| `CardGroup` | `children`   | `ReactNode`           | Cards to render in the responsive grid.                              |
+| `Card`      | `title`      | `string`              | Required card heading.                                               |
+| `Card`      | `to \| href` | `string`              | Optional internal or external destination. Makes the card clickable. |
+| `Card`      | `icon`       | `string \| ReactNode` | Registered icon name or custom React node.                           |
+| `Card`      | `children`   | `ReactNode`           | Body content.                                                        |
+| `Card`      | `className`  | `string`              | Additional CSS class.                                                |
 
 ## Tabs
 
@@ -588,7 +588,7 @@ one image in both themes; a React element can render an inline illustration.
   <FeatureCard
     title="Publish static files"
     icon={<Globe size={28} />}
-    link="/en/guide/deployment"
+    to="/en/guide/deployment"
     linkText="Explore deployment"
   >
     Generate HTML and assets for your static host.
@@ -601,7 +601,7 @@ import { ArdoHero as Hero } from "ardo/ui"
 <Hero
   name="My project"
   text="Documentation for your team"
-  actions={[{ text: "Read the guide", link: "/guide/getting-started" }]}
+  actions={[{ text: "Read the guide", to: "/guide/getting-started" }]}
 />
 ```
 

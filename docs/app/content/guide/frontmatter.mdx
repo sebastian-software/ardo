@@ -240,12 +240,12 @@ outline: [2, 4]
 
 ### prev and next
 
-- Type: `false | string | { text: string; link: string }`
+- Type: `false | string | { text: string; to: string } | { text: string; href: string }`
 - Default: the neighbouring pages in the sidebar
 
 The links at the end of a page lead to the previous and next pages of the sidebar. Set `prev` or
 `next` to `false` to hide that link. A string keeps the sidebar page but changes the link text. An
-object with `text` and `link` points to another page; Ardo resolves the link like other links on the
+object with `text` and `to` points to another page; Ardo resolves the link like other links on the
 page, so it can be relative and gets the base path.
 
 ```yaml
@@ -253,7 +253,7 @@ page, so it can be relative and gets the base path.
 prev: false
 next:
   text: Deploy your site
-  link: /en/guide/deployment
+  to: /en/guide/deployment
 ---
 ```
 

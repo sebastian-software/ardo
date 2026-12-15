@@ -1,3 +1,4 @@
+import type { HeroAction, LinkTarget, OptionalLinkTarget } from "../shared/link-target"
 import type { ApiPageMetadata } from "../api/types"
 import type { UserConfig } from "vite"
 
@@ -12,13 +13,12 @@ export type { MarkdownConfig } from "./markdown"
 // Sidebar Types (for data-driven sidebar)
 // =============================================================================
 
-export type SidebarItem = {
+export type SidebarItem = OptionalLinkTarget & {
   text: string
   /** Short text displayed beside the item label. */
   badge?: string
   /** Additional CSS classes for the item row. */
   className?: string
-  link?: string
   routePath?: string
   publicPath?: string
   versionId?: string
@@ -39,7 +39,7 @@ export type SidebarConfig = {
 
 export type SponsorConfig = {
   text: string
-  link: string
+  href: string
 }
 
 // =============================================================================
@@ -48,7 +48,7 @@ export type SponsorConfig = {
 
 export type SocialLink = {
   icon: "discord" | "github" | "linkedin" | "npm" | "twitter" | "youtube"
-  link: string
+  href: string
   ariaLabel?: string
 }
 
@@ -471,29 +471,26 @@ export type PageFrontmatter = {
   redirectFrom?: string | string[]
   /**
    * The previous link at the end of the page. False hides it, a string renames the sidebar
-   * neighbour, and `{ text, link }` replaces it; the link resolves like other page links.
+   * neighbour, and `{ text, to } or { text, href }` replaces it; the link resolves like other page links.
    */
-  prev?: { text: string; link: string } | false | string
+  prev?: ({ text: string } & LinkTarget) | false | string
   /** The next link at the end of the page, with the same values as `prev`. */
-  next?: { text: string; link: string } | false | string
+  next?: ({ text: string } & LinkTarget) | false | string
   hero?: {
     name?: string
     text?: string
     tagline?: string
     image?: { light: string; dark: string } | string
-    actions?: Array<{
-      text: string
-      link: string
-      theme?: "alt" | "brand"
-    }>
+    actions?: HeroAction[]
   }
-  features?: Array<{
-    icon?: string
-    title: string
-    details: string
-    link?: string
-    linkText?: string
-  }>
+  features?: Array<
+    OptionalLinkTarget & {
+      icon?: string
+      title: string
+      details: string
+      linkText?: string
+    }
+  >
   /** `false` turns off every `ardo lint` rule for this page; `disable` turns off named rules. */
   lint?: boolean | { disable?: LintRuleId[] }
 } & Partial<PostFrontmatter> &

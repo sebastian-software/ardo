@@ -10,7 +10,7 @@ describe("ArdoFeatureCard", () => {
   it("names the default link after its card", () => {
     const view = renderToStaticMarkup(
       <ArdoPageProvider>
-        <ArdoFeatureCard title="Search" link="/guide/search">
+        <ArdoFeatureCard title="Search" to="/guide/search">
           Find pages fast.
         </ArdoFeatureCard>
       </ArdoPageProvider>
@@ -28,7 +28,7 @@ describe("ArdoFeatureCard", () => {
     })
     const view = renderToStaticMarkup(
       <ArdoSiteConfigProvider value={{ labels }}>
-        <ArdoFeatureCard title="Suche" link="/guide/search">
+        <ArdoFeatureCard title="Suche" to="/guide/search">
           Seiten schnell finden.
         </ArdoFeatureCard>
       </ArdoSiteConfigProvider>
@@ -39,7 +39,7 @@ describe("ArdoFeatureCard", () => {
 
   it("keeps custom link text as the link's own name", () => {
     const view = renderToStaticMarkup(
-      <ArdoFeatureCard title="Search" link="/guide/search" linkText="Read the search guide">
+      <ArdoFeatureCard title="Search" to="/guide/search" linkText="Read the search guide">
         Find pages fast.
       </ArdoFeatureCard>
     )

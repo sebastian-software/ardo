@@ -18,9 +18,9 @@ vi.mock("virtual:ardo/generated-sidebars", () => ({
   loaders: {
     "en:guide": async () => {
       load.count += 1
-      return { default: [{ text: "Start", link: "/en/guide/start" }] }
+      return { default: [{ text: "Start", to: "/en/guide/start" }] }
     },
-    "en:api": async () => ({ default: [{ text: "Reference", link: "/en/api/reference" }] }),
+    "en:api": async () => ({ default: [{ text: "Reference", to: "/en/api/reference" }] }),
   },
 }))
 

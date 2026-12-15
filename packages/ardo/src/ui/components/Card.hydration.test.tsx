@@ -22,7 +22,7 @@ describe("linked card hydration", () => {
     const errors = vi.spyOn(console, "error").mockImplementation(vi.fn())
     const tree = (
       <ArdoPageProvider>
-        <ArdoCard title="Install" href="/guide/install">
+        <ArdoCard title="Install" to="/guide/install">
           See <a href="/faq">the FAQ</a>.
         </ArdoCard>
       </ArdoPageProvider>

@@ -14,6 +14,8 @@ import {
   useState,
 } from "react"
 
+import { matchesPath, type PathMatch } from "./path-match"
+import type { LinkTarget } from "../shared/link-target"
 import type { SidebarItem as SidebarItemType } from "../config/types"
 import type { ArdoGeneratedSidebarProps } from "./GeneratedSidebar"
 import type { GeneratedSidebarRecorder } from "./generated-sidebar-data"
@@ -82,7 +84,7 @@ export type ArdoSidebarSectionProps = {
    */
   icon?: ReactNode
   /** Optional active-route override. Defaults to matching the first segment of `to`. */
-  match?: ((pathname: string) => boolean) | RegExp | string
+  match?: PathMatch
   /** Sidebar content for this section. */
   children?: ReactNode
 }
@@ -326,9 +328,7 @@ export function ArdoSidebarGroup({
 // SidebarLink Component
 // =============================================================================
 
-export type ArdoSidebarLinkProps = {
-  /** Internal route path */
-  to: RoutePath
+export type ArdoSidebarLinkProps = LinkTarget & {
   /** Link text */
   children: ReactNode
   /** Short text displayed beside the link. */
@@ -345,12 +345,12 @@ export type ArdoSidebarLinkProps = {
  * <ArdoSidebarLink to="/guide/getting-started">Getting Started</ArdoSidebarLink>
  * ```
  */
-export function ArdoSidebarLink({ to, children, badge, className }: ArdoSidebarLinkProps) {
+export function ArdoSidebarLink({ to, href, children, badge, className }: ArdoSidebarLinkProps) {
   const baseClassName = joinClassNames("ardo-sidebar-link", styles.sidebarLink, className)
   return (
     <li className={styles.sidebarItem}>
       <ArdoActiveLink
-        to={to}
+        to={to ?? href}
         end
         className={({ isActive }) =>
           [baseClassName, isActive && "active"].filter(Boolean).join(" ")
@@ -399,7 +399,7 @@ function SidebarItemListItems({
     <>
       {items.map((item) => (
         <SidebarItemComponent
-          key={item.link ?? `${item.text}-${String(depth)}`}
+          key={item.to ?? item.href ?? `${item.text}-${String(depth)}`}
           item={item}
           depth={depth}
           treeMode={treeMode}
@@ -440,8 +440,8 @@ function useSidebarItem(item: SidebarItemType): SidebarItemState {
   const childItems = item.items ?? []
   const hasChildren = childItems.length > 0
   const hasActiveChild = sidebarItemsContainPath(childItems, currentPath)
-  const hasItemLink = (item.link ?? "") !== ""
-  const isSelfActive = hasItemLink && isSamePagePath(item.link, currentPath)
+  const hasItemLink = (item.to ?? item.href ?? "") !== ""
+  const isSelfActive = hasItemLink && isSamePagePath(item.to, currentPath)
   // A collapsed group still opens on its own page and on the pages inside it.
   const [collapsed, setCollapsed] = useState(
     (item.collapsed ?? false) && !hasActiveChild && !isSelfActive
@@ -472,8 +472,7 @@ function sidebarItemClass(hasChildren: boolean, className?: string) {
 function sidebarItemsContainPath(items: SidebarItemType[], currentPath: string): boolean {
   return items.some(
     (item) =>
-      isSamePagePath(item.link, currentPath) ||
-      sidebarItemsContainPath(item.items ?? [], currentPath)
+      isSamePagePath(item.to, currentPath) || sidebarItemsContainPath(item.items ?? [], currentPath)
   )
 }
 
@@ -555,7 +554,7 @@ function SidebarGroupNode({ item, depth }: ItemProps) {
       <div className={headerClassName}>
         {hasItemLink ? (
           <ArdoActiveLink
-            to={item.link ?? "/"}
+            to={item.to ?? item.href ?? "/"}
             end
             className={`ardo-sidebar-link ${styles.sidebarNodeTitle}`}
           >
@@ -608,7 +607,7 @@ function SidebarLeafItem({ item, depth }: ItemProps) {
       <div className={styles.sidebarItemHeader}>
         {hasItemLink ? (
           <ArdoActiveLink
-            to={item.link ?? "/"}
+            to={item.to ?? item.href ?? "/"}
             end
             className={({ isActive }) =>
               [linkClassName, isActive && "active"].filter(Boolean).join(" ")
@@ -678,7 +677,7 @@ export function resolveArdoSidebarNavigation(
   sidebar: ReactNode,
   currentPath: string,
   record?: GeneratedSidebarRecorder
-): { items: SidebarItemType[]; section?: Pick<SidebarItemType, "text" | "link"> } {
+): { items: SidebarItemType[]; section?: Pick<SidebarItemType, "text" | "to"> } {
   if (!isArdoSidebarElement(sidebar)) return { items: [] }
 
   const sections = getSidebarSectionElements(sidebar.props.children)
@@ -691,7 +690,7 @@ export function resolveArdoSidebarNavigation(
   const { children, label, to } = activeSection.props
   return {
     items: sidebarItemsFromChildren(children, currentPath, record),
-    section: { text: label, link: routePathToString(to) },
+    section: { text: label, to: routePathToString(to) },
   }
 }
 
@@ -717,10 +716,7 @@ function sidebarSectionMatchesPath(
   pathname: string
 ): boolean {
   const { match, to } = section.props
-  if (typeof match === "function") return match(pathname)
-  if (match != null) {
-    return typeof match === "string" ? pathname.startsWith(match) : match.test(pathname)
-  }
+  if (match != null) return matchesPath(pathname, match)
 
   const targetPath = routePathToString(to)
   if (targetPath === undefined) return false
@@ -775,7 +771,7 @@ function sidebarItemsFromChild(
 function sidebarItemFromLink(child: ReactElement<ArdoSidebarLinkProps>): SidebarItemType {
   return {
     text: textFromNode(child.props.children),
-    link: routePathToString(child.props.to),
+    ...(child.props.href != null ? { href: child.props.href } : { to: child.props.to }),
   }
 }
 
@@ -787,7 +783,7 @@ function sidebarItemFromGroup(
   const childItems = sidebarItemsFromChildren(child.props.children, currentPath, record)
   return {
     text: child.props.title,
-    link: routePathToString(child.props.to),
+    to: routePathToString(child.props.to),
     collapsed: child.props.collapsed,
     items: childItems.length === 0 ? undefined : childItems,
   }

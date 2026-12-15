@@ -9,7 +9,7 @@ import { ChromeIcon } from "./chrome-icons"
 
 function findBreadcrumb(items: SidebarItem[], path: string): SidebarItem[] | undefined {
   for (const item of items) {
-    if (sidebarPathsMatch(item.link, path)) return [item]
+    if (sidebarPathsMatch(item.to, path)) return [item]
     const children = item.items == null ? undefined : findBreadcrumb(item.items, path)
     if (children != null) return [item, ...children]
   }
@@ -24,20 +24,18 @@ export function ArdoBreadcrumb() {
 
   const showSection =
     !!sidebarSection?.text &&
-    !items.some(
-      ({ link }) => sidebarSection.link != null && sidebarPathsMatch(link, sidebarSection.link)
-    )
+    !items.some(({ to }) => sidebarSection.to != null && sidebarPathsMatch(to, sidebarSection.to))
   const trail = []
   let trailKey = ""
-  for (const { text, link } of showSection ? [sidebarSection, ...items] : items) {
+  for (const { text, to } of showSection ? [sidebarSection, ...items] : items) {
     if (text === "") continue
-    trailKey += `/${link ?? text}`
-    trail.push({ key: trailKey, text, link })
+    trailKey += `/${to ?? text}`
+    trail.push({ key: trailKey, text, to })
   }
   return (
     <nav className={`ardo-breadcrumb ${styles.breadcrumb}`} aria-label={labels.breadcrumb.label}>
       <ol className={`ardo-breadcrumb-list ${styles.breadcrumbList}`}>
-        {trail.map(({ key, text, link }, index) => (
+        {trail.map(({ key, text, to }, index) => (
           <li key={key} className={`ardo-breadcrumb-item ${styles.breadcrumbItem}`}>
             {index > 0 && (
               <span className={styles.breadcrumbSeparator} aria-hidden="true">
@@ -51,8 +49,8 @@ export function ArdoBreadcrumb() {
               >
                 {text}
               </span>
-            ) : link ? (
-              <ArdoLink to={link} className={`ardo-breadcrumb-link ${styles.breadcrumbLink}`}>
+            ) : to ? (
+              <ArdoLink to={to} className={`ardo-breadcrumb-link ${styles.breadcrumbLink}`}>
                 {text}
               </ArdoLink>
             ) : (

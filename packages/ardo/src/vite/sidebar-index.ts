@@ -304,7 +304,7 @@ function stripOrderFromNode(node: SidebarNode): SidebarItem {
   return {
     text: node.text,
     ...(node.badge == null ? {} : { badge: node.badge }),
-    ...(node.link == null ? {} : { link: node.link }),
+    ...(node.link == null ? {} : { to: node.link }),
     ...(node.routePath == null ? {} : { routePath: node.routePath }),
     ...(node.publicPath == null ? {} : { publicPath: node.publicPath }),
     ...(node.versionId == null ? {} : { versionId: node.versionId }),

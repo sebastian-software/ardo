@@ -118,9 +118,9 @@ describe("validatePageFrontmatter", () => {
     const result = validatePageFrontmatter({
       description: "A page",
       features: [{ details: "Useful", title: "Feature" }],
-      hero: { actions: [{ link: "/guide", text: "Read the guide", theme: "brand" }] },
+      hero: { actions: [{ to: "/guide", text: "Read the guide", theme: "brand" }] },
       layout: "bare",
-      next: { link: "/next", text: "Next" },
+      next: { to: "/next", text: "Next" },
       order: 2,
       outline: [2, 4],
       redirectFrom: ["/old-guide"],
@@ -133,9 +133,9 @@ describe("validatePageFrontmatter", () => {
     expect(result.frontmatter).toStrictEqual({
       description: "A page",
       features: [{ details: "Useful", title: "Feature" }],
-      hero: { actions: [{ link: "/guide", text: "Read the guide", theme: "brand" }] },
+      hero: { actions: [{ to: "/guide", text: "Read the guide", theme: "brand" }] },
       layout: "bare",
-      next: { link: "/next", text: "Next" },
+      next: { to: "/next", text: "Next" },
       order: 2,
       outline: [2, 4],
       redirectFrom: ["/old-guide"],
@@ -241,4 +241,13 @@ describe("validatePageFrontmatter", () => {
       ])
     }
   })
+})
+
+it("keeps external targets and diagnoses legacy or ambiguous frontmatter links", () => {
+  const next = { text: "Next", href: "https://example.com" }
+  expect(validatePageFrontmatter({ next }).frontmatter).toStrictEqual({ next })
+  expect(validatePageFrontmatter({ next: { ...next, to: "/page" } }).diagnostics).toHaveLength(1)
+  expect(
+    validatePageFrontmatter({ next: { text: "Next", link: "/old" } }).diagnostics
+  ).toHaveLength(1)
 })

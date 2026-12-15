@@ -23,8 +23,8 @@ function renderPage(outline = true, slots: Omit<ArdoDocContentProps, "children">
       <ArdoProvider
         config={{ title: "Docs", lang: "en" }}
         sidebar={[
-          { text: "Setup", link: "/guide/setup" },
-          { text: "Deploy", link: "/guide/deploy" },
+          { text: "Setup", to: "/guide/setup" },
+          { text: "Deploy", to: "/guide/deploy" },
         ]}
       >
         <ArdoSiteConfigProvider

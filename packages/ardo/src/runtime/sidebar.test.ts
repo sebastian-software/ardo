@@ -35,7 +35,7 @@ sidebar: leaf
       contentDir,
     })
 
-    expect(toSerializableSidebar(sidebar)).toStrictEqual([{ text: "API", link: "/api" }])
+    expect(toSerializableSidebar(sidebar)).toStrictEqual([{ text: "API", to: "/api" }])
   })
 })
 

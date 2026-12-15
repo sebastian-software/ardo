@@ -8,8 +8,8 @@ export default function HomePage() {
         name="Ardo Basic Example"
         tagline="A small documentation site with Markdown guides, search, and a React component."
         actions={[
-          { text: "Get started", link: "/guide/getting-started", theme: "brand" },
-          { text: "Markdown features", link: "/guide/markdown-features", theme: "alt" },
+          { text: "Get started", to: "/guide/getting-started", theme: "brand" },
+          { text: "Markdown features", to: "/guide/markdown-features", theme: "alt" },
         ]}
       />
       <ArdoFeatures title="What this example shows">

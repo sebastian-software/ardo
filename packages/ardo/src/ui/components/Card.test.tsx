@@ -36,7 +36,7 @@ describe("ArdoCard", () => {
   it("renders internal links with the page's folder slash", () => {
     const view = renderToStaticMarkup(
       <ArdoPageProvider>
-        <ArdoCard title="Guide" href="/guide/getting-started">
+        <ArdoCard title="Guide" to="/guide/getting-started">
           Read the guide
         </ArdoCard>
       </ArdoPageProvider>
@@ -48,7 +48,7 @@ describe("ArdoCard", () => {
   it("links the title instead of wrapping the body in a link", () => {
     const view = renderToStaticMarkup(
       <ArdoPageProvider>
-        <ArdoCard title="Install" href="/guide/install">
+        <ArdoCard title="Install" to="/guide/install">
           See <a href="/faq">the FAQ</a>.
         </ArdoCard>
       </ArdoPageProvider>

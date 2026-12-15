@@ -51,10 +51,10 @@ export function GalleryHero({ text, tagline }: { text: string; tagline: string }
       tagline={tagline}
       image={{ light: heroLight, dark: heroDark, alt: t`Documentation preview` }}
       actions={[
-        { text: t`Read the guide`, link: `/${locale}/guide/getting-started`, theme: "brand" },
+        { text: t`Read the guide`, to: `/${locale}/guide/getting-started`, theme: "brand" },
         {
           text: t`View the source`,
-          link: "https://github.com/sebastian-software/ardo",
+          href: "https://github.com/sebastian-software/ardo",
           theme: "alt",
         },
       ]}

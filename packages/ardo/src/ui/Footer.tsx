@@ -85,7 +85,7 @@ function FooterSponsorLink({
   sponsor: ArdoFooterProps["sponsor"]
 }) {
   const text = sponsor?.text ?? ""
-  const link = sponsor?.link ?? ""
+  const link = sponsor?.href ?? ""
   if (text === "" || link === "") return null
   return (
     <a href={link} className={styles.footerLink}>
@@ -114,7 +114,7 @@ function FooterPrimaryLine({
   const sponsorNode = <FooterSponsorLink label={sponsoredByLabel} sponsor={sponsor} />
   const hasProject =
     (project ?? config.project)?.name !== undefined && (project ?? config.project)?.name !== ""
-  const hasSponsor = (sponsor?.text ?? "") !== "" && (sponsor?.link ?? "") !== ""
+  const hasSponsor = (sponsor?.text ?? "") !== "" && (sponsor?.href ?? "") !== ""
 
   if (hasProject) items.push(projectNode)
   if (ardoLink)
@@ -188,7 +188,7 @@ function FooterTextLine({
  * @example With overrides
  * ```tsx
  * <ArdoFooter
- *   sponsor={{ text: "Sebastian Software", link: "https://sebastian-software.com/oss" }}
+ *   sponsor={{ text: "Sebastian Software", href: "https://sebastian-software.com/oss" }}
  *   message="Released under the MIT License."
  *   copyright="Copyright 2026 Sebastian Software GmbH"
  * />

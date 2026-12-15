@@ -29,7 +29,7 @@ export async function generateSidebar(options: SidebarGenerationOptions): Promis
 function toRuntimeSidebarItem(item: SidebarItem): SidebarItem {
   return {
     text: item.text,
-    ...(item.link == null ? {} : { link: item.link }),
+    ...(item.href != null ? { href: item.href } : item.to != null ? { to: item.to } : {}),
     ...(item.icon == null ? {} : { icon: item.icon }),
     ...(item.collapsed == null ? {} : { collapsed: item.collapsed }),
     ...(item.items == null

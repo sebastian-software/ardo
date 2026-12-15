@@ -76,7 +76,7 @@ export default function Root() {
         }
       >
         <ArdoNav>
-          <ArdoNavLink to={`/${locale}/guide/getting-started`} activeMatch={`^/${locale}/guide/`}>
+          <ArdoNavLink to={`/${locale}/guide/getting-started`} activeMatch={`/${locale}/guide/`}>
             {t`Guide`}
           </ArdoNavLink>
           <ArdoNavLink to={`/${locale}/api-reference`}>{t`API reference`}</ArdoNavLink>
@@ -108,7 +108,7 @@ export default function Root() {
       </ArdoSidebar>
 
       <ArdoFooter
-        sponsor={{ text: "Sebastian Software", link: "https://oss.sebastian-software.com" }}
+        sponsor={{ text: "Sebastian Software", href: "https://oss.sebastian-software.com" }}
         message={
           <>
             <Trans>

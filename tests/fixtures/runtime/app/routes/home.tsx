@@ -11,7 +11,7 @@ export default function HomePage() {
         name="Ardo Basic Example"
         text="Documentation Made Simple"
         tagline="A minimal documentation site built with Ardo — no API generation, just Markdown."
-        actions={[{ text: "Get Started", link: "/guide/getting-started", theme: "brand" }]}
+        actions={[{ text: "Get Started", to: "/guide/getting-started", theme: "brand" }]}
       />
       <ArdoFeatures>
         <ArdoFeatureCard title="Markdown" icon="📝">

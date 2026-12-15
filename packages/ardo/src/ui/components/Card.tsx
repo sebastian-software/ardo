@@ -1,7 +1,7 @@
+import type { OptionalLinkTarget } from "../../shared/link-target"
 import type { ReactNode } from "react"
 
 import { ArdoLink } from "../../runtime/page"
-import { isExternalUrl } from "../../shared/url"
 
 import * as styles from "./Card.css"
 import { ArdoIcon } from "./Icon"
@@ -17,15 +17,13 @@ export type ArdoCardGroupProps = {
   className?: string
 }
 
-export type ArdoCardProps = {
+export type ArdoCardProps = OptionalLinkTarget & {
   /** Card title. */
   title: string
   /** Optional built-in or custom registered icon name, or a React node. */
   icon?: ReactNode | string
   /** Card content. */
   children?: ReactNode
-  /** Optional destination. When set, the full card is clickable. */
-  href?: string
   /** Additional CSS class. */
   className?: string
 }
@@ -38,17 +36,25 @@ function CardIcon({ icon }: { icon: ReactNode | string }) {
   )
 }
 
-function CardTitleLink({ href, title }: { href: string; title: string }) {
-  if (isExternalUrl(href)) {
+function CardTitleLink({
+  target,
+  title,
+  external,
+}: {
+  target: string
+  title: string
+  external: boolean
+}) {
+  if (external) {
     return (
-      <a className={styles.cardTitleLink} href={href} target="_blank" rel="noopener noreferrer">
+      <a className={styles.cardTitleLink} href={target} target="_blank" rel="noopener noreferrer">
         {title}
       </a>
     )
   }
 
   return (
-    <ArdoLink className={styles.cardTitleLink} to={href}>
+    <ArdoLink className={styles.cardTitleLink} to={target}>
       {title}
     </ArdoLink>
   )
@@ -57,12 +63,13 @@ function CardTitleLink({ href, title }: { href: string; title: string }) {
 /**
  * General-purpose documentation card.
  *
- * Cards can be static content blocks or clickable navigation items when `href` is provided.
+ * Cards can be static content blocks or clickable navigation items when `to` or `href` is provided.
  * A linked card links its title and stretches that link over the card, so the body can
  * still contain its own links.
  */
-export function ArdoCard({ title, icon, children, href, className }: ArdoCardProps) {
-  const isLinked = href != null && href !== ""
+export function ArdoCard({ title, icon, children, to, href, className }: ArdoCardProps) {
+  const target = to ?? href
+  const isLinked = target != null && target !== ""
   const baseClassName = isLinked ? styles.cardLink : styles.card
   const cardClassName = className == null ? baseClassName : `${baseClassName} ${className}`
 
@@ -71,7 +78,11 @@ export function ArdoCard({ title, icon, children, href, className }: ArdoCardPro
       <div className={styles.cardHeader}>
         {icon != null && <CardIcon icon={icon} />}
         <h3 className={`ardo-card-title ${styles.cardTitle}`}>
-          {isLinked ? <CardTitleLink href={href} title={title} /> : title}
+          {isLinked ? (
+            <CardTitleLink target={target} external={href != null} title={title} />
+          ) : (
+            title
+          )}
         </h3>
       </div>
       {children != null && <div className={`ardo-card-body ${styles.cardBody}`}>{children}</div>}

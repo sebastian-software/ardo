@@ -60,7 +60,7 @@ export function resolveEditLink(input: PageMetaInput) {
 
 /**
  * The last-updated date of the current page, formatted for the locale in UTC. Hidden unless
- * `lastUpdated.enabled` is set, the page has a date, and the page does not set
+ * the option is supplied and enabled, the page has a date, and the page does not set
  * `lastUpdated: false`.
  */
 export function resolveLastUpdated(input: PageMetaInput) {
@@ -68,7 +68,8 @@ export function resolveLastUpdated(input: PageMetaInput) {
   const value = input.pageData?.lastUpdated
   const show =
     input.pageData?.frontmatter.lastUpdated !== false &&
-    resolved?.enabled === true &&
+    resolved != null &&
+    resolved.enabled !== false &&
     typeof value === "number" &&
     Number.isFinite(value)
   const formatOptions = {

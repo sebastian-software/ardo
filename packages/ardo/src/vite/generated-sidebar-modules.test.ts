@@ -80,7 +80,7 @@ describe("generated sidebar modules", () => {
 
     const code = await loadVirtualModule(id!, state)
     const items: unknown = JSON.parse(code!.slice("export default ".length))
-    expect(items).toStrictEqual([{ text: "Erste Schritte", link: "/de/guide/start" }])
+    expect(items).toStrictEqual([{ text: "Erste Schritte", to: "/de/guide/start" }])
     expect(code).not.toContain("Getting started")
   })
 
@@ -92,7 +92,7 @@ describe("generated sidebar modules", () => {
     const id = resolveVirtualModuleId(generatedSidebarSectionId("de:guide"))
     const code = await loadVirtualModule(id!, state)
     expect(JSON.parse(code!.slice("export default ".length))).toStrictEqual([
-      { text: "Einstieg", badge: "Neu", link: "/de/guide/start" },
+      { text: "Einstieg", badge: "Neu", to: "/de/guide/start" },
     ])
   })
 

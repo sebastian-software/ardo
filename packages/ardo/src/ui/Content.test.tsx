@@ -97,9 +97,9 @@ describe("ArdoContent", () => {
 })
 
 const footerSidebar = [
-  { text: "Start", link: "/guide/start" },
-  { text: "Page", link: "/guide/page" },
-  { text: "Deploy", link: "/guide/deploy" },
+  { text: "Start", to: "/guide/start" },
+  { text: "Page", to: "/guide/page" },
+  { text: "Deploy", to: "/guide/deploy" },
 ]
 
 function renderFooter(frontmatter: PageData["frontmatter"], base = "/"): string {
@@ -157,8 +157,8 @@ describe("ArdoContent previous and next links", () => {
       footerLinks(
         renderFooter(
           {
-            next: { link: "../reference/api", text: "API" },
-            prev: { link: "https://example.com/intro", text: "Intro" },
+            next: { to: "../reference/api", text: "API" },
+            prev: { href: "https://example.com/intro", text: "Intro" },
             title: "Page",
           },
           "/docs/"

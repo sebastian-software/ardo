@@ -1,3 +1,4 @@
+import { hasLinkTarget } from "../shared/link-target"
 import type { PageFrontmatter, SidebarItem } from "../config/types"
 
 /** Static hosts may add a trailing slash without changing the documentation route. */
@@ -14,7 +15,7 @@ export function findCurrentSidebarItem(
   currentPath: string
 ): SidebarItem | undefined {
   for (const item of sidebar) {
-    if (sidebarPathsMatch(item.link, currentPath)) {
+    if (sidebarPathsMatch(item.to, currentPath)) {
       return item
     }
 
@@ -34,7 +35,7 @@ export function findCurrentSidebarItem(
  * This is client-safe and does not use any Node.js modules.
  *
  * The page's `prev` and `next` frontmatter take precedence: `false` drops that link, a string
- * replaces the text of the sidebar neighbour, and `{ text, link }` replaces both.
+ * replaces the text of the sidebar neighbour, and `{ text, to } or { text, href }` replaces both.
  */
 export function getPrevNextLinks(
   sidebar: SidebarItem[],
@@ -42,7 +43,7 @@ export function getPrevNextLinks(
   frontmatter: Pick<PageFrontmatter, "next" | "prev"> = {}
 ): { prev?: SidebarItem; next?: SidebarItem } {
   const flatItems = flattenSidebar(sidebar)
-  const currentIndex = flatItems.findIndex((item) => sidebarPathsMatch(item.link, currentPath))
+  const currentIndex = flatItems.findIndex((item) => sidebarPathsMatch(item.to, currentPath))
 
   let prev: SidebarItem | undefined
   let next: SidebarItem | undefined
@@ -65,28 +66,27 @@ function applyPaginationOverride(
 ): SidebarItem | undefined {
   if (override === false) return undefined
   // Page data carries the authored frontmatter, so a malformed value keeps the sidebar link.
-  if (isAuthoredLink(override))
-    return override.link === "" ? undefined : { text: override.text, link: override.link }
+  if (
+    typeof override === "object" &&
+    override != null &&
+    "text" in override &&
+    typeof override.text === "string" &&
+    hasLinkTarget(override)
+  ) {
+    if ((override.to ?? override.href) === "") return undefined
+    return override.href != null
+      ? { text: override.text, href: override.href }
+      : { text: override.text, to: override.to }
+  }
   if (computed === undefined) return undefined
   return typeof override === "string" ? { ...computed, text: override } : computed
-}
-
-function isAuthoredLink(value: unknown): value is { text: string; link: string } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    "text" in value &&
-    "link" in value &&
-    typeof value.text === "string" &&
-    typeof value.link === "string"
-  )
 }
 
 function flattenSidebar(sidebar: SidebarItem[]): SidebarItem[] {
   const result: SidebarItem[] = []
 
   for (const item of sidebar) {
-    if ((item.link ?? "") !== "") {
+    if ((item.to ?? item.href ?? "") !== "") {
       result.push(item)
     }
 
