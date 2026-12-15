@@ -12542,19 +12542,6 @@ msgstr ""
 " interno roto. Comprueba cada enlace y ancla del HTML generado. "
 "Previsualízalo localmente antes de desplegar:"
 
-#: docs/app/content/guide/package-exports.mdx
-msgid ""
-"The package root provides <0/>, configuration types such as <1/>, and selected"
-" runtime and UI exports. See the <2>config</2>, <3>runtime</3>, and <4>UI</4> "
-"declarations for signatures and usage. Use <5/> and <6/> to import values in "
-"browser code."
-msgstr ""
-"La raíz del paquete ofrece <0/>, tipos de configuración como <1/> y una "
-"selección de exportaciones del entorno de ejecución y de la interfaz. "
-"Consulta las declaraciones de <2>configuración</2>, <3>ejecución</3> e "
-"<4>interfaz</4> para ver sus firmas y su uso. Usa <5/> y <6/> para importar "
-"valores en el código del navegador."
-
 #: docs/app/content/guide/components.mdx
 msgid ""
 "The page around these examples is the live layout example: header, section "
@@ -12638,6 +12625,16 @@ msgstr ""
 #~ "Las recetas son <0/>, <1/> y <2/>. Cada una comprueba si la configuración ya "
 #~ "existe, examina el proyecto, confirma el plan contigo, aplica el cambio y "
 #~ "verifica la compilación."
+
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"The root exports only types, including <0/> and <1/>. See the <2>config</2>, "
+"<3>runtime</3>, and <4>UI</4> references. Import hooks from <5/> and "
+"components from <6/>."
+msgstr ""
+"La raíz del paquete solo exporta tipos, entre ellos <0/> y <1/>. Consulta las"
+" referencias de <2>configuración</2>, <3>ejecución</3> e <4>interfaz</4>. "
+"Importa los hooks desde <5/> y los componentes desde <6/>."
 
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
@@ -13404,12 +13401,8 @@ msgid "TypeDoc plugins, sorting, category/group order, and Markdown options"
 msgstr "Plugins TypeDoc, orden, categorías, grupos y opciones Markdown"
 
 #: docs/app/content/guide/configuration.mdx
-msgid ""
-"Types plus the runtime and UI exports in one entry. It includes Node-only "
-"code; browser code imports <0/> or <1/>."
-msgstr ""
-"Tipos, ejecución e interfaz juntos. Incluye código Node; el navegador usa "
-"<0/> o <1/>."
+msgid "Types only. Import hooks from <0/> and components from <1/>."
+msgstr "Solo tipos. Importa los hooks desde <0/> y los componentes desde <1/>."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "TypeScript API docs"

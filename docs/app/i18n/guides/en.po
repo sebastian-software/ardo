@@ -12502,18 +12502,6 @@ msgstr ""
 "prerendered pages and no broken internal links. It checks every internal link "
 "and anchor in the generated HTML. Preview it locally before deploying:"
 
-#: docs/app/content/guide/package-exports.mdx
-msgid ""
-"The package root provides <0/>, configuration types such as <1/>, and selected"
-" runtime and UI exports. See the <2>config</2>, <3>runtime</3>, and <4>UI</4> "
-"declarations for signatures and usage. Use <5/> and <6/> to import values in "
-"browser code."
-msgstr ""
-"The package root provides <0/>, configuration types such as <1/>, and selected"
-" runtime and UI exports. See the <2>config</2>, <3>runtime</3>, and <4>UI</4> "
-"declarations for signatures and usage. Use <5/> and <6/> to import values in "
-"browser code."
-
 #: docs/app/content/guide/components.mdx
 msgid ""
 "The page around these examples is the live layout example: header, section "
@@ -12595,6 +12583,16 @@ msgstr ""
 #~ "The recipes are <0/>, <1/>, and <2/>. Each one checks for an existing setup, "
 #~ "inspects the project, confirms the plan with you, applies the change, and "
 #~ "verifies the build."
+
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"The root exports only types, including <0/> and <1/>. See the <2>config</2>, "
+"<3>runtime</3>, and <4>UI</4> references. Import hooks from <5/> and "
+"components from <6/>."
+msgstr ""
+"The root exports only types, including <0/> and <1/>. See the <2>config</2>, "
+"<3>runtime</3>, and <4>UI</4> references. Import hooks from <5/> and "
+"components from <6/>."
 
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
@@ -13360,12 +13358,8 @@ msgid "TypeDoc plugins, sorting, category/group order, and Markdown options"
 msgstr "TypeDoc plugins, sorting, category/group order, and Markdown options"
 
 #: docs/app/content/guide/configuration.mdx
-msgid ""
-"Types plus the runtime and UI exports in one entry. It includes Node-only "
-"code; browser code imports <0/> or <1/>."
-msgstr ""
-"Types plus the runtime and UI exports in one entry. It includes Node-only "
-"code; browser code imports <0/> or <1/>."
+msgid "Types only. Import hooks from <0/> and components from <1/>."
+msgstr "Types only. Import hooks from <0/> and components from <1/>."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "TypeScript API docs"

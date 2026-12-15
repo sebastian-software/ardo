@@ -1048,7 +1048,7 @@ Ardo keeps browser-safe runtime imports separate from build-time Node.js imports
 
 | Import path                                                          | Use it for                                                                                                                               |
 | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| [`ardo`](/en/guide/package-exports#ardo)                             | Types plus the runtime and UI exports in one entry. It includes Node-only code; browser code imports `ardo/runtime` or `ardo/ui`.        |
+| [`ardo`](/en/guide/package-exports#ardo)                             | Types only. Import hooks from `ardo/runtime` and components from `ardo/ui`.                                                              |
 | [`ardo/api`](/en/api-reference#ardo-api)                             | Native API projects, one-shot generation, declaration extraction, and documentation types.                                               |
 | [`ardo/config`](/en/api-reference#ardo-config)                       | `defineArdoConfig` and the config types.                                                                                                 |
 | [`ardo/vite`](/en/api-reference#ardo-vite)                           | The `ardo()` Vite plugin, Vite's `defineConfig`, `defineCollection`, `highlightCode`, and build helpers.                                 |

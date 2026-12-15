@@ -12642,18 +12642,6 @@ msgstr ""
 "prüft alle internen Links und Sprungmarken im generierten HTML. Sieh dir vor "
 "dem Deployment eine lokale Vorschau an:"
 
-#: docs/app/content/guide/package-exports.mdx
-msgid ""
-"The package root provides <0/>, configuration types such as <1/>, and selected"
-" runtime and UI exports. See the <2>config</2>, <3>runtime</3>, and <4>UI</4> "
-"declarations for signatures and usage. Use <5/> and <6/> to import values in "
-"browser code."
-msgstr ""
-"Die Paketwurzel stellt <0/>, Konfigurationstypen wie <1/> und ausgewählte "
-"Runtime- und UI-Exporte bereit. Signaturen und Verwendung findest du in den "
-"Deklarationen für <2>Konfiguration</2>, <3>Runtime</3> und <4>UI</4>. "
-"Importiere Werte im Browsercode aus <5/> und <6/>."
-
 #: docs/app/content/guide/components.mdx
 msgid ""
 "The page around these examples is the live layout example: header, section "
@@ -12738,6 +12726,16 @@ msgstr ""
 #~ "Die Rezepte sind <0/>, <1/> und <2/>. Jedes sieht nach, ob die Einrichtung "
 #~ "schon vorhanden ist, untersucht das Projekt, bestätigt den Plan mit dir, "
 #~ "wendet die Änderung an und prüft den Build."
+
+#: docs/app/content/guide/package-exports.mdx
+msgid ""
+"The root exports only types, including <0/> and <1/>. See the <2>config</2>, "
+"<3>runtime</3>, and <4>UI</4> references. Import hooks from <5/> and "
+"components from <6/>."
+msgstr ""
+"Die Paketwurzel exportiert nur Typen, darunter <0/> und <1/>. Siehe die "
+"Referenzen für <2>Konfiguration</2>, <3>Runtime</3> und <4>UI</4>. Importiere"
+" Hooks aus <5/> und Komponenten aus <6/>."
 
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
@@ -13518,12 +13516,8 @@ msgid "TypeDoc plugins, sorting, category/group order, and Markdown options"
 msgstr "TypeDoc-Plugins, Sortierung, Kategorien, Gruppen und Markdown-Optionen"
 
 #: docs/app/content/guide/configuration.mdx
-msgid ""
-"Types plus the runtime and UI exports in one entry. It includes Node-only "
-"code; browser code imports <0/> or <1/>."
-msgstr ""
-"Typen, Runtime und UI zusammen. Enthält Node-Code; Browsercode nutzt <0/> "
-"oder <1/>."
+msgid "Types only. Import hooks from <0/> and components from <1/>."
+msgstr "Nur Typen. Importiere Hooks aus <0/> und Komponenten aus <1/>."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "TypeScript API docs"
