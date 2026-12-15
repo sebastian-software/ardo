@@ -33,7 +33,7 @@ describe("ArdoNavLink activeMatch", () => {
   ])("exposes the visible active state to assistive technology at %s", (path, current) => {
     const html = renderToStaticMarkup(
       <ArdoPageProvider base="/project/" path={path}>
-        <ArdoNavLink to="/guide" activeMatch="^/topic/">
+        <ArdoNavLink to="/guide" activeMatch="/topic/">
           Guide
         </ArdoNavLink>
       </ArdoPageProvider>
@@ -61,7 +61,7 @@ describe("ArdoNavLink activeMatch", () => {
     (path) => {
       const html = renderToStaticMarkup(
         <ArdoPageProvider path={path}>
-          <ArdoNavLink to="/guide" activeMatch="^/topic/">
+          <ArdoNavLink to="/guide" activeMatch="/topic/">
             Guide
           </ArdoNavLink>
         </ArdoPageProvider>
@@ -74,7 +74,7 @@ describe("ArdoNavLink activeMatch", () => {
   it("preserves external links even when their active pattern matches", () => {
     const html = renderToStaticMarkup(
       <ArdoPageProvider path="/topic/messages">
-        <ArdoNavLink href="https://example.com" activeMatch="^/topic/">
+        <ArdoNavLink href="https://example.com" activeMatch="/topic/">
           Project
         </ArdoNavLink>
       </ArdoPageProvider>

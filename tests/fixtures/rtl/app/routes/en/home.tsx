@@ -5,7 +5,7 @@ export default function HomePage() {
     <ArdoHero
       name="RTL fixture"
       tagline="An English and an Arabic route tree."
-      actions={[{ text: "Introduction", link: "/en/guide/introduction", theme: "brand" }]}
+      actions={[{ text: "Introduction", to: "/en/guide/introduction", theme: "brand" }]}
     />
   )
 }

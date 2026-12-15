@@ -79,7 +79,11 @@ To write sections by hand instead, see [Sidebar Sections](#sidebar-sections).
 
 ### Add Links to the Header
 
-Pass an `ArdoHeader` with navigation links. `ArdoNavLink` takes a page path in `to`, which gets the base path, or any URL in `href`. Social links go into `ArdoHeaderActions`:
+Use `to` for internal paths and `href` for external URLs on navigation links, cards, hero actions and sidebar items.
+
+`activeMatch` and `match` accept a literal path prefix, a regular expression or a function. The prefix `/api` matches `/api/start` but excludes `/api-reference` and `/x/api`.
+
+Pass an `ArdoHeader` with navigation links. `ArdoNavLink` takes a page path in `to`, which gets the base path, or an external URL in `href`. Social links go into `ArdoHeaderActions`:
 
 ```tsx title="app/root.tsx"
 import {
@@ -401,8 +405,8 @@ The breadcrumb above the article title follows the active sidebar section and it
 <ArdoGeneratedSidebar
   section="guide"
   transform={(items) => [
-    ...items.filter((item) => item.link !== "/guide/experimental"),
-    { text: "Project roadmap", link: "https://example.com/roadmap", badge: "New" },
+    ...items.filter((item) => item.to !== "/guide/experimental"),
+    { text: "Project roadmap", href: "https://example.com/roadmap", badge: "New" },
   ]}
 />
 ```
@@ -424,7 +428,7 @@ Pass `ArdoFooter` as a child of `ArdoRoot`.
 
 ```tsx title="JSX excerpt"
 <ArdoFooter
-  sponsor={{ text: "Example Co", link: "https://example.com" }}
+  sponsor={{ text: "Example Co", href: "https://example.com" }}
   message="Released under the MIT License."
   copyright="Copyright 2026 Example Co"
 />
@@ -435,6 +439,8 @@ Pass `ArdoFooter` as a child of `ArdoRoot`.
 `editLink` and `lastUpdated` are site-wide content settings. Ardo applies them to Markdown and MDX
 document pages, and page frontmatter can opt out with `editLink: false` or `lastUpdated: false`.
 
+Passing an options object enables `lastUpdated` unless you set `enabled: false`.
+
 ```tsx title="JSX excerpt"
 <ArdoRoot
   editLink={{
@@ -442,7 +448,6 @@ document pages, and page frontmatter can opt out with `editLink: false` or `last
     text: "Edit this page on GitHub",
   }}
   lastUpdated={{
-    enabled: true,
     text: "Last updated",
     formatOptions: { dateStyle: "medium" },
   }}
@@ -728,8 +733,8 @@ function MyPrevNext() {
   return (
     <nav>
       <span>{current?.text}</span>
-      {prev?.link && <ArdoLink to={prev.link}>{prev.text}</ArdoLink>}
-      {next?.link && <ArdoLink to={next.link}>{next.text}</ArdoLink>}
+      {prev?.to && <ArdoLink to={prev.to}>{prev.text}</ArdoLink>}
+      {next?.to && <ArdoLink to={next.to}>{next.text}</ArdoLink>}
     </nav>
   )
 }

@@ -24,7 +24,7 @@ vi.mock("./components/Search", () => ({
 vi.mock("virtual:ardo/generated-sidebars", () => ({
   sections: { guide: "/guide" },
   loaders: {},
-  sidebars: { guide: [{ text: "Guide", link: "/guide" }] },
+  sidebars: { guide: [{ text: "Guide", to: "/guide" }] },
 }))
 
 function Page({ children, path = "/guide" }: { children: ReactNode; path?: string }) {

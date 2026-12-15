@@ -224,8 +224,8 @@ export function ArdoPrevNext({ className }: ArdoPrevNextProps = {}) {
   const pageData = useArdoPageData()
   const { prev, next } = getPrevNextLinks(sidebar, pathname, pageData?.frontmatter)
   const labels = useArdoLabels()
-  const prevLink = prev?.link ?? ""
-  const nextLink = next?.link ?? ""
+  const prevLink = prev?.to ?? prev?.href ?? ""
+  const nextLink = next?.to ?? next?.href ?? ""
   const hasPrev = prevLink !== ""
   const hasNext = nextLink !== ""
   if (!hasPrev && !hasNext) return null

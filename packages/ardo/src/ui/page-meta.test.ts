@@ -78,6 +78,15 @@ describe("resolveLastUpdated", () => {
   const siteConfig = { lastUpdated: { enabled: true } }
   const date = Date.UTC(2026, 0, 15)
 
+  it("enables an options object unless explicitly disabled", () => {
+    const input = { pageData: page({}, date), labels, siteConfig: {} }
+    expect(resolveLastUpdated({ ...input, lastUpdated: { text: "Updated" } })).toMatchObject({
+      label: "Updated",
+      show: true,
+    })
+    expect(resolveLastUpdated({ ...input, lastUpdated: { enabled: false } }).show).toBe(false)
+  })
+
   it("formats the date in UTC for the locale", () => {
     expect(
       resolveLastUpdated({ pageData: page({}, date), siteConfig, labels, locale: "de" })

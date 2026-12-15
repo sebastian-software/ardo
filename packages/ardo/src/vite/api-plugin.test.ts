@@ -268,7 +268,7 @@ describe("native API build and development plugin", () => {
         expect.objectContaining({
           text: test.namespaces,
           items: expect.arrayContaining([
-            expect.objectContaining({ text: "utils", link: `${ref}/namespaces/utils` }),
+            expect.objectContaining({ text: "utils", to: `${ref}/namespaces/utils` }),
           ]),
         })
       )

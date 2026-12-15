@@ -10,7 +10,7 @@ import { useArdoPage } from "./page-context"
 type ArdoContextValue = {
   config: ArdoConfig
   sidebar: SidebarItem[]
-  sidebarSection?: Pick<SidebarItem, "text" | "link">
+  sidebarSection?: Pick<SidebarItem, "text" | "to">
   currentPage?: PageData
 }
 

@@ -32,7 +32,7 @@ describe("ArdoHero images", () => {
 describe("ArdoHero actions", () => {
   it("opens protocol-relative links in a new tab like Card and SmartLink", () => {
     const html = renderToStaticMarkup(
-      <ArdoHero actions={[{ text: "CDN", link: "//cdn.example.com/" }]} />
+      <ArdoHero actions={[{ text: "CDN", href: "//cdn.example.com/" }]} />
     )
     expect(html).toContain('href="//cdn.example.com/"')
     expect(html).toContain('target="_blank"')

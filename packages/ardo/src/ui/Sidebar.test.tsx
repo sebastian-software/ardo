@@ -33,16 +33,16 @@ vi.mock("virtual:ardo/generated-sidebars", () => ({
   },
   loaders: {},
   sidebars: {
-    "de:guide": [{ text: "Einstieg", link: "/de/guide/start" }],
-    "en:guide": [{ text: "Start", link: "/en/guide/start" }],
+    "de:guide": [{ text: "Einstieg", to: "/de/guide/start" }],
+    "en:guide": [{ text: "Start", to: "/en/guide/start" }],
     adr: [
       {
         text: "Architecture Decision Records",
-        link: "/adr",
-        items: [{ text: "ADR-0003", link: "/adr/0003-bitmask-hashing" }],
+        to: "/adr",
+        items: [{ text: "ADR-0003", to: "/adr/0003-bitmask-hashing" }],
       },
     ],
-    api: [{ text: "API", items: [{ text: "Reference", link: "/api-reference" }] }],
+    api: [{ text: "API", items: [{ text: "Reference", to: "/api-reference" }] }],
     deep: [
       {
         text: "Deep",
@@ -50,20 +50,20 @@ vi.mock("virtual:ardo/generated-sidebars", () => ({
         items: [
           {
             text: "Level 2",
-            items: [{ text: "Level 3", items: [{ text: "Leaf", link: "/deep/a/b/leaf" }] }],
+            items: [{ text: "Level 3", items: [{ text: "Leaf", to: "/deep/a/b/leaf" }] }],
           },
         ],
       },
     ],
     flat: [
-      { text: "Intro", link: "/intro" },
-      { text: "Setup", link: "/setup" },
+      { text: "Intro", to: "/intro" },
+      { text: "Setup", to: "/setup" },
     ],
     guide: [
       {
         text: "Guide",
         collapsed: true,
-        items: [{ text: "Getting Started", link: "/guide/getting-started" }],
+        items: [{ text: "Getting Started", to: "/guide/getting-started" }],
       },
     ],
   },
@@ -413,8 +413,8 @@ it("uses the same localized generated items for the visible sidebar and page nav
   expect(items).toStrictEqual([
     {
       text: "Guide",
-      items: [{ text: "Einstieg", link: "/de/guide/start" }],
-      link: undefined,
+      items: [{ text: "Einstieg", to: "/de/guide/start" }],
+      to: undefined,
       collapsed: undefined,
     },
   ])
@@ -429,7 +429,7 @@ it("uses transformed labels, badges, and ordering in the sidebar and page naviga
       section="flat"
       transform={(items) => [
         { ...items[1], text: "Configure", badge: "Beta", className: "setup-item" },
-        { text: "Roadmap", link: "https://example.com/roadmap" },
+        { text: "Roadmap", href: "https://example.com/roadmap" },
       ]}
     />
   )
@@ -457,4 +457,23 @@ it("isolates nested edits made by a transform from later sidebar renders", () =>
     renderSidebar(<ArdoGeneratedSidebar section="guide" transform={decorateFirstChild} />)
   ).toContain("Preview")
   expect(renderSidebar(<ArdoGeneratedSidebar section="guide" />)).not.toContain("Preview")
+})
+
+it("selects a section on a complete segment and preserves an external sidebar target", () => {
+  const sidebar = (
+    <ArdoSidebar>
+      <ArdoSidebarSection id="api" label="API" to="/api" match="/api" />
+      <ArdoSidebarSection
+        id="reference"
+        label="Reference"
+        to="/api-reference"
+        match="/api-reference"
+      >
+        <ArdoSidebarLink href="https://example.com">Project</ArdoSidebarLink>
+      </ArdoSidebarSection>
+    </ArdoSidebar>
+  )
+  const { items, section } = resolveArdoSidebarNavigation(sidebar, "/api-reference/start")
+  expect(section?.text).toBe("Reference")
+  expect(items).toStrictEqual([{ text: "Project", href: "https://example.com" }])
 })

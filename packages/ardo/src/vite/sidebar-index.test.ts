@@ -27,7 +27,7 @@ describe("generateSidebar", () => {
     const options = { localeIds: ["de"], localeId: "de", markdown: { headingAttributes: true } }
     const sidebars = await generateContextSidebars(routesDir, options)
     expect(sidebars["de:guide"]).toContainEqual(
-      expect.objectContaining({ text: "Erste Schritte", link: "/de/guide/start" })
+      expect.objectContaining({ text: "Erste Schritte", to: "/de/guide/start" })
     )
     expect(await generateContextSectionIndexes(routesDir, options)).toStrictEqual({
       "de:guide": "/de/guide",
@@ -57,18 +57,18 @@ order: 1
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       {
         text: "Architecture",
-        items: [{ text: "Overview", link: "/architecture/overview" }],
+        items: [{ text: "Overview", to: "/architecture/overview" }],
       },
       {
         text: "Guide",
         items: [
-          { text: "First", link: "/guide/first" },
-          { text: "Second", link: "/guide/second" },
+          { text: "First", to: "/guide/first" },
+          { text: "Second", to: "/guide/second" },
         ],
       },
       {
         text: "Reference",
-        items: [{ text: "API", link: "/reference/api" }],
+        items: [{ text: "API", to: "/reference/api" }],
       },
     ])
   })
@@ -89,25 +89,25 @@ order: 1
       {
         text: "Guide",
         items: [
-          { text: "Alpha", link: "/guide/alpha" },
-          { text: "Zeta", link: "/guide/zeta" },
+          { text: "Alpha", to: "/guide/alpha" },
+          { text: "Zeta", to: "/guide/zeta" },
         ],
       },
       {
         text: "Reference",
-        items: [{ text: "API", link: "/reference/api" }],
+        items: [{ text: "API", to: "/reference/api" }],
       },
       {
         text: "Quality",
-        items: [{ text: "Checks", link: "/quality/checks" }],
+        items: [{ text: "Checks", to: "/quality/checks" }],
       },
       {
         text: "Architecture",
-        items: [{ text: "Overview", link: "/architecture/overview" }],
+        items: [{ text: "Overview", to: "/architecture/overview" }],
       },
       {
         text: "Archive",
-        items: [{ text: "Old", link: "/archive/old" }],
+        items: [{ text: "Old", to: "/archive/old" }],
       },
     ])
   })
@@ -138,19 +138,19 @@ collapsed: false
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       {
         text: "Reference API",
-        link: "/reference",
+        to: "/reference",
         collapsed: false,
-        items: [{ text: "API", link: "/reference/api" }],
+        items: [{ text: "API", to: "/reference/api" }],
       },
       {
         text: "Guidebook",
-        link: "/guide",
+        to: "/guide",
         collapsed: true,
-        items: [{ text: "Intro", link: "/guide/intro" }],
+        items: [{ text: "Intro", to: "/guide/intro" }],
       },
       {
         text: "Archive",
-        items: [{ text: "Old", link: "/archive/old" }],
+        items: [{ text: "Old", to: "/archive/old" }],
       },
     ])
   })
@@ -177,7 +177,7 @@ sidebar: false
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       {
         text: "Guide",
-        items: [{ text: "Visible", link: "/guide/visible" }],
+        items: [{ text: "Visible", to: "/guide/visible" }],
       },
     ])
   })
@@ -192,7 +192,7 @@ sidebar: false
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       {
         text: "Guide",
-        items: [{ text: "Visible", link: "/guide/visible" }],
+        items: [{ text: "Visible", to: "/guide/visible" }],
       },
     ])
     expect(warn).toHaveBeenCalledWith(
@@ -211,8 +211,8 @@ sidebar: false
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       {
         text: "Guide",
-        link: "/guide",
-        items: [{ text: "Intro", link: "/guide/intro" }],
+        to: "/guide",
+        items: [{ text: "Intro", to: "/guide/intro" }],
       },
     ])
     warn.mockRestore()
@@ -230,10 +230,10 @@ sidebar: false
 
     expect(toVirtualSidebar(await generateContextSidebars(routesDir))).toStrictEqual({
       guide: [
-        { text: "Advanced", link: "/guide/advanced" },
-        { text: "Getting Started", link: "/guide/getting-started" },
+        { text: "Advanced", to: "/guide/advanced" },
+        { text: "Getting Started", to: "/guide/getting-started" },
       ],
-      "api-reference": [{ text: "Components", link: "/api-reference/components" }],
+      "api-reference": [{ text: "Components", to: "/api-reference/components" }],
     })
   })
 
@@ -250,7 +250,7 @@ sidebar: false
       guide: [
         {
           text: "Getting Started",
-          link: "/guide/getting-started",
+          to: "/guide/getting-started",
           routePath: "/guide/getting-started",
           publicPath: "/v3/en/guide/getting-started",
           versionId: "v3",
@@ -270,7 +270,7 @@ sidebar: false
       "de:guide": [
         {
           text: "Einstieg",
-          link: "/de/guide/start",
+          to: "/de/guide/start",
           routePath: "/guide/start",
           publicPath: "/v3/de/guide/start",
           localeId: "de",
@@ -279,7 +279,7 @@ sidebar: false
       "en:guide": [
         {
           text: "Start",
-          link: "/en/guide/start",
+          to: "/en/guide/start",
           routePath: "/guide/start",
           publicPath: "/v3/en/guide/start",
           localeId: "en",
@@ -304,11 +304,11 @@ sidebar: leaf
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       {
         text: "API Reference",
-        link: "/api",
+        to: "/api",
       },
       {
         text: "Guide",
-        items: [{ text: "Intro", link: "/guide/intro" }],
+        items: [{ text: "Intro", to: "/guide/intro" }],
       },
     ])
   })
@@ -320,7 +320,7 @@ sidebar: leaf
     await writeRoute("guide/visible.mdx", "---\ntitle: Visible\n---\n")
     await fs.symlink(path.join(routesDir, "missing.md"), path.join(routesDir, "guide", "gone.md"))
 
-    const expected = [{ text: "Visible", link: "/guide/visible" }]
+    const expected = [{ text: "Visible", to: "/guide/visible" }]
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       { text: "Guide", items: expected },
     ])
@@ -365,8 +365,8 @@ sidebar: leaf
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       {
         text: "Guide Home",
-        link: "/guide",
-        items: [{ text: "Intro", link: "/guide/intro" }],
+        to: "/guide",
+        items: [{ text: "Intro", to: "/guide/intro" }],
       },
     ])
     await expect(generateContextSectionIndexes(routesDir)).resolves.toStrictEqual({
@@ -383,8 +383,8 @@ sidebar: leaf
       toVirtualSidebar(await generateContextSidebars(routesDir, { localeIds: ["de"] }))
     ).toStrictEqual({
       "de:guide": [
-        { text: "A", link: "/de/guide/a" },
-        { text: "API", link: "/de/guide/api" },
+        { text: "A", to: "/de/guide/a" },
+        { text: "API", to: "/de/guide/api" },
       ],
     })
   })
@@ -405,8 +405,8 @@ sidebar: leaf
     try {
       expect(toVirtualSidebar(await generateContextSidebars(routesDir))).toStrictEqual({
         guide: [
-          { text: "Äpfel", link: "/guide/apfel" },
-          { text: "Zeta", link: "/guide/zeta" },
+          { text: "Äpfel", to: "/guide/apfel" },
+          { text: "Zeta", to: "/guide/zeta" },
         ],
       })
     } finally {
@@ -420,7 +420,7 @@ sidebar: leaf
     expect(toVirtualSidebar(await generateSidebar(routesDir))).toStrictEqual([
       {
         text: "V1.Md",
-        items: [{ text: "Changelog", link: "/v1.md/changelog" }],
+        items: [{ text: "Changelog", to: "/v1.md/changelog" }],
       },
     ])
   })

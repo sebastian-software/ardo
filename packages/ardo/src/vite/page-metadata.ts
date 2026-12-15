@@ -1,3 +1,4 @@
+import { hasLinkTarget } from "../shared/link-target"
 import type { PageFrontmatter } from "../config/types"
 import type { RouteIdentity } from "./route-identity"
 import { parsePageBanner } from "./page-banner"
@@ -275,7 +276,7 @@ function isPaginationLink(value: unknown): value is NonNullable<PageFrontmatter[
   return (
     value === false ||
     typeof value === "string" ||
-    (isRecord(value) && typeof value.text === "string" && typeof value.link === "string")
+    (isRecord(value) && typeof value.text === "string" && hasLinkTarget(value))
   )
 }
 
@@ -307,7 +308,7 @@ function isHeroActions(value: unknown): boolean {
       (action) =>
         isRecord(action) &&
         typeof action.text === "string" &&
-        typeof action.link === "string" &&
+        hasLinkTarget(action) &&
         (action.theme === undefined || action.theme === "alt" || action.theme === "brand")
     )
   )
@@ -322,7 +323,7 @@ function isFeatures(value: unknown): value is NonNullable<PageFrontmatter["featu
         typeof feature.title === "string" &&
         typeof feature.details === "string" &&
         isOptionalString(feature.icon) &&
-        isOptionalString(feature.link) &&
+        (hasLinkTarget(feature) || !("to" in feature || "href" in feature || "link" in feature)) &&
         isOptionalString(feature.linkText)
     )
   )

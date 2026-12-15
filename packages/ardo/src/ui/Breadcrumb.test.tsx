@@ -17,7 +17,7 @@ describe("ArdoBreadcrumb", () => {
             sidebar={[
               {
                 text: "Rust",
-                items: [{ text: "Configuration", link: "/rust/configuration/" }],
+                items: [{ text: "Configuration", to: "/rust/configuration/" }],
               },
             ]}
           >
@@ -46,16 +46,16 @@ describe("ArdoBreadcrumb", () => {
         >
           <ArdoProvider
             config={{ title: "Docs" }}
-            sidebarSection={{ text: "Référence de l’API", link: root }}
+            sidebarSection={{ text: "Référence de l’API", to: root }}
             sidebar={[
-              { text: "Index", link: root },
+              { text: "Index", to: root },
               {
                 text: "Types",
                 items: [
                   {
                     text: "Configuration avancée",
-                    link: group,
-                    items: [{ text: "defineConfig()", link: `${group}/config` }],
+                    to: group,
+                    items: [{ text: "defineConfig()", to: `${group}/config` }],
                   },
                 ],
               },

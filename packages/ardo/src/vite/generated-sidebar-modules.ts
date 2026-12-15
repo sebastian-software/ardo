@@ -84,7 +84,7 @@ function toClientSidebarItem(item: SidebarItem): SidebarItem {
   return {
     text: item.text,
     ...(item.badge == null ? {} : { badge: item.badge }),
-    ...(item.link == null ? {} : { link: item.link }),
+    ...(item.href != null ? { href: item.href } : item.to != null ? { to: item.to } : {}),
     ...(item.collapsed == null ? {} : { collapsed: item.collapsed }),
     ...(item.items == null ? {} : { items: item.items.map((child) => toClientSidebarItem(child)) }),
   }
@@ -92,7 +92,7 @@ function toClientSidebarItem(item: SidebarItem): SidebarItem {
 
 function firstLink(items: SidebarItem[] | undefined): string | undefined {
   for (const item of items ?? []) {
-    if (item.link != null && item.link !== "") return item.link
+    if (item.to != null && item.to !== "") return item.to
     const nested = firstLink(item.items)
     if (nested != null) return nested
   }

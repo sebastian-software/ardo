@@ -84,7 +84,7 @@ describe("MDX Markdown exports", () => {
       "  Keep this warning.",
       "</Warning>",
       "",
-      '<Card title="Start &amp; Learn" href="/guide/start">',
+      '<Card title="Start &amp; Learn" to="/guide/start">',
       "  Install the framework.",
       "</Card>",
       "",

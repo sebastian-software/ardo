@@ -91,8 +91,8 @@ function alert(element: MdxElement, kind: string): string | undefined {
 
 function card(element: MdxElement): string | undefined {
   const title = element.prop("title")
-  const href = element.prop("href") ?? element.prop("link")
-  if (title == null || (href == null && (element.hasProp("href") || element.hasProp("link"))))
+  const href = element.prop("to") ?? element.prop("href")
+  if (title == null || (href == null && (element.hasProp("href") || element.hasProp("to"))))
     return undefined
   const label = linkedTitle(title, href) ?? bold(title)
   const linkText = element.prop("linkText")

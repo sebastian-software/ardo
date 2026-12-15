@@ -9,7 +9,7 @@ export default function HomePage() {
       name="Eight Sections"
       text="Section tabs fixture"
       tagline="Eight sections, including one folder (notes) that the catalog does not know."
-      actions={[{ text: "Get Started", link: "/guide/getting-started", theme: "brand" }]}
+      actions={[{ text: "Get Started", to: "/guide/getting-started", theme: "brand" }]}
     />
   )
 }

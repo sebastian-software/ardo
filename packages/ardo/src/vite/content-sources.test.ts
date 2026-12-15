@@ -101,7 +101,7 @@ hero:
   name: Ardo
   actions:
     - text: Start
-      link: /guide
+      to: /guide
 nums: [1, 2]
 tags: [a, b]
 empty: null
@@ -131,7 +131,7 @@ empty: null
         '  name: "Ardo"',
         "  actions:",
         '    - text: "Start"',
-        '      link: "/guide"',
+        '      to: "/guide"',
         "nums:",
         "  - 1",
         "  - 2",
@@ -146,7 +146,7 @@ empty: null
     )
     const [entry] = await scanRouteManifest(routesDir)
     expect(entry.frontmatter).toMatchObject({
-      hero: { name: "Ardo", actions: [{ text: "Start", link: "/guide" }] },
+      hero: { name: "Ardo", actions: [{ text: "Start", to: "/guide" }] },
       title: "Home",
     })
   })

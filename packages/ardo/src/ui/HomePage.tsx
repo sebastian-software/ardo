@@ -1,10 +1,8 @@
 import type { ReactNode } from "react"
 
-import { ArdoLink } from "../runtime/page"
-
 import { useArdoConfig, useArdoPageData } from "../runtime/hooks"
 import { ArdoFeatureCard, ArdoFeatures } from "./components/Features"
-import { HeroImage } from "./components/Hero"
+import { HeroActionButton, HeroImage } from "./components/Hero"
 import * as heroStyles from "./components/Hero.css"
 import { ArdoFooter } from "./Footer"
 import { ArdoHeader } from "./Header"
@@ -39,13 +37,10 @@ function HomeHeroSection({
           {heroActions.length > 0 && (
             <div className={heroStyles.heroActions}>
               {heroActions.map((action) => (
-                <ArdoLink
-                  key={`${action.link}-${action.text}`}
-                  to={action.link}
-                  className={`${heroStyles.heroAction} ${action.theme === "alt" ? heroStyles.heroActionAlt : heroStyles.heroActionBrand}`}
-                >
-                  {action.text}
-                </ArdoLink>
+                <HeroActionButton
+                  key={`${action.to ?? action.href}-${action.text}`}
+                  action={action}
+                />
               ))}
             </div>
           )}
@@ -66,10 +61,10 @@ function HomeFeaturesSection({
     <ArdoFeatures>
       {safeFeatures.map((feature) => (
         <ArdoFeatureCard
-          key={feature.link ?? feature.title}
+          key={feature.to ?? feature.href ?? feature.title}
           title={feature.title}
           icon={feature.icon}
-          link={feature.link}
+          {...(feature.href != null ? { href: feature.href } : { to: feature.to })}
           linkText={feature.linkText}
         >
           {feature.details}

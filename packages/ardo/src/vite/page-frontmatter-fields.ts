@@ -81,7 +81,8 @@ export const booleanFrontmatterFields = new Set([
   "sitemap",
 ])
 
-const paginationExpectation = 'false, a string, or an object with string "text" and "link" keys'
+const paginationExpectation =
+  'false, a string, or an object with "text" and exactly one of "to" or "href"'
 const structuredFrontmatterExpectations: Record<string, string> = {
   _ardoPost: "an object",
   _ardoApi: 'an object with a string "section" and an optional string "category"',
