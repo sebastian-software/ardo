@@ -17,32 +17,7 @@ export { ArdoPostNavigation, type ArdoPostNavigationProps } from "./PostNavigati
 export { ArdoPublicationTags } from "./publication-tags"
 export { useArdoPublicationTags, type ArdoPublicationTagsValue } from "./publication-tags-context"
 export { ardoImagePresets } from "../images/presets"
-export type {
-  AuthorProfile,
-  ImageComposition,
-  ImageCore,
-  ImageFrame,
-  ImagePreset,
-  Post,
-  PostFrontmatter,
-  PostImage,
-  PostImageInput,
-  Publication,
-  PublicationComponentsConfig,
-  PublicationConfig,
-  PublicationFeedsConfig,
-  PublicationIndexMetaArgs,
-  PublicationIndexModule,
-  PublicationIndexProps,
-  PublicationPostMetaArgs,
-  PublicationPostModule,
-  PublicationPostProps,
-  PublicationTag,
-  PublicationTagLabel,
-  PublicationTagMetaArgs,
-  PublicationTagModule,
-  PublicationTagProps,
-} from "../publication/types"
+
 // UI components
 export {
   ArdoAccordion,
