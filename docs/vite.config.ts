@@ -138,7 +138,7 @@ export default defineConfig({
         entryPoints: {
           "ardo/ui": "../packages/ardo/src/ui/index.ts",
           "ardo/runtime": "../packages/ardo/src/runtime/index.ts",
-          "ardo/config": "../packages/ardo/src/config/index.ts",
+          "ardo/config": "../packages/ardo/src/config/public.ts",
           "ardo/vite": "../packages/ardo/src/vite/index.ts",
           "ardo/theme": "../packages/ardo/src/ui/theme/index.ts",
           "ardo/icons": "../packages/ardo/src/icons/index.ts",
