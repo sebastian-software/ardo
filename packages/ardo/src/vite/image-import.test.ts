@@ -70,7 +70,7 @@ it("loads an unframed import locally in development even with a provider", async
   await fs.writeFile(
     path.join(root, "ordinary.tsx"),
     `
-    import { ArdoImage } from "ardo"
+    import { ArdoImage } from "ardo/ui"
     import hero from "./hero.jpg"
     const jsx = (component, props) => component(props)
     export const url = hero
@@ -78,7 +78,7 @@ it("loads an unframed import locally in development even with a provider", async
   `
   )
   const server = await createServer({
-    resolve: { alias: { ardo: path.join(root, "ui.js") } },
+    resolve: { alias: { "ardo/ui": path.join(root, "ui.js") } },
     oxc: { jsx: { runtime: "classic", pragma: "jsx" } },
     root,
     configFile: false,

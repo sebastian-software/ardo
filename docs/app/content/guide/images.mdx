@@ -22,7 +22,7 @@ Relative paths resolve beside the original Markdown file; paths starting with `/
 Import a local image and pass it directly to `ArdoImage` as `src`. Ardo prepares the responsive image at build time using the same widths, presets, previews and provider as Markdown. This works even without an `images` setting.
 
 ```tsx
-import { ArdoImage } from "ardo"
+import { ArdoImage } from "ardo/ui"
 import hero from "./assets/hero.jpg"
 
 export default function LandingPage() {
@@ -39,9 +39,9 @@ export default function LandingPage() {
 
 Set `alt` at each use, with `alt=""` for decorative images. An explicit `sizes` overrides every responsive source and the fallback. Without it, each source keeps its own preset value or inherits the preset default.
 
-The same import remains a URL in `<img src={hero} />` or `<a href={hero}>`. Ardo recognizes direct default imports passed to a named `ArdoImage` import from `ardo` or `ardo/ui` in the same TSX or JSX file. Put prop spreads before `src` so they cannot override it. Plain strings and dynamic expressions keep their usual URL behavior.
+The same import remains a URL in `<img src={hero} />` or `<a href={hero}>`. Ardo recognizes direct default imports passed to a named `ArdoImage` import from `ardo/ui` in the same TSX or JSX file. Put prop spreads before `src` so they cannot override it. Plain strings and dynamic expressions keep their usual URL behavior.
 
-For images passed through props or selected from a list, use `import hero from "./assets/hero.jpg?ardo-image"` to get a prepared `PostImage` and pass it as `<ArdoImage image={hero} alt="…" />`. The TypeScript declaration ships with `ardo/virtual`.
+For images passed through props or selected from a list, use `import hero from "./assets/hero.jpg?ardo-image"` to get a prepared `ArdoPostImage` and pass it as `<ArdoImage image={hero} alt="…" />`. The TypeScript declaration ships with `ardo/virtual`.
 
 To choose a preset or crop, place an optional `hero.jpg.json` beside `hero.jpg`. It accepts the same `preset`, `core`, `frame` and `margin` fields as [Markdown framing](./publications#local-images-and-framing). All imports of that file share these settings.
 

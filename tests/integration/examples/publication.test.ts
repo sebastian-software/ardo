@@ -146,25 +146,25 @@ it("builds a site-designed publication from route modules, with labels and one U
   fs.mkdirSync(path.join(directory, "app/blog"))
   fs.writeFileSync(
     path.join(directory, "app/blog/Overview.tsx"),
-    `import type { PublicationIndexMetaArgs, PublicationIndexProps } from "ardo/config"
-export default function Overview({ publication }: PublicationIndexProps) {
+    `import type { ArdoPublicationIndexMetaArgs, ArdoPublicationIndexProps } from "ardo/config"
+export default function Overview({ publication }: ArdoPublicationIndexProps) {
   return <main data-site="overview">{publication.posts.map((post) => <a key={post.id} href={post.url}>{post.title}</a>)}</main>
 }
-export function meta({ publication, defaults }: PublicationIndexMetaArgs) {
+export function meta({ publication, defaults }: ArdoPublicationIndexMetaArgs) {
   return [{ title: "Site blog" }, ...defaults.filter((entry) => "tagName" in entry || !("title" in entry)), { name: "posts", content: String(publication.posts.length) }]
 }
 `
   )
   fs.writeFileSync(
     path.join(directory, "app/blog/Post.tsx"),
-    `import type { PublicationPostMetaArgs, PublicationPostProps } from "ardo/config"
+    `import type { ArdoPublicationPostMetaArgs, ArdoPublicationPostProps } from "ardo/config"
 import { useArdoPublicationTags } from "ardo/ui"
-export default function SitePost({ post, children }: PublicationPostProps) {
+export default function SitePost({ post, children }: ArdoPublicationPostProps) {
   const tags = useArdoPublicationTags()
   const next = typeof post.data.nextStep === "string" ? post.data.nextStep : undefined
   return <article data-site="post"><h1>{post.title}</h1>{children}<p data-marker="SITE_POST_FRAME_MARKER">{post.tags.map(tags.label).join(", ")}</p>{next && <a data-next href={next}>Next</a>}</article>
 }
-export const meta = ({ post, publication, defaults }: PublicationPostMetaArgs) => [
+export const meta = ({ post, publication, defaults }: ArdoPublicationPostMetaArgs) => [
   { title: post.title + " · " + publication.name },
   ...defaults.filter((entry) => "script:ld+json" in entry || ("tagName" in entry && (entry.rel === "canonical" || entry.rel === "alternate"))),
   { property: "og:type", content: "article" },
@@ -175,15 +175,15 @@ export const meta = ({ post, publication, defaults }: PublicationPostMetaArgs) =
   // No meta export: the archive keeps Ardo's metadata, titled with the label.
   fs.writeFileSync(
     path.join(directory, "app/blog/Tag.tsx"),
-    `import type { Post, PublicationTagMetaArgs, PublicationTagProps } from "ardo/config"
-export default function Tag({ label, posts }: PublicationTagProps) {
+    `import type { ArdoPost, ArdoPublicationTagMetaArgs, ArdoPublicationTagProps } from "ardo/config"
+export default function Tag({ label, posts }: ArdoPublicationTagProps) {
   return <main data-site="tag"><h1>{label}</h1>{posts.map((post) => <a key={post.id} href={post.url}>{post.title}</a>)}</main>
 }
 // The spike's bug: sorting the shared posts in meta reordered the index. The data is frozen.
-export function meta({ publication, defaults }: PublicationTagMetaArgs) {
+export function meta({ publication, defaults }: ArdoPublicationTagMetaArgs) {
   let mutation = "applied"
   try {
-    ;(publication.posts as Post[]).sort((left, right) => left.title.localeCompare(right.title))
+    ;(publication.posts as ArdoPost[]).sort((left, right) => left.title.localeCompare(right.title))
   } catch {
     mutation = "blocked"
   }
@@ -193,9 +193,9 @@ export function meta({ publication, defaults }: PublicationTagMetaArgs) {
   )
   fs.writeFileSync(
     path.join(directory, "app/blog/tag-label.ts"),
-    `import type { PublicationTagLabel } from "ardo/config"
+    `import type { ArdoPublicationTagLabel } from "ardo/config"
 const labels: Record<string, string> = { design: "Gestaltung" }
-const tagLabel: PublicationTagLabel = (key) => labels[key] ?? key
+const tagLabel: ArdoPublicationTagLabel = (key) => labels[key] ?? key
 export default tagLabel
 `
   )

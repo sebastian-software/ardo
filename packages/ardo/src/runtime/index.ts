@@ -8,7 +8,6 @@ import type { ArdoRenderResult } from "../entries/server"
 // React hooks and context
 export {
   ArdoConfigProvider,
-  ArdoContext,
   ArdoPageDataProvider,
   ArdoProvider,
   ArdoSiteConfigProvider,
@@ -38,7 +37,7 @@ export {
   useArdoHref,
   useArdoPage,
   useArdoPath,
-  useIsActivePath,
+  useArdoActivePath,
 } from "./page-context"
 export type { ArdoMetaDescriptor, ArdoMetaFunction, ArdoPage, ArdoPageError } from "./page-context"
 

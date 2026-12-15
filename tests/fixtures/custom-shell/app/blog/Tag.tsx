@@ -1,6 +1,6 @@
-import type { PublicationTagFrontmatterArgs, PublicationTagProps } from "ardo/config"
+import type { ArdoPublicationTagFrontmatterArgs, ArdoPublicationTagProps } from "ardo/config"
 
-export default function Tag({ label, posts }: PublicationTagProps) {
+export default function Tag({ label, posts }: ArdoPublicationTagProps) {
   return (
     <section data-site="tag">
       <h1>{label}</h1>
@@ -16,7 +16,7 @@ export default function Tag({ label, posts }: PublicationTagProps) {
 }
 
 // Computed from this archive's own tag and posts, so every tag gets its own value.
-export function frontmatter({ tag, posts }: PublicationTagFrontmatterArgs) {
+export function frontmatter({ tag, posts }: ArdoPublicationTagFrontmatterArgs) {
   return {
     counterpart: `https://de.example.test/journal/schlagworte/${tag.key}?posts=${posts.length}`,
   }

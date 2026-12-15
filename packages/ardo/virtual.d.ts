@@ -22,9 +22,9 @@ declare module "virtual:ardo/config" {
 }
 
 declare module "virtual:ardo/publication" {
-  import type { Publication } from "ardo/config"
-  export const publications: Record<string, Publication>
-  const publication: Publication
+  import type { ArdoPublication } from "ardo/config"
+  export const publications: Record<string, ArdoPublication>
+  const publication: ArdoPublication
   export default publication
 }
 
@@ -63,10 +63,10 @@ declare module "virtual:ardo/collections" {
 declare module "*.mdx" {
   import type { ComponentType } from "ardo/react"
   import type { ArdoMDXComponents } from "ardo/mdx-provider"
-  import type { PageFrontmatter, TOCItem } from "ardo"
+  import type { ArdoPageFrontmatter, ArdoTOCItem } from "ardo"
 
-  export const frontmatter: PageFrontmatter
-  export const toc: TOCItem[]
+  export const frontmatter: ArdoPageFrontmatter
+  export const toc: ArdoTOCItem[]
   const component: ComponentType<{ components?: ArdoMDXComponents }>
   export default component
 }
@@ -74,16 +74,16 @@ declare module "*.mdx" {
 declare module "*.md" {
   import type { ComponentType } from "ardo/react"
   import type { ArdoMDXComponents } from "ardo/mdx-provider"
-  import type { PageFrontmatter, TOCItem } from "ardo"
+  import type { ArdoPageFrontmatter, ArdoTOCItem } from "ardo"
 
-  export const frontmatter: PageFrontmatter
-  export const toc: TOCItem[]
+  export const frontmatter: ArdoPageFrontmatter
+  export const toc: ArdoTOCItem[]
   const component: ComponentType<{ components?: ArdoMDXComponents }>
   export default component
 }
 
 declare module "*?ardo-image" {
-  import type { PostImage } from "ardo"
-  const image: PostImage
+  import type { ArdoPostImage } from "ardo"
+  const image: ArdoPostImage
   export default image
 }

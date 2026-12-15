@@ -1,6 +1,6 @@
-import type { PublicationIndexFrontmatterArgs, PublicationIndexProps } from "ardo/config"
+import type { ArdoPublicationIndexFrontmatterArgs, ArdoPublicationIndexProps } from "ardo/config"
 
-export default function Overview({ publication }: PublicationIndexProps) {
+export default function Overview({ publication }: ArdoPublicationIndexProps) {
   return (
     <ul data-site="overview">
       {publication.posts.map((post) => (
@@ -13,6 +13,6 @@ export default function Overview({ publication }: PublicationIndexProps) {
 }
 
 // Page data for the root, which links the German counterpart of this page.
-export function frontmatter({ publication }: PublicationIndexFrontmatterArgs) {
+export function frontmatter({ publication }: ArdoPublicationIndexFrontmatterArgs) {
   return { counterpart: `https://de.example.test/journal?posts=${publication.posts.length}` }
 }
