@@ -15,6 +15,12 @@ describe("Ardo's installed app-tracking integration", () => {
     for (const key of [
       "CI",
       "CONTINUOUS_INTEGRATION",
+      "GITHUB_ACTIONS",
+      "GITLAB_CI",
+      "BUILDKITE",
+      "CIRCLECI",
+      "JENKINS_URL",
+      "TF_BUILD",
       "DO_NOT_TRACK",
       "APP_TRACKING_TELEMETRY",
       "APP_TRACKING_CI",
