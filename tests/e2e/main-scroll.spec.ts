@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 
-const guide = "/v6/en/guide/getting-started/"
+const guide = "/v7/en/guide/getting-started/"
 
 function mainScrollTop(page: Page) {
   return page.locator("#main-content").evaluate((main) => main.scrollTop)
@@ -34,7 +34,7 @@ test("a fragment still lands on its heading", async ({ page }) => {
   await page.locator("#main-content").evaluate((main) => {
     main.scrollTop = 1200
   })
-  await page.goto("/v6/en/guide/markdown/")
+  await page.goto("/v7/en/guide/markdown/")
   await page.goto(`${guide}#development`)
 
   const heading = await page.locator("#development").boundingBox()
@@ -45,7 +45,7 @@ test("a fragment still lands on its heading", async ({ page }) => {
 test("the desktop rail reveals the active link as the article scrolls", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.goto("/v6/en/guide/configuration/")
+  await page.goto("/v7/en/guide/configuration/")
 
   const rail = page.locator(".ardo-page-rail")
   await expect(rail).toBeVisible()

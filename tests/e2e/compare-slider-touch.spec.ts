@@ -9,7 +9,7 @@ test.use({
   hasTouch: true,
 })
 
-const galleryPath = "/v6/en/guide/components/"
+const galleryPath = "/v7/en/guide/components/"
 
 type Point = { x: number; y: number }
 

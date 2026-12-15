@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const longPage = "/v6/en/guide/components/"
+const longPage = "/v7/en/guide/components/"
 
 test("printing a docs page paginates the whole article without site chrome", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })

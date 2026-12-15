@@ -19,5 +19,12 @@
     "capturedAt": "2026-10-12",
     "note": "Rebuilt the release tag with its frozen lockfile because no retained Pages artifact was available. Includes 70 HTML pages, bundled assets, and version-scoped text exports; the llms.txt full-document link points to /v5/llms-full.txt.",
     "sha256": "1e9276dfbdd161c2d54dfb9636bdc902e249062770a69ab37e34ca2c715a9fbd"
+  },
+  "v6": {
+    "sourceCommit": "840952e7a64155fb47741ff1c2c15b1e290926fc",
+    "sourceTag": "ardo-v6.13.1",
+    "capturedAt": "2026-12-15",
+    "note": "Built from the 6.13.1 release with its frozen lockfile. Bundled assets and preload references are scoped to /v6/assets/.",
+    "sha256": "e387f37b79ac9ad84bfc94f3c6be7dfe3e1cbcc533a196f5fce92b422ad4093e"
   }
 }

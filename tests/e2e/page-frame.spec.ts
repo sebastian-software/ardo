@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 
-const guide = "/v6/en/guide/getting-started/"
+const guide = "/v7/en/guide/getting-started/"
 
 for (const width of [390, 1024, 1120, 1279, 1280, 1440, 1920]) {
   test(`marketing and docs use a full-width shell at ${width}px`, async ({ page }) => {
@@ -40,7 +40,7 @@ for (const width of [1024, 1280, 1440, 1920]) {
   test(`localized desktop headers fit without overlapping at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     for (const locale of ["en", "de", "fr", "es"]) {
-      await page.goto(`/v6/${locale}/guide/getting-started/`)
+      await page.goto(`/v7/${locale}/guide/getting-started/`)
       const header = page.locator(".ardo-header")
       const input = (await header.getByRole("combobox").first().boundingBox())!
       const nav = (await header.locator(".ardo-nav").boundingBox())!
@@ -116,7 +116,7 @@ test("theme tokens can fix the reading size and gutters", async ({ page }) => {
 
 test("embedded hero text remains inside its column with doubled user text", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
-  await page.goto("/v6/en/guide/components/")
+  await page.goto("/v7/en/guide/components/")
   await page.addStyleTag({ content: "html { font-size: 200%; }" })
   const title = page
     .locator("#gallery-hero")
@@ -224,7 +224,7 @@ test("reading and reference widths stay bounded inside the full-width shell", as
 
 test("generated API pages use the wider content measure automatically", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 900 })
-  await page.goto("/v6/en/api-reference/functions/useardopage/")
+  await page.goto("/v7/en/api-reference/functions/useardopage/")
   await expect(page.locator('.ardo-doc-page[data-content-width="page"]')).toBeVisible()
   expect((await page.locator(".ardo-content").boundingBox())!.width).toBe(1392 - 192 - 32)
   await expect(page.locator(".ardo-page-rail")).toBeVisible()
@@ -233,7 +233,7 @@ test("generated API pages use the wider content measure automatically", async ({
 for (const width of [390, 1920]) {
   test(`author content containers bound their children at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto("/v6/en/guide/components/")
+    await page.goto("/v7/en/guide/components/")
     const container = page.locator("#gallery-content-container .ardo-content-container")
     const paragraph = container.locator("p")
     const textWidth = (await paragraph.boundingBox())!.width

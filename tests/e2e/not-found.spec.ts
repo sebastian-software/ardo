@@ -17,7 +17,7 @@ for (const [locale, heading, title, home] of [
   }) => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
-    const path = `/v6/${locale}/x/`
+    const path = `/v7/${locale}/x/`
     const fallback = await request.get("/404.html")
     const response = (await page.goto(path))!
     expect(response.status()).toBe(404)

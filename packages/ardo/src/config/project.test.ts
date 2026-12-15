@@ -45,12 +45,12 @@ describe("Ardo configuration option names", () => {
   })
 
   it.each([
-    [{ brand: { color: "green" } }, "/v6/guide/releases/upgrade-to-v6"],
-    [{ typedoc: true }, "/v6/guide/releases/migrate-from-typedoc"],
-    [{ srcDir: "content" }, "/v6/guide/configuration#routesdir"],
-    [{ head: [] }, "/v6/guide/configuration#head"],
+    [{ brand: { color: "green" } }, "/v7/guide/releases/upgrade-to-v6"],
+    [{ typedoc: true }, "/v7/guide/releases/migrate-from-typedoc"],
+    [{ srcDir: "content" }, "/v7/guide/configuration#routesdir"],
+    [{ head: [] }, "/v7/guide/configuration#head"],
     [{ githubPages: false }, 'Set base: "/repo/"'],
-    [{ icons: { source: "./icon.svg" } }, "/v6/guide/theming#colors-logo-and-favicon"],
+    [{ icons: { source: "./icon.svg" } }, "/v7/guide/theming#colors-logo-and-favicon"],
     [{ icons: true }, "<ArdoRoot icon={icon} />"],
   ])("rejects the removed option %j with a link to its migration", (removed, guide) => {
     const config = { title: "Docs", ...removed } as Parameters<typeof validateArdoOptionNames>[0]

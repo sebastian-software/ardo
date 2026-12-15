@@ -32,7 +32,7 @@ export async function withRenderContext({
   render,
   staticNotFound,
 }: ArdoServerRenderContext) {
-  // The renderer receives /de/news/... for site pages and /v6/de/guide/... for docs.
+  // The renderer receives /de/news/... for site pages and /v7/de/guide/... for docs.
   const locale = resolveLocale(
     pathname.split("/").find((segment) => locales.some((candidate) => candidate === segment))
   )

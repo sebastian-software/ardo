@@ -34,7 +34,7 @@ for (const { id, heading } of locales) {
       "href",
       "https://github.com/sebastian-software/ardo/edit/main/docs/app/content/compare/nimbus.mdx"
     )
-    await page.goto(`/v6/${id}/guide/what-is-ardo/`)
+    await page.goto(`/v7/${id}/guide/what-is-ardo/`)
     await page
       .locator(".ardo-content-body")
       .getByRole("link", { name: "Nimbus", exact: true })

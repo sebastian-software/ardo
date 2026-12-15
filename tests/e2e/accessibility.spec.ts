@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test"
 
 import { expectNoSeriousViolations } from "./axe"
 
-const gettingStarted = "/v6/en/guide/getting-started/"
-const markdownGuide = "/v6/en/guide/markdown/"
+const gettingStarted = "/v7/en/guide/getting-started/"
+const markdownGuide = "/v7/en/guide/markdown/"
 
 test.describe("desktop pages", () => {
   test.use({ colorScheme: "light" })
@@ -13,8 +13,8 @@ test.describe("desktop pages", () => {
   for (const [name, path, heading] of [
     ["home page", "/en/", undefined],
     ["guide page", gettingStarted, "Getting Started"],
-    ["component gallery", "/v6/en/guide/components/", /Components/u],
-    ["API reference", "/v6/en/api-reference/functions/useardopage/", /useArdoPage/u],
+    ["component gallery", "/v7/en/guide/components/", /Components/u],
+    ["API reference", "/v7/en/api-reference/functions/useardopage/", /useArdoPage/u],
     ["news article", "/en/news/ardo-6-1/", /Ardo 6\.1/u],
     ["404 page", "/404.html", "This page wandered off"],
   ] as const) {

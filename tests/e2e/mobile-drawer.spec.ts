@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 
 test.use({ hasTouch: true, isMobile: true })
 
-const gettingStarted = "/v6/en/guide/getting-started/"
+const gettingStarted = "/v7/en/guide/getting-started/"
 
 for (const viewport of [
   { width: 375, height: 812 },
@@ -76,7 +76,7 @@ test("mobile drawer avoids repeating sections and leaves room for touch controls
   ).toEqual([])
 })
 
-for (const path of ["/v6/en/guide/troubleshooting/", "/v6/en/api-reference/types/tocitem/"]) {
+for (const path of ["/v7/en/guide/troubleshooting/", "/v7/en/api-reference/types/ardotocitem/"]) {
   test(`mobile drawer opens at the current page on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(path)

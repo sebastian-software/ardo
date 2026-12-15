@@ -1803,6 +1803,10 @@ msgstr ""
 "<0>Upgrade to Ardo 6</0> from Ardo 5: a static build without React Router, and"
 " fewer app files."
 
+#: docs/app/content/guide/releases/index.mdx
+msgid "<0>Upgrade to Ardo 7</0>"
+msgstr "<0>Upgrade to Ardo 7</0>"
+
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "<0>VitePress</0>"
 msgstr "<0>VitePress</0>"
@@ -2878,10 +2882,6 @@ msgstr ""
 #~ "Ardo 6 no longer renders these tags. Export <0/> from <1/> or a route instead,"
 #~ " typed as <2/> from <3/>."
 
-#: docs/app/content/guide/agent-instructions.mdx
-msgid "Ardo 6 Project Rules"
-msgstr "Ardo 6 Project Rules"
-
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
@@ -2929,6 +2929,10 @@ msgstr ""
 #: docs/app/content/compare/nimbus.mdx
 msgid "Ardo 6.5.0"
 msgstr "Ardo 6.5.0"
+
+#: docs/app/content/guide/agent-instructions.mdx
+msgid "Ardo 7 Project Rules"
+msgstr "Ardo 7 Project Rules"
 
 #: docs/app/content/guide/markdown.mdx
 msgid ""
@@ -7138,10 +7142,10 @@ msgstr ""
 
 #: docs/app/content/guide/getting-started.mdx
 msgid ""
-"Hand the setup prompt to your coding agent, or install Ardo 6 by hand in a few"
+"Hand the setup prompt to your coding agent, or install Ardo 7 by hand in a few"
 " files."
 msgstr ""
-"Hand the setup prompt to your coding agent, or install Ardo 6 by hand in a few"
+"Hand the setup prompt to your coding agent, or install Ardo 7 by hand in a few"
 " files."
 
 #: docs/app/content/guide/getting-started.mdx
@@ -9999,13 +10003,13 @@ msgid ""
 "Read the repository's manifest and lockfile to identify its installed Ardo "
 "version. For a new site, use the latest published release unless a version or "
 "major was requested; then select its matching documentation and Basic example."
-" These instructions apply when that selected major is Ardo 6. For an existing "
+" These instructions apply when that selected major is Ardo 7. For an existing "
 "site, retain the installed major unless the task includes an upgrade."
 msgstr ""
 "Read the repository's manifest and lockfile to identify its installed Ardo "
 "version. For a new site, use the latest published release unless a version or "
 "major was requested; then select its matching documentation and Basic example."
-" These instructions apply when that selected major is Ardo 6. For an existing "
+" These instructions apply when that selected major is Ardo 7. For an existing "
 "site, retain the installed major unless the task includes an upgrade."
 
 #: docs/app/content/guide/agent-ready.mdx
@@ -11133,10 +11137,10 @@ msgstr ""
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"Set up, adopt, or upgrade Ardo 6 with a coding agent, from version-matched "
+"Set up, adopt, or upgrade Ardo 7 with a coding agent, from version-matched "
 "instructions and the tested Basic example."
 msgstr ""
-"Set up, adopt, or upgrade Ardo 6 with a coding agent, from version-matched "
+"Set up, adopt, or upgrade Ardo 7 with a coding agent, from version-matched "
 "instructions and the tested Basic example."
 
 #: docs/app/content/guide/configuration.mdx
@@ -12753,10 +12757,10 @@ msgstr ""
 
 #: docs/app/content/guide/internationalization.mdx
 msgid ""
-"The V6 deployment uses <0/>, <1/>, <2/>, and <3/>. Older documentation "
+"The V7 deployment uses <0/>, <1/>, <2/>, and <3/>. Older documentation "
 "versions retain their original language and URLs."
 msgstr ""
-"The V6 deployment uses <0/>, <1/>, <2/>, and <3/>. Older documentation "
+"The V7 deployment uses <0/>, <1/>, <2/>, and <3/>. Older documentation "
 "versions retain their original language and URLs."
 
 #: docs/app/content/guide/configuration.mdx
@@ -12925,12 +12929,12 @@ msgstr ""
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
-"These instructions cover a new Ardo 6 documentation site, adoption in an "
+"These instructions cover a new Ardo 7 documentation site, adoption in an "
 "existing repository, and an upgrade from an earlier major. <0>Getting "
 "Started</0> provides a setup prompt that points to <1/>, the entry point for "
 "choosing the right version."
 msgstr ""
-"These instructions cover a new Ardo 6 documentation site, adoption in an "
+"These instructions cover a new Ardo 7 documentation site, adoption in an "
 "existing repository, and an upgrade from an earlier major. <0>Getting "
 "Started</0> provides a setup prompt that points to <1/>, the entry point for "
 "choosing the right version."

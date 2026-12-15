@@ -1,22 +1,22 @@
 ---
 title: Agent Instructions
-description: Set up, adopt, or upgrade Ardo 6 with a coding agent, from version-matched instructions and the tested Basic example.
+description: Set up, adopt, or upgrade Ardo 7 with a coding agent, from version-matched instructions and the tested Basic example.
 order: 3
 redirectFrom:
-  - /v6/guide/adopt-ardo
-  - /v6/guide/reference-projects
-  - /v6/guide/create-ardo-lifecycle
+  - /v7/guide/adopt-ardo
+  - /v7/guide/reference-projects
+  - /v7/guide/create-ardo-lifecycle
 ---
 
 # Agent Instructions
 
-These instructions cover a new Ardo 6 documentation site, adoption in an existing repository, and an upgrade from an earlier major. [Getting Started](/en/guide/getting-started) provides a setup prompt that points to `https://ardo-docs.dev/agent.md`, the entry point for choosing the right version.
+These instructions cover a new Ardo 7 documentation site, adoption in an existing repository, and an upgrade from an earlier major. [Getting Started](/en/guide/getting-started) provides a setup prompt that points to `https://ardo-docs.dev/agent.md`, the entry point for choosing the right version.
 
-Agents with skill support can install the [Ardo skill](https://github.com/sebastian-software/ardo/tree/main/skills/ardo). It follows these instructions and keeps no setup template of its own. The documentation is also available as Markdown for agents: `https://ardo-docs.dev/v6/llms.txt` is a concise index, and `https://ardo-docs.dev/v6/llms-full.txt` contains the English documentation. The unversioned `/llms.txt` follows the current major.
+Agents with skill support can install the [Ardo skill](https://github.com/sebastian-software/ardo/tree/main/skills/ardo). It follows these instructions and keeps no setup template of its own. The documentation is also available as Markdown for agents: `https://ardo-docs.dev/v7/llms.txt` is a concise index, and `https://ardo-docs.dev/v7/llms-full.txt` contains the English documentation. The unversioned `/llms.txt` follows the current major.
 
 ## Match the Version First
 
-Read the repository's manifest and lockfile to identify its installed Ardo version. For a new site, use the latest published release unless a version or major was requested; then select its matching documentation and Basic example. These instructions apply when that selected major is Ardo 6. For an existing site, retain the installed major unless the task includes an upgrade.
+Read the repository's manifest and lockfile to identify its installed Ardo version. For a new site, use the latest published release unless a version or major was requested; then select its matching documentation and Basic example. These instructions apply when that selected major is Ardo 7. For an existing site, retain the installed major unless the task includes an upgrade.
 
 Read `examples/basic` from the matching `ardo-v<exact-version>` Git tag in [Ardo's repository](https://github.com/sebastian-software/ardo/tags). For example, Ardo `6.0.0` uses `ardo-v6.0.0`. Do not combine a released package with examples from `main`. During development, use the instructions, examples, and built package from the same checkout revision.
 
@@ -60,9 +60,9 @@ For a **new site**, adapt the Basic example into the requested directory as desc
 
 For an **existing project**, introduce Ardo around the documentation routes. Ardo builds the documentation as its own static site with its own Vite build and no client-side router, so it shares no router or entry files with the application. Keep the docs in their own package or directory with `app/routes/`, `app/root.tsx`, and optional `ardo.config.ts`, and link between the application and the docs with plain URLs. Move Ardo's options into `ardo.config.ts` with `defineArdoConfig` from `ardo/config`. Put custom Vite plugins and settings in the `vite` option of `ardo.config.ts`, or keep them in `vite.config.ts`; the Ardo CLI adds its own integration without an `ardo()` plugin call. Once the docs package no longer imports them directly, remove the React, React DOM, and Vite dependencies that Ardo now owns.
 
-For an **upgrade**, update the dependency and the documented integration changes. Compare the existing setup with the matching Basic example. Preserve authored content and application-specific behavior; do not replace the root component or custom shell code wholesale. Delete only the files the [upgrade guide](/en/guide/releases/upgrade-to-v6) lists as removed.
+For an **upgrade**, update the dependency and the documented integration changes. Compare the existing setup with the matching Basic example. Preserve authored content and application-specific behavior; do not replace the root component or custom shell code wholesale. Delete only the files the [upgrade guide](https://github.com/sebastian-software/ardo/blob/main/packages/ardo/MIGRATION.md) lists as removed.
 
-### Ardo 6 Project Rules
+### Ardo 7 Project Rules
 
 - A project consists of `app/routes/**` with Markdown, MDX, and TSX routes, an optional `app/root.tsx`, and optional configuration. `<ArdoRoot />` renders a complete site, and Ardo uses it when `root.tsx` is missing. `root.tsx` may also export `meta`, `ErrorBoundary`, `clientRecovery`, and `Layout`; leave out `Layout` unless the project needs a custom HTML shell. An optional server-only `app/server.ts` may export `withRenderContext` to wrap each page render, for example with a per-locale i18n scope. See [Client Recovery](/en/guide/layout-and-navigation#client-recovery) and [Server Render Context](/en/guide/internationalization#server-render-context).
 - Use `ardo dev`, `ardo build`, and `ardo preview` as package scripts.

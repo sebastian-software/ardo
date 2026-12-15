@@ -92,7 +92,7 @@ export default defineConfig({
       seo: {
         llms: {
           details:
-            "Start with [Agent Instructions](https://ardo-docs.dev/v6/en/guide/agent-instructions.md) for setup, adoption, or upgrades. The guide points to the version-matched Basic example and `ardo add` recipes.",
+            "Start with [Agent Instructions](https://ardo-docs.dev/v7/en/guide/agent-instructions.md) for setup, adoption, or upgrades. The guide points to the version-matched Basic example and `ardo add` recipes.",
           sections: ["guide", "api-reference"],
         },
         // Publish the repository's agent skills at /.well-known/agent-skills/.
@@ -121,9 +121,10 @@ export default defineConfig({
         ],
       },
       versioning: {
-        current: "v6",
+        current: "v7",
         directories: ["guide", "api-reference"],
         versions: [
+          { id: "v7", label: "7.x", path: "/v7/", locales: ["en", "de", "fr", "es"] },
           { id: "v6", label: "6.x", path: "/v6/", locales: ["en", "de", "fr", "es"] },
           { id: "v5", label: "5.x", path: "/v5/", locales: [] },
           { id: "v4", label: "4.x", path: "/v4/", locales: [], llms: false },

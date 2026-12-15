@@ -37,7 +37,7 @@ test("PO changes reload metadata and MDX body edits preserve hydrated state", as
     await expect.poll(() => connected).toBe(true)
   }
   try {
-    await page.goto("/v6/de/guide/internationalization/")
+    await page.goto("/v7/de/guide/internationalization/")
     await expect(
       page.getByRole("heading", { level: 1, name: "Internationalisierung", exact: true })
     ).toBeVisible()

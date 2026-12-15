@@ -50,7 +50,7 @@ const optionNames = {
 } satisfies Record<keyof ArdoPluginOptions, Shape>
 
 /** Guides for the Ardo major line this package belongs to. */
-const guideUrl = "https://ardo-docs.dev/v6/guide"
+const guideUrl = "https://ardo-docs.dev/v7/guide"
 
 /** Options that earlier Ardo versions accepted, with the way to migrate each. */
 const removedOptions: Record<string, string> = {
