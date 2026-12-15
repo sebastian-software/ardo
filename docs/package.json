@@ -13,7 +13,7 @@
     "i18n:test": "node --test scripts/localize-guides.test.mjs scripts/check-catalog-placeholders.test.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/caveat": "^5.3.0",
     "@fontsource-variable/figtree": "^5.3.0",
     "@palamedes/core": "^2.4.0",
