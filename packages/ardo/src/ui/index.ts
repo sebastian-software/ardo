@@ -10,6 +10,8 @@ export type { ArdoHeaderSearchProps } from "./components/HeaderSearch"
 export { ArdoMobileNavigation } from "./MobileNavigation"
 export type { ArdoMobileNavigationProps } from "./MobileNavigation"
 
+export { ArdoBackToTop } from "./BackToTop"
+export type { ArdoBackToTopProps } from "./BackToTop"
 export { ArdoBareContent } from "./BareContent"
 export { ArdoImage, type ArdoImageProps } from "./PostImage"
 export { ArdoPost, ArdoPostList, type ArdoPostProps, type ArdoPostListProps } from "./Posts"

@@ -1,0 +1,116 @@
+import { useEffect, useState } from "react"
+
+import { useArdoLabels } from "../runtime/hooks"
+import * as styles from "./BackToTop.css"
+import { ChromeIcon } from "./chrome-icons"
+import { joinClassNames } from "./classnames"
+
+const MAIN_CONTENT_ID = "main-content"
+
+export type ArdoBackToTopProps = {
+  /** Accessible name of the button; defaults to the configured `layout.backToTop` label. */
+  label?: string
+  /**
+   * ID of the element that receives focus after the scroll. Defaults to `main-content`, the skip
+   * link's target; without that element, focus moves to the page's first `h1`.
+   */
+  focusTarget?: string
+  /** Additional button classes. */
+  className?: string
+}
+
+/**
+ * A floating button that returns to the top of the page. It appears once the reader has scrolled
+ * more than one viewport height, scrolls smoothly unless the reader prefers reduced motion, and
+ * then moves focus to the start of the content. `ArdoRoot` renders it; `backToTop={false}` on
+ * `ArdoRoot` leaves it out.
+ */
+export function ArdoBackToTop({
+  label,
+  focusTarget = MAIN_CONTENT_ID,
+  className,
+}: ArdoBackToTopProps) {
+  const labels = useArdoLabels()
+  const visible = useScrolledPastViewport()
+  const name = label ?? labels.layout.backToTop
+
+  return (
+    <button
+      type="button"
+      className={joinClassNames("ardo-back-to-top", styles.backToTop, className)}
+      data-visible={visible}
+      aria-label={name}
+      title={name}
+      onClick={() => scrollToTop(focusTarget)}
+    >
+      <ChromeIcon name="previous-next" size={16} className={styles.icon} />
+    </button>
+  )
+}
+
+/** The element that scrolls the page: main in the viewport shell, otherwise the document. */
+function getPageScroller(): Element {
+  const main = document.getElementById(MAIN_CONTENT_ID)
+  if (main != null && scrollsVertically(main)) return main
+  return document.scrollingElement ?? document.documentElement
+}
+
+function scrollsVertically(element: Element): boolean {
+  const { overflowY } = getComputedStyle(element)
+  return (
+    (overflowY === "auto" || overflowY === "scroll") && element.scrollHeight > element.clientHeight
+  )
+}
+
+/** Whether the page has scrolled further than one height of its scroller. */
+function useScrolledPastViewport(): boolean {
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const scroller = getPageScroller()
+      setScrolled(scroller.scrollTop > scroller.clientHeight)
+    }
+    const schedule = () => {
+      if (frame === 0) frame = requestAnimationFrame(update)
+    }
+    update()
+    // Scroll events do not bubble, but a capturing listener sees main's as well as the document's.
+    addEventListener("scroll", schedule, { capture: true, passive: true })
+    addEventListener("resize", schedule, { passive: true })
+    return () => {
+      removeEventListener("scroll", schedule, { capture: true })
+      removeEventListener("resize", schedule)
+      if (frame !== 0) cancelAnimationFrame(frame)
+    }
+  }, [])
+  return scrolled
+}
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof globalThis.matchMedia === "function" &&
+    globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+}
+
+function resolveFocusTarget(id: string): HTMLElement | null {
+  const target = document.getElementById(id) ?? document.querySelector<HTMLElement>("h1")
+  if (target == null) return null
+  // Headings are not focusable on their own; -1 makes them a focus target without a tab stop.
+  if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1
+  return target
+}
+
+function scrollToTop(focusTarget: string) {
+  const scroller = getPageScroller()
+  const behavior: ScrollBehavior = prefersReducedMotion() ? "instant" : "smooth"
+  // The button hides at the top, so focus moves to the content instead of getting lost with it.
+  resolveFocusTarget(focusTarget)?.focus({ preventScroll: true })
+  if (scroller === document.scrollingElement || scroller === document.documentElement) {
+    globalThis.scrollTo({ top: 0, behavior })
+  } else {
+    scroller.scrollTo({ top: 0, behavior })
+  }
+}

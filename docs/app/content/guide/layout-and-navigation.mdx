@@ -209,6 +209,7 @@ children. It is the part of the page that hydrates in the browser.
 | `header`         | `ReactNode \| false`                                                               | Your own header in place of `ArdoHeader`, or `false` for none.                                                             |
 | `sidebar`        | `ReactNode \| false`                                                               | Your own sidebar in place of `ArdoSidebar`, or `false` for none.                                                           |
 | `footer`         | `ReactNode \| false`                                                               | Your own footer in place of `ArdoFooter`, or `false` for none.                                                             |
+| `backToTop`      | `ReactNode \| false`                                                               | Your own button in place of `ArdoBackToTop`, or `false` for none; see [Back to Top](#back-to-top).                         |
 | `editLink`       | `ArdoEditLink`                                                                     | Site-wide edit-link pattern for Markdown pages.                                                                            |
 | `lastUpdated`    | `{ enabled?: boolean; text?: string; formatOptions?: Intl.DateTimeFormatOptions }` | Site-wide last-updated display settings.                                                                                   |
 | `pageActions`    | `boolean`                                                                          | Copy page and View as Markdown on Markdown pages. Defaults to `true`; see [Page Actions](#page-actions).                   |
@@ -497,6 +498,18 @@ such as those with `llms: false`, never show them, and a custom `header` replace
 heading.
 
 The actions appear in built sites and `ardo preview`, not in the dev server.
+
+## Back to Top
+
+Once a reader scrolls more than one viewport height down a page, a round button appears in the
+bottom inline-end corner. It scrolls back to the top, smoothly unless the reader prefers reduced
+motion, and moves focus to the start of the content, so keyboard and screen reader users continue
+from there. It keeps clear of the safe area, the sidebar, and the page rail, and it uses the theme's
+colors, border, radius, and shadow tokens.
+
+Set `backToTop={false}` on `ArdoRoot` to leave it out. Pass `<ArdoBackToTop />` as a child or as the
+`backToTop` prop to change its `label`, `focusTarget`, or `className`. Its accessible name comes
+from `labels.layout.backToTop`. Routes with `chrome: false` render no button.
 
 ## Route-Level Chrome
 

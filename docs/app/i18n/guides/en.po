@@ -4072,6 +4072,10 @@ msgstr ""
 "Avoid making <0/> canonical. If a <1/> alias is added later, it should "
 "redirect to the current major-version folder."
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid "Back to Top"
+msgstr "Back to Top"
+
 #: docs/app/content/guide/components.mdx
 msgid "Badges"
 msgstr "Badges"
@@ -9029,6 +9033,22 @@ msgstr ""
 #~ " this page\" section below the title, and page actions appear at the end of "
 #~ "the article. Wider screens keep the page rail."
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Once a reader scrolls more than one viewport height down a page, a round "
+"button appears in the bottom inline-end corner. It scrolls back to the top, "
+"smoothly unless the reader prefers reduced motion, and moves focus to the "
+"start of the content, so keyboard and screen reader users continue from there."
+" It keeps clear of the safe area, the sidebar, and the page rail, and it uses "
+"the theme's colors, border, radius, and shadow tokens."
+msgstr ""
+"Once a reader scrolls more than one viewport height down a page, a round "
+"button appears in the bottom inline-end corner. It scrolls back to the top, "
+"smoothly unless the reader prefers reduced motion, and moves focus to the "
+"start of the content, so keyboard and screen reader users continue from there."
+" It keeps clear of the safe area, the sidebar, and the page rail, and it uses "
+"the theme's colors, border, radius, and shadow tokens."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Once per process for each pinned moment, Ardo logs <0/>. A changed value after"
@@ -10870,6 +10890,16 @@ msgstr ""
 #: docs/app/content/guide/agent-ready.mdx
 msgid "Set <0/> on <1/> or <2/> in frontmatter. Try both actions in <3/>."
 msgstr "Set <0/> on <1/> or <2/> in frontmatter. Try both actions in <3/>."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Set <0/> on <1/> to leave it out. Pass <2/> as a child or as the <3/> prop to "
+"change its <4/>, <5/>, or <6/>. Its accessible name comes from <7/>. Routes "
+"with <8/> render no button."
+msgstr ""
+"Set <0/> on <1/> to leave it out. Pass <2/> as a child or as the <3/> prop to "
+"change its <4/>, <5/>, or <6/>. Its accessible name comes from <7/>. Routes "
+"with <8/> render no button."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/agent-ready.mdx
@@ -14660,6 +14690,12 @@ msgid ""
 msgstr ""
 "your docs should be a hosted SaaS workflow with analytics and API playground "
 "management;"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Your own button in place of <0/>, or <1/> for none; see <2>Back to Top</2>."
+msgstr ""
+"Your own button in place of <0/>, or <1/> for none; see <2>Back to Top</2>."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Your Own Components"

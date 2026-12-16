@@ -216,6 +216,10 @@ msgstr "Autoren"
 msgid "Back to home"
 msgstr "Zur Startseite"
 
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Back to top"
+msgstr "Nach oben"
+
 #: docs/app/i18n/messages.ts
 msgid "Bake it"
 msgstr "Bauen"

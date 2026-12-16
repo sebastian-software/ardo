@@ -85,6 +85,7 @@ export function translatedLabels(): ArdoLabels {
     },
     layout: {
       skipToContent: t`Skip to content`,
+      backToTop: t`Back to top`,
     },
     mobilePanel: {
       closeMenu: t`Close menu`,
