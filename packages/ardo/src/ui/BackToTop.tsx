@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { useArdoLabels } from "../runtime/hooks"
+import { defaultBackToTop } from "./labels"
 import * as styles from "./BackToTop.css"
 import { ChromeIcon } from "./chrome-icons"
 import { joinClassNames } from "./classnames"
@@ -32,7 +33,7 @@ export function ArdoBackToTop({
 }: ArdoBackToTopProps) {
   const labels = useArdoLabels()
   const visible = useScrolledPastViewport()
-  const name = label ?? labels.layout.backToTop
+  const name = label ?? labels.layout.backToTop ?? defaultBackToTop
 
   return (
     <button

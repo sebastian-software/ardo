@@ -152,6 +152,17 @@ describe("ArdoBackToTop", () => {
     expect(screen.getByRole("button", { name: "Nach oben", hidden: true })).toBeDefined()
     expect(screen.getByRole("button", { name: "Top", hidden: true })).toBeDefined()
   })
+
+  it("falls back to the English name when complete labels predate backToTop", () => {
+    const { backToTop: _omitted, ...layout } = resolveArdoLabels(undefined).layout
+    render(
+      <ArdoSiteConfigProvider value={{ labels: { ...resolveArdoLabels(undefined), layout } }}>
+        <ArdoBackToTop />
+      </ArdoSiteConfigProvider>
+    )
+
+    expect(screen.getByRole("button", { name: "Back to top", hidden: true })).toBeDefined()
+  })
 })
 
 const rootConfig = { title: "Docs" }
