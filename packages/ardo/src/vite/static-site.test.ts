@@ -11,6 +11,7 @@ import {
   prerenderSite,
   resolvePageDirectory,
   toHtmlFile,
+  uniquePrerenderPaths,
 } from "./static-site"
 import { toPagePath } from "./dev-render"
 
@@ -107,6 +108,23 @@ describe("output layout", () => {
     expect(toHtmlFile("/")).toBe("index.html")
     expect(toHtmlFile("/guide/intro")).toBe("guide/intro/index.html")
     expect(toHtmlFile("/guide/intro/")).toBe("guide/intro/index.html")
+  })
+
+  it("rejects pages whose files differ only in letter case, naming both route files", () => {
+    const server = {
+      getStaticPaths: () => ["/", "/Guide", "/guide/"],
+      routes: [
+        { id: "routes/Guide.md", path: "/Guide" },
+        { id: "routes/guide/index.md", path: "/guide/" },
+      ],
+    }
+
+    expect(() => uniquePrerenderPaths(server)).toThrow(
+      "[ardo] Duplicate prerender output guide/index.html: /Guide (routes/Guide.md) and /guide/ (routes/guide/index.md) write the same file."
+    )
+    expect(
+      uniquePrerenderPaths({ ...server, getStaticPaths: () => ["/", "/Guide"] })
+    ).toStrictEqual(["/", "/Guide"])
   })
 })
 

@@ -124,13 +124,27 @@ export function toHtmlFile(pagePath: string): string {
   return `${trimmed}/index.html`
 }
 
-function uniquePrerenderPaths(server: ServerEntry): string[] {
+/**
+ * Every static path once per output file. Paths that differ only in letter case would overwrite
+ * each other on case-insensitive file systems and hosts, so they are rejected on every OS.
+ */
+export function uniquePrerenderPaths(server: Pick<ServerEntry, "getStaticPaths" | "routes">) {
   const paths = server.getStaticPaths()
-  const outputFiles = new Set<string>()
+  const pathsByFile = new Map<string, string>()
   for (const pagePath of paths) {
     const file = toHtmlFile(pagePath)
-    if (outputFiles.has(file)) throw new Error(`[ardo] Duplicate prerender output: ${file}.`)
-    outputFiles.add(file)
+    const key = file.toLowerCase()
+    const other = pathsByFile.get(key)
+    if (other != null) {
+      const source = (routePath: string) => {
+        const id = server.routes.find((route) => route.path === routePath)?.id
+        return id == null ? routePath : `${routePath} (${id})`
+      }
+      throw new Error(
+        `[ardo] Duplicate prerender output ${file}: ${source(other)} and ${source(pagePath)} write the same file. Rename one so their URLs differ by more than letter case.`
+      )
+    }
+    pathsByFile.set(key, pagePath)
   }
   return paths
 }

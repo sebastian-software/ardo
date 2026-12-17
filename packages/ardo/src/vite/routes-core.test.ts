@@ -132,3 +132,19 @@ async function writeRoute(relativePath: string, content: string): Promise<void> 
 function scan() {
   return scanRoutesSync({ dir: routesDir, rootDir: routesDir })
 }
+
+describe("scanRoutesSync letter case", () => {
+  // Both pairs can live side by side on case-sensitive and case-insensitive file systems alike.
+  it.each([
+    { files: ["Guide.md", "guide/index.md"], paths: ["/Guide", "/guide"] },
+    { files: ["About.md", "about.mdx"], paths: ["/About", "/about"] },
+  ])("rejects URLs that differ only in letter case: $files", async ({ files, paths }) => {
+    for (const file of files) await writeRoute(file, "# Page")
+
+    expect(scan).toThrow("Multiple route files resolve to the same URL")
+    expect(scan).toThrow("differ only in letter case")
+    for (const [index, file] of files.entries()) {
+      expect(scan).toThrow(`${path.join(routesDir, file)} (${paths[index]})`)
+    }
+  })
+})
