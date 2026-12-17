@@ -45,7 +45,8 @@ import { configureVirtualModuleInvalidation } from "./virtual-module-invalidatio
 import { createVanillaExtractPlugins } from "./vanilla-extract-plugin"
 import { createViteDefaults } from "./vite-defaults"
 
-type PluginState = Pick<PublicationSite, "publicationPost" | "imageSession" | "publicDir"> &
+// The publication plugin fills in the site's post and listing bindings.
+type PluginState = PublicationSite &
   MarkdownLinkState &
   OpenApiPluginState & {
     /** The pinned build moment in canonical ISO form; absent when `buildTime` is not configured. */

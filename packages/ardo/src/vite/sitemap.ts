@@ -13,6 +13,8 @@ export type SitemapDateOptions = Pick<LlmsTextOptions, "contentRoutes" | "refere
   routesDir?: string
   /** Those dates by route file, as the route table resolves them; read from Git when absent. */
   pageDates?: PageDates
+  /** The newest post date of a generated publication index or tag archive route. */
+  publicationListingDate?: (filePath: string) => string | undefined
 }
 
 /** The dates the route table shows, read without blocking, for `createBuildOutputAssets`. */
@@ -25,8 +27,9 @@ export function readSitemapPageDates(
 }
 
 /**
- * The date each page shows as last updated, from its authored source. Generated reference pages
- * show none: their files are rewritten by every build, so their time says nothing about a change.
+ * The date each page shows as last updated, from its authored source. A generated publication
+ * index or tag archive changes with its newest post. Generated reference pages have no date:
+ * every build rewrites them, so their file time says nothing about a change.
  */
 export function sitemapPageDates(
   entries: RouteManifestEntry[],
@@ -39,8 +42,11 @@ export function sitemapPageDates(
     options.pageDates ??
     getRouteSources({ root: config.root, routesDir, config, routes: entries, contentRoutes })
   const isReference = referenceRouteLookup(options.referenceDirs)
-  return (entry) =>
-    isReference(entry) == null ? dates.get(entry.filePath)?.lastUpdated : undefined
+  return (entry) => {
+    const listing = options.publicationListingDate?.(entry.filePath)
+    if (listing != null) return Date.parse(listing)
+    return isReference(entry) == null ? dates.get(entry.filePath)?.lastUpdated : undefined
+  }
 }
 
 /**
