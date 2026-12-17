@@ -28,6 +28,7 @@ type ArdoPluginHooks = {
   configResolved: (config: {
     base: string
     build: { ssr: boolean }
+    environments?: Record<string, { build: { outDir: string } }>
     publicDir?: string
     root: string
   }) => void
@@ -266,6 +267,24 @@ describe("ardoPlugin", () => {
 
     expect(() => staticSite.configResolved(config)).toThrow(
       /outDir "public\/site" .* is inside the public folder/u
+    )
+  })
+
+  it("rejects a build environment folder inside the public folder", () => {
+    const plugins = ardoPlugin({ icons: false, title: "Docs" })
+    const root = path.resolve("/project")
+    const config = {
+      base: "/",
+      build: { ssr: false },
+      environments: { client: { build: { outDir: path.join(root, "public/client") } } },
+      publicDir: path.join(root, "public"),
+      root,
+    }
+    findPlugin(plugins, "ardo", hasArdoPluginHooks).configResolved(config)
+    const staticSite = findPlugin(plugins, "ardo:static-site", hasConfigResolvedHook)
+
+    expect(() => staticSite.configResolved(config)).toThrow(
+      /the client build folder .* is inside the public folder/u
     )
   })
 

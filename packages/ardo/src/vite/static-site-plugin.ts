@@ -65,6 +65,23 @@ function staticEnvironments(userConfig: UserConfig, buildDir: string): UserConfi
   }
 }
 
+/** Reject build folders that overlap the public or routes folder. */
+function assertBuildFolders(config: ViteResolvedConfig, state: StaticSiteState): void {
+  // The main plugin has resolved the routes folder by now.
+  assertOutputDirectory({
+    root: config.root,
+    outDir: state.outDir ?? "build",
+    environmentOutDirs: Object.fromEntries(
+      Object.entries(config.environments ?? {}).map(([name, environment]) => [
+        name,
+        environment.build.outDir,
+      ])
+    ),
+    publicDir: config.publicDir,
+    routesDir: state.routesDir,
+  })
+}
+
 /**
  * Build the site as static HTML: a client and a server build, then one HTML
  * file per route and a check of every internal link. In development, the same
@@ -88,13 +105,7 @@ export function createStaticSitePlugin(state: StaticSiteState): Plugin {
     },
     configResolved(config) {
       viteConfig = config
-      // The main plugin has resolved the routes folder by now.
-      assertOutputDirectory({
-        root: config.root,
-        outDir: state.outDir ?? "build",
-        publicDir: config.publicDir,
-        routesDir: state.routesDir,
-      })
+      assertBuildFolders(config, state)
     },
     buildApp: {
       async handler(builder) {

@@ -59,6 +59,8 @@ type OutputDirectoryInput = {
   root: string
   /** Ardo's `outDir`, relative to the root. */
   outDir: string
+  /** The folders each build environment writes to, such as `client` and `ssr`. */
+  environmentOutDirs?: Record<string, string>
   /** Vite's resolved public folder, or an empty string when it is disabled. */
   publicDir: string
   /** The absolute routes folder. */
@@ -66,14 +68,21 @@ type OutputDirectoryInput = {
 }
 
 /**
- * Vite copies the public folder into the output, and Ardo reads every file below the routes
- * folder. An output folder inside or around either one would carry each build into the next.
- * Folders are compared by their real paths, so links count, and with letter case folded, since a
+ * Vite copies the public folder into the output and empties the output first, and Ardo reads
+ * every file below the routes folder. An output folder that is, is inside, or contains either
+ * one would carry each build into the next or delete source files. Folders are compared as
+ * written and by their real paths, so links count, with letter case folded, since a
  * case-insensitive file system treats `Public` and `public` as one folder.
  */
 export function outputDirectoryErrors(input: OutputDirectoryInput): string[] {
   const outDir = path.resolve(input.root, input.outDir)
-  const realOutDir = comparablePath(outDir)
+  const outputs = [
+    { label: `outDir "${input.outDir}" (${outDir})`, path: outDir },
+    ...Object.entries(input.environmentOutDirs ?? {}).map(([name, dir]) => ({
+      label: `the ${name} build folder (${path.resolve(input.root, dir)})`,
+      path: path.resolve(input.root, dir),
+    })),
+  ]
   const folders = [
     { name: "public folder", path: input.publicDir === "" ? undefined : input.publicDir },
     { name: "routes folder", path: input.routesDir },
@@ -82,11 +91,15 @@ export function outputDirectoryErrors(input: OutputDirectoryInput): string[] {
   for (const folder of folders) {
     if (folder.path == null) continue
     const folderPath = path.resolve(input.root, folder.path)
-    const relation = describeOverlap(realOutDir, comparablePath(folderPath))
-    if (relation == null) continue
-    errors.push(
-      `outDir "${input.outDir}" (${outDir}) ${relation} the ${folder.name} (${folderPath}), so each build would pick up the previous build's output. Choose an outDir outside it, such as "build".`
-    )
+    // One report per folder: the build folders usually sit inside outDir.
+    for (const output of outputs) {
+      const relation = describeOverlap(output.path, folderPath)
+      if (relation == null) continue
+      errors.push(
+        `${output.label} ${relation} the ${folder.name} (${folderPath}), so each build would pick up the previous build's output or empty that folder. Choose an outDir outside it, such as "build", and keep the build folders out of it.`
+      )
+      break
+    }
   }
   return errors
 }
@@ -99,10 +112,17 @@ export function assertOutputDirectory(input: OutputDirectoryInput): void {
   }
 }
 
-function describeOverlap(outDir: string, folder: string): string | undefined {
-  if (outDir === folder) return "is"
-  if (isInside(outDir, folder)) return "is inside"
-  if (isInside(folder, outDir)) return "contains"
+function describeOverlap(output: string, folder: string): string | undefined {
+  return (
+    compareFolders(foldCase(output), foldCase(folder)) ??
+    compareFolders(comparablePath(output), comparablePath(folder))
+  )
+}
+
+function compareFolders(output: string, folder: string): string | undefined {
+  if (output === folder) return "is"
+  if (isInside(output, folder)) return "is inside"
+  if (isInside(folder, output)) return "contains"
   return undefined
 }
 

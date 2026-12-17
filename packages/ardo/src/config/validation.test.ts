@@ -62,6 +62,21 @@ describe("outputDirectoryErrors", () => {
         expect.stringContaining("is inside the public folder"),
       ])
       expect(outputDirectoryErrors({ ...input, outDir: "build" })).toStrictEqual([])
+
+      // Inside the public folder as written, even though the link leads elsewhere.
+      await fs.mkdir(path.join(project, "dist"))
+      await fs.symlink(path.join(project, "dist"), path.join(project, "public/out"), "junction")
+      expect(outputDirectoryErrors({ ...input, outDir: "public/out" })).toStrictEqual([
+        expect.stringContaining("is inside the public folder"),
+      ])
+
+      // A build folder below outDir that links to the public folder would be emptied.
+      await fs.mkdir(path.join(project, "build"))
+      await fs.symlink(path.join(project, "public"), path.join(project, "build/client"), "junction")
+      const environmentOutDirs = { client: "build/client", ssr: "build/server" }
+      expect(
+        outputDirectoryErrors({ ...input, outDir: "build", environmentOutDirs })
+      ).toStrictEqual([expect.stringMatching(/^the client build folder .* is the public folder/u)])
     } finally {
       await fs.rm(project, { force: true, recursive: true })
     }
