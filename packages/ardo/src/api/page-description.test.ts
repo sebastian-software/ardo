@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest"
+
+import type { ApiDeclaration } from "./types"
+
+import { resolveApiLabels } from "./labels"
+import { apiPageDescription } from "./page-description"
+import { renderDeclarationDocs } from "./renderer-project"
+
+const describeComment = (description: string) =>
+  apiPageDescription("ArdoCard", { description, tags: [] }, resolveApiLabels("en"))
+
+describe("API page descriptions", () => {
+  it("use the first sentence of the summary as plain text", () => {
+    expect(describeComment("General-purpose documentation card. Use it for links.")).toBe(
+      "General-purpose documentation card."
+    )
+    expect(
+      describeComment(
+        "Renders a {@link ArdoLink | link}, e.g. to [the guide](/guide), with `href`.\nNext line."
+      )
+    ).toBe("Renders a link, e.g. to the guide, with href.")
+    expect(describeComment("Requires **v1.2** or later.\n\nDetails follow here.")).toBe(
+      "Requires v1.2 or later."
+    )
+    expect(describeComment("```ts\nexample()\n```\n\nRuns the example.")).toBe("Runs the example.")
+  })
+
+  it("shorten a long first sentence at a word", () => {
+    const description = describeComment(`${"word ".repeat(60).trim()}.`)
+    expect(description.length).toBeLessThanOrEqual(160)
+    expect(description).toMatch(/word…$/u)
+  })
+
+  it("fall back to a localized line without a summary", () => {
+    expect(describeComment("")).toBe("API reference for ArdoCard.")
+    const comment = { description: "", tags: [] }
+    expect(apiPageDescription("ArdoCard", comment, resolveApiLabels("de"))).toBe(
+      "API-Referenz für ArdoCard."
+    )
+    expect(apiPageDescription("ArdoCard", comment, resolveApiLabels("fr"))).toBe(
+      "Référence de l’API de ArdoCard."
+    )
+    expect(apiPageDescription("ArdoCard", comment, resolveApiLabels("es"))).toBe(
+      "Referencia de la API de ArdoCard."
+    )
+    // Labels a site supplies in full, written before this label existed, still work.
+    const custom = { ...resolveApiLabels("en"), pageDescription: undefined }
+    expect(apiPageDescription("ArdoCard", comment, custom)).toBe("API reference for ArdoCard.")
+  })
+
+  it("are written to each declaration page without a visible lede", () => {
+    const declaration: ApiDeclaration = {
+      name: "ArdoCard",
+      kind: "component",
+      signature: "function ArdoCard(): JSX.Element",
+      comment: { description: "General-purpose documentation card.", tags: [] },
+      signatures: [],
+      properties: [],
+      propertiesComplete: true,
+      source: { file: "src/index.ts", line: 1 },
+    }
+    const pages = renderDeclarationDocs([declaration], "api-reference", { title: "API" })
+    const page = pages.find((entry) => entry.path !== "index.md")
+    expect(page?.frontmatter).toMatchObject({
+      title: "ArdoCard",
+      description: "General-purpose documentation card.",
+      lede: false,
+    })
+  })
+})

@@ -40,6 +40,8 @@ export type ApiLabels = {
   static: string
   abstract: string
   defaultValue: (value: string) => string
+  /** Meta description of a declaration page whose source comment has no summary. */
+  pageDescription?: (name: string) => string
 }
 
 export const englishApiLabels: ApiLabels = {
@@ -85,6 +87,7 @@ export const englishApiLabels: ApiLabels = {
   static: "Static.",
   abstract: "Abstract.",
   defaultValue: (value) => `Default: ${value}.`,
+  pageDescription: (name) => `API reference for ${name}.`,
 }
 
 const localeLabels: Record<string, ApiLabels> = {
@@ -131,6 +134,7 @@ const localeLabels: Record<string, ApiLabels> = {
     static: "Statisch.",
     abstract: "Abstrakt.",
     defaultValue: (value) => `Standardwert: ${value}.`,
+    pageDescription: (name) => `API-Referenz für ${name}.`,
   },
   es: {
     title: "Referencia de la API",
@@ -175,6 +179,7 @@ const localeLabels: Record<string, ApiLabels> = {
     static: "Estático.",
     abstract: "Abstracto.",
     defaultValue: (value) => `Valor predeterminado: ${value}.`,
+    pageDescription: (name) => `Referencia de la API de ${name}.`,
   },
   fr: {
     title: "Référence de l’API",
@@ -219,6 +224,7 @@ const localeLabels: Record<string, ApiLabels> = {
     static: "Statique.",
     abstract: "Abstrait.",
     defaultValue: (value) => `Valeur par défaut : ${value}.`,
+    pageDescription: (name) => `Référence de l’API de ${name}.`,
   },
 }
 

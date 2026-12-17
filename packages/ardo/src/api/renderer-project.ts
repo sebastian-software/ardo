@@ -13,6 +13,7 @@ import {
   renderDeclaration,
   sharedPropsTables,
 } from "./renderer"
+import { apiPageDescription } from "./page-description"
 import { renderDescription, renderSections } from "./renderer-comments"
 import { renderIndex, renderIndexKinds } from "./renderer-index"
 import { codeBlock } from "./renderer-markdown"
@@ -127,8 +128,12 @@ function pageFrontmatter(
   labels: ApiLabels
 ): Page["frontmatter"] {
   const category = labels[item.namespace == null ? item.kind : "namespace"]
+  const name = fullApiName(item)
   return {
-    title: fullApiName(item),
+    title: name,
+    // The page body already shows the summary; the description is only for search and sharing.
+    description: apiPageDescription(name, item.comment, labels),
+    lede: false,
     contentWidth: "page",
     _ardoApi: {
       section: [title, category, ...(item.namespace ?? [])].join(" > "),
