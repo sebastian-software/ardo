@@ -18,6 +18,22 @@ export type MarkdownFrontmatterBlock = {
  * after a fence are accepted. Returns undefined when the file has no frontmatter block.
  */
 export function findMarkdownFrontmatter(source: string): MarkdownFrontmatterBlock | undefined {
+  // A block opens with a fence on the first line, so a file starting with anything else has none.
+  if (!/^\s*[+-]/u.test(source)) return undefined
+  // The block ends at the first closing fence, so a head of whole lines that contains that fence
+  // finds the same block as the whole file, without parsing the page body.
+  for (let size = FRONTMATTER_HEAD; size < source.length; size *= 8) {
+    const end = source.lastIndexOf("\n", size - 1) + 1
+    const block = end === 0 ? undefined : findBlock(source.slice(0, end))
+    if (block != null) return block
+  }
+  return findBlock(source)
+}
+
+/** Characters read before the whole file, enough for nearly every page's frontmatter. */
+const FRONTMATTER_HEAD = 4096
+
+function findBlock(source: string): MarkdownFrontmatterBlock | undefined {
   const { metadata } = prepareDocument(source, { format: "md", frontMatter: true })
   if (metadata.frontMatter == null || metadata.frontMatterSpan == null) return undefined
 

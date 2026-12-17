@@ -146,15 +146,7 @@ function sourceHistoryBase(input: {
 
 function declaredSourceFile(root: string, filePath: string): string | undefined {
   if (!isMarkdownFile(filePath)) return
-  const source = readFileSync(filePath, "utf8")
-  let sourceFile: unknown
-  try {
-    sourceFile = readMarkdownFrontmatter(source).data.sourceFile
-  } catch {
-    // The route table covers every page, so a frontmatter error here would fail them all. The
-    // page itself reports the error, with its file and line, when it is compiled.
-    return
-  }
+  const sourceFile = readSourceFileField(filePath)
   if (
     typeof sourceFile !== "string" ||
     sourceFile === "" ||
@@ -165,4 +157,30 @@ function declaredSourceFile(root: string, filePath: string): string | undefined 
     return
   const resolved = path.resolve(root, normalizePath(sourceFile))
   if (isPathInsideDirectory(resolved, root) && resolved !== root) return resolved
+}
+
+/**
+ * The `sourceFile` field of each Markdown route, by file path. The dev server rebuilds the route
+ * table after every route file save, so reading only the files that changed since the last
+ * rebuild keeps that cost from growing with the number of pages.
+ */
+const sourceFileFields = new Map<string, { stamp: string; sourceFile: unknown }>()
+
+function readSourceFileField(filePath: string): unknown {
+  const stats = statSync(filePath, { bigint: true })
+  const stamp = `${stats.ino}:${stats.size}:${stats.mtimeNs}:${stats.ctimeNs}`
+  const cached = sourceFileFields.get(filePath)
+  if (cached?.stamp === stamp) return cached.sourceFile
+  // Stat before reading: a write in between changes the stamp, so the next rebuild reads again.
+  const source = readFileSync(filePath, "utf8")
+  let sourceFile: unknown
+  try {
+    sourceFile = readMarkdownFrontmatter(source).data.sourceFile
+  } catch {
+    // The route table covers every page, so a frontmatter error here would fail them all. The
+    // page itself reports the error, with its file and line, when it is compiled.
+    sourceFile = undefined
+  }
+  sourceFileFields.set(filePath, { stamp, sourceFile })
+  return sourceFile
 }

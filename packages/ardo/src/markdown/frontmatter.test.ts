@@ -1,3 +1,4 @@
+import { prepareDocument } from "ferromark"
 import { describe, expect, it } from "vitest"
 
 import { findMarkdownFrontmatter, readMarkdownFrontmatter } from "./frontmatter"
@@ -22,7 +23,56 @@ describe("findMarkdownFrontmatter", () => {
     expect(findMarkdownFrontmatter("\n---\ntitle: x\n---\n")).toBeUndefined()
     expect(findMarkdownFrontmatter("---\ntitle: x\n")).toBeUndefined()
   })
+
+  it("finds the same block from the head of a long file as from the whole file", () => {
+    const blocks = [
+      "---\ntitle: x\n---\n",
+      "﻿---\ntitle: ✓ é\n---\n",
+      "---\r\ntitle: x\r\n---\r\n",
+      "---\rtitle: x\r---\r",
+      "--- \t\ntitle: x\n---  \n",
+      "---\n---\n",
+      "---\n\ntitle: x\n---\n",
+      "---\ntitle: x\n...\nmore: y\n---\n",
+      "---\ntitle: x\n+++\nmore: y\n---\n",
+      "---\ntitle: x\n----\n ---\n--- x\nmore: y\n---\n",
+      "+++\ntitle = 'x'\n+++\n",
+      " ---\ntitle: x\n---\n",
+      "--- yaml\ntitle: x\n---\n",
+      "----\ntitle: x\n----\n",
+      "---\ntitle: x\n",
+      "\n---\ntitle: x\n---\n",
+      "# Title\n---\ntitle: x\n---\n",
+    ]
+    const sources = blocks.flatMap((block) => [
+      `${block}\n${long("Body ✓ text.")}\n---\nlater: z\n---\n`,
+      `${block.replace("title", `${long("# comment ✓").trimEnd()}\ntitle`)}${long("Body.")}`,
+      `${block.replace("title", "a".repeat(5000))}${long("Body.")}`,
+    ])
+    for (const source of sources) {
+      expect(findMarkdownFrontmatter(source), JSON.stringify(source.slice(0, 40))).toStrictEqual(
+        findInWholeFile(source)
+      )
+    }
+  })
 })
+
+/** Repeat a line until it is longer than the head the reader looks at first. */
+function long(text: string): string {
+  return `${text}\n`.repeat(Math.ceil(5000 / (text.length + 1)))
+}
+
+/** The block as Ferromark finds it when parsing the whole file. */
+function findInWholeFile(source: string): ReturnType<typeof findMarkdownFrontmatter> {
+  const { metadata } = prepareDocument(source, { format: "md", frontMatter: true })
+  if (metadata.frontMatter == null || metadata.frontMatterSpan == null) return undefined
+  const head = Buffer.from(source, "utf8").subarray(0, metadata.frontMatterSpan.end)
+  return {
+    bodyStart: head.toString("utf8").length,
+    kind: metadata.frontMatterKind,
+    source: metadata.frontMatter,
+  }
+}
 
 describe("readMarkdownFrontmatter", () => {
   it("parses YAML fields and returns no fields without a block", () => {
