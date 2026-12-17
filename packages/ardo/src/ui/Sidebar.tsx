@@ -7,11 +7,10 @@ import {
   type ReactElement,
   type ReactNode,
   use,
-  useEffect,
   useId,
   useMemo,
-  useRef,
   useState,
+  useSyncExternalStore,
 } from "react"
 
 import { matchesPath, type PathMatch } from "./path-match"
@@ -25,10 +24,11 @@ import { ArdoActiveLink } from "../runtime/page"
 import { useArdoPath } from "../runtime/page-context"
 import { ChromeIcon } from "./chrome-icons"
 import { joinClassNames } from "./classnames"
+import { InlineScript } from "./inline-script"
 import { ArdoRootContext } from "./layout-context"
 import { resolveSectionIcon } from "./section-catalog"
 import * as styles from "./Sidebar.css"
-import { getSidebarScrollTop } from "./sidebar-scroll"
+import { SIDEBAR_SCROLL_SCRIPT } from "./sidebar-scroll"
 import { warnEmptySidebar } from "./sidebar-warnings"
 import { getNodeText } from "./text-content"
 import { ArdoVersionControl } from "./site-controls"
@@ -49,6 +49,14 @@ type SidebarContextValue = {
 const SidebarContext = createContext<SidebarContextValue>({ currentPath: "" })
 // Generated and manually composed items share the navigation's top-level list.
 const SidebarListContext = createContext(false)
+
+function subscribeNever(): () => void {
+  return () => {
+    // The server/client distinction never changes while the page is open.
+  }
+}
+const afterHydration = () => false
+const inServerMarkup = () => true
 
 function useSidebarContext() {
   return use(SidebarContext)
@@ -142,23 +150,11 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
       : (findMatchingSidebarSection(sections, pathname) ?? sections[0])
   const tabItems = sections.map((section) => sectionToTabItem(section, section === activeSection))
   const contextValue = useMemo(() => ({ currentPath: pathname }), [pathname])
-  const navRef = useRef<HTMLElement>(null)
   const inMobilePanel = use(ArdoMobilePanelContext)
-
-  // Deep pages sit far down long trees, so bring the current link into view.
-  // Only the nav scrolls; scrollIntoView would move the page as well.
-  useEffect(() => {
-    if (inMobilePanel) return
-    const nav = navRef.current
-    const link = nav?.querySelector('a[aria-current="page"]')
-    if (nav == null || link == null) return
-    const scrollTop = getSidebarScrollTop(
-      nav.getBoundingClientRect(),
-      link.getBoundingClientRect(),
-      { scrollTop: nav.scrollTop }
-    )
-    if (scrollTop !== undefined) nav.scrollTop = scrollTop
-  }, [inMobilePanel, pathname])
+  // Deep pages sit far down long trees. The inline script brings the current link into view
+  // before the first paint; only the nav scrolls. It exists in server markup and during
+  // hydration only, since React never runs a script it creates on the client.
+  const rendersScrollScript = useSyncExternalStore(subscribeNever, afterHydration, inServerMarkup)
 
   return (
     <SidebarContext value={contextValue}>
@@ -173,7 +169,6 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
             <div className={`ardo-sidebar-header ${styles.sidebarHeader}`}>{header}</div>
           )}
           <nav
-            ref={navRef}
             aria-label={labels.sidebar.mainNavigation}
             className={`ardo-sidebar-nav ${styles.sidebarNav}`}
           >
@@ -190,6 +185,10 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
           <ArdoVersionControl divided />
         </div>
       </aside>
+      {rendersScrollScript && !inMobilePanel && (
+        // Client builds leave the code out: it already ran from the server markup.
+        <InlineScript code={import.meta.env?.SSR === false ? "" : SIDEBAR_SCROLL_SCRIPT} />
+      )}
     </SidebarContext>
   )
 }

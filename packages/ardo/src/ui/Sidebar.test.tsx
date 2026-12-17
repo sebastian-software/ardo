@@ -3,6 +3,7 @@
 import type { ReactNode } from "react"
 import type { SidebarItem } from "../config/types"
 
+import { render } from "@testing-library/react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { ArdoPageProvider } from "../runtime/page"
 import { describe, expect, it, vi } from "vitest"
@@ -19,7 +20,7 @@ import {
   resolveArdoSidebarNavigation,
 } from "./Sidebar"
 import { resolveArdoLabels } from "./labels"
-import { getSidebarScrollTop } from "./sidebar-scroll"
+import { getSidebarScrollTop, SIDEBAR_SCROLL_SCRIPT } from "./sidebar-scroll"
 
 vi.mock("virtual:ardo/generated-sidebars", () => ({
   sections: {
@@ -347,6 +348,62 @@ describe("ArdoSidebar", () => {
 
     expect(view).toContain("API Reference")
     expect(view).not.toContain("Getting Started")
+  })
+})
+
+function runSidebarScrollScript(linkBox: { top: number; bottom: number }, scrollTop = 0) {
+  document.body.innerHTML = `<aside><nav class="ardo-sidebar-nav"><a href="/a" aria-current="page">A</a></nav></aside><script></script>`
+  const nav = document.querySelector<HTMLElement>("nav")!
+  const link = document.querySelector("a")!
+  Object.defineProperty(nav, "clientHeight", { configurable: true, value: 600 })
+  nav.scrollTop = scrollTop
+  nav.getBoundingClientRect = () => ({ top: 100, bottom: 700, height: 600 }) as DOMRect
+  link.getBoundingClientRect = () => ({ ...linkBox, height: 30 }) as DOMRect
+  const script = document.querySelector("script")
+  vi.spyOn(document, "currentScript", "get").mockReturnValue(script)
+  // oxlint-disable-next-line no-new-func -- runs the inline script as the browser would
+  new Function(SIDEBAR_SCROLL_SCRIPT)()
+  vi.restoreAllMocks()
+  return nav.scrollTop
+}
+
+describe("pre-paint sidebar scrolling", () => {
+  const sidebar = (
+    <ArdoPageProvider path="/guide/getting-started">
+      <ArdoProvider config={{ title: "Docs" }} sidebar={[]}>
+        <ArdoSidebar>
+          <ArdoSidebarLink to="/guide/getting-started">Getting Started</ArdoSidebarLink>
+        </ArdoSidebar>
+      </ArdoProvider>
+    </ArdoPageProvider>
+  )
+
+  it("places the scroll script right after the sidebar in server markup", () => {
+    vi.stubEnv("SSR", true)
+    expect(renderToStaticMarkup(sidebar)).toContain(
+      `</aside><script>${SIDEBAR_SCROLL_SCRIPT}</script>`
+    )
+    vi.unstubAllEnvs()
+  })
+
+  it("leaves the script's code out of client builds, which hydrate the server's copy", () => {
+    vi.stubEnv("SSR", false)
+    expect(renderToStaticMarkup(sidebar)).toContain("</aside><script></script>")
+    vi.unstubAllEnvs()
+  })
+
+  it("creates no inert script when the sidebar renders on the client", () => {
+    const view = render(sidebar)
+    expect(view.container.querySelector("script")).toBeNull()
+    view.unmount()
+  })
+
+  it("moves a link below the fold into the upper third", () => {
+    expect(runSidebarScrollScript({ top: 1246, bottom: 1276 })).toBe(946)
+  })
+
+  it("leaves a visible link where it is", () => {
+    expect(runSidebarScrollScript({ top: 400, bottom: 430 }, 0)).toBe(0)
   })
 })
 
