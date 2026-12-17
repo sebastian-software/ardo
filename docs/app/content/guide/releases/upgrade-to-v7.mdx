@@ -6,7 +6,7 @@ order: 1
 
 # Upgrade to Ardo 7
 
-Ardo 7 changes how a project imports Ardo and how it names link targets. The build and the route tree work as in Ardo 6, and no project files are removed. The typechecker finds the renamed imports, types, and props in TypeScript files. Links in MDX and frontmatter, and path-match strings, need a manual pass.
+Ardo 7 changes how a project imports Ardo and how it names link targets. The build and the route tree work as in Ardo 6, and no project files are removed. The typechecker finds most of the renamed imports, types, and props, but not every leftover `link`. Links in MDX and frontmatter, path-match strings, untyped object literals, and spread props need a manual pass; see [Verify the upgrade](#verify-the-upgrade).
 
 If the project still uses Ardo 5, first follow [Upgrade to Ardo 6](/en/guide/releases/upgrade-to-v6).
 
@@ -20,6 +20,16 @@ import { defineArdoConfig } from "ardo/config"
 import { ArdoLink, useArdoActivePath, useArdoContext } from "ardo/runtime"
 import { ArdoImage, ArdoLayout } from "ardo/ui"
 import hero from "./hero.jpg"
+```
+
+The root keeps configuration, content, and runtime types. Component prop types moved to `ardo/ui`, next to their components. This covers every `Ardo*Props` type, such as `ArdoHeroProps`, `ArdoFeatureCardProps`, and `ArdoTabsProps`, and the helper types `ArdoHeroAction`, `ArdoHeroImage`, `ArdoBannerVariant`, and `ArdoContainerType`. Importing them from the root fails with TS2305:
+
+```tsx
+// Ardo 6
+import type { ArdoFeatureCardProps, ArdoHeroProps, ArdoTabsProps } from "ardo"
+
+// Ardo 7
+import type { ArdoFeatureCardProps, ArdoHeroProps, ArdoTabsProps } from "ardo/ui"
 ```
 
 Keep using `<ArdoImage src={hero} />` with an ordinary default image import. Import the component from `ardo/ui` so the Vite transform recognizes it.
@@ -83,4 +93,6 @@ Replace strings like `"^/guide/"` with `"/guide"`. For custom matching, pass a r
 
 ## Verify the upgrade
 
-Run the project's typecheck first: it reports the old imports, type names, and `link` props in TypeScript files. Then run `ardo check`, the tests, and `ardo build`. The build should report no broken internal links. Open a few pages with `ardo preview` and check that the header and sidebar highlight the current section.
+Run the project's typecheck first: it reports the old imports and type names, and `link` wherever a value is checked against an Ardo type. It cannot see every leftover `link`. A sidebar array declared without an Ardo type, such as `const items = [{ text: "Start", link: "/start" }]`, and a `link` passed to a component through spread props both pass strict typechecking. Ardo then drops the destination at runtime, so the item renders without a working link.
+
+Search the project for `link:` and `link=` to find the rest: in TypeScript object literals, spread props, MDX, and frontmatter. Replace each one with `to` or `href`. Then run `ardo check`, the tests, and `ardo build`. The build should report no broken internal links. Open a few pages with `ardo preview` and check that the header and sidebar highlight the current section.
