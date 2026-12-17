@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ArdoProvider } from "../runtime/hooks"
+import { resolveNotFoundLocation } from "../runtime/not-found"
 import { ArdoPageProvider } from "../runtime/page"
 import { ArdoRoutePathsContext } from "../runtime/route-paths"
 import { ArdoLocaleSwitcher, ArdoVersionSwitcher } from "./site-controls"
@@ -18,12 +19,12 @@ function stubLocation() {
   return assign
 }
 
-function renderLocaleSwitcher(base = "/project/") {
+function renderLocaleSwitcher(base = "/project/", path = "/en/guide/release-6.0") {
   render(
     <ArdoRoutePathsContext
       value={new Set(["/en/guide/release-6.0", "/de/guide/release-6.0", "/fr/guide/release-6.0"])}
     >
-      <ArdoPageProvider base={base} path="/en/guide/release-6.0">
+      <ArdoPageProvider base={base} path={path}>
         <ArdoProvider
           sidebar={[]}
           config={{
@@ -109,6 +110,37 @@ describe("locale navigation", () => {
 
     expect(assign).toHaveBeenCalledExactlyOnceWith(
       "/project/de/guide/release-6.0/?q=typed%20links#details"
+    )
+  })
+})
+
+describe("locale navigation from a crafted address", () => {
+  const origin = "https://docs.test"
+
+  it.each([
+    ["/", "//evil.example/en/phish"],
+    ["/project/", "//evil.example/en/phish"],
+    ["/", "/\\evil.example/en/phish"],
+  ])("keeps base %s and page path %s on the site", (base, path) => {
+    const assign = stubLocation()
+    fireEvent.change(renderLocaleSwitcher(base, path), { target: { value: "de" } })
+    const [href] = assign.mock.calls[0] as [string]
+    expect(href).toMatch(/^\/[^/\\]/u)
+    expect(new URL(href, origin).origin).toBe(origin)
+  })
+
+  it("keeps the 404 page of /project//evil.example/en/phish on the site", () => {
+    const assign = stubLocation()
+    const { base, path } = resolveNotFoundLocation("/project//evil.example/en/phish", {
+      base: "/project/",
+      deploymentBase: "/project/",
+      lang: "en",
+      i18n: { defaultLocale: "en", locales: [{ id: "en" }, { id: "de" }, { id: "fr" }] },
+      versioning: false,
+    })
+    fireEvent.change(renderLocaleSwitcher(base, path), { target: { value: "de" } })
+    expect(assign).toHaveBeenCalledExactlyOnceWith(
+      "/project/evil.example/de/phish/?q=typed%20links#details"
     )
   })
 })

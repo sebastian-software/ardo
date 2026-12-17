@@ -6,6 +6,15 @@ export function trimSlashes(value: string): string {
   return value.replaceAll(/^\/+|\/+$/gu, "")
 }
 
+/**
+ * The path with every run of slashes or backslashes collapsed to one slash, so a page path such
+ * as `//host/page` can never turn into a protocol-relative URL: browsers treat a leading `//`
+ * or `/\` as the start of another host.
+ */
+export function collapseSlashes(path: string): string {
+  return path.replaceAll(/[/\\]{2,}/gu, "/")
+}
+
 /** A base path with one leading and one trailing slash, such as `/docs/`; `/` when empty. */
 export function normalizeBasePath(value: string): string {
   const trimmed = trimSlashes(value.trim())

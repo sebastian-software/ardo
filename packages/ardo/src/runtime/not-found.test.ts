@@ -27,6 +27,14 @@ describe("the missing page address", () => {
     expect(resolveNotFoundLocation(pathname, config)).toStrictEqual(expected)
   })
 
+  it.each([
+    ["/project//evil.example/en/phish", "/evil.example/en/phish"],
+    ["/project/v6//evil.example/de/phish/", "/evil.example/de/phish"],
+    ["//project///evil.example//de/phish", "/evil.example/de/phish"],
+  ])("collapses repeated slashes in %s so links stay on the site", (pathname, path) => {
+    expect(resolveNotFoundLocation(pathname, config).path).toBe(path)
+  })
+
   it("uses the requested version as the link base on fully versioned sites", () => {
     expect(
       resolveNotFoundLocation("/project/v5/de/missing/", {

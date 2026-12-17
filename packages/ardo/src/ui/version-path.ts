@@ -1,7 +1,7 @@
 import type { ArdoConfig, DocumentationVersion } from "../config/types"
 import { getLocalePrefix } from "../config/i18n"
 import { spellPagePath } from "../runtime/trailing-slash"
-import { joinUrlPath, normalizeBasePath } from "../shared/url"
+import { collapseSlashes, joinUrlPath, normalizeBasePath } from "../shared/url"
 
 /** Address of the target documentation version's start page. */
 export function getVersionStartHref(
@@ -22,13 +22,14 @@ export function getVersionStartHref(
  * Address of the same page in another documentation version. `pagePath` is
  * the page path without the site base, as `useArdoPath()` reports it, and
  * `targetVersionPath` a resolved version path, which includes the deployment
- * base.
+ * base. Repeated slashes in `pagePath` collapse, so the result always stays on the site.
  */
 export function getVersionHref(
   pagePath: string,
   targetVersionPath: string,
   options: { locale?: string; locales?: string[]; i18n?: ArdoConfig["i18n"] } = {}
 ): string {
+  pagePath = collapseSlashes(pagePath)
   if (options.locales != null || (options.i18n && options.i18n.prefixDefaultLocale === false)) {
     const segments = pagePath.split("/").filter(Boolean)
     if (options.locale != null && segments[0] === options.locale) segments.shift()
@@ -44,11 +45,16 @@ export function getVersionHref(
   return pagePath === "/" || pagePath === "" ? target : `${target.replace(/\/$/u, "")}${pagePath}`
 }
 
+/**
+ * The page path with the current locale segment swapped for the target one. Repeated slashes
+ * collapse, so the result never reads as a protocol-relative URL such as `//host/page`.
+ */
 export function getLocalizedPath(
-  pathname: string,
+  pagePath: string,
   currentLocale: string,
   targetLocale: string
 ): string {
+  const pathname = collapseSlashes(pagePath)
   const segments = pathname.split("/")
   const localeIndex = segments.indexOf(currentLocale)
   if (localeIndex === -1) return pathname

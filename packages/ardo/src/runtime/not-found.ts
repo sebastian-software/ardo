@@ -3,6 +3,8 @@ import { createContext } from "react"
 import type { SerializedClientConfig } from "../config/types"
 import type { ArdoMetaDescriptor } from "./page-context"
 
+import { collapseSlashes } from "../shared/url"
+
 export const DEFAULT_NOT_FOUND_TITLE = "Page not found"
 
 export const ArdoNotFoundDocumentContext = createContext<{
@@ -10,11 +12,16 @@ export const ArdoNotFoundDocumentContext = createContext<{
   updateTitle?: (label: string) => void
 } | null>(null)
 
-/** Resolve a missing public URL to the logical path used by the root and its links. */
+/**
+ * Resolve a missing public URL to the logical path used by the root and its links. Repeated
+ * slashes collapse first, so a request such as `/base//other.host/page` cannot yield a page path
+ * that reads as a protocol-relative URL.
+ */
 export function resolveNotFoundLocation(
-  pathname: string,
+  requestedPathname: string,
   config: Pick<SerializedClientConfig, "base" | "deploymentBase" | "i18n" | "lang" | "versioning">
 ) {
+  const pathname = collapseSlashes(requestedPathname)
   const versions = config.versioning === false ? [] : config.versioning.versions
   const version = versions
     .filter(

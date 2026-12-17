@@ -18,6 +18,13 @@ describe("getLocalizedPath", () => {
     expect(getLocalizedPath("/guide/getting-started", "en", "de")).toBe("/guide/getting-started")
   })
 
+  it.each(["//evil.example/en/phish", "/\\evil.example/en/phish", "///evil.example//en/phish"])(
+    "never turns %s into a protocol-relative URL",
+    (pagePath) => {
+      expect(getLocalizedPath(pagePath, "en", "de")).toBe("/evil.example/de/phish")
+    }
+  )
+
   it("chooses the first locale segment when a nested route uses a locale id", () => {
     expect(getLocaleFromPath("/v3/de/guide/en/example", ["en", "de"])).toBe("de")
   })
@@ -33,6 +40,16 @@ it("removes locale prefixes for older unlocalized versions and selects a support
   expect(getVersionHref("/guide/setup", "/v6/", { locales: ["en"] })).toBe("/v6/en/guide/setup")
   expect(getVersionHref("/de", "/v5/", { locale: "de", locales: [] })).toBe("/v5/")
 })
+
+it.each(["//evil.example/en/phish", "/\\evil.example/en/phish"])(
+  "keeps the version address of %s on the site",
+  (pagePath) => {
+    expect(getVersionHref(pagePath, "/")).toBe("/evil.example/en/phish")
+    expect(getVersionHref(pagePath, "/v6/", { locale: "en", locales: ["en", "de"] })).toBe(
+      "/v6/en/evil.example/en/phish"
+    )
+  }
+)
 
 describe("getVersionStartHref", () => {
   it("uses the archived version's root for an unlocalized version", () => {
