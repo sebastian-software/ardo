@@ -110,6 +110,9 @@ const pageFile = () => path.join(temporary, "app/routes/api-reference/functions/
 const readPage = async () => fs.readFile(pageFile(), "utf8")
 // Native compiler updates need the same polling window as the real watcher tests.
 const pollOptions = { timeout: 10_000 }
+// A test that waits for several compiler runs in turn needs a window for each one; the default
+// 5 s test timeout would end it before a single slow run reaches its poll timeout.
+const compilerRunsTimeout = (runs: number) => ({ timeout: runs * pollOptions.timeout })
 
 describe("native API build and development plugin", () => {
   it("generates native Markdown before route scanning and closes build sessions", async () => {
@@ -284,58 +287,66 @@ describe("native API build and development plugin", () => {
     }
   })
 
-  it("updates source docs, keeps successful pages on errors, recovers, removes exports, and cleans up listeners", async () => {
-    const plugin = createApiPlugin(true)
-    await configure(plugin, "serve")
-    const { watcher, ws, logger } = attachServer(plugin)
-    const source = path.join(temporary, "src/index.ts")
-    // The reload is sent after the entire update, including obsolete page removal.
-    const message = () => expect.poll(() => ws.send.mock.lastCall?.[0], pollOptions)
-    await fs.writeFile(
-      source,
-      '/** Updated documentation. */\nexport function read() { return "guest"; }'
-    )
-    watcher.emit("change", source)
-    await message().toMatchObject({ type: "full-reload" })
-    const good = await readPage()
-    expect(good).toContain("Updated documentation.")
-    expect(good).toContain("string")
+  it(
+    "updates source docs, keeps successful pages on errors, recovers, removes exports, and cleans up listeners",
+    // The first extraction, then four updates.
+    compilerRunsTimeout(5),
+    async () => {
+      const plugin = createApiPlugin(true)
+      await configure(plugin, "serve")
+      const { watcher, ws, logger } = attachServer(plugin)
+      const source = path.join(temporary, "src/index.ts")
+      // The reload is sent after the entire update, including obsolete page removal.
+      const message = () => expect.poll(() => ws.send.mock.lastCall?.[0], pollOptions)
+      await fs.writeFile(
+        source,
+        '/** Updated documentation. */\nexport function read() { return "guest"; }'
+      )
+      watcher.emit("change", source)
+      await message().toMatchObject({ type: "full-reload" })
+      const good = await readPage()
+      expect(good).toContain("Updated documentation.")
+      expect(good).toContain("string")
 
-    ws.send.mockClear()
-    await fs.writeFile(source, 'export function read(): number { return "wrong"; }')
-    watcher.emit("change", source)
-    await message().toMatchObject({
-      type: "error",
-      err: { plugin: "ardo:api" },
-    })
-    expect(logger.error).toHaveBeenCalledTimes(1)
-    expect(await readPage()).toBe(good)
+      ws.send.mockClear()
+      await fs.writeFile(source, 'export function read(): number { return "wrong"; }')
+      watcher.emit("change", source)
+      await message().toMatchObject({
+        type: "error",
+        err: { plugin: "ardo:api" },
+      })
+      expect(logger.error).toHaveBeenCalledTimes(1)
+      expect(await readPage()).toBe(good)
 
-    ws.send.mockClear()
-    await fs.writeFile(source, "/** Recovered. */\nexport function read() { return true; }")
-    watcher.emit("change", source)
-    await message().toMatchObject({ type: "full-reload" })
-    const recovered = await readPage()
-    expect(recovered).toContain("Recovered.")
-    expect(recovered).toContain("boolean")
+      ws.send.mockClear()
+      await fs.writeFile(source, "/** Recovered. */\nexport function read() { return true; }")
+      watcher.emit("change", source)
+      await message().toMatchObject({ type: "full-reload" })
+      const recovered = await readPage()
+      expect(recovered).toContain("Recovered.")
+      expect(recovered).toContain("boolean")
 
-    ws.send.mockClear()
-    await fs.writeFile(source, 'export * from "./added.js";')
-    const added = path.join(temporary, "src/added.ts")
-    await fs.writeFile(added, '/** New export. */\nexport const label = "retained";')
-    watcher.emit("add", added)
-    watcher.emit("change", source)
-    await message().toMatchObject({ type: "full-reload" })
-    expect(
-      await fs.readFile(path.join(temporary, "app/routes/api-reference/variables/label.md"), "utf8")
-    ).toContain("New export.")
-    await expect(fs.access(pageFile())).rejects.toMatchObject({ code: "ENOENT" })
-    expect(routeTable()).toContain('path: "/api-reference/variables/label"')
-    await closePlugin(plugin)
-    expect(watcher.listenerCount("change")).toBe(0)
-    expect(watcher.listenerCount("add")).toBe(0)
-    expect(watcher.listenerCount("unlink")).toBe(0)
-  })
+      ws.send.mockClear()
+      await fs.writeFile(source, 'export * from "./added.js";')
+      const added = path.join(temporary, "src/added.ts")
+      await fs.writeFile(added, '/** New export. */\nexport const label = "retained";')
+      watcher.emit("add", added)
+      watcher.emit("change", source)
+      await message().toMatchObject({ type: "full-reload" })
+      expect(
+        await fs.readFile(
+          path.join(temporary, "app/routes/api-reference/variables/label.md"),
+          "utf8"
+        )
+      ).toContain("New export.")
+      await expect(fs.access(pageFile())).rejects.toMatchObject({ code: "ENOENT" })
+      expect(routeTable()).toContain('path: "/api-reference/variables/label"')
+      await closePlugin(plugin)
+      expect(watcher.listenerCount("change")).toBe(0)
+      expect(watcher.listenerCount("add")).toBe(0)
+      expect(watcher.listenerCount("unlink")).toBe(0)
+    }
+  )
 
   it("suppresses stale snapshots and does not rewrite pages for body-only changes", async () => {
     const plugin = createApiPlugin(true)
