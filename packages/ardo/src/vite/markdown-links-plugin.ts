@@ -9,6 +9,7 @@ import { prepareNativeMarkdown, type NativeMarkdownFormat } from "../markdown/na
 import { absoluteSiteUrl } from "../config/site-url"
 import { isPathInsideDirectory, normalizePath } from "./path-utils"
 import { isIgnoredRouteFile } from "./routes-core"
+import { createSourcePositions, type SourcePositions } from "./source-positions"
 import {
   createRouteManifestOptions,
   isDynamicRoutePath,
@@ -155,15 +156,15 @@ function rewriteFileLinks(input: {
         ? findMarkdownFileLink(reference.destination, input.file, input.findCandidate)
         : undefined
     const href = fileLink?.target == null ? undefined : `${fileLink.target}${fileLink.suffix}`
-    const preceding = bytes.toString("utf8", 0, span.start)
+    const { offset, position } = locate(span.start)
     applyLinkEdit(edited, {
       source: bytes.subarray(span.start, span.end),
-      offset: preceding.length,
+      offset,
       reference,
       href,
     })
     authored.push({
-      ...locate(preceding),
+      ...position,
       destination: reference.destination,
       renderedDestination: href ?? reference.destination,
       origin,
@@ -174,38 +175,56 @@ function rewriteFileLinks(input: {
   return { edited, authored }
 }
 
-/** Materialization replaces frontmatter. Only coordinates in an unchanged body carry over. */
+type AuthoredLocation = {
+  /** String offset of the byte offset in the transformed source. */
+  offset: number
+  position: Pick<AuthoredMarkdownReference, "line" | "column" | "sourceFile">
+}
+
+/**
+ * Locate byte offsets of the transformed source. Materialization replaces frontmatter, so only
+ * coordinates in an unchanged body carry over to the authored file.
+ */
 function locateAuthoredSource(
   input: { source: string; canonicalFile?: string; root: string },
   frontMatterEnd: number | undefined
-): (prefix: string) => Pick<AuthoredMarkdownReference, "line" | "column" | "sourceFile"> {
+): (byteOffset: number) => AuthoredLocation {
+  const positions = createSourcePositions(input.source)
+  const authored = authoredPosition(input, positions, frontMatterEnd)
+  return (byteOffset) => {
+    const offset = positions.charOffset(byteOffset)
+    return { offset, position: authored(offset) }
+  }
+}
+
+function authoredPosition(
+  input: { source: string; canonicalFile?: string; root: string },
+  positions: SourcePositions,
+  frontMatterEnd: number | undefined
+): (offset: number) => AuthoredLocation["position"] {
   const { source, canonicalFile, root } = input
-  if (canonicalFile == null) return sourcePosition
+  if (canonicalFile == null) return positions.position
   let original: string
   try {
     original = readFileSync(canonicalFile, "utf8")
   } catch {
-    return sourcePosition
+    return positions.position
   }
   const body = Buffer.from(source)
     .toString("utf8", frontMatterEnd ?? 0)
     .trimStart()
-  if (!original.endsWith(body)) return sourcePosition
+  if (!original.endsWith(body)) return positions.position
   const generatedStart = source.length - body.length
   const originalStart = original.length - body.length
+  const originalPositions = createSourcePositions(original)
   const sourceFile = normalizePath(path.relative(root, canonicalFile))
-  return (prefix) =>
-    prefix.length < generatedStart
-      ? sourcePosition(prefix)
+  return (offset) =>
+    offset < generatedStart
+      ? positions.position(offset)
       : {
-          ...sourcePosition(original.slice(0, originalStart + prefix.length - generatedStart)),
+          ...originalPositions.position(originalStart + offset - generatedStart),
           sourceFile,
         }
-}
-
-function sourcePosition(prefix: string) {
-  const lines = prefix.split("\n")
-  return { line: lines.length, column: (lines.at(-1)?.length ?? 0) + 1 }
 }
 
 function applyLinkEdit(
