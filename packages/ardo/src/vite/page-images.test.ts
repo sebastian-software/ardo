@@ -127,6 +127,26 @@ describe("pageImagesContext", () => {
     expect(session.assets.size).toBe(1)
   })
 
+  it("trusts SVGs in public/ even when a .md route processes them", async () => {
+    const session = createImageSession()
+    const routesDir = path.join(root, "app/routes")
+    const active =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"><foreignObject/></svg>'
+    await fs.mkdir(path.join(root, "public"), { recursive: true })
+    await fs.writeFile(path.join(root, "public/logo.svg"), active)
+    await fs.writeFile(path.join(routesDir, "local.svg"), active)
+    const state = { resolvedConfig: resolveConfig({ title: "Images" }, root), routesDir }
+    const plugin = createMdxPlugin(undefined, (file) =>
+      pageImagesContext({ state, file, options: {}, session, content: [] })
+    )
+
+    const page = await transform(plugin, "# Logo\n\n![Logo](/logo.svg)", "logo.md")
+    expect(page.code).toContain("/assets/images/")
+    await expect(transform(plugin, "# Local\n\n![Local](./local.svg)", "local.md")).rejects.toThrow(
+      "<foreignObject> element"
+    )
+  })
+
   it("watches only the images the compiled page reads", async () => {
     const session = createImageSession()
     const routesDir = path.join(root, "app/routes")

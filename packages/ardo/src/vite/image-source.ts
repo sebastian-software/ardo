@@ -49,6 +49,28 @@ export async function resolveLocalImageFile(input: LocalImageInput): Promise<str
   return file
 }
 
+/** Whether a resolved image file lies inside the public directory, which is served as-is. */
+export async function isPublicImageFile(
+  file: string,
+  input: Pick<LocalImageInput, "publicDir" | "root">
+): Promise<boolean> {
+  const publicDir = input.publicDir ?? path.join(input.root, "public")
+  if (publicDir === "") return false
+  let root: string
+  try {
+    root = await fs.realpath(publicDir)
+  } catch {
+    return false
+  }
+  const fromRoot = path.relative(root, file)
+  return (
+    fromRoot !== "" &&
+    fromRoot !== ".." &&
+    !fromRoot.startsWith(`..${path.sep}`) &&
+    !path.isAbsolute(fromRoot)
+  )
+}
+
 /** URL suffixes are kept for delivery and left out of filesystem paths. */
 export function splitImageUrl(url: string): { pathname: string; suffix: string } {
   const index = url.search(/[?#]/u)

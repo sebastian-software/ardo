@@ -67,6 +67,31 @@ describe("findActiveSvgContent", () => {
       svg("<style><![CDATA[a{cursor:url('javascript:x')}]]></style>"),
       "a javascript: URL",
     ],
+    [
+      "a <style> URL split by a comment",
+      svg("<style>a{cursor:url(java<!-- x -->script:x)}</style>"),
+      "a javascript: URL",
+    ],
+    [
+      "a <style> @import split across CDATA and text",
+      svg('<style><![CDATA[@import "java]]>script:x";</style>'),
+      "a javascript: URL",
+    ],
+    [
+      "a <style> URL split by a nested element",
+      svg("<style>a{cursor:url(java<x/>script:x)}</style>"),
+      "a javascript: URL",
+    ],
+    [
+      "a <style> URL with CSS escapes and comments",
+      svg("<style>a{cursor:url(\\6a ava/**/scr\\ipt:x)}</style>"),
+      "a javascript: URL",
+    ],
+    [
+      "a style attribute URL with CSS escapes",
+      svg('<rect style="fill:url(\\6A avascript:x)"/>'),
+      "a javascript: URL",
+    ],
     ["an entity declaration", Buffer.from('<!DOCTYPE svg [<!ENTITY x "y">]><svg/>'), "entities"],
     ["an XSLT stylesheet", Buffer.from('<?xml-stylesheet href="x.xsl"?><svg/>'), "stylesheet"],
     ["an unterminated attribute", svg('<a href="#top/>'), "malformed"],

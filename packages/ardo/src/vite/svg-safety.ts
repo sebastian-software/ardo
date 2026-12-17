@@ -1,4 +1,5 @@
 import { gunzipSync } from "node:zlib"
+import { isPublicImageFile } from "./image-source"
 
 /**
  * Why an SVG could run script when a reader opens its URL directly, or `undefined` when it is
@@ -19,6 +20,20 @@ export function findActiveSvgContent(source: Buffer): string | undefined {
   return scanMarkup(text)
 }
 
+/**
+ * Throw when an image that a `.md` page or post publishes is an SVG that could run script.
+ * Files in `public/` are trusted like `.mdx`: they are served as-is whether or not a page uses them.
+ */
+export async function checkUntrustedSvg(
+  image: { source: Buffer; format?: string; file: string },
+  context: { untrusted?: boolean; publicDir?: string; root: string }
+): Promise<void> {
+  if (context.untrusted !== true) return
+  if (image.format !== "svg" && !/\.svgz?$/iu.test(image.file)) return
+  if (await isPublicImageFile(image.file, context)) return
+  assertInertSvg(image.source)
+}
+
 /** Throw when an SVG published for a `.md` route could run script. */
 export function assertInertSvg(source: Buffer): void {
   const reason = findActiveSvgContent(source)
@@ -31,14 +46,16 @@ export function assertInertSvg(source: Buffer): void {
 const MALFORMED = "its markup is malformed, so it cannot be checked"
 const SCRIPT_URL = "it contains a javascript: URL"
 
-type Scan = { text: string; index: number; open: string[]; hasSvgRoot: boolean }
+/** `css` collects the text and CDATA of the open `<style>` element; comments are left out. */
+type Scan = { text: string; index: number; open: string[]; hasSvgRoot: boolean; css: string }
 
 function scanMarkup(text: string): string | undefined {
-  const scan: Scan = { text, index: 0, open: [], hasSvgRoot: false }
+  const scan: Scan = { text, index: 0, open: [], hasSvgRoot: false, css: "" }
   while (scan.index < text.length) {
     const reason = scanStep(scan)
     if (reason != null) return reason
   }
+  if (hasCssScriptUrl(scan.css)) return SCRIPT_URL
   return scan.hasSvgRoot ? undefined : "it has no <svg> element, so it cannot be checked"
 }
 
@@ -47,19 +64,20 @@ function scanStep(scan: Scan): string | undefined {
   const { text } = scan
   const tag = text.indexOf("<", scan.index)
   const contentEnd = tag === -1 ? text.length : tag
-  if (inStyle(scan) && hasScriptUrl(text.slice(scan.index, contentEnd))) return SCRIPT_URL
+  if (inStyle(scan)) scan.css += text.slice(scan.index, contentEnd)
   scan.index = contentEnd
   if (tag === -1) return undefined
   const special = specialEnd(text, tag)
   if (special === undefined) return scanElement(scan)
   if (special === -1) return MALFORMED
-  const styleData = inStyle(scan) && text.startsWith("<![CDATA[", tag)
+  if (inStyle(scan) && text.startsWith("<![CDATA[", tag))
+    scan.css += text.slice(tag + 9, special - 3)
   scan.index = special
-  return styleData && hasScriptUrl(text.slice(tag + 9, special - 3)) ? SCRIPT_URL : undefined
+  return undefined
 }
 
 function inStyle(scan: Scan): boolean {
-  return scan.open.at(-1) === "style"
+  return scan.open.includes("style")
 }
 
 /** The end of a comment, CDATA section, doctype or processing instruction; -1 if unterminated. */
@@ -81,10 +99,7 @@ function scanElement(scan: Scan): string | undefined {
   const tag = readTag(scan.text, scan.index)
   if (typeof tag === "string") return tag
   scan.index = tag.end
-  if (tag.closing) {
-    if (scan.open.at(-1) === tag.name) scan.open.pop()
-    return undefined
-  }
+  if (tag.closing) return closeElement(scan, tag.name)
   if (tag.name === "script") return "it contains a <script> element"
   if (tag.name === "foreignobject") return "it contains a <foreignObject> element"
   if (tag.name === "svg") scan.hasSvgRoot = true
@@ -124,7 +139,8 @@ function readAttribute(text: string, start: number): number | string {
   const value = readValue(text, findFrom(text, equals + 1, NON_SPACE))
   if (value == null) return MALFORMED
   // Labels for assistive technology are text, not URLs; every other value may be one.
-  if (!name.startsWith("aria-") && hasScriptUrl(value.text)) return SCRIPT_URL
+  if (name.startsWith("aria-")) return value.end
+  if (name === "style" ? hasCssScriptUrl(value.text) : hasScriptUrl(value.text)) return SCRIPT_URL
   return value.end
 }
 
@@ -155,13 +171,38 @@ function findFrom(text: string, start: number, pattern: RegExp): number {
   return pattern.exec(text)?.index ?? text.length
 }
 
+/** Close the innermost open element; the end of a `<style>` checks its combined CSS. */
+function closeElement(scan: Scan, name: string): string | undefined {
+  if (scan.open.at(-1) !== name) return undefined
+  scan.open.pop()
+  if (inStyle(scan) || scan.css === "") return undefined
+  const css = scan.css
+  scan.css = ""
+  return hasCssScriptUrl(css) ? SCRIPT_URL : undefined
+}
+
+/** CSS can also spell a URL with comments and backslash escapes, so remove those first. */
+function hasCssScriptUrl(css: string): boolean {
+  return hasScriptUrl(
+    decodeReferences(css)
+      .replaceAll(/\/\*[\s\S]*?(?:\*\/|$)/gu, "")
+      .replaceAll(/\\([\da-f]{1,6})\s?/giu, (_, hex: string) =>
+        fromCodePoint(Number.parseInt(hex, 16))
+      )
+      .replaceAll(/\\([^\n\da-f])/giu, "$1")
+  )
+}
+
 /** Whether a value names a `javascript:` URL once references and ignored whitespace are gone. */
 function hasScriptUrl(value: string): boolean {
-  const plain = value
+  const plain = decodeReferences(value).replaceAll(/[\s\p{Cc}]|&(?:tab|newline);?/giu, "")
+  return /javascript(?::|&colon;?)/iu.test(plain)
+}
+
+function decodeReferences(value: string): string {
+  return value
     .replaceAll(/&#x([\da-f]+);?/giu, (_, hex: string) => fromCodePoint(Number.parseInt(hex, 16)))
     .replaceAll(/&#(\d+);?/gu, (_, decimal: string) => fromCodePoint(Number.parseInt(decimal, 10)))
-    .replaceAll(/[\s\p{Cc}]|&(?:tab|newline);?/giu, "")
-  return /javascript(?::|&colon;?)/iu.test(plain)
 }
 
 function fromCodePoint(value: number): string {

@@ -223,6 +223,23 @@ describe("publication lifecycle and portable output", () => {
     expect([...result.assets.keys()].some((name) => name.endsWith(".svg"))).toBe(true)
   })
 
+  it("trusts SVGs in public/ for .md posts", async () => {
+    const p = await project()
+    await fs.mkdir(path.join(p.root, "public"))
+    await fs.writeFile(
+      path.join(p.root, "public/logo.svg"),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"><foreignObject/></svg>'
+    )
+    await fs.writeFile(
+      path.join(p.root, "posts/logo.md"),
+      "---\nid: logo\ntitle: Logo\npublishedAt: 2026-01-02T10:00:00Z\nauthors: [alex]\ncoverImage:\n  src: /logo.svg\n  alt: Logo\n---\n![Logo](/logo.svg)\n"
+    )
+    const result = await preparePublication(p)
+    const [post] = result.publication.posts
+    expect(post.coverImage?.families[0].renditions[0].src).toMatch(/\.svg$/u)
+    expect(post.images["/logo.svg"]).toBeDefined()
+  })
+
   it("prefers an authored ogImage to the cover and publishes a colocated one unchanged", async () => {
     const p = await project()
     await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#e64136" } })
