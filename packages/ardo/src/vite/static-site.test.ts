@@ -356,7 +356,7 @@ describe("checkSiteLinks", () => {
 
     expect(messages.warn).toStrictEqual([
       [
-        "[ardo] 2 broken internal links in build output (2 internal links in 1 pages):",
+        "[ardo] 2 broken internal links in build output (2 internal links in 1 page):",
         "v6/index.html:1 broken link /v6/gone/",
         "v6/index.html:2 broken link /v4/",
       ].join("\n"),
