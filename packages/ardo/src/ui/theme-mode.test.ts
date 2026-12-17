@@ -6,6 +6,7 @@ import {
   clearThemeMemory,
   getArdoThemeBootstrapScript,
   getInitialThemeMode,
+  getNextThemeMode,
   resolveThemeBootstrapState,
   storeThemeMode,
 } from "./theme-mode"
@@ -177,5 +178,16 @@ describe("theme bootstrap on a page without a toggle", () => {
     localStorage.clear()
     globalThis.dispatchEvent(new StorageEvent("storage", { key: null }))
     expect(root.classList.contains("light")).toBe(true)
+  })
+})
+
+describe("getNextThemeMode", () => {
+  it.each([
+    ["light", "light", "dark"],
+    ["dark", "light", "system"],
+    ["dark", "dark", "light"],
+    ["light", "dark", "system"],
+  ] as const)("flips a visible %s scheme on a %s system to %s", (resolved, system, next) => {
+    expect(getNextThemeMode(resolved, system)).toBe(next)
   })
 })

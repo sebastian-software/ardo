@@ -205,7 +205,7 @@ test("hero images follow the selected theme and the system preference", async ({
 
   await page.reload()
   await expect(dark).toBeVisible()
-  await page.getByRole("button", { name: "Switch to system theme", exact: true }).click()
+  await page.getByRole("button", { name: "Switch to light theme", exact: true }).click()
   await expect(light).toBeVisible()
   await expect(dark).toBeHidden()
   await page.emulateMedia({ colorScheme: "dark" })
