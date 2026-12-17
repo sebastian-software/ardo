@@ -2,8 +2,8 @@
 
 ## Status
 
-Superseded by the native TypeScript + OXC backend in the next major release.
-See the [migration guide](../app/routes/en/guide/typedoc.mdx).
+Superseded by the native TypeScript + OXC backend in Ardo 6.
+See the [migration guide](../app/content/guide/releases/migrate-from-typedoc.mdx).
 
 ## Context
 
