@@ -20,6 +20,7 @@ const samples = [
   "\n\n\nend",
   "trailing newline\n",
   "lone \ud800 surrogate [x](./x.md)\nnext",
+  "ascii line [a](./a.md)\nü line [b](./b.md)\nascii again [c](./c.md)",
 ]
 
 describe("createSourcePositions", () => {

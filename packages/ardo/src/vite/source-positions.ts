@@ -18,14 +18,21 @@ export function createSourcePositions(text: string): SourcePositions {
     lineStarts.push(index + 1)
   }
   let byteLineStarts: number[] | undefined
-  // Built on first use per line, so many links on one long line stay linear.
+  let byteLength: number | undefined
+  // Built on first use per non-ASCII line, so many links on one long line stay linear.
   const lineMaps = new Map<number, Uint32Array>()
   const lineEnd = (line: number) => lineStarts[line + 1] ?? text.length
 
   return {
     charOffset(byteOffset) {
       byteLineStarts ??= toByteOffsets(text, lineStarts)
+      byteLength ??= Buffer.byteLength(text)
       const line = findLine(byteLineStarts, byteOffset)
+      const lineBytes = (byteLineStarts[line + 1] ?? byteLength) - byteLineStarts[line]
+      // Only an ASCII line has one byte per string unit.
+      if (lineBytes === lineEnd(line) - lineStarts[line]) {
+        return lineStarts[line] + Math.min(byteOffset - byteLineStarts[line], lineBytes)
+      }
       let map = lineMaps.get(line)
       if (map == null) {
         map = byteToCharMap(text.slice(lineStarts[line], lineEnd(line)))
