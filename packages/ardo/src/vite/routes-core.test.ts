@@ -138,6 +138,9 @@ describe("scanRoutesSync letter case", () => {
   it.each([
     { files: ["Guide.md", "guide/index.md"], paths: ["/Guide", "/guide"] },
     { files: ["About.md", "about.mdx"], paths: ["/About", "/about"] },
+    // Final sigma folds to sigma; a decomposed accent matches the composed letter.
+    { files: ["Σ.md", "ς/index.md"], paths: ["/Σ", "/ς"] },
+    { files: ["caf\u00e9.md", "cafe\u0301.mdx"], paths: ["/caf\u00e9", "/cafe\u0301"] },
   ])("rejects URLs that differ only in letter case: $files", async ({ files, paths }) => {
     for (const file of files) await writeRoute(file, "# Page")
 

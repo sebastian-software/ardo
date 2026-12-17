@@ -1,6 +1,7 @@
 import fsSync from "node:fs"
 import path from "node:path"
 
+import { foldCase } from "../shared/case-fold"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
 import { type DirectoryTrail, enterDirectory, startDirectoryTrail } from "./route-directories"
 
@@ -72,9 +73,9 @@ function assertUniqueRoutePaths(routes: RouteInfo[]): void {
   throw new Error(`[ardo] Multiple route files resolve to the same URL:\n${details}`)
 }
 
-/** URL path without its trailing slash, in lower case. */
+/** URL path without its trailing slash, with letter case and Unicode composition folded. */
 function routeCollisionKey(routePath: string): string {
-  return (routePath.replace(/\/$/u, "") || "/").toLowerCase()
+  return foldCase(routePath.replace(/\/$/u, "") || "/")
 }
 
 function formatRouteCollision(group: RouteInfo[]): string {

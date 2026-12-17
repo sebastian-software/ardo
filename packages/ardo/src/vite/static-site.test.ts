@@ -122,6 +122,15 @@ describe("output layout", () => {
     expect(() => uniquePrerenderPaths(server)).toThrow(
       "[ardo] Duplicate prerender output guide/index.html: /Guide (routes/Guide.md) and /guide/ (routes/guide/index.md) write the same file."
     )
+    // Final sigma folds to sigma; a decomposed accent matches the composed letter.
+    for (const pair of [
+      ["/Σ", "/ς"],
+      ["/caf\u00e9", "/cafe\u0301"],
+    ]) {
+      expect(() => uniquePrerenderPaths({ getStaticPaths: () => pair, routes: [] })).toThrow(
+        "Duplicate prerender output"
+      )
+    }
     expect(
       uniquePrerenderPaths({ ...server, getStaticPaths: () => ["/", "/Guide"] })
     ).toStrictEqual(["/", "/Guide"])
@@ -145,7 +154,7 @@ describe("dev page requests", () => {
     ["/v6", "/v6/", "/"],
     ["/v6/guide/", "/v6/", "/guide/"],
     ["/v6/index.html", "/v6/", "/"],
-    ["/caf%C3%A9", "/", "/café"],
+    ["/caf%C3%A9", "/", "/caf\u00e9"],
   ])("maps %s with base %s to the page %s", (url, base, page) => {
     expect(toPagePath(request(url), base)).toBe(page)
   })

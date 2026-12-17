@@ -1,3 +1,4 @@
+import { foldCase } from "../shared/case-fold"
 import { trimSlashes } from "../shared/url"
 import { assertRouteSegments } from "./path-utils"
 import type { Logger } from "vite"
@@ -133,7 +134,7 @@ export function uniquePrerenderPaths(server: Pick<ServerEntry, "getStaticPaths" 
   const pathsByFile = new Map<string, string>()
   for (const pagePath of paths) {
     const file = toHtmlFile(pagePath)
-    const key = file.toLowerCase()
+    const key = foldCase(file)
     const other = pathsByFile.get(key)
     if (other != null) {
       const source = (routePath: string) => {
