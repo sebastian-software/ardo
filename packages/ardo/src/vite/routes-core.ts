@@ -2,6 +2,7 @@ import fsSync from "node:fs"
 import path from "node:path"
 
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
+import { type DirectoryTrail, enterDirectory, startDirectoryTrail } from "./route-directories"
 
 export type RouteInfo = {
   /** Language of the source file when this URL has no translation. */
@@ -17,20 +18,29 @@ export type RouteInfo = {
 }
 
 export function scanRoutesSync(params: { dir: string; rootDir: string }): RouteInfo[] {
-  const routes = scanRouteDirectory(params)
+  const routes = scanRouteDirectory({ ...params, trail: startDirectoryTrail(params.dir) })
   assertUniqueRoutePaths(routes)
   return routes
 }
 
-function scanRouteDirectory({ dir, rootDir }: { dir: string; rootDir: string }): RouteInfo[] {
+function scanRouteDirectory({
+  dir,
+  rootDir,
+  trail,
+}: {
+  dir: string
+  rootDir: string
+  trail: DirectoryTrail
+}): RouteInfo[] {
   const routes: RouteInfo[] = []
   const entries = readDirectoryEntries(dir)
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name)
 
-    if (entry.isDirectory()) {
-      routes.push(...scanRouteDirectory({ dir: fullPath, rootDir }))
+    const directoryTrail = enterDirectory(entry, fullPath, trail)
+    if (directoryTrail != null) {
+      routes.push(...scanRouteDirectory({ dir: fullPath, rootDir, trail: directoryTrail }))
       continue
     }
 
