@@ -3,10 +3,15 @@ import path from "node:path"
 import { inspect } from "node:util"
 import { createBuilder, createLogger, type Plugin } from "vite"
 
-import { viteBuildErrors } from "./vite-command"
+import { viteBuildErrors } from "./build-failure"
 
 import { isContentError } from "../markdown/content-error"
 import { readArdoProjectState } from "../vite/project-state"
+import {
+  locateRouteDiagnostic,
+  readRouteSourceMaps,
+  type RouteSourceMaps,
+} from "../vite/route-diagnostic"
 import { importBuiltServer, prerenderPage, PrerenderError } from "../vite/static-site"
 import {
   createFinding,
@@ -29,24 +34,36 @@ type SiteCheck = {
 export async function checkSite(options: SiteCheck): Promise<DiagnosticFinding[]> {
   const { snapshot, links, runtime } = options
   let output: string | undefined
+  const build: BuildContext = {}
   try {
     // Keep external dependencies resolvable by the temporary ESM bundle under the project's root.
     const cache = path.join(snapshot.root, "node_modules", ".ardo")
     await mkdir(cache, { recursive: true })
     output = await mkdtemp(path.join(cache, "check-"))
     const directory = output
-    return await withLogsOnStderr(runtime.stderr, () => bundleForCheck(directory, options))
+    return await withLogsOnStderr(runtime.stderr, () => bundleForCheck(directory, options, build))
   } catch (error) {
     if (options.debug) runtime.stderr.write(`${inspect(error)}\n`)
     return viteBuildErrors(error).map((cause) =>
-      buildFinding(cause, links ? "links" : "page", snapshot.root)
+      buildFinding(
+        locateRouteDiagnostic(cause, { sourceMap: build.sourceMap }),
+        links ? "links" : "page",
+        snapshot.root
+      )
     )
   } finally {
     if (output != null) await rm(output, { force: true, recursive: true })
   }
 }
 
-async function bundleForCheck(directory: string, options: SiteCheck): Promise<DiagnosticFinding[]> {
+/** What a failed check build needs to point at the page source. */
+type BuildContext = { sourceMap?: RouteSourceMaps }
+
+async function bundleForCheck(
+  directory: string,
+  options: SiteCheck,
+  context: BuildContext
+): Promise<DiagnosticFinding[]> {
   const { snapshot, links } = options
   const builder = await createBuilder({
     root: snapshot.root,
@@ -55,6 +72,7 @@ async function bundleForCheck(directory: string, options: SiteCheck): Promise<Di
     logLevel: "silent",
     plugins: [temporaryOutput(directory)],
   })
+  context.sourceMap = readRouteSourceMaps(builder.config.plugins)
   const { ssr, client } = builder.environments
   if (ssr == null || client == null) throw new Error("Ardo's build environments are missing.")
   if (!links) {
