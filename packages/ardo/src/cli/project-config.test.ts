@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -12,7 +13,7 @@ import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { afterEach, describe, expect, it } from "vitest"
 
-import { prepareProjectConfig } from "./project-config"
+import { assertProjectRoot, prepareProjectConfig } from "./project-config"
 
 let temporaryDirectory: string | undefined
 
@@ -21,6 +22,41 @@ afterEach(() => {
     rmSync(temporaryDirectory, { recursive: true, force: true })
     temporaryDirectory = undefined
   }
+})
+
+describe("assertProjectRoot", () => {
+  it("rejects a missing folder or a folder without package.json before writing anything", async () => {
+    const root = createProjectRoot(null)
+    const missing = path.join(root, "typo-dir")
+
+    await expect(prepareProjectConfig(missing)).rejects.toThrow(
+      `No Ardo project at ${missing} (the folder does not exist). Run ardo inside your docs package or pass its folder.`
+    )
+    await expect(prepareProjectConfig(root)).rejects.toThrow(
+      `No Ardo project at ${root} (no package.json). Run ardo inside your docs package or pass its folder.`
+    )
+    expect(existsSync(missing)).toBe(false)
+    expect(existsSync(path.join(root, "node_modules"))).toBe(false)
+  })
+
+  it("asks for a package name unless a parent package.json provides one", async () => {
+    const root = createProjectRoot({ private: true })
+
+    await expect(assertProjectRoot(root)).rejects.toThrow(
+      `Add a "name" field to ${path.join(root, "package.json")}.`
+    )
+    writeFileSync(path.join(path.dirname(root), "package.json"), '{ "name": "workspace" }')
+    await expect(assertProjectRoot(root)).resolves.toBeUndefined()
+  })
+
+  it("names a package.json that is not valid JSON", async () => {
+    const root = createProjectRoot()
+    writeFileSync(path.join(root, "package.json"), "{")
+
+    await expect(assertProjectRoot(root)).rejects.toThrow(
+      `Cannot read ${path.join(root, "package.json")}:`
+    )
+  })
 })
 
 describe("prepareProjectConfig", () => {
@@ -99,9 +135,10 @@ describe("prepareProjectConfig", () => {
   })
 })
 
-function createProjectRoot(): string {
+function createProjectRoot(manifest: Record<string, unknown> | null = { name: "site" }): string {
   temporaryDirectory = mkdtempSync(path.join(tmpdir(), "ardo-project-config-"))
   const root = path.join(temporaryDirectory, "site")
   mkdirSync(root, { recursive: true })
+  if (manifest != null) writeFileSync(path.join(root, "package.json"), JSON.stringify(manifest))
   return root
 }

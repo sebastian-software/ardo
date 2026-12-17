@@ -51,6 +51,7 @@ export async function prepareProjectConfig(
   explicitVitePath?: string
 ): Promise<string> {
   const projectRoot = path.resolve(root)
+  await assertProjectRoot(projectRoot)
   const ardoConfigPath = await findProjectConfig(projectRoot, ARDO_CONFIG_NAMES)
   const viteConfigPath =
     explicitVitePath === undefined
@@ -66,6 +67,62 @@ export async function prepareProjectConfig(
     await writeFile(wrapperPath, wrapperContents, "utf8")
   }
   return wrapperPath
+}
+
+/**
+ * Check the project root before Ardo writes its config wrapper there, so a mistyped folder fails
+ * with a message instead of a stray `node_modules` folder and a raw ENOENT.
+ */
+export async function assertProjectRoot(root: string): Promise<void> {
+  const advice = "Run ardo inside your docs package or pass its folder."
+  const problem = await rootProblem(root)
+  if (problem != null) throw new Error(`No Ardo project at ${root} (${problem}). ${advice}`)
+  if ((await findNamedPackage(root)) == null) {
+    throw new Error(
+      `Add a "name" field to ${path.join(root, "package.json")}. Ardo's styles are scoped by the package name.`
+    )
+  }
+}
+
+async function rootProblem(root: string): Promise<string | undefined> {
+  try {
+    const rootStats = await stat(root)
+    if (!rootStats.isDirectory()) return "not a folder"
+  } catch (error) {
+    if (isMissingPath(error)) return "the folder does not exist"
+    throw error
+  }
+  return (await isFile(path.join(root, "package.json"))) ? undefined : "no package.json"
+}
+
+/** Vanilla Extract scopes styles by the closest package.json with a name, so search like it does. */
+async function findNamedPackage(directory: string): Promise<string | undefined> {
+  for (let current = directory; ; current = path.dirname(current)) {
+    const manifest = path.join(current, "package.json")
+    const named =
+      (await isFile(manifest)) &&
+      readPackageName(manifest, await readFile(manifest, "utf8")) != null
+    if (named) {
+      return manifest
+    }
+    if (path.dirname(current) === current) return undefined
+  }
+}
+
+function readPackageName(file: string, contents: string): string | undefined {
+  let manifest: unknown
+  try {
+    manifest = JSON.parse(contents)
+  } catch (error) {
+    throw new Error(
+      `Cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`,
+      {
+        cause: error,
+      }
+    )
+  }
+  if (typeof manifest !== "object" || manifest === null || !("name" in manifest)) return undefined
+  return typeof manifest.name === "string" && manifest.name !== "" ? manifest.name : undefined
 }
 
 /** The first config file in `names` that exists directly under `root`. */
