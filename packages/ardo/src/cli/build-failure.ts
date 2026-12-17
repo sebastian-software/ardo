@@ -7,25 +7,42 @@ import { locateRouteDiagnostic, type RouteSourceMaps } from "../vite/route-diagn
 
 /**
  * Report a failed build by its causes: content errors at their source line, and other errors by
- * their message, without the stack frames Rolldown's aggregate message embeds. `--debug` still
- * prints the original error.
+ * their file, position, and message, without the stack frames Rolldown's aggregate message
+ * embeds. `--debug` still prints the original error.
  */
 export function buildFailure(error: unknown, root: string, sourceMap?: RouteSourceMaps): unknown {
   const aggregate = viteBuildErrors(error)
   const errors = aggregate.map((cause) => locateRouteDiagnostic(cause, { sourceMap }))
   if (errors.length === 1 && errors[0] === error && !isContentError(error)) return error
-  const messages = errors.map((cause) => {
-    if (isContentError(cause)) {
-      const { loc, frame, message } = cause
-      return `${path.relative(root, loc.file)}:${loc.line}:${loc.column + 1} ${message}\n${frame}`
-    }
-    if (!(cause instanceof Error)) return String(cause)
-    const plugin = "plugin" in cause && typeof cause.plugin === "string" ? cause.plugin : undefined
-    return plugin == null || cause.message.startsWith("[ardo]")
-      ? cause.message
-      : `[plugin ${plugin}] ${cause.message}`
+  // The client and server builds often report the same error; the file keeps distinct ones apart.
+  return new Error([...new Set(errors.map((cause) => describeCause(cause, root)))].join("\n"), {
+    cause: error,
   })
-  return new Error([...new Set(messages)].join("\n"), { cause: error })
+}
+
+type BuildDiagnostic = Error & {
+  id?: unknown
+  loc?: { file?: unknown; line?: unknown; column?: unknown }
+  frame?: unknown
+  plugin?: unknown
+}
+
+function describeCause(cause: unknown, root: string): string {
+  if (!(cause instanceof Error)) return String(cause)
+  const { id, loc, frame, plugin } = cause as BuildDiagnostic
+  const file = typeof loc?.file === "string" ? loc.file : typeof id === "string" ? id : undefined
+  const position =
+    typeof loc?.line === "number" && typeof loc.column === "number"
+      ? `:${loc.line}:${loc.column + 1}`
+      : ""
+  const where = file == null ? "" : `${path.relative(root, file)}${position} `
+  // Ardo's own errors already say where they come from.
+  const label =
+    typeof plugin === "string" && !plugin.startsWith("ardo") && !cause.message.startsWith("[ardo]")
+      ? `[plugin ${plugin}] `
+      : ""
+  const body = typeof frame === "string" && frame !== "" ? `\n${frame}` : ""
+  return `${where}${label}${cause.message}${body}`
 }
 
 /**

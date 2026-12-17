@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { mkdir, readFile, stat, writeFile } from "node:fs/promises"
+import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 
@@ -77,7 +77,8 @@ export async function assertProjectRoot(root: string): Promise<void> {
   const advice = "Run ardo inside your docs package or pass its folder."
   const problem = await rootProblem(root)
   if (problem != null) throw new Error(`No Ardo project at ${root} (${problem}). ${advice}`)
-  if ((await findNamedPackage(root)) == null) {
+  // Vite resolves the root through symlinks, and so does the package name search after it.
+  if ((await findNamedPackage(await realpath(root))) == null) {
     throw new Error(
       `Add a "name" field to ${path.join(root, "package.json")}. Ardo's styles are scoped by the package name.`
     )

@@ -1,10 +1,10 @@
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { hostname, tmpdir } from "node:os"
 import path from "node:path"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { archiveSnapshot, snapshotLockName } from "./snapshot-archive"
+import { acquireSnapshotLock, archiveSnapshot, snapshotLockName } from "./snapshot-archive"
 
 let directory: string | undefined
 afterEach(() => {
@@ -27,7 +27,12 @@ function leaveLock(lock: string, pid: number) {
   mkdirSync(lock, { recursive: true })
   writeFileSync(
     path.join(lock, "lock.json"),
-    JSON.stringify({ pid, hostname: hostname(), startedAt: "2026-01-01T00:00:00.000Z" })
+    JSON.stringify({
+      pid,
+      hostname: hostname(),
+      startedAt: "2026-01-01T00:00:00.000Z",
+      token: `lock-${pid}`,
+    })
   )
 }
 
@@ -40,6 +45,25 @@ describe("archiveSnapshot", () => {
     await expect(archiveSnapshot(request)).resolves.toBe(path.join(snapshots, "v1.tar.gz"))
     expect(existsSync(lock)).toBe(false)
   })
+
+  it("lets only one of several processes take over the same stale lock", async () => {
+    const { lock } = project()
+    const ended = spawnSync(process.execPath, ["-e", ""]).pid
+    for (let trial = 0; trial < 25; trial += 1) {
+      rmSync(lock, { recursive: true, force: true })
+      leaveLock(lock, ended)
+
+      const results = await Promise.allSettled(
+        Array.from({ length: 6 }, () => acquireSnapshotLock(lock))
+      )
+
+      expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1)
+      expect(JSON.parse(readFileSync(path.join(lock, "lock.json"), "utf8"))).toMatchObject({
+        pid: process.pid,
+      })
+      expect(existsSync(`${lock}-takeover`)).toBe(false)
+    }
+  }, 30_000)
 
   it("names the lock folder while its process still runs", async () => {
     const { lock, request } = project()

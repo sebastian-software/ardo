@@ -19,6 +19,23 @@ export function readRouteSourceMaps(plugins: readonly Plugin[]): RouteSourceMaps
     : undefined
 }
 
+type PluginOwner = { config: { plugins: readonly Plugin[] } }
+
+/**
+ * The route source maps of a builder. With `builder.sharedConfigBuild: false`, each environment
+ * has its own Markdown plugin instance, which holds the maps of the modules it compiled.
+ */
+export function readBuilderRouteSourceMaps(builder: {
+  config: PluginOwner["config"]
+  environments: Record<string, PluginOwner | undefined>
+}): RouteSourceMaps | undefined {
+  const lookups = [builder, ...Object.values(builder.environments)]
+    .map((owner) => (owner == null ? undefined : readRouteSourceMaps(owner.config.plugins)))
+    .filter((lookup) => lookup != null)
+  if (lookups.length === 0) return undefined
+  return (file) => lookups.map((lookup) => lookup(file)).find((map) => map != null)
+}
+
 type LocatedError = Error & {
   loc: { file: string; line: number; column: number }
   exporter?: unknown
@@ -89,7 +106,7 @@ function diagnosticTarget(error: Error): DiagnosticTarget | undefined {
   }
   // Vite's module runner names only the import and the file when a page fails to load in dev.
   const load =
-    /^Failed to load url (\S+) \(resolved id: [^)]*\) in (\S+)\. Does the file exist\?$/u.exec(
+    /^Failed to load url (.+?) \(resolved id: .*?\) in (.+)\. Does the file exist\?$/su.exec(
       error.message
     )
   const file = load?.[2]?.split("?", 1)[0]
@@ -157,13 +174,46 @@ function offsetOf(source: string, line: number, column: number): number | undefi
   return offset + Math.min(column, (end === -1 ? source.length : end) - offset)
 }
 
+/**
+ * The offset of `specifier` in the route's ESM: an import or export statement, which may span
+ * lines until the blank line that ends its block, outside any fenced code example.
+ */
 function findImportSpecifier(source: string, specifier: string): number | undefined {
   const escaped = specifier.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&")
-  const match = new RegExp(`^[ \\t]*(?:import|export)\\b[^\\n]*?(["'])${escaped}\\1`, "mu").exec(
-    source
+  const statements = new RegExp(
+    `^[ \\t]*(?:import|export)\\b(?:(?!\\n[ \\t]*\\n)[\\s\\S])*?(["'])${escaped}\\1`,
+    "gmu"
   )
-  if (match == null) return undefined
-  return match.index + match[0].length - specifier.length - 2
+  const fences = fencedCode(source)
+  for (const match of source.matchAll(statements)) {
+    const offset = match.index + match[0].length - specifier.length - 2
+    if (!fences.some(({ start, end }) => offset >= start && offset < end)) return offset
+  }
+  return undefined
+}
+
+/** The ranges of fenced code blocks; an unclosed fence runs to the end of the file. */
+function fencedCode(source: string): Array<{ start: number; end: number }> {
+  const ranges: Array<{ start: number; end: number }> = []
+  let open: { start: number; marker: string } | undefined
+  let offset = 0
+  for (const line of source.split("\n")) {
+    const fence = /^ {0,3}(`{3,}|~{3,})/u.exec(line)?.[1]
+    if (open == null && fence != null) {
+      open = { start: offset, marker: fence }
+    } else if (
+      open != null &&
+      fence?.[0] === open.marker[0] &&
+      fence.length >= open.marker.length &&
+      line.trim() === fence
+    ) {
+      ranges.push({ start: open.start, end: offset + line.length })
+      open = undefined
+    }
+    offset += line.length + 1
+  }
+  if (open != null) ranges.push({ start: open.start, end: source.length })
+  return ranges
 }
 
 /** Find the source position of a generated position, from a version 3 source map's mappings. */

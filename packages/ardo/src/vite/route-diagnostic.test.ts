@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import type { Plugin } from "vite"
@@ -6,7 +6,12 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { isContentError } from "../markdown/content-error"
 import { createMdxPlugin } from "./mdx-plugin"
-import { locateRouteDiagnostic, originalPosition, readRouteSourceMaps } from "./route-diagnostic"
+import {
+  locateRouteDiagnostic,
+  originalPosition,
+  readBuilderRouteSourceMaps,
+  readRouteSourceMaps,
+} from "./route-diagnostic"
 
 const source = `---
 title: Broken
@@ -90,6 +95,20 @@ describe("locateRouteDiagnostic", () => {
     expect(located).not.toMatchObject({ frame: expect.stringContaining('"../Missing"') })
   })
 
+  it("reads source maps from each environment when environments do not share a config", async () => {
+    const file = writeRoute()
+    const plugin = createMdxPlugin(undefined)
+    const code = await compile(plugin, file)
+    const error = unresolvedImport(file, code)
+    Reflect.deleteProperty(error, "exporter")
+    const sourceMap = readBuilderRouteSourceMaps({
+      config: { plugins: [createMdxPlugin(undefined)] },
+      environments: { client: { config: { plugins: [plugin] } } },
+    })
+
+    expect(locateRouteDiagnostic(error, { sourceMap })).toMatchObject({ loc: { line: 13 } })
+  })
+
   it("finds an unresolved import in the source without a source map", async () => {
     const file = writeRoute()
     const code = await compile(createMdxPlugin(undefined), file)
@@ -122,6 +141,51 @@ describe("locateRouteDiagnostic", () => {
     const located = locateRouteDiagnostic(error, { mapped: true })
 
     expect(located).toMatchObject({ loc: { file, line: 13, column: 22 } })
+  })
+
+  it("locates a dev load failure in a project path with spaces", () => {
+    directory = mkdtempSync(path.join(tmpdir(), "ardo route diagnostic "))
+    const file = path.join(directory, "dev site", "index.mdx")
+    mkdirSync(path.dirname(file))
+    writeFileSync(file, source)
+    const error = new Error(
+      `Failed to load url ../Missing (resolved id: ../Missing) in ${file}. Does the file exist?`
+    )
+
+    expect(locateRouteDiagnostic(error, { mapped: true })).toMatchObject({
+      loc: { file, line: 13, column: 22 },
+    })
+  })
+
+  it("finds a multiline import and skips the same import in an earlier code example", () => {
+    directory = mkdtempSync(path.join(tmpdir(), "ardo-route-diagnostic-"))
+    const file = path.join(directory, "multiline.mdx")
+    writeFileSync(
+      file,
+      [
+        "# Example",
+        "",
+        "```mdx",
+        "import { Thing } from '../Missing'",
+        "```",
+        "",
+        "import {",
+        "  Thing,",
+        "  Other,",
+        "} from '../Missing'",
+        "",
+        "<Thing />",
+        "",
+      ].join("\n")
+    )
+    const error = new Error(
+      `Failed to load url ../Missing (resolved id: ../Missing) in ${file}. Does the file exist?`
+    )
+
+    expect(locateRouteDiagnostic(error, { mapped: true })).toMatchObject({
+      loc: { file, line: 10, column: 7 },
+      frame: expect.stringContaining("10 | } from '../Missing'"),
+    })
   })
 
   it("leaves errors outside Markdown routes unchanged", () => {

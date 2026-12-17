@@ -3,8 +3,10 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   rmSync,
   statSync,
+  symlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs"
@@ -49,12 +51,25 @@ describe("assertProjectRoot", () => {
     await expect(assertProjectRoot(root)).resolves.toBeUndefined()
   })
 
+  it("searches for the package name from the physical folder of a linked root", async () => {
+    const root = createProjectRoot({ private: true })
+    writeFileSync(path.join(path.dirname(root), "package.json"), '{ "name": "workspace" }')
+    const outside = mkdtempSync(path.join(tmpdir(), "ardo-project-link-"))
+    const linked = path.join(outside, "docs")
+    symlinkSync(root, linked, "dir")
+    try {
+      await expect(assertProjectRoot(linked)).resolves.toBeUndefined()
+    } finally {
+      rmSync(outside, { recursive: true, force: true })
+    }
+  })
+
   it("names a package.json that is not valid JSON", async () => {
     const root = createProjectRoot()
     writeFileSync(path.join(root, "package.json"), "{")
 
     await expect(assertProjectRoot(root)).rejects.toThrow(
-      `Cannot read ${path.join(root, "package.json")}:`
+      `Cannot read ${path.join(realpathSync(root), "package.json")}:`
     )
   })
 })

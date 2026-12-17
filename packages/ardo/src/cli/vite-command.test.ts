@@ -49,6 +49,36 @@ describe("ardo build", () => {
     expect((failure as Error).cause).toBe(aggregate)
   })
 
+  it("keeps the file and position of a plugin error, and tells files apart", () => {
+    const located = Object.assign(new Error("Invalid page"), {
+      plugin: "example-check",
+      id: "/work/app/root.tsx",
+      loc: { file: "/work/app/root.tsx", line: 1, column: 10 },
+      frame: '1: import { c as _c } from "react/compiler-runtime";\n             ^',
+    })
+    const first = Object.assign(new Error("Invalid page"), {
+      plugin: "example-check",
+      id: "/work/app/routes/index.tsx",
+    })
+    const second = Object.assign(new Error("Invalid page"), {
+      plugin: "example-check",
+      id: "/work/app/routes/about.tsx",
+    })
+    const aggregate = Object.assign(new Error("Build failed with 4 errors"), {
+      errors: [located, first, second, first],
+    })
+
+    expect((buildFailure(aggregate, "/work") as Error).message).toBe(
+      [
+        "app/root.tsx:1:11 [plugin example-check] Invalid page",
+        '1: import { c as _c } from "react/compiler-runtime";',
+        "             ^",
+        "app/routes/index.tsx [plugin example-check] Invalid page",
+        "app/routes/about.tsx [plugin example-check] Invalid page",
+      ].join("\n")
+    )
+  })
+
   it("reports a content error at its source line, also outside an aggregate", () => {
     const error = Object.assign(new Error("nesting too deep: maximum depth is 100"), {
       loc: { file: "/work/app/routes/deep.md", line: 3, column: 0 },

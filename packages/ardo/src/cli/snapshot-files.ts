@@ -7,7 +7,7 @@ export function isMissing(error: unknown): boolean {
   return error != null && typeof error === "object" && "code" in error && error.code === "ENOENT"
 }
 
-async function statIfPresent(file: string): Promise<Stats | undefined> {
+export async function statIfPresent(file: string): Promise<Stats | undefined> {
   try {
     return await lstat(file)
   } catch (error) {

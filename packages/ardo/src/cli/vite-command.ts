@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { createBuilder, createServer, type InlineConfig, type LogLevel } from "vite"
 
-import { readRouteSourceMaps } from "../vite/route-diagnostic"
+import { readBuilderRouteSourceMaps } from "../vite/route-diagnostic"
 import { buildFailure, quietPluginTimings } from "./build-failure"
 import { resolveSnapshotRestore, restoreVersionSnapshots } from "./version-snapshots"
 import { configLoadError, prepareProjectConfig } from "./project-config"
@@ -164,7 +164,7 @@ async function buildProject(
   try {
     await builder.buildApp()
   } catch (error) {
-    throw buildFailure(error, root, readRouteSourceMaps(builder.config.plugins))
+    throw buildFailure(error, root, readBuilderRouteSourceMaps(builder))
   }
   if (restoration != null) await restoreVersionSnapshots(restoration)
   const output = path.resolve(root, builder.environments.client.config.build.outDir)

@@ -9,7 +9,7 @@ import { isContentError } from "../markdown/content-error"
 import { readArdoProjectState } from "../vite/project-state"
 import {
   locateRouteDiagnostic,
-  readRouteSourceMaps,
+  readBuilderRouteSourceMaps,
   type RouteSourceMaps,
 } from "../vite/route-diagnostic"
 import { importBuiltServer, prerenderPage, PrerenderError } from "../vite/static-site"
@@ -72,7 +72,7 @@ async function bundleForCheck(
     logLevel: "silent",
     plugins: [temporaryOutput(directory)],
   })
-  context.sourceMap = readRouteSourceMaps(builder.config.plugins)
+  context.sourceMap = readBuilderRouteSourceMaps(builder)
   const { ssr, client } = builder.environments
   if (ssr == null || client == null) throw new Error("Ardo's build environments are missing.")
   if (!links) {
