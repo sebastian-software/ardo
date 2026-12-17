@@ -185,6 +185,17 @@ describe("createMdxPlugin", () => {
     await expect(loadRoute(source)).rejects.toThrow(/is reserved in MDX module output/u)
   })
 
+  it("locates invalid frontmatter in the page that declares it", async () => {
+    const file = path.join(tempDirectory, "bad.md")
+    await expect(
+      transformMarkdownFile('---\ntitle: "unterminated\nfoo: [\n---\n\n# Bad\n', "bad.md")
+    ).rejects.toMatchObject({
+      message: expect.stringContaining("Invalid YAML frontmatter"),
+      loc: { file, line: 4, column: 0 },
+      frame: expect.stringContaining("4 | ---\n  | ^"),
+    })
+  })
+
   it("replaces the provider wrapper with an authored layout", async () => {
     const { default: route } = await loadRoute(
       'export default ({ children }) => <article data-layout="authored">{children}</article>;\n\ncontent'

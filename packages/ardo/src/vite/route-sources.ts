@@ -147,7 +147,14 @@ function sourceHistoryBase(input: {
 function declaredSourceFile(root: string, filePath: string): string | undefined {
   if (!isMarkdownFile(filePath)) return
   const source = readFileSync(filePath, "utf8")
-  const { sourceFile } = readMarkdownFrontmatter(source).data
+  let sourceFile: unknown
+  try {
+    sourceFile = readMarkdownFrontmatter(source).data.sourceFile
+  } catch {
+    // The route table covers every page, so a frontmatter error here would fail them all. The
+    // page itself reports the error, with its file and line, when it is compiled.
+    return
+  }
   if (
     typeof sourceFile !== "string" ||
     sourceFile === "" ||
