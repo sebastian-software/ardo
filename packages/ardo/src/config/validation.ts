@@ -1,3 +1,5 @@
+import path from "node:path"
+
 import type { ArdoConfig } from "./types"
 
 import { isLintRuleId, lintRuleIds } from "./lint-rules"
@@ -47,4 +49,58 @@ function validateLinkCheckConfig(config: ArdoConfig, errors: string[]): void {
   if (linkCheck.level != null && linkCheck.level !== "error" && linkCheck.level !== "warn") {
     errors.push('linkCheck.level must be "error" or "warn".')
   }
+}
+
+type OutputDirectoryInput = {
+  /** Vite's project root. */
+  root: string
+  /** Ardo's `outDir`, relative to the root. */
+  outDir: string
+  /** Vite's resolved public folder, or an empty string when it is disabled. */
+  publicDir: string
+  /** The absolute routes folder. */
+  routesDir: string
+}
+
+/**
+ * Vite copies the public folder into the output, and Ardo reads every file below the routes
+ * folder. An output folder inside or around either one would carry each build into the next.
+ */
+export function outputDirectoryErrors(input: OutputDirectoryInput): string[] {
+  const outDir = path.resolve(input.root, input.outDir)
+  const folders = [
+    { name: "public folder", path: input.publicDir === "" ? undefined : input.publicDir },
+    { name: "routes folder", path: input.routesDir },
+  ]
+  const errors: string[] = []
+  for (const folder of folders) {
+    if (folder.path == null) continue
+    const folderPath = path.resolve(input.root, folder.path)
+    const relation =
+      outDir === folderPath
+        ? "is"
+        : isInside(outDir, folderPath)
+          ? "is inside"
+          : isInside(folderPath, outDir)
+            ? "contains"
+            : undefined
+    if (relation == null) continue
+    errors.push(
+      `outDir "${input.outDir}" (${outDir}) ${relation} the ${folder.name} (${folderPath}), so each build would pick up the previous build's output. Choose an outDir outside it, such as "build".`
+    )
+  }
+  return errors
+}
+
+/** Throw the output folder problems in the same shape as other config errors. */
+export function assertOutputDirectory(input: OutputDirectoryInput): void {
+  const errors = outputDirectoryErrors(input)
+  if (errors.length > 0) {
+    throw new Error(`[ardo] Invalid config:\n${errors.map((error) => `- ${error}`).join("\n")}`)
+  }
+}
+
+function isInside(file: string, directory: string): boolean {
+  const relative = path.relative(directory, file)
+  return relative === "" || (!relative.startsWith("..") && !path.isAbsolute(relative))
 }

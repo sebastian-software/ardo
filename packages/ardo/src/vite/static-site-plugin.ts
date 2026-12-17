@@ -17,6 +17,7 @@ import { configureStaticPreview } from "./preview-static"
 import { scanRoutesSync } from "./routes-core"
 import { VIRTUAL_ENTRY_CLIENT_ID, VIRTUAL_ENTRY_SERVER_ID } from "./routes-plugin"
 import { checkSiteLinks, prerenderSite, resolvePageDirectory } from "./static-site"
+import { assertOutputDirectory } from "../config/validation"
 import { snapshotBuild } from "./snapshot-build"
 import { createLinkCheckSources } from "./link-check-sources"
 import type { MarkdownLinkState } from "./markdown-links-plugin"
@@ -87,6 +88,13 @@ export function createStaticSitePlugin(state: StaticSiteState): Plugin {
     },
     configResolved(config) {
       viteConfig = config
+      // The main plugin has resolved the routes folder by now.
+      assertOutputDirectory({
+        root: config.root,
+        outDir: state.outDir ?? "build",
+        publicDir: config.publicDir,
+        routesDir: state.routesDir,
+      })
     },
     buildApp: {
       async handler(builder) {
