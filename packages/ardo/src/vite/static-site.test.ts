@@ -125,6 +125,7 @@ describe("output layout", () => {
     // Final sigma folds to sigma; a decomposed accent matches the composed letter.
     for (const pair of [
       ["/Σ", "/ς"],
+      ["/Straße", "/STRAẞE"],
       ["/caf\u00e9", "/cafe\u0301"],
     ]) {
       expect(() => uniquePrerenderPaths({ getStaticPaths: () => pair, routes: [] })).toThrow(
