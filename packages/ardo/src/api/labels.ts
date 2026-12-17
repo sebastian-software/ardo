@@ -42,6 +42,8 @@ export type ApiLabels = {
   defaultValue: (value: string) => string
   /** Meta description of a declaration page whose source comment has no summary. */
   pageDescription?: (name: string) => string
+  /** Meta description of the API index page. */
+  indexDescription?: string
 }
 
 export const englishApiLabels: ApiLabels = {
@@ -88,6 +90,7 @@ export const englishApiLabels: ApiLabels = {
   abstract: "Abstract.",
   defaultValue: (value) => `Default: ${value}.`,
   pageDescription: (name) => `API reference for ${name}.`,
+  indexDescription: "Every public export, with its signature, parameters, and documentation.",
 }
 
 const localeLabels: Record<string, ApiLabels> = {
@@ -135,6 +138,7 @@ const localeLabels: Record<string, ApiLabels> = {
     abstract: "Abstrakt.",
     defaultValue: (value) => `Standardwert: ${value}.`,
     pageDescription: (name) => `API-Referenz für ${name}.`,
+    indexDescription: "Alle öffentlichen Exporte mit Signatur, Parametern und Dokumentation.",
   },
   es: {
     title: "Referencia de la API",
@@ -180,6 +184,8 @@ const localeLabels: Record<string, ApiLabels> = {
     abstract: "Abstracto.",
     defaultValue: (value) => `Valor predeterminado: ${value}.`,
     pageDescription: (name) => `Referencia de la API de ${name}.`,
+    indexDescription:
+      "Todas las exportaciones públicas, con su firma, sus parámetros y su documentación.",
   },
   fr: {
     title: "Référence de l’API",
@@ -225,6 +231,8 @@ const localeLabels: Record<string, ApiLabels> = {
     abstract: "Abstrait.",
     defaultValue: (value) => `Valeur par défaut : ${value}.`,
     pageDescription: (name) => `Référence de l’API de ${name}.`,
+    indexDescription:
+      "Toutes les exportations publiques, avec leur signature, leurs paramètres et leur documentation.",
   },
 }
 

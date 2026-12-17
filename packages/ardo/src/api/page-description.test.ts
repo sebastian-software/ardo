@@ -25,10 +25,51 @@ describe("API page descriptions", () => {
     expect(describeComment("```ts\nexample()\n```\n\nRuns the example.")).toBe("Runs the example.")
   })
 
+  it("end the first sentence at its full stop, not at a common abbreviation", () => {
+    expect(describeComment("Supports e.g. JSON and YAML. Also TOML.")).toBe(
+      "Supports e.g. JSON and YAML."
+    )
+    expect(
+      describeComment("Reads files, i.e. Markdown, MDX, etc. and cf. the guide vs. others.")
+    ).toBe("Reads files, i.e. Markdown, MDX, etc. and cf. the guide vs. others.")
+    // A following sentence that starts with code, and so in lowercase, is still a new sentence.
+    expect(
+      describeComment(
+        "What a publication route module's `meta` export receives. `defaults` are the descriptors."
+      )
+    ).toBe("What a publication route module's meta export receives.")
+    expect(describeComment('Says "done." Then more.')).toBe('Says "done."')
+  })
+
+  it("leave out Markdown and HTML syntax and code blocks", () => {
+    expect(
+      describeComment("See [Foo](https://example.test/a_(b)) and *this* <em>feature</em>.")
+    ).toBe("See Foo and this feature.")
+    expect(describeComment("    indented();\n\nRuns the indented example.")).toBe(
+      "Runs the indented example."
+    )
+    expect(describeComment("Use {@link Foo} here.")).toBe("Use Foo here.")
+  })
+
   it("shorten a long first sentence at a word", () => {
     const description = describeComment(`${"word ".repeat(60).trim()}.`)
-    expect(description.length).toBeLessThanOrEqual(160)
+    expect([...description].length).toBeLessThanOrEqual(160)
     expect(description).toMatch(/word…$/u)
+  })
+
+  it("never cut a character in two", () => {
+    const description = describeComment(`${"x".repeat(158)}😀😀 tail.`)
+    expect([...description]).toHaveLength(160)
+    expect(description).toBe(`${"x".repeat(158)}😀…`)
+    // A lone surrogate is half of an emoji.
+    expect(description).not.toMatch(/\p{Cs}/u)
+  })
+
+  it("keep the fallback for a long name within the limit", () => {
+    const name = `Namespace.${"VeryLongName".repeat(20)}`
+    const long = apiPageDescription(name, { description: "", tags: [] }, resolveApiLabels("en"))
+    expect([...long].length).toBeLessThanOrEqual(160)
+    expect(long).toMatch(/^API reference for Namespace\.VeryLongName.*…$/u)
   })
 
   it("fall back to a localized line without a summary", () => {
@@ -46,6 +87,31 @@ describe("API page descriptions", () => {
     // Labels a site supplies in full, written before this label existed, still work.
     const custom = { ...resolveApiLabels("en"), pageDescription: undefined }
     expect(apiPageDescription("ArdoCard", comment, custom)).toBe("API reference for ArdoCard.")
+  })
+
+  it("describe the index page in its language", () => {
+    const declaration = {
+      name: "read",
+      kind: "function",
+      signature: "function read(): number",
+      comment: { description: "", tags: [] },
+      signatures: [],
+      properties: [],
+      propertiesComplete: true,
+      source: { file: "src/index.ts", line: 1 },
+    } satisfies ApiDeclaration
+    const index = (locale: string) =>
+      renderDeclarationDocs([declaration], "api-reference", {
+        title: "API",
+        labels: resolveApiLabels(locale),
+      }).find((page) => page.path === "index.md")?.frontmatter
+    expect(index("en")).toMatchObject({
+      description: "Every public export, with its signature, parameters, and documentation.",
+      lede: false,
+    })
+    expect(index("de")?.description).toBe(
+      "Alle öffentlichen Exporte mit Signatur, Parametern und Dokumentation."
+    )
   })
 
   it("are written to each declaration page without a visible lede", () => {
