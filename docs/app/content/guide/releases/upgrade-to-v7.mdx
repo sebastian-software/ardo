@@ -1,0 +1,86 @@
+---
+title: Upgrade to Ardo 7
+description: Split imports between the types-only root and the subpaths, adopt the Ardo-prefixed content types, and switch links to to and href.
+order: 1
+---
+
+# Upgrade to Ardo 7
+
+Ardo 7 changes how a project imports Ardo and how it names link targets. The build and the route tree work as in Ardo 6, and no project files are removed. The typechecker finds the renamed imports, types, and props in TypeScript files. Links in MDX and frontmatter, and path-match strings, need a manual pass.
+
+If the project still uses Ardo 5, first follow [Upgrade to Ardo 6](/en/guide/releases/upgrade-to-v6).
+
+## Import values from the subpaths
+
+The package root `ardo` now exports types only. Split mixed imports by where the values run:
+
+```tsx
+import type { ArdoConfig, ArdoPageData, ArdoSidebarItem } from "ardo"
+import { defineArdoConfig } from "ardo/config"
+import { ArdoLink, useArdoActivePath, useArdoContext } from "ardo/runtime"
+import { ArdoImage, ArdoLayout } from "ardo/ui"
+import hero from "./hero.jpg"
+```
+
+Keep using `<ArdoImage src={hero} />` with an ordinary default image import. Import the component from `ardo/ui` so the Vite transform recognizes it.
+
+Three runtime APIs change:
+
+- Rename `useIsActivePath` to `useArdoActivePath`.
+- Replace reads of the raw `ArdoContext` with `useArdoContext()` inside a provider. The context object is private.
+- Remove calls to `resolveConfig`. The plugin resolves project defaults and the Vite base during startup. Use `defineArdoConfig` to author options and `useArdoConfig()` from `ardo/runtime` to read configuration in components.
+
+Plain functions such as `navigateTo` and `registerIcons` keep their names.
+
+## Rename content types
+
+Content types now start with `Ardo` in both `ardo` and `ardo/config`. The same rule applies to page, post, author, publication, image, sidebar item, and social link types:
+
+| Ardo 6                 | Ardo 7                     |
+| ---------------------- | -------------------------- |
+| `PageFrontmatter`      | `ArdoPageFrontmatter`      |
+| `TOCItem`              | `ArdoTOCItem`              |
+| `PublicationPostProps` | `ArdoPublicationPostProps` |
+
+Configuration types such as `PublicationConfig` keep their names. Move publication and image type imports from `ardo/ui` to `ardo/config` or the root.
+
+When a type and a component share a name, alias the type:
+
+```tsx
+import type { ArdoPost as Post } from "ardo"
+import { ArdoPost } from "ardo/ui"
+```
+
+## Use `to` and `href` for link targets
+
+Use `to` for internal paths and `href` for external URLs. Replace `link` in hero actions, feature cards, sidebar items, and pagination overrides. Sponsor and social links use `href`. Change internal card destinations from `href` to `to`, including cards in MDX. Update custom sidebar transforms and pager code that reads `item.link` to use `item.to` or `item.href`.
+
+```tsx
+<ArdoNavLink to="/api" activeMatch="/api">API</ArdoNavLink>
+<ArdoSidebarSection id="api" label="API" to="/api" match="/api" />
+<ArdoHero actions={[{ text: "Guide", to: "/guide" }, { text: "Source", href: "https://github.com/example/project" }]} />
+```
+
+Page frontmatter follows the same rule. Rename `link` to `to` or `href` in `hero` actions, `features`, and the object form of `prev` and `next`:
+
+```yaml
+---
+next:
+  text: Deploy your site
+  to: /en/guide/deployment
+---
+```
+
+## Match paths by prefix
+
+The `activeMatch` prop of `ArdoNavLink` and the `match` prop of `ArdoSidebarSection` treat strings as literal prefixes that end at a path boundary. A trailing slash is optional. The prefix `/api` includes `/api/v1` and excludes `/api-reference` and `/x/api`.
+
+Replace strings like `"^/guide/"` with `"/guide"`. For custom matching, pass a real regular expression or a function that receives the pathname.
+
+## Show the last-updated date
+
+`lastUpdated={{ text: "Updated" }}` now shows the date when it is available. Omit the option or set `enabled: false` to hide it. Page frontmatter can still opt out with `lastUpdated: false`.
+
+## Verify the upgrade
+
+Run the project's typecheck first: it reports the old imports, type names, and `link` props in TypeScript files. Then run `ardo check`, the tests, and `ardo build`. The build should report no broken internal links. Open a few pages with `ardo preview` and check that the header and sidebar highlight the current section.
