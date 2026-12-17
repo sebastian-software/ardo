@@ -17,15 +17,22 @@ export function createSourcePositions(text: string): SourcePositions {
   for (let index = text.indexOf("\n"); index !== -1; index = text.indexOf("\n", index + 1)) {
     lineStarts.push(index + 1)
   }
-  let bytes: Buffer | undefined
   let byteLineStarts: number[] | undefined
+  // Built on first use per line, so many links on one long line stay linear.
+  const lineMaps = new Map<number, Uint32Array>()
+  const lineEnd = (line: number) => lineStarts[line + 1] ?? text.length
 
   return {
     charOffset(byteOffset) {
-      bytes ??= Buffer.from(text)
       byteLineStarts ??= toByteOffsets(text, lineStarts)
       const line = findLine(byteLineStarts, byteOffset)
-      return lineStarts[line] + bytes.toString("utf8", byteLineStarts[line], byteOffset).length
+      let map = lineMaps.get(line)
+      if (map == null) {
+        map = byteToCharMap(text.slice(lineStarts[line], lineEnd(line)))
+        lineMaps.set(line, map)
+      }
+      const within = Math.min(byteOffset - byteLineStarts[line], map.length - 1)
+      return lineStarts[line] + map[within]
     },
     position(charOffset) {
       const line = findLine(lineStarts, charOffset)
@@ -41,6 +48,24 @@ function toByteOffsets(text: string, lineStarts: number[]): number[] {
     byteStarts.push(byteStarts[line - 1] + length)
   }
   return byteStarts
+}
+
+/**
+ * String offset for every UTF-8 byte offset of one line. A lone surrogate takes the three bytes
+ * of the replacement character that `Buffer.from` writes for it.
+ */
+function byteToCharMap(line: string): Uint32Array {
+  const map = new Uint32Array(Buffer.byteLength(line) + 1)
+  let byte = 0
+  for (let char = 0; char < line.length;) {
+    const code = line.codePointAt(char) ?? 0
+    const size = code < 0x80 ? 1 : code < 0x8_00 ? 2 : code < 0x1_00_00 ? 3 : 4
+    map.fill(char, byte, byte + size)
+    byte += size
+    char += code > 0xff_ff ? 2 : 1
+  }
+  map[byte] = line.length
+  return map
 }
 
 /** Index of the last line that starts at or before the offset. */

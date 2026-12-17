@@ -19,6 +19,7 @@ const samples = [
   "Ümlaut — „Zitat“ [Link](./ä.md)\r\n\r\n- 🎉 [emoji](./e.md) and 日本語 [jp](./jp.md)\n",
   "\n\n\nend",
   "trailing newline\n",
+  "lone \ud800 surrogate [x](./x.md)\nnext",
 ]
 
 describe("createSourcePositions", () => {
@@ -35,11 +36,14 @@ describe("createSourcePositions", () => {
     }
   })
 
-  it("finds positions on a page with 10,000 links quickly", () => {
+  it.each([
+    { layout: "one link per line", separator: "\n" },
+    { layout: "every link on one line", separator: " " },
+  ])("finds 10,000 link positions quickly with $layout", ({ separator }) => {
     const text = Array.from(
       { length: 10_000 },
-      (_, index) => `- [Eintrag ${index} — ü](/guide/getting-started/) ✓\n`
-    ).join("")
+      (_, index) => `- [Eintrag ${index} — ü](/guide/getting-started/) ✓`
+    ).join(separator)
     const bytes = Buffer.from(text)
     const starts: number[] = []
     for (let index = bytes.indexOf("["); index !== -1; index = bytes.indexOf("[", index + 1)) {
@@ -48,9 +52,15 @@ describe("createSourcePositions", () => {
 
     const startedAt = performance.now()
     const positions = createSourcePositions(text)
-    const last = starts.map((start) => positions.position(positions.charOffset(start))).at(-1)
+    const found = starts.map((start) => positions.position(positions.charOffset(start)))
+    const elapsed = performance.now() - startedAt
 
-    expect(last).toStrictEqual({ line: 10_000, column: 3 })
-    expect(performance.now() - startedAt).toBeLessThan(1000)
+    const lastStart = text.lastIndexOf("[")
+    const lastLineStart = text.lastIndexOf("\n", lastStart) + 1
+    expect(found.at(-1)).toStrictEqual({
+      line: text.slice(0, lastStart).split("\n").length,
+      column: lastStart - lastLineStart + 1,
+    })
+    expect(elapsed).toBeLessThan(1000)
   })
 })
