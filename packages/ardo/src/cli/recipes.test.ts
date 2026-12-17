@@ -98,7 +98,9 @@ describe("shipped agent recipes", () => {
     expect(pinnedVersions(typedocGuide)).toStrictEqual([typescript, oxcParser])
     expect(
       readFileSync(path.join(repositoryRoot, "packages/ardo/src/api/native-compiler.ts"), "utf8")
-    ).toContain(`Install typescript@${typescript} or a later 7.1 release`)
+    ).toContain(
+      `Install typescript@${typescript} oxc-parser@${oxcParser} in the documentation package`
+    )
 
     for (const fixture of ["native-api", "multiple-api-projects"]) {
       const manifest = JSON.parse(
