@@ -10,7 +10,17 @@ describe("findActiveSvgContent", () => {
   it.each([
     ["plain shapes", svg('<rect width="4" height="3" fill="#0af"/>')],
     ["styles and links", svg('<style>.a{fill:red}</style><a href="#top"><path d="M0 0"/></a>')],
-    ["text that mentions script", svg("<text>See the scripts section</text>")],
+    ["a label with an equals sign", svg("<text>Step one = two</text>")],
+    ["a label naming JavaScript", svg("<text>JavaScript: basics</text>")],
+    ["an accessible label naming JavaScript", svg('<g aria-label="JavaScript: basics"/>')],
+    ["a title naming script", svg("<title>The <![CDATA[<script>]]> element</title>")],
+    ["a commented-out script", svg("<!-- <script>alert(1)</script> --><circle r='1'/>")],
+    [
+      "an XML declaration and doctype",
+      Buffer.from(
+        '<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "svg11.dtd">\n<svg/>'
+      ),
+    ],
     ["a UTF-8 byte order mark", Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), svg("")])],
   ])("accepts %s", (_, source) => {
     expect(findActiveSvgContent(source)).toBeUndefined()
@@ -19,15 +29,27 @@ describe("findActiveSvgContent", () => {
   it.each([
     ["<script>", svg("<script>alert(1)</script>"), "<script> element"],
     ["a prefixed script", svg('<h:script xmlns:h="http://www.w3.org/1999/xhtml"/>'), "<script>"],
+    [
+      "a non-ASCII prefixed script",
+      svg('<ü:script xmlns:ü="http://www.w3.org/2000/svg"/>'),
+      "<script>",
+    ],
     ["<SCRIPT/>", svg("<SCRIPT/>"), "<script> element"],
     ["foreignObject", svg("<foreignObject><div/></foreignObject>"), "<foreignObject>"],
+    [
+      "a non-ASCII prefixed foreignObject",
+      svg('<ü:foreignObject xmlns:ü="http://www.w3.org/2000/svg"/>'),
+      "<foreignObject>",
+    ],
     ["onload", svg("", ' onload="alert(1)"'), "onload event handler"],
     ["onclick on a child", svg('<rect\nonclick = "alert(1)"/>'), "onclick event handler"],
+    ["an unquoted handler", svg("<rect onclick=alert(1) />"), "onclick event handler"],
     [
       "a javascript: link",
       svg('<a href="javascript:alert(1)"><text>x</text></a>'),
       "a javascript: URL",
     ],
+    ["an xlink javascript: link", svg("<a xlink:href='javascript:x'/>"), "a javascript: URL"],
     [
       "an encoded javascript: link",
       svg('<a href="java&#x09;scr&#105;pt&#58;alert(1)"/>'),
@@ -38,9 +60,18 @@ describe("findActiveSvgContent", () => {
       svg('<a><set attributeName="href" to="JavaScript:x"/></a>'),
       "a javascript: URL",
     ],
+    ["a style attribute URL", svg('<rect style="fill:url(javascript:x)"/>'), "a javascript: URL"],
+    ["a <style> URL", svg("<style>a{cursor:url(javascript:x)}</style>"), "a javascript: URL"],
+    [
+      "a <style> CDATA URL",
+      svg("<style><![CDATA[a{cursor:url('javascript:x')}]]></style>"),
+      "a javascript: URL",
+    ],
     ["an entity declaration", Buffer.from('<!DOCTYPE svg [<!ENTITY x "y">]><svg/>'), "entities"],
     ["an XSLT stylesheet", Buffer.from('<?xml-stylesheet href="x.xsl"?><svg/>'), "stylesheet"],
-    ["unreadable bytes", Buffer.from([0x89, 0x50, 0x4e, 0x47]), "cannot be read"],
+    ["an unterminated attribute", svg('<a href="#top/>'), "malformed"],
+    ["an unterminated comment", svg("<!-- <script>"), "malformed"],
+    ["unreadable bytes", Buffer.from([0x89, 0x50, 0x4e, 0x47]), "cannot be checked"],
   ])("rejects %s", (_, source, reason) => {
     expect(findActiveSvgContent(source)).toContain(reason)
   })

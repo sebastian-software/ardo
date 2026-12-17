@@ -201,6 +201,28 @@ describe("publication lifecycle and portable output", () => {
     })
   })
 
+  it.each([
+    ["an inline image", "", "![Diagram](./active.svg)"],
+    ["a cover image", "coverImage:\n  src: ./active.svg\n  alt: Diagram\n", "Plain prose."],
+  ])("rejects an SVG that can run script as %s of a .md post", async (_, metadata, body) => {
+    const p = await project()
+    await fs.writeFile(
+      path.join(p.root, "posts/active.svg"),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"><script>alert(1)</script></svg>'
+    )
+    const post = (format: string) =>
+      `---\nid: ${format}\ntitle: ${format}\npublishedAt: 2026-01-02T10:00:00Z\nauthors: [alex]\n${metadata}---\n${body}\n`
+    await fs.writeFile(path.join(p.root, "posts/untrusted.md"), post("untrusted"))
+    await expect(preparePublication(p)).rejects.toThrow(
+      /untrusted\.md: .*SVG images in \.md routes must not be able to run script/su
+    )
+
+    await fs.rm(path.join(p.root, "posts/untrusted.md"))
+    await fs.writeFile(path.join(p.root, "posts/trusted.mdx"), post("trusted"))
+    const result = await preparePublication(p)
+    expect([...result.assets.keys()].some((name) => name.endsWith(".svg"))).toBe(true)
+  })
+
   it("prefers an authored ogImage to the cover and publishes a colocated one unchanged", async () => {
     const p = await project()
     await sharp({ create: { width: 1200, height: 800, channels: 3, background: "#e64136" } })
