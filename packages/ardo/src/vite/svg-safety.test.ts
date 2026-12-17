@@ -21,6 +21,12 @@ describe("findActiveSvgContent", () => {
         '<?xml version="1.0"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "svg11.dtd">\n<svg/>'
       ),
     ],
+    [
+      "ordinary CSS with fonts, comments and gradients",
+      svg(
+        '<style>/* brand */ .a{font-family:"Inter",sans-serif;fill:url(#g)}</style><rect style="fill:url(\'#g\')"/>'
+      ),
+    ],
     ["a UTF-8 byte order mark", Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), svg("")])],
   ])("accepts %s", (_, source) => {
     expect(findActiveSvgContent(source)).toBeUndefined()
@@ -92,6 +98,34 @@ describe("findActiveSvgContent", () => {
       svg('<rect style="fill:url(\\6A avascript:x)"/>'),
       "a javascript: URL",
     ],
+    [
+      "a quoted comment opener before a style URL",
+      svg('<rect style=\'font-family:"/*";fill:url("javascript:x")\'/>'),
+      "a javascript: URL",
+    ],
+    [
+      "a quoted comment opener before a <style> URL",
+      svg('<style>a{font-family:"/*";fill:url("javascript:x")}</style>'),
+      "a javascript: URL",
+    ],
+    [
+      "a backslash-newline inside a quoted <style> URL",
+      svg('<style>a{fill:url("java\\\nscript:x")}</style>'),
+      "a javascript: URL",
+    ],
+    [
+      "a backslash-newline inside a quoted style attribute URL",
+      svg("<rect style='fill:url(\"java\\\r\nscript:x\")'/>"),
+      "a javascript: URL",
+    ],
+    ["a vbscript: URL in CSS", svg('<style>a{fill:url("VBScript:x")}</style>'), "vbscript: URL"],
+    [
+      "a data:text/html URL in CSS",
+      svg("<rect style='fill:url(data: text/html,x)'/>"),
+      "data:text/html URL",
+    ],
+    ["an @import", svg('<style>@import "https://example.test/a.css";</style>'), "imports"],
+    ["an escaped @import", svg("<style>@\\69mport url(a.css);</style>"), "imports"],
     ["an entity declaration", Buffer.from('<!DOCTYPE svg [<!ENTITY x "y">]><svg/>'), "entities"],
     ["an XSLT stylesheet", Buffer.from('<?xml-stylesheet href="x.xsl"?><svg/>'), "stylesheet"],
     ["an unterminated attribute", svg('<a href="#top/>'), "malformed"],

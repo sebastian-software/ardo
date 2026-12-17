@@ -17,7 +17,7 @@ export default defineArdoConfig({
 
 Relative paths resolve beside the original Markdown file; paths starting with `/` resolve inside `public`. Add framing and preset overrides in the page's `images` frontmatter map, keyed by the image path. See [publication images](./publications#local-images-and-framing) for the shared framing model and presets.
 
-SVG files are served from your site as they are, so opening one directly runs any script it contains. When a `.md` page or post references an SVG that Ardo's image pipeline publishes, such as `./diagram.svg` beside the page, the build fails if the SVG contains `<script>`, `<foreignObject>`, an `on…` event handler, a `javascript:` URL, or markup the check can't see through, such as entity declarations. SVGs used from `.mdx` routes and TSX imports aren't checked. Files in `public/` are trusted like `.mdx` and always served as they are, even when a `.md` page links to them, so only put SVGs there that you'd accept in an `.mdx` page.
+SVG files are served from your site as they are, so opening one directly runs any script it contains. When a `.md` page or post references an SVG that Ardo's image pipeline publishes, such as `./diagram.svg` beside the page, the build fails if the SVG contains `<script>`, `<foreignObject>`, an `on…` event handler, a `javascript:` URL, a CSS `@import`, or markup the check can't see through, such as entity declarations. SVGs used from `.mdx` routes and TSX imports aren't checked. Files in `public/` are trusted like `.mdx` and always served as they are, even when a `.md` page links to them, so only put SVGs there that you'd accept in an `.mdx` page.
 
 ## TSX routes and components
 

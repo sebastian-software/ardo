@@ -55,7 +55,8 @@ function scanMarkup(text: string): string | undefined {
     const reason = scanStep(scan)
     if (reason != null) return reason
   }
-  if (hasCssScriptUrl(scan.css)) return SCRIPT_URL
+  const css = findUnsafeCss(scan.css)
+  if (css != null) return css
   return scan.hasSvgRoot ? undefined : "it has no <svg> element, so it cannot be checked"
 }
 
@@ -140,8 +141,8 @@ function readAttribute(text: string, start: number): number | string {
   if (value == null) return MALFORMED
   // Labels for assistive technology are text, not URLs; every other value may be one.
   if (name.startsWith("aria-")) return value.end
-  if (name === "style" ? hasCssScriptUrl(value.text) : hasScriptUrl(value.text)) return SCRIPT_URL
-  return value.end
+  if (name === "style") return findUnsafeCss(value.text) ?? value.end
+  return hasScriptUrl(value.text) ? SCRIPT_URL : value.end
 }
 
 function readValue(text: string, start: number): { text: string; end: number } | undefined {
@@ -178,19 +179,27 @@ function closeElement(scan: Scan, name: string): string | undefined {
   if (inStyle(scan) || scan.css === "") return undefined
   const css = scan.css
   scan.css = ""
-  return hasCssScriptUrl(css) ? SCRIPT_URL : undefined
+  return findUnsafeCss(css)
 }
 
-/** CSS can also spell a URL with comments and backslash escapes, so remove those first. */
-function hasCssScriptUrl(css: string): boolean {
-  return hasScriptUrl(
-    decodeReferences(css)
-      .replaceAll(/\/\*[\s\S]*?(?:\*\/|$)/gu, "")
-      .replaceAll(/\\([\da-f]{1,6})\s?/giu, (_, hex: string) =>
-        fromCodePoint(Number.parseInt(hex, 16))
-      )
-      .replaceAll(/\\([^\n\da-f])/giu, "$1")
-  )
+/**
+ * Why CSS from a `<style>` element or `style` attribute is rejected. Nothing is dropped before
+ * the check, so no comment or string rule can hide a declaration: escapes are decoded, and the
+ * whitespace, quotes and comment markers that could split a word are deleted, never the text
+ * between them. This errs on the side of rejecting.
+ */
+function findUnsafeCss(css: string): string | undefined {
+  const normalized = decodeReferences(css)
+    .replaceAll(/\\(?:\r\n|[\n\r\f])/gu, "")
+    .replaceAll(/\\([\da-f]{1,6})(?:\r\n|[ \t\n\r\f])?/giu, (_, hex: string) =>
+      fromCodePoint(Number.parseInt(hex, 16))
+    )
+    .replaceAll(/\\(.)/gsu, "$1")
+    .replaceAll(/[\s\p{Cc}"'`]|\/\*|\*\//gu, "")
+    .toLowerCase()
+  const url = /javascript:|vbscript:|data:text\/html/u.exec(normalized)
+  if (url != null) return `it contains a ${url[0]} URL`
+  return normalized.includes("@import") ? "its CSS imports another stylesheet" : undefined
 }
 
 /** Whether a value names a `javascript:` URL once references and ignored whitespace are gone. */
