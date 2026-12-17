@@ -1,6 +1,6 @@
 import path from "node:path"
 
-import { enterDirectory, startDirectoryTrail } from "./route-directories"
+import { routeEntryKind } from "./route-directories"
 import type { RouteManifestOptions } from "./route-manifest"
 
 import {
@@ -43,9 +43,8 @@ async function sectionIndexesIn(
   localeId?: string
 ): Promise<Record<string, string>> {
   const indexes: Record<string, string> = {}
-  const trail = startDirectoryTrail(dir)
   for (const entry of await readDirectoryEntries(dir)) {
-    if (enterDirectory(entry, path.join(dir, entry.name), trail) == null) continue
+    if (routeEntryKind(entry, path.join(dir, entry.name)) !== "directory") continue
     if ((await readDirectoryIndexMetadata(path.join(dir, entry.name), options.markdown)) == null)
       continue
     const identity = createSidebarRouteIdentity(entry.name, options)

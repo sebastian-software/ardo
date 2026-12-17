@@ -12,7 +12,7 @@ import {
 
 import { formatTitleFromName } from "../shared/title-case"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
-import { type DirectoryTrail, enterDirectory, startDirectoryTrail } from "./route-directories"
+import { routeEntryKind } from "./route-directories"
 import type { RouteIdentity } from "./route-identity"
 import { isIgnoredRouteFile, isIndexRoute } from "./routes-core"
 import {
@@ -40,18 +40,13 @@ type SidebarScanContext = {
   localePrefix?: string
   options: RouteManifestOptions
   rootDir: string
-  trail: DirectoryTrail
 }
 
 export async function generateSidebar(
   routesDir: string,
   options: SidebarGenerationOptions = {}
 ): Promise<SidebarItem[]> {
-  const nodes = await scanSidebarDirectory(routesDir, {
-    options,
-    rootDir: routesDir,
-    trail: startDirectoryTrail(routesDir),
-  })
+  const nodes = await scanSidebarDirectory(routesDir, { options, rootDir: routesDir })
   sortNodesBySectionOrder(nodes, options.sectionOrder)
   return nodes.map((node) => stripOrderFromNode(node))
 }
@@ -80,13 +75,13 @@ async function generateNonLocalizedContextSidebars(
   options: RouteManifestOptions
 ): Promise<Record<string, SidebarItem[]>> {
   const sidebars: Record<string, SidebarItem[]> = {}
-  const rootTrail = startDirectoryTrail(routesDir)
   const entries = await readDirectoryEntries(routesDir)
   for (const entry of entries) {
-    const fullPath = path.join(routesDir, entry.name)
-    const trail = enterDirectory(entry, fullPath, rootTrail)
-    if (trail == null) continue
-    const nodes = await scanSidebarDirectory(fullPath, { options, rootDir: routesDir, trail })
+    if (routeEntryKind(entry, path.join(routesDir, entry.name)) !== "directory") continue
+    const nodes = await scanSidebarDirectory(path.join(routesDir, entry.name), {
+      options,
+      rootDir: routesDir,
+    })
     if (nodes.length > 0) sidebars[entry.name] = nodes.map((node) => stripOrderFromNode(node))
   }
   return sidebars
@@ -99,17 +94,13 @@ async function generateLocalizedContextSidebars(
   const sidebars: Record<string, SidebarItem[]> = {}
   for (const localeId of options.localeIds ?? []) {
     const localeDir = path.join(routesDir, localeId)
-    const localeTrail = startDirectoryTrail(localeDir)
     const entries = await readDirectoryEntries(localeDir)
     for (const entry of entries) {
-      const fullPath = path.join(localeDir, entry.name)
-      const trail = enterDirectory(entry, fullPath, localeTrail)
-      if (trail == null) continue
-      const nodes = await scanSidebarDirectory(fullPath, {
+      if (routeEntryKind(entry, path.join(localeDir, entry.name)) !== "directory") continue
+      const nodes = await scanSidebarDirectory(path.join(localeDir, entry.name), {
         localePrefix: localeId,
         options: { ...options, localeId, localeIds: undefined },
         rootDir: localeDir,
-        trail,
       })
       if (nodes.length > 0) {
         sidebars[`${localeId}:${entry.name}`] = nodes.map((node) => stripOrderFromNode(node))
@@ -139,20 +130,14 @@ async function scanSidebarDirectory(
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name)
-
-    const trail = enterDirectory(entry, fullPath, context.trail)
-    if (trail != null) {
-      const directoryNode = await createDirectoryNode(entry, fullPath, { ...context, trail })
-      if (directoryNode != null) {
-        nodes.push(directoryNode)
-      }
-      continue
-    }
-
-    const fileNode = await createMarkdownNode(entry, fullPath, context)
-    if (fileNode != null) {
-      nodes.push(fileNode)
-    }
+    const kind = routeEntryKind(entry, fullPath)
+    const node =
+      kind === "directory"
+        ? await createDirectoryNode(entry, fullPath, context)
+        : kind === "file"
+          ? await createMarkdownNode(entry, fullPath, context)
+          : null
+    if (node != null) nodes.push(node)
   }
 
   sortNodes(nodes)

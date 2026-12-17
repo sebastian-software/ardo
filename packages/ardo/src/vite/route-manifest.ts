@@ -25,7 +25,7 @@ import {
   toFrontmatterRecord,
   validatePageFrontmatter,
 } from "./page-metadata"
-import { type DirectoryTrail, enterDirectory, startDirectoryTrail } from "./route-directories"
+import { routeEntryKind } from "./route-directories"
 import { createRouteIdentity, type RouteIdentity } from "./route-identity"
 import { applyDynamicSegments, isIgnoredRouteFile, isIndexRoute } from "./routes-core"
 
@@ -141,15 +141,11 @@ export const DYNAMIC_ROUTE_WARNING =
 /** Every Markdown, MDX, and TSX route file under the routes directory, sorted by path. */
 export async function listRouteFiles(routesDir: string): Promise<string[]> {
   const files: string[] = []
-  await collectRouteFiles(routesDir, files, startDirectoryTrail(routesDir))
+  await collectRouteFiles(routesDir, files)
   return files.sort()
 }
 
-async function collectRouteFiles(
-  dir: string,
-  files: string[],
-  trail: DirectoryTrail
-): Promise<void> {
+async function collectRouteFiles(dir: string, files: string[]): Promise<void> {
   let entries: Dirent[]
   try {
     entries = await fs.readdir(dir, { withFileTypes: true })
@@ -159,10 +155,14 @@ async function collectRouteFiles(
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name)
-    const directoryTrail = enterDirectory(entry, fullPath, trail)
-    if (directoryTrail != null) {
-      await collectRouteFiles(fullPath, files, directoryTrail)
-    } else if (getRouteExtension(fullPath) != null && !isIgnoredRouteFile(entry.name)) {
+    const kind = routeEntryKind(entry, fullPath)
+    if (kind === "directory") {
+      await collectRouteFiles(fullPath, files)
+    } else if (
+      kind === "file" &&
+      getRouteExtension(fullPath) != null &&
+      !isIgnoredRouteFile(entry.name)
+    ) {
       files.push(fullPath)
     }
   }

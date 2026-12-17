@@ -1,7 +1,7 @@
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { listRouteFiles } from "./route-manifest"
 import { scanRoutesSync } from "./routes-core"
@@ -10,70 +10,68 @@ import { generateContextSectionIndexes } from "./sidebar-section-indexes"
 
 let projectDir: string
 let routesDir: string
+let linkedFolder: string
+let warn: ReturnType<typeof vi.spyOn>
 
 beforeEach(async () => {
   projectDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), "ardo-linked-")))
   routesDir = path.join(projectDir, "app/routes")
+  linkedFolder = path.join(routesDir, "shared")
   await write("app/routes/guide/index.md", "---\ntitle: Guide\n---\n")
+  await write("app/routes/guide/start.md", "---\ntitle: Start\n---\n")
   await write("content/index.md", "---\ntitle: Shared\n---\n")
   await write("content/intro.md", "---\ntitle: Shared intro\n---\n")
-  await write("content/deep/page.mdx", "---\ntitle: Deep page\n---\n")
   // Junctions need no extra rights on Windows; other systems create a plain folder link.
-  await fs.symlink(path.join(projectDir, "content"), path.join(routesDir, "shared"), "junction")
+  await fs.symlink(path.join(projectDir, "content"), linkedFolder, "junction")
+  warn = vi.spyOn(console, "warn").mockImplementation(vi.fn())
 })
 
 afterEach(async () => {
+  warn.mockRestore()
   await fs.rm(projectDir, { force: true, recursive: true })
 })
 
 describe("linked route folders", () => {
-  it("are scanned like real folders by the route scanner and the route manifest", async () => {
-    const linked = ["shared/deep/page.mdx", "shared/index.md", "shared/intro.md"]
+  it("are skipped with one warning that points to content sources", async () => {
+    expect(
+      scanRoutesSync({ dir: routesDir, rootDir: routesDir })
+        .map((route) => route.path)
+        .sort()
+    ).toStrictEqual(["/guide", "/guide/start"])
+    await expect(listRouteFiles(routesDir)).resolves.toStrictEqual(
+      ["guide/index.md", "guide/start.md"].map((file) => path.join(routesDir, file))
+    )
+    expect(Object.keys(await generateContextSidebars(routesDir))).toStrictEqual(["guide"])
+    expect(await generateSidebar(routesDir)).toStrictEqual([
+      expect.objectContaining({ text: "Guide", to: "/guide" }),
+    ])
+    await expect(generateContextSectionIndexes(routesDir)).resolves.toStrictEqual({
+      guide: "/guide",
+    })
+
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`linked folder "${linkedFolder}"`))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("`content` source"))
+  })
+
+  it("leave linked files as routes", async () => {
+    await fs.symlink(
+      path.join(projectDir, "content/intro.md"),
+      path.join(routesDir, "guide/linked.md")
+    )
 
     expect(
       scanRoutesSync({ dir: routesDir, rootDir: routesDir })
         .map((route) => route.path)
         .sort()
-    ).toStrictEqual(["/guide", "/shared", "/shared/deep/page", "/shared/intro"])
-    await expect(listRouteFiles(routesDir)).resolves.toStrictEqual(
-      ["guide/index.md", ...linked].map((file) => path.join(routesDir, file))
+    ).toStrictEqual(["/guide", "/guide/linked", "/guide/start"])
+    await expect(listRouteFiles(routesDir)).resolves.toContain(
+      path.join(routesDir, "guide/linked.md")
     )
-  })
-
-  it("are listed in the sidebar like real folders", async () => {
     const sidebars = await generateContextSidebars(routesDir)
-
-    expect(sidebars.shared).toStrictEqual([
-      expect.objectContaining({
-        text: "Deep",
-        items: [expect.objectContaining({ text: "Deep page", to: "/shared/deep/page" })],
-      }),
-      expect.objectContaining({ text: "Shared intro", to: "/shared/intro" }),
-    ])
-    expect(await generateSidebar(routesDir)).toContainEqual(
-      expect.objectContaining({ text: "Shared", to: "/shared" })
+    expect(sidebars.guide).toContainEqual(
+      expect.objectContaining({ text: "Shared intro", to: "/guide/linked" })
     )
-    await expect(generateContextSectionIndexes(routesDir)).resolves.toStrictEqual({
-      guide: "/guide",
-      shared: "/shared",
-    })
-  })
-
-  it("fail with the link's name when a folder links back to a folder that contains it", async () => {
-    const link = path.join(projectDir, "content/deep/loop")
-    await fs.symlink(path.join(projectDir, "content"), link, "junction")
-    const message = `The folder link "${path.join(routesDir, "shared/deep/loop")}"`
-
-    expect(() => scanRoutesSync({ dir: routesDir, rootDir: routesDir })).toThrow(message)
-    await expect(listRouteFiles(routesDir)).rejects.toThrow(message)
-    await expect(generateSidebar(routesDir)).rejects.toThrow(message)
-  })
-
-  it("skip broken folder links", async () => {
-    await fs.symlink(path.join(projectDir, "missing"), path.join(routesDir, "broken"), "junction")
-
-    expect(scanRoutesSync({ dir: routesDir, rootDir: routesDir })).toHaveLength(4)
-    await expect(listRouteFiles(routesDir)).resolves.toHaveLength(4)
   })
 })
 
