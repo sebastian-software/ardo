@@ -25,6 +25,7 @@ import {
 } from "./image-raster"
 import { ardoImagePresets } from "../images/presets"
 import { calculateImageCrop, type CropRectangle } from "./image-framing"
+import { assertInertSvg } from "./svg-safety"
 
 export { calculateImageCrop } from "./image-framing"
 
@@ -49,6 +50,8 @@ export type ImageInput = {
   assetFolder?: "images" | "posts"
   /** Co-located page images keep their original bytes unless images is configured. */
   originalOnly?: boolean
+  /** Set for `.md` routes, the untrusted tier: an SVG that could run script fails the build. */
+  untrusted?: boolean
 }
 type ImageContext = ImageInput & { preset: ImagePreset; urlSuffix: string }
 type Composition = { composition: ImageComposition; crop: CropRectangle }
@@ -70,6 +73,8 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
   try {
     const source = await fs.readFile(file)
     const metadata = await readMetadata(source)
+    if (input.untrusted === true && (metadata.format === "svg" || /\.svgz?$/iu.test(file)))
+      assertInertSvg(source)
     if (context.config?.provider != null)
       return await prepareProviderSource({ source, metadata, file }, context)
     return input.originalOnly || metadata.format === "svg" || (metadata.pages ?? 1) > 1

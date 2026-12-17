@@ -17,6 +17,8 @@ export default defineArdoConfig({
 
 Relative paths resolve beside the original Markdown file; paths starting with `/` resolve inside `public`. Add framing and preset overrides in the page's `images` frontmatter map, keyed by the image path. See [publication images](./publications#local-images-and-framing) for the shared framing model and presets.
 
+SVG files are published unchanged and served from your site, so opening one directly runs any script it contains. `.md` routes are untrusted, so Ardo checks the SVGs they reference. The build fails when one contains `<script>`, `<foreignObject>`, an `on…` event handler, a `javascript:` URL, or markup the check cannot see through, such as entity declarations. SVGs referenced from `.mdx` routes and TSX imports are trusted and are not checked.
+
 ## TSX routes and components
 
 Import a local image and pass it directly to `ArdoImage` as `src`. Ardo prepares the responsive image at build time using the same widths, presets, previews and provider as Markdown. This works even without an `images` setting.

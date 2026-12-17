@@ -37,6 +37,7 @@ export function preparePageImages(input: {
         try {
           result[src] = await prepareImage({
             originalOnly: input.options == null,
+            untrusted: path.extname(input.file) === ".md",
             assetFolder: "images",
             image,
             ...source,
