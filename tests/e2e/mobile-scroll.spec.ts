@@ -14,7 +14,8 @@ for (const [section, path] of [
   test(`the ${section} scrolls the document on phones`, async ({ page }) => {
     await page.goto(path)
     const header = page.locator(".ardo-header")
-    const main = page.locator("#main-content")
+    // Docs pages scroll main inside the shell's scroller on wide frames; bare pages have none.
+    const main = page.locator(".ardo-main-scroll, #ardo_main").first()
     await expect(main).toHaveCSS("overflow-y", "visible")
     await expect(header).toHaveCSS("position", "sticky")
 

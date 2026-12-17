@@ -22,11 +22,13 @@ function renderNavigation() {
         toc: [{ id: "destination", text: "Destination", level: 2 }],
       }}
     >
-      <main id="main-content" style={{ overflowY: "auto" }}>
-        <ArdoTOC collapsible />
-        <h2 id="destination">Destination</h2>
-        <a href="#continue">Continue reading</a>
-      </main>
+      <div className="ardo-main-scroll" style={{ overflowY: "auto" }}>
+        <main id="ardo_main">
+          <ArdoTOC collapsible />
+          <h2 id="destination">Destination</h2>
+          <a href="#continue">Continue reading</a>
+        </main>
+      </div>
     </ArdoProvider>
   )
 }

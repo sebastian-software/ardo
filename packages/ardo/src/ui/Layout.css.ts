@@ -33,7 +33,7 @@ const documentContainer = {
   minHeight: "auto",
 }
 const compactMainPadding = `0 ${vars.space.md} ${vars.space.xl}`
-const documentMain = {
+const documentScroller = {
   minHeight: "auto",
   overflowY: "visible" as const,
 }
@@ -86,30 +86,41 @@ export const mainTarget = style({
   },
 })
 
-export const main = style({
+// Holds main and the footer after it. Wide viewport frames scroll this element instead of the
+// document, so the sidebar and header stay in place.
+export const scroller = style({
   flex: 1,
   minWidth: 0,
   width: "100%",
-  // Flex column so the content region (docPage has flex: 1) grows to fill
-  // short pages and the footer is pushed to the bottom of the scroll area.
+  // A flex column lets main grow on short pages, which keeps the footer at the bottom.
   display: "flex",
   flexDirection: "column",
   background: vars.color.bg,
   overflowY: "auto",
   scrollPaddingTop: vars.space["2xl"],
+  "@media": {
+    [compactFrame]: documentScroller,
+  },
+})
+
+export const main = style({
+  // Grow to fill short pages, but never shrink below the content: the scroller scrolls instead.
+  flex: "1 0 auto",
+  minWidth: 0,
+  width: "100%",
+  // Flex column so the content region (docPage has flex: 1) grows to fill short pages.
+  display: "flex",
+  flexDirection: "column",
   padding: `0 ${vars.space.xl} ${vars.space.xl}`,
   ...frameResponsive({
     [compactFrame]: {
       padding: compactMainPadding,
     },
   }),
-  "@media": {
-    [compactFrame]: {
-      ...documentMain,
-      padding: compactMainPadding,
-    },
-  },
 })
+
+// A following footer starts right after the content, as it did when it sat inside main.
+globalStyle(`${main}:not(:last-child)`, { paddingBottom: 0 })
 
 // Resolve container-relative type inside the frame, including on plain bare routes.
 export const readingSize = style({ fontSize: vars.font.size })
@@ -120,7 +131,7 @@ export const documentScroll = style({
   vars: { "--ardo-outline-top": stickyHeaderHeight },
 })
 export const documentScrollContainer = style(documentContainer)
-export const documentScrollMain = style(documentMain)
+export const documentScrollScroller = style(documentScroller)
 
 globalStyle(`${documentScroll} .ardo-sidebar`, {
   position: "sticky",
@@ -166,7 +177,7 @@ export const skipLink = style({
 
 // Print engines paginate the document, not inner scrollers, so release the
 // viewport frame and let the article flow across pages without site chrome.
-globalStyle(`${pageFrame}, ${pageFrame} ${main}`, {
+globalStyle(`${pageFrame}, ${pageFrame} ${scroller}`, {
   "@media": {
     print: {
       height: "auto",

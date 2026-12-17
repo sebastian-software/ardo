@@ -25,11 +25,13 @@ function renderToc(
         toc,
       }}
     >
-      <main id="main-content" style={{ overflowY }}>
-        <h2 id="first">First</h2>
-        <h3 id="child">Child</h3>
-        <ArdoTOC />
-      </main>
+      <div className="ardo-main-scroll" data-testid="scroller" style={{ overflowY }}>
+        <main id="ardo_main">
+          <h2 id="first">First</h2>
+          <h3 id="child">Child</h3>
+          <ArdoTOC />
+        </main>
+      </div>
     </ArdoProvider>
   )
 }
@@ -94,7 +96,7 @@ describe("TOC observer lifecycle", () => {
   })
 
   it.each(["visible", "auto", "scroll"] as const)(
-    "tracks the actual scroll root when main overflow is %s",
+    "tracks the actual scroll root when the main scroller's overflow is %s",
     (overflow) => {
       const observe = vi.fn()
       const observer = vi.fn(function createObserver() {
@@ -105,7 +107,7 @@ describe("TOC observer lifecycle", () => {
       expect(observer).toHaveBeenCalledWith(
         expect.any(Function),
         expect.objectContaining({
-          root: overflow === "visible" ? null : screen.getByRole("main"),
+          root: overflow === "visible" ? null : screen.getByTestId("scroller"),
         })
       )
       view.unmount()

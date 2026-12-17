@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test"
 const guide = "/v7/en/guide/getting-started/"
 
 function mainScrollTop(page: Page) {
-  return page.locator("#main-content").evaluate((main) => main.scrollTop)
+  return page.locator(".ardo-main-scroll").evaluate((main) => main.scrollTop)
 }
 
 test("scroll keys move the docs content right after load", async ({ page }) => {
@@ -15,12 +15,12 @@ test("scroll keys move the docs content right after load", async ({ page }) => {
   await expect.poll(() => mainScrollTop(page)).toBeGreaterThan(300)
   expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true)
   await page.keyboard.press("Tab")
-  await expect(page.locator('a[href="#main-content"]')).toBeFocused()
+  await expect(page.locator('a[href="#ardo_main"]')).toBeFocused()
 })
 
 test("a reload keeps the reading position", async ({ page }) => {
   await page.goto(guide)
-  await page.locator("#main-content").evaluate((main) => {
+  await page.locator(".ardo-main-scroll").evaluate((main) => {
     main.scrollTop = 1200
   })
 
@@ -31,7 +31,7 @@ test("a reload keeps the reading position", async ({ page }) => {
 
 test("a fragment still lands on its heading", async ({ page }) => {
   await page.goto(guide)
-  await page.locator("#main-content").evaluate((main) => {
+  await page.locator(".ardo-main-scroll").evaluate((main) => {
     main.scrollTop = 1200
   })
   await page.goto("/v7/en/guide/markdown/")
@@ -55,7 +55,7 @@ test("the desktop rail reveals the active link as the article scrolls", async ({
 
   for (const id of ["i18n", "frontmatter", "site-configuration"]) {
     const expectedScrollTop = await page.locator(`[id="${id}"]`).evaluate((heading) => {
-      const main = document.querySelector<HTMLElement>("#main-content")!
+      const main = document.querySelector<HTMLElement>(".ardo-main-scroll")!
       main.scrollTop += heading.getBoundingClientRect().top - main.getBoundingClientRect().top - 48
       return main.scrollTop
     })

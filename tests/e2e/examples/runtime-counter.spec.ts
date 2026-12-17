@@ -24,12 +24,12 @@ test("the default runtime route keeps document scrolling inside the viewport she
   const serverResponse = await request.get("/guide/getting-started/")
   expect(serverResponse.ok()).toBe(true)
   const serverHtml = await serverResponse.text()
-  expect(serverHtml.match(/id="main-content"/g) ?? []).toHaveLength(1)
+  expect(serverHtml.match(/id="ardo_main"/g) ?? []).toHaveLength(1)
   expect(serverHtml).not.toContain("document-scroll-header")
 
   await page.goto("/guide/getting-started/")
 
-  const main = page.locator("#main-content")
+  const main = page.locator(".ardo-main-scroll")
   await expect(main).toHaveCount(1)
   await expect(main).toHaveCSS("overflow-y", "auto")
   const scrollState = await main.evaluate((element) => {
@@ -63,14 +63,14 @@ test("document scrolling keeps site chrome, the outline, and the footer in the d
   const serverResponse = await request.get("/guide/document-scroll/")
   expect(serverResponse.ok()).toBe(true)
   const serverHtml = await serverResponse.text()
-  expect(serverHtml.match(/id="main-content"/g) ?? []).toHaveLength(1)
+  expect(serverHtml.match(/id="ardo_main"/g) ?? []).toHaveLength(1)
   expect(serverHtml).toContain("document-scroll-header")
   expect(serverHtml).toContain("document-scroll-custom-layout")
   expect(serverHtml).toContain('data-ardo-frame="viewport"')
 
   await page.goto("/guide/document-scroll/")
 
-  const main = page.locator("#main-content")
+  const main = page.locator(".ardo-main-scroll")
   const header = page.locator(".document-scroll-header")
   const sidebar = page.locator(".ardo-sidebar")
   const pageRail = page.locator(".ardo-page-rail")
@@ -98,8 +98,8 @@ test("document scrolling keeps site chrome, the outline, and the footer in the d
       viewportWidth: window.innerWidth,
       headerHeight: document.querySelector(".document-scroll-header")?.getBoundingClientRect()
         .height,
-      mainTop: document.querySelector("#main-content")?.getBoundingClientRect().top,
-      mainRight: document.querySelector("#main-content")?.getBoundingClientRect().right,
+      mainTop: document.querySelector("#ardo_main")?.getBoundingClientRect().top,
+      mainRight: document.querySelector("#ardo_main")?.getBoundingClientRect().right,
       headerOffset: getComputedStyle(document.documentElement)
         .getPropertyValue("--ardo-layout-headerHeight")
         .trim(),
@@ -126,7 +126,7 @@ test("document scrolling keeps site chrome, the outline, and the footer in the d
   await page.keyboard.press("Tab")
   await expect(skipLink).toBeFocused()
   await expect(skipLink).toBeVisible()
-  await expect(skipLink).toHaveAttribute("href", "#main-content")
+  await expect(skipLink).toHaveAttribute("href", "#ardo_main")
 
   await page.getByRole("link", { name: "Middle section", exact: true }).click()
   await expect(page).toHaveURL(/#middle-section$/)
@@ -136,7 +136,7 @@ test("document scrolling keeps site chrome, the outline, and the footer in the d
 
   const desktopScrollState = await page.evaluate(() => ({
     documentScrollTop: document.scrollingElement?.scrollTop ?? 0,
-    mainScrollTop: document.querySelector("#main-content")?.scrollTop ?? 0,
+    mainScrollTop: document.querySelector(".ardo-main-scroll")?.scrollTop ?? 0,
     headerBottom:
       document.querySelector(".document-scroll-header")?.getBoundingClientRect().bottom ?? 0,
     headingTop: document.getElementById("middle-section")?.getBoundingClientRect().top ?? 0,
@@ -201,7 +201,7 @@ test("document mode updates the custom header offset on mobile and keeps anchors
   await page.goto("/guide/document-scroll/#middle-section")
 
   const header = page.locator(".document-scroll-header")
-  const main = page.locator("#main-content")
+  const main = page.locator("#ardo_main")
   const heading = page.locator("#middle-section")
   const footer = page.getByTestId("external-site-footer")
   await expect(header).toBeVisible()

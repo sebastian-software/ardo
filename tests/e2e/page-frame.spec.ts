@@ -111,7 +111,7 @@ test("theme tokens can fix the reading size and gutters", async ({ page }) => {
   await expect(
     page.locator(".ardo-content p").filter({ hasText: "Hand this sentence" }).first()
   ).toHaveCSS("font-size", "16px")
-  await expect(page.locator("#main-content")).toHaveCSS("padding-left", "32px")
+  await expect(page.locator("#ardo_main")).toHaveCSS("padding-left", "32px")
 })
 
 test("embedded hero text remains inside its column with doubled user text", async ({ page }) => {

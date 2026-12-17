@@ -3,7 +3,7 @@ import { globalStyle, style } from "@vanilla-extract/css"
 import * as layoutStyles from "./Layout.css"
 import { versionControl } from "./site-controls.css"
 import { vars } from "./theme/contract.css"
-import { compactFrame, frameResponsive } from "./page-frame"
+import { frameResponsive } from "./page-frame"
 
 export const footer = style({
   width: "100%",
@@ -19,24 +19,9 @@ export const footer = style({
   }),
 })
 
-globalStyle(`main > .${footer}`, {
-  width: `calc(100% + (${vars.space.xl} * 2))`,
-  marginInline: `calc(${vars.space.xl} * -1)`,
-  marginBottom: `calc(${vars.space.xl} * -1)`,
-  ...frameResponsive({
-    [compactFrame]: {
-      width: `calc(100% + (${vars.space.md} * 2))`,
-      marginInline: `calc(${vars.space.md} * -1)`,
-    },
-  }),
-})
-
-// Bare layouts render a plain <main> without the docs main class, so match the element.
+// Bare layouts follow <main> with the footer directly, without the docs scroller's gutter.
 // The footer uses the page gutter there, so its content lines up with the header.
-globalStyle(`.${layoutStyles.home} main > .${footer}`, {
-  width: "100%",
-  marginInline: 0,
-  marginBottom: 0,
+globalStyle(`.${layoutStyles.home} main + .${footer}`, {
   paddingInline: vars.space.lg,
   ...frameResponsive({
     "(max-width: 768px)": {
@@ -57,7 +42,8 @@ export const footerContainer = style({
 export const footerPrimary = style({
   display: "flex",
   alignItems: "center",
-  gap: 0,
+  // Wrapped links stack on phones; keep a little room between their targets.
+  gap: `${vars.space.xs} 0`,
   flexWrap: "wrap",
   fontSize: vars.fontSize.sm,
   fontWeight: 500,
@@ -78,7 +64,13 @@ export const footerSeparator = style({
   verticalAlign: "middle",
 })
 
+// WCAG 2.2 target size: every footer link is at least 24px tall, even where the line wraps.
+const footerTargetSize = "24px"
+
 export const footerLink = style({
+  display: "inline-flex",
+  alignItems: "center",
+  minHeight: footerTargetSize,
   color: vars.color.accent,
   textDecoration: "none",
   transition: `opacity ${vars.transition.fast}`,
@@ -92,6 +84,7 @@ export const footerLink = style({
 export const footerArdoLink = style({
   display: "inline-flex",
   alignItems: "center",
+  minHeight: footerTargetSize,
   gap: "0.375rem",
   color: vars.color.brand,
   textDecoration: "none",

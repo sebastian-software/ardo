@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import { ArdoProvider, ArdoSiteConfigProvider } from "../runtime/hooks"
 import { ArdoFooter } from "./Footer"
 import { resolveArdoLabels } from "./labels"
+import { ArdoLayout } from "./Layout"
 
 function renderFooter(
   node: React.ReactNode,
@@ -36,9 +37,15 @@ function buildLine(view: string): string {
 }
 
 describe("ArdoFooter", () => {
-  it("stays a contentinfo landmark inside the scrolling main", () => {
-    expect(renderFooter(<ArdoFooter />)).toMatch(/<footer[^>]* role="contentinfo"/)
-    expect(renderFooter(<ArdoFooter>Custom</ArdoFooter>)).toMatch(/<footer[^>]* role="contentinfo"/)
+  it.each([false, true])("follows main so it stays a top-level landmark (bare: %s)", (bare) => {
+    const view = renderFooter(
+      <ArdoLayout bare={bare} footer={<ArdoFooter />}>
+        <p>Content</p>
+      </ArdoLayout>
+    )
+    // A <footer> outside <main> is the contentinfo landmark without an explicit role.
+    expect(view).toMatch(/<p>Content<\/p><\/main><footer class="ardo-footer /)
+    expect(view).not.toContain('role="contentinfo"')
   })
 
   it("names the site by its title rather than the docs package name", () => {

@@ -229,7 +229,7 @@ function trimTrailingSlash(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(/\/+$/u, "") : pathname
 }
 
-/** Element that holds the hydrated part of every page. */
-export const ARDO_APP_ELEMENT_ID = "ardo-app"
+/** Element that holds the hydrated part of every page. The underscore keeps heading slugs clear of it. */
+export const ARDO_APP_ELEMENT_ID = "ardo_app"
 /** Attribute on that element with the serialized `ArdoPageData`. */
 export const ARDO_PAGE_DATA_ATTRIBUTE = "data-ardo-page"

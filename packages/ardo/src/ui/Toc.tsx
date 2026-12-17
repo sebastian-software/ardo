@@ -21,7 +21,7 @@ export type ArdoTOCProps = {
   collapsible?: boolean
   /** Use build-time metadata (default), or discover article headings after hydration. */
   source?: "metadata" | "dom"
-  /** DOM mode's content selector. Defaults to the article body, then #main-content. */
+  /** DOM mode's content selector. Defaults to the article body, then Ardo's `<main>`. */
   scope?: string
 }
 

@@ -32,7 +32,7 @@ export default function Root() {
     <>
       {isDocumentScrollPage && (
         <header className="document-scroll-header">
-          <a className="document-scroll-skip-link" href="#main-content">
+          <a className="document-scroll-skip-link" href="#ardo_main">
             Skip to content
           </a>
           <span>Runtime docs site</span>

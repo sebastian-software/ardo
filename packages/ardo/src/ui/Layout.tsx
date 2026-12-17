@@ -5,9 +5,15 @@ import { type ArdoDocument, ArdoDocumentContext } from "../runtime/document-cont
 import { ArdoContext, useArdoLabels } from "../runtime/hooks"
 import { type ArdoTextDirection, resolveTextDirection } from "../shared/text-direction"
 import { ARDO_FAVICON_DATA_URL } from "./favicon"
+import { InlineScript } from "./inline-script"
 import { ArdoLayoutVariantContext, ArdoMobileSidebarContext } from "./layout-context"
 import * as styles from "./Layout.css"
-import { forwardMainScrollKeys, MAIN_SCROLL_RESTORATION_SCRIPT } from "./main-scroll"
+import { ARDO_MAIN_ELEMENT_ID } from "./layout-ids"
+import {
+  ARDO_MAIN_SCROLLER_CLASS,
+  forwardMainScrollKeys,
+  MAIN_SCROLL_RESTORATION_SCRIPT,
+} from "./main-scroll"
 import { type ArdoThemePreference, getArdoThemeBootstrapScript } from "./theme-mode"
 
 // =============================================================================
@@ -138,11 +144,6 @@ function resolveRootDirection({
   return resolveTextDirection(resolvedLang, context?.config.i18n)
 }
 
-/** Ardo's own inline code, which React would escape as text children. */
-function InlineScript({ code }: { code: string }) {
-  return <script dangerouslySetInnerHTML={{ __html: code }} />
-}
-
 function normalizeIconBasePath(basePath: string): string {
   if (basePath === "") {
     return "/"
@@ -160,10 +161,7 @@ export type ArdoLayoutProps = {
   header?: ReactNode
   /** Sidebar content */
   sidebar?: ReactNode
-  /**
-   * Footer content. It renders inside `<main>`, so a custom `<footer>` needs
-   * `role="contentinfo"` to stay a landmark; `ArdoFooter` sets it.
-   */
+  /** Footer content. It follows `<main>` in the same scroll area, so a `<footer>` stays a landmark. */
   footer?: ReactNode
   /** Main content */
   children: ReactNode
@@ -198,12 +196,12 @@ export function ArdoLayout({
   const labels = useArdoLabels()
   const hasHeader = header != null && header !== false
   const isDocumentScroll = scrollMode === "document"
-  const mainRef = useRef<HTMLElement>(null)
+  const scrollerRef = useRef<HTMLDivElement>(null)
   const scrollsMain = !bare && !isDocumentScroll
   useEffect(() => {
-    const main = mainRef.current
-    if (!scrollsMain || main == null) return
-    return forwardMainScrollKeys(main)
+    const scroller = scrollerRef.current
+    if (!scrollsMain || scroller == null) return
+    return forwardMainScrollKeys(scroller)
   }, [scrollsMain])
   const containerClass = bare
     ? hasHeader
@@ -225,11 +223,23 @@ export function ArdoLayout({
   ]
     .filter(Boolean)
     .join(" ")
+  const main = (
+    <main
+      id={ARDO_MAIN_ELEMENT_ID}
+      // Not a tab stop, but a valid focus target for the skip link and for banner dismissal.
+      tabIndex={-1}
+      className={[styles.readingSize, styles.mainTarget, !bare && styles.main]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {children}
+    </main>
+  )
   return (
     <ArdoLayoutVariantContext value={bare ? "bare" : "doc"}>
       <div className={layoutClass} data-ardo-frame={fullWidth ? "viewport" : "page"}>
         {showSkipLink && (
-          <a href="#main-content" className={styles.skipLink}>
+          <a href={`#${ARDO_MAIN_ELEMENT_ID}`} className={styles.skipLink}>
             {labels.layout.skipToContent}
           </a>
         )}
@@ -238,23 +248,28 @@ export function ArdoLayout({
         </ArdoMobileSidebarContext>
         <div className={containerClass}>
           {sidebar}
-          <main
-            id="main-content"
-            ref={mainRef}
-            // Not a tab stop, but a valid focus target for the skip link and for banner dismissal.
-            tabIndex={-1}
-            className={[
-              styles.readingSize,
-              styles.mainTarget,
-              !bare && styles.main,
-              !bare && isDocumentScroll && styles.documentScrollMain,
-            ]
-              .filter(Boolean)
-              .join(" ")}
-          >
-            {children}
-            {footer}
-          </main>
+          {bare ? (
+            <>
+              {main}
+              {footer}
+            </>
+          ) : (
+            // The footer is a landmark of its own, so it follows <main> instead of sitting in it.
+            // Both share this scroller, which the viewport shell scrolls in place of the document.
+            <div
+              ref={scrollerRef}
+              className={[
+                ARDO_MAIN_SCROLLER_CLASS,
+                styles.scroller,
+                isDocumentScroll && styles.documentScrollScroller,
+              ]
+                .filter(Boolean)
+                .join(" ")}
+            >
+              {main}
+              {footer}
+            </div>
+          )}
         </div>
       </div>
     </ArdoLayoutVariantContext>

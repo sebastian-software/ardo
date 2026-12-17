@@ -60,7 +60,7 @@ test("the page outline tracks a nested subsection while reading", async ({ page 
   await page.goto("/v7/en/guide/getting-started/")
   await page.addStyleTag({ content: ":root { --ardo-layout-pageMaxWidth: 90rem; }" })
   await page.locator('[id="2-install-dependencies"]').evaluate((heading) => {
-    const main = document.querySelector("#main-content")
+    const main = document.querySelector(".ardo-main-scroll")
     if (main != null) {
       main.scrollTop += heading.getBoundingClientRect().top - main.getBoundingClientRect().top - 40
     }

@@ -4,6 +4,7 @@ import type { TOCItem } from "../config/types"
 import { buildToc, resolveTocLevels } from "../markdown/toc"
 import { useArdoConfig, useArdoPageData } from "../runtime/hooks"
 import { useArdoPath } from "../runtime/page-context"
+import { ARDO_MAIN_ELEMENT_ID } from "./layout-ids"
 
 /** Preserve authored anchors and give otherwise unaddressable headings a unique ID. */
 function ensureHeadingId(heading: HTMLElement, index: number): string {
@@ -64,8 +65,8 @@ export function useDomToc(
     if (source !== "dom") return
     const root =
       scope === undefined
-        ? (document.querySelector("#main-content .ardo-content-body") ??
-          document.getElementById("main-content"))
+        ? (document.querySelector(`#${ARDO_MAIN_ELEMENT_ID} .ardo-content-body`) ??
+          document.getElementById(ARDO_MAIN_ELEMENT_ID))
         : document.querySelector(scope)
     if (root == null) return
     const update = () => {

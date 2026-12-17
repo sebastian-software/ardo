@@ -87,7 +87,7 @@ function levelsOutline(config: { title: string; markdown?: { toc: { level: [numb
 
 const domPage = (extra = false) => (
   <Page>
-    <main id="main-content">
+    <main id="ardo_main">
       <nav>
         <h2>Navigation heading</h2>
       </nav>
