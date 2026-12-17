@@ -9,6 +9,7 @@ import { prepareNativeMarkdown, type NativeMarkdownFormat } from "../markdown/na
 import { absoluteSiteUrl } from "../config/site-url"
 import { isPathInsideDirectory, normalizePath } from "./path-utils"
 import { isIgnoredRouteFile } from "./routes-core"
+import { isInsideLinkedDirectory } from "./route-directories"
 import { createSourcePositions, type SourcePositions } from "./source-positions"
 import {
   createRouteManifestOptions,
@@ -247,6 +248,8 @@ function applyLinkEdit(
 
 function staticFileRoute(filePath: string, routesDir: string, config: ResolvedConfig) {
   if (statSync(filePath, { throwIfNoEntry: false })?.isFile() !== true) return
+  // Route scans skip linked folders, so their files have no page to link to.
+  if (isInsideLinkedDirectory(filePath, routesDir)) return
   const { identity, localeId } = resolveRouteFileIdentity({
     extension: filePath.endsWith(".mdx") ? ".mdx" : ".md",
     filePath,

@@ -12,7 +12,7 @@ import {
 
 import { formatTitleFromName } from "../shared/title-case"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
-import { routeEntryKind } from "./route-directories"
+import { isLinkedDirectory, routeEntryKind } from "./route-directories"
 import type { RouteIdentity } from "./route-identity"
 import { isIgnoredRouteFile, isIndexRoute } from "./routes-core"
 import {
@@ -94,6 +94,7 @@ async function generateLocalizedContextSidebars(
   const sidebars: Record<string, SidebarItem[]> = {}
   for (const localeId of options.localeIds ?? []) {
     const localeDir = path.join(routesDir, localeId)
+    if (isLinkedDirectory(localeDir)) continue
     const entries = await readDirectoryEntries(localeDir)
     for (const entry of entries) {
       if (routeEntryKind(entry, path.join(localeDir, entry.name)) !== "directory") continue

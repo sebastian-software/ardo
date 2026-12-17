@@ -1,4 +1,7 @@
-import { type Dirent, statSync } from "node:fs"
+import { type Dirent, lstatSync, statSync } from "node:fs"
+import path from "node:path"
+
+import { isPathInsideDirectory } from "./path-utils"
 
 /** How a route scan treats one directory entry. */
 export type RouteEntryKind = "directory" | "file" | "linked-directory"
@@ -16,6 +19,30 @@ export function routeEntryKind(entry: Dirent, fullPath: string): RouteEntryKind 
   if (!entry.isSymbolicLink() || !isDirectory(fullPath)) return "file"
   warnLinkedDirectory(fullPath)
   return "linked-directory"
+}
+
+/** Whether a folder the scan would open by name is a linked folder; warns once when it is. */
+export function isLinkedDirectory(fullPath: string): boolean {
+  if (lstatSync(fullPath, { throwIfNoEntry: false })?.isSymbolicLink() !== true) return false
+  if (!isDirectory(fullPath)) return false
+  warnLinkedDirectory(fullPath)
+  return true
+}
+
+/**
+ * Whether a file below the routes directory sits in a linked folder that route scans ignore.
+ * Only the folders between the file and the routes directory count; a linked file does not.
+ */
+export function isInsideLinkedDirectory(filePath: string, routesDir: string): boolean {
+  const root = path.resolve(routesDir)
+  for (
+    let dir = path.dirname(path.resolve(filePath));
+    dir !== root && isPathInsideDirectory(dir, root);
+    dir = path.dirname(dir)
+  ) {
+    if (lstatSync(dir, { throwIfNoEntry: false })?.isSymbolicLink() === true) return true
+  }
+  return false
 }
 
 function isDirectory(fullPath: string): boolean {

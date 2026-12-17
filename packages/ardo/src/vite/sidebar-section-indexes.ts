@@ -1,6 +1,6 @@
 import path from "node:path"
 
-import { routeEntryKind } from "./route-directories"
+import { isLinkedDirectory, routeEntryKind } from "./route-directories"
 import type { RouteManifestOptions } from "./route-manifest"
 
 import {
@@ -25,6 +25,7 @@ export async function generateContextSectionIndexes(
 
   const indexes: Record<string, string> = {}
   for (const localeId of localeIds) {
+    if (isLinkedDirectory(path.join(routesDir, localeId))) continue
     const localized = await sectionIndexesIn(
       path.join(routesDir, localeId),
       { ...options, localeId, localeIds: undefined },

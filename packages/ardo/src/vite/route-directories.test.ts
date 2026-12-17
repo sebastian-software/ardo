@@ -3,6 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { isInsideLinkedDirectory } from "./route-directories"
 import { listRouteFiles } from "./route-manifest"
 import { scanRoutesSync } from "./routes-core"
 import { generateContextSidebars, generateSidebar } from "./sidebar-index"
@@ -52,6 +53,30 @@ describe("linked route folders", () => {
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(`linked folder "${linkedFolder}"`))
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("`content` source"))
+  })
+
+  it("are skipped as locale folders", async () => {
+    const localeLink = path.join(routesDir, "fr")
+    await write("content-fr/guide/page.md", "---\ntitle: Page\n---\n")
+    await write("content-fr/guide/index.md", "---\ntitle: Guide\n---\n")
+    await fs.symlink(path.join(projectDir, "content-fr"), localeLink, "junction")
+    const options = { localeIds: ["fr"] }
+
+    expect(await generateContextSidebars(routesDir, options)).toStrictEqual({})
+    await expect(generateContextSectionIndexes(routesDir, options)).resolves.toStrictEqual({})
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`linked folder "${localeLink}"`))
+  })
+
+  it("contain files that file links and the watcher ignore", async () => {
+    await fs.symlink(
+      path.join(projectDir, "content/intro.md"),
+      path.join(routesDir, "guide/linked.md")
+    )
+
+    expect(isInsideLinkedDirectory(path.join(linkedFolder, "intro.md"), routesDir)).toBe(true)
+    expect(isInsideLinkedDirectory(path.join(linkedFolder, "a/b.md"), routesDir)).toBe(true)
+    expect(isInsideLinkedDirectory(path.join(routesDir, "guide/linked.md"), routesDir)).toBe(false)
+    expect(isInsideLinkedDirectory(path.join(routesDir, "guide/start.md"), routesDir)).toBe(false)
   })
 
   it("leave linked files as routes", async () => {
