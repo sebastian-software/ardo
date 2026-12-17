@@ -16,7 +16,9 @@ import * as styles from "./home.css"
 import { useLiveNpmFacts } from "./npm-facts"
 import { FitCheck, WhereArdoFits, WhyArdo } from "./Orientation"
 import { AgentSetup, HowItWorks } from "./Story"
-import socialCard from "../assets/social-card.png"
+
+// The site-wide share image that vite.config.ts sets for every other page.
+const socialCard = "https://ardo-docs.dev/social-card.png"
 
 export const meta: ArdoMetaFunction = (): ArdoMetaDescriptor[] => {
   const url = `https://ardo-docs.dev/${getI18n().locale}/`
@@ -35,7 +37,7 @@ export const meta: ArdoMetaFunction = (): ArdoMetaDescriptor[] => {
       content: t`Guides, TypeScript API reference, and your components. In one place.`,
     },
     { property: "og:url", content: url },
-    { property: "og:image", content: new URL(socialCard, "https://ardo-docs.dev").href },
+    { property: "og:image", content: socialCard },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
     {
@@ -48,7 +50,7 @@ export const meta: ArdoMetaFunction = (): ArdoMetaDescriptor[] => {
       name: "twitter:description",
       content: t`Guides, TypeScript API reference, and your components. In one place.`,
     },
-    { name: "twitter:image", content: new URL(socialCard, "https://ardo-docs.dev").href },
+    { name: "twitter:image", content: socialCard },
   ]
 }
 
