@@ -39,10 +39,9 @@ function pageSlug(item: ApiDeclaration): string {
       .toLowerCase()
       .replaceAll(/[^\p{L}\p{N}]+/gu, "-")
       .replaceAll(/^-|-$/gu, "") || "export"
-  // These stems are directory indexes, which could shadow the namespace itself.
-  return item.namespace != null && item.kind !== "namespace" && /^(?:home|index)$/u.test(slug)
-    ? `${slug}-export`
-    : slug
+  // These stems are directory indexes, which would replace the category or namespace page.
+  // A namespace's own page lives one folder deeper, so it keeps its name.
+  return item.kind !== "namespace" && /^(?:home|index)$/u.test(slug) ? `${slug}-export` : slug
 }
 
 export function declarationUrl(out: string, file: string): string {
