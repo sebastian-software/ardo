@@ -1,20 +1,66 @@
 import { absoluteSiteUrl } from "../config/site-url"
 import type { ResolvedConfig } from "../config/types"
 import { spellPagePath } from "../runtime/trailing-slash"
+import type { LlmsTextOptions } from "./llms-text"
+import { referenceRouteLookup } from "./llms-reference"
 import { isDynamicRoutePath, type RouteManifestEntry } from "./route-manifest"
+import { getRouteSources, readRouteSources } from "./route-sources"
+
+type PageDates = ReadonlyMap<string, { lastUpdated?: number }>
+
+export type SitemapDateOptions = Pick<LlmsTextOptions, "contentRoutes" | "referenceDirs"> & {
+  /** With it, sitemap dates of pages without post dates are the dates those pages show. */
+  routesDir?: string
+  /** Those dates by route file, as the route table resolves them; read from Git when absent. */
+  pageDates?: PageDates
+}
+
+/** The dates the route table shows, read without blocking, for `createBuildOutputAssets`. */
+export function readSitemapPageDates(
+  entries: RouteManifestEntry[],
+  config: ResolvedConfig,
+  { routesDir, contentRoutes }: SitemapDateOptions & { routesDir: string }
+): Promise<PageDates> {
+  return readRouteSources({ root: config.root, routesDir, config, routes: entries, contentRoutes })
+}
 
 /**
- * When a page last changed: a post's own dates, else the page file's last commit, else its file
- * time. Never later than a pinned `buildTime`, so a build at that moment reports no later change.
+ * The date each page shows as last updated, from its authored source. Generated reference pages
+ * show none: their files are rewritten by every build, so their time says nothing about a change.
+ */
+export function sitemapPageDates(
+  entries: RouteManifestEntry[],
+  config: ResolvedConfig,
+  options: SitemapDateOptions
+): ((entry: RouteManifestEntry) => number | undefined) | undefined {
+  const { routesDir, contentRoutes } = options
+  if (routesDir == null) return undefined
+  const dates =
+    options.pageDates ??
+    getRouteSources({ root: config.root, routesDir, config, routes: entries, contentRoutes })
+  const isReference = referenceRouteLookup(options.referenceDirs)
+  return (entry) =>
+    isReference(entry) == null ? dates.get(entry.filePath)?.lastUpdated : undefined
+}
+
+/**
+ * When a page last changed: a post's own dates, else the date its page shows as last updated, as
+ * `lastUpdated` resolves it from the authored source. Without that resolver, the page file's time.
+ * Undefined when the page has no such date, such as a generated reference page. Never later than a
+ * pinned `buildTime`, so a build at that moment reports no later change.
  */
 export function sitemapLastmod(
   entry: RouteManifestEntry,
   config: Pick<ResolvedConfig, "buildTime">,
-  commitTime?: (filePath: string) => number | undefined
-): Date {
+  lastUpdated?: (entry: RouteManifestEntry) => number | undefined
+): Date | undefined {
   const dated = typeof entry.frontmatter.publishedAt === "string"
-  const commit = dated ? undefined : commitTime?.(entry.filePath)
-  const date = commit == null ? entry.lastmod : new Date(commit)
+  let date = entry.lastmod
+  if (!dated && lastUpdated != null) {
+    const updated = lastUpdated(entry)
+    if (updated == null) return undefined
+    date = new Date(updated)
+  }
   if (config.buildTime == null) return date
   const pinned = new Date(config.buildTime)
   return date > pinned ? pinned : date
@@ -23,7 +69,7 @@ export function sitemapLastmod(
 export function generateSitemap(
   entries: RouteManifestEntry[],
   config: ResolvedConfig,
-  commitTime?: (filePath: string) => number | undefined
+  lastUpdated?: (entry: RouteManifestEntry) => number | undefined
 ) {
   const sitemapConfig = typeof config.seo.sitemap === "object" ? config.seo.sitemap : {}
   const changefreq = sitemapConfig.changefreq ?? "weekly"
@@ -43,10 +89,11 @@ export function generateSitemap(
         spellPagePath(entry.publicPath, config.trailingSlash, config.deploymentBase),
         config.siteUrl
       )
+      const lastmod = sitemapLastmod(entry, config, lastUpdated)
       return [
         "  <url>",
         `    <loc>${escapeXml(loc)}</loc>`,
-        `    <lastmod>${sitemapLastmod(entry, config, commitTime).toISOString()}</lastmod>`,
+        ...(lastmod == null ? [] : [`    <lastmod>${lastmod.toISOString()}</lastmod>`]),
         `    <changefreq>${changefreq}</changefreq>`,
         `    <priority>${priority.toFixed(1)}</priority>`,
         "  </url>",

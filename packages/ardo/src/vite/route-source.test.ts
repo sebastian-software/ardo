@@ -254,3 +254,46 @@ describe("a staged copy with sourceRoot", () => {
     expect((await sitemapDates(en, {}))("/guide/setup")).toBe("2026-06-01T00:00:00.000Z")
   })
 })
+
+describe("sitemap dates of generated routes", () => {
+  it("match the date the page shows, and generated reference pages have none", async () => {
+    const root = temporaryDirectory("ardo-sitemap-source-")
+    const routesDir = path.join(root, "app/routes")
+    write(path.join(root, ".gitignore"), "/app/routes/en/guide/\n/app/routes/en/api/\n")
+    write(path.join(root, "app/content/deployment.mdx"), "# Deployment")
+    commitAll(root)
+    // A later commit moves HEAD; it must not date the guide.
+    write(path.join(root, "app/content/other.mdx"), "# Other")
+    commitAll(root, "2026-10-27T12:00:00Z")
+
+    const guide = path.join(routesDir, "en/guide/deployment.mdx")
+    write(guide, "---\nsourceFile: app/content/deployment.mdx\n---\n# Deployment")
+    const reference = path.join(routesDir, "en/api/button.md")
+    write(reference, "---\ntitle: Button\nlastUpdated: false\n---\n# Button")
+    for (const file of [guide, reference]) fs.utimesSync(file, copiedAt, copiedAt)
+
+    const config = resolveConfig(
+      { title: "Docs", siteUrl: "https://example.test", seo: { llms: false, robots: false } },
+      root
+    )
+    const manifest = await scanRouteManifest(routesDir, createRouteManifestOptions(config))
+    const options = { routesDir, referenceDirs: ["en/api"] }
+    const sitemap = (pageDates?: Awaited<ReturnType<typeof readRouteSources>>) =>
+      String(
+        createBuildOutputAssets(manifest, config, { ...options, pageDates }).find(
+          (asset) => asset.fileName === "sitemap.xml"
+        )?.source
+      )
+    const xml = sitemap()
+    const shown = await readRouteSources({ root, routesDir, config, routes: manifest })
+    expect(shown.get(guide)?.lastUpdated).toBe(COMMITTED)
+    expect(xml).toContain(
+      `<loc>https://example.test/en/guide/deployment</loc>\n    <lastmod>${new Date(COMMITTED).toISOString()}</lastmod>`
+    )
+    expect(xml).toContain(
+      "<loc>https://example.test/en/api/button</loc>\n    <changefreq>weekly</changefreq>"
+    )
+    // The build passes the dates its route table read; the result is the same.
+    expect(sitemap(shown)).toBe(xml)
+  })
+})

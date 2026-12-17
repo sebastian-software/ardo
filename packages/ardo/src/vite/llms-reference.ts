@@ -46,9 +46,9 @@ export function sharedReferenceLookup(root: LlmsScope, directories: readonly str
   }
 }
 
-function referenceRouteLookup(referenceDirs: readonly string[] = []) {
+export function referenceRouteLookup(referenceDirs: readonly string[] = []) {
   const dirs = referenceDirs.map((dir) => toPosixSegments(dir)).filter((dir) => dir !== "")
-  return (entry: LlmsRouteEntry) => {
+  return (entry: Pick<LlmsRouteEntry, "metadata">) => {
     const sourcePath = toPosixSegments(entry.metadata.sourcePath)
     const dir = dirs.find((candidate) => sourcePath.startsWith(`${candidate}/`))
     return dir == null ? undefined : { dir, file: sourcePath.slice(dir.length + 1) }

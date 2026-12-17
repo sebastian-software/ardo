@@ -14,11 +14,12 @@ import { createAgentOutputs } from "./agent-outputs"
 import { addApiPlugin, apiOutputDirectories } from "./api-plugin"
 import { normalizeViteBaseForArdo } from "./base"
 import { createBuildOutputAssets, reportBuildOutputNotices } from "./build-outputs"
+import { readSitemapPageDates } from "./sitemap"
 import { ardoCodeBlockPlugin } from "./codeblock-plugin"
 import { createCollectionContentSources } from "./collections"
 import { createContentSourcePlugin } from "./content-sources-plugin"
 import { reportFrontmatterDiagnostics } from "./frontmatter-diagnostics"
-import { assertSourceRoot, readGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
+import { assertSourceRoot } from "./git-utils"
 import { reportLocalizedRouteDiagnostics } from "./i18n-routes"
 import { createIconsPlugin } from "./icons"
 import { runArdoLifecyclePhase } from "./lifecycle"
@@ -227,10 +228,8 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
       reportLocalizedRouteDiagnostics(this, manifest, resolvedConfig)
       reportFrontmatterDiagnostics(this, manifest, resolvedConfig)
       reportBuildOutputNotices(this, resolvedConfig)
-      // Sitemap dates; the route table of the server build reuses the same read.
-      const commits = await readGitFileTimestamps(
-        sourceHistoryDirectory(state.routesDir, resolvedConfig)
-      )
+      // Sitemap dates are the dates pages show; the route table reuses the same Git reads.
+      const pageDates = await readSitemapPageDates(manifest, resolvedConfig, state)
       await runArdoLifecyclePhase("outputs:emit", () => {
         const agent = createAgentOutputs(manifest, resolvedConfig, state.openApiSpec?.fileName)
         if (agent.warnings.length > 0) {
@@ -243,7 +242,7 @@ function createMainPlugin(state: PluginState, options: MainPluginOptions): Plugi
         }
         for (const asset of [
           // The state carries referenceDirs for llms.txt and routesDir for sitemap dates.
-          ...createBuildOutputAssets(manifest, resolvedConfig, { ...state, commits, agent }),
+          ...createBuildOutputAssets(manifest, resolvedConfig, { ...state, pageDates, agent }),
           ...agent.assets,
         ]) {
           this.emitFile({ type: "asset", fileName: asset.fileName, source: asset.source })
