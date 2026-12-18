@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process"
 import { randomUUID } from "node:crypto"
-import { rmSync } from "node:fs"
+import { renameSync, rmSync } from "node:fs"
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { hostname } from "node:os"
 import path from "node:path"
@@ -82,11 +82,12 @@ export async function archiveSnapshot(request: ArchiveRequest): Promise<string> 
   const temp = path.join(snapshots, snapshotLockName)
   await acquireSnapshotLock(temp)
   // Ctrl+C or a CI timeout would otherwise leave the lock behind and block every later snapshot.
-  const release = () => rmSync(temp, { recursive: true, force: true })
+  let released = false
   const onSignal = (signal: NodeJS.Signals) => {
-    release()
     process.off("SIGINT", onSignal)
     process.off("SIGTERM", onSignal)
+    released = true
+    releaseInterruptedLock(temp)
     process.kill(process.pid, signal)
   }
   process.on("SIGINT", onSignal)
@@ -96,7 +97,29 @@ export async function archiveSnapshot(request: ArchiveRequest): Promise<string> 
   } finally {
     process.off("SIGINT", onSignal)
     process.off("SIGTERM", onSignal)
-    await rm(temp, { recursive: true, force: true })
+    // After an interrupt, the lock folder may already belong to another process.
+    if (!released) await rm(temp, { recursive: true, force: true })
+  }
+}
+
+/**
+ * Release a lock from a signal handler, which must not throw. Writes into the lock folder, such
+ * as the archive `tar` creates, may still be in flight, so removing the folder in place can fail
+ * with ENOTEMPTY. Renaming it first frees the lock at once; its contents are then removed on a
+ * best-effort basis.
+ */
+function releaseInterruptedLock(temp: string): void {
+  let leftover = `${temp}-interrupted-${randomUUID()}`
+  try {
+    renameSync(temp, leftover)
+  } catch {
+    // Windows refuses to rename a folder with open files: remove it in place instead.
+    leftover = temp
+  }
+  try {
+    rmSync(leftover, { recursive: true, force: true, maxRetries: 3, retryDelay: 10 })
+  } catch {
+    // A file written after the last retry keeps the folder; a renamed one no longer locks.
   }
 }
 

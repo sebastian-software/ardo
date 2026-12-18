@@ -2,9 +2,15 @@ import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { hostname, tmpdir } from "node:os"
 import path from "node:path"
+import type * as nodeFs from "node:fs"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { acquireSnapshotLock, archiveSnapshot, snapshotLockName } from "./snapshot-archive"
+
+vi.mock("node:fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof nodeFs>()
+  return { ...actual, rmSync: vi.fn(actual.rmSync) }
+})
 
 let directory: string | undefined
 afterEach(() => {
@@ -97,6 +103,32 @@ describe("archiveSnapshot", () => {
       expect(kill).toHaveBeenCalledWith(process.pid, "SIGINT")
       await Promise.allSettled([pending])
       expect(process.listenerCount("SIGINT")).toBe(listeners)
+    } finally {
+      kill.mockRestore()
+    }
+  })
+
+  it("releases the lock when a write lands in it during an interrupt", async () => {
+    const { lock, request } = project()
+    const kill = vi.spyOn(process, "kill").mockReturnValue(true)
+    const listeners = process.listenerCount("SIGINT")
+    try {
+      const pending = archiveSnapshot(request)
+      await waitFor(() => process.listenerCount("SIGINT") > listeners)
+      // A write still in flight creates a file after the folder was listed, so it is not empty.
+      vi.mocked(rmSync).mockImplementationOnce((target) => {
+        writeFileSync(path.join(String(target), "snapshot.tar.gz"), "")
+        throw Object.assign(new Error(`ENOTEMPTY: directory not empty, rm '${String(target)}'`), {
+          code: "ENOTEMPTY",
+        })
+      })
+
+      expect(() => process.emit("SIGINT", "SIGINT")).not.toThrow()
+      expect(existsSync(lock)).toBe(false)
+      expect(kill).toHaveBeenCalledWith(process.pid, "SIGINT")
+      await Promise.allSettled([pending])
+      expect(process.listenerCount("SIGINT")).toBe(listeners)
+      await expect(acquireSnapshotLock(lock)).resolves.toBeUndefined()
     } finally {
       kill.mockRestore()
     }
