@@ -90,6 +90,24 @@ describe("configureVirtualModuleInvalidation", () => {
     expect(dev.invalidated().filter((id) => id === GUIDE_SIDEBAR)).toHaveLength(2)
   })
 
+  it("ignores files in a linked folder, which route scans skip", async () => {
+    const outside = await fs.mkdtemp(path.join(os.tmpdir(), "ardo-linked-content-"))
+    try {
+      await fs.writeFile(path.join(outside, "page.md"), "---\ntitle: Linked\n---\n")
+      await fs.symlink(outside, page("shared"), "junction")
+      const dev = createDevServer()
+
+      dev.emit("add", page("shared/page.md"))
+      dev.emit("change", page("shared/page.md"))
+      dev.emit("unlink", page("shared/page.md"))
+
+      expect(dev.reloads()).toBe(0)
+      expect(dev.invalidated()).toStrictEqual([])
+    } finally {
+      await fs.rm(outside, { force: true, recursive: true })
+    }
+  })
+
   it("ignores files outside the routes or that are not Markdown", async () => {
     const dev = createDevServer()
 

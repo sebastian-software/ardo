@@ -21,7 +21,7 @@ const feetColor = createVar()
 const highlight = createVar()
 
 const display = "'Bricolage Grotesque Variable', system-ui, sans-serif"
-const handwriting = "'Caveat Variable', cursive"
+const handwriting = "Caveat, cursive"
 const body = "'Figtree Variable', system-ui, sans-serif"
 const small = "(max-width: 760px)"
 const medium = "(max-width: 1099px)"

@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it } from "vitest"
 import { resolveConfig } from "../config"
 import { createBuildOutputAssets } from "./build-outputs"
 import { createContentRouteLookup, materializeContentSources } from "./content-sources"
+import { normalizePath } from "./path-utils"
+import { type PublicationBuilder, refreshPublication } from "./publication-materialize"
 import { createRouteManifestOptions, scanRouteManifest } from "./route-manifest"
 import { createRoutesModule } from "./routes-plugin"
 import { getRouteSources, readRouteSources } from "./route-sources"
@@ -15,7 +17,8 @@ import { scanRoutesSync } from "./routes-core"
 const directories: string[] = []
 afterEach(() => {
   for (const directory of directories.splice(0))
-    fs.rmSync(directory, { recursive: true, force: true })
+    // Windows refuses to delete a folder a process just left; retry briefly.
+    fs.rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
 function temporaryDirectory(prefix: string): string {
@@ -252,5 +255,100 @@ describe("a staged copy with sourceRoot", () => {
       expect(german(page)).toBe(english(page))
 
     expect((await sitemapDates(en, {}))("/guide/setup")).toBe("2026-06-01T00:00:00.000Z")
+  })
+})
+
+/** The sitemap `lastmod` of a page path, or undefined when its entry has none. */
+function sitemapDate(sitemap: string, page: string): string | undefined {
+  return new RegExp(
+    `<loc>https://example.test${page}</loc>\\s*<lastmod>([^<]+)</lastmod>`,
+    "u"
+  ).exec(sitemap)?.[1]
+}
+
+describe("sitemap dates of generated routes", () => {
+  it("match the date the page shows, and generated reference pages have none", async () => {
+    const root = temporaryDirectory("ardo-sitemap-source-")
+    const routesDir = path.join(root, "app/routes")
+    write(path.join(root, ".gitignore"), "/app/routes/en/guide/\n/app/routes/en/api/\n")
+    write(path.join(root, "app/content/deployment.mdx"), "# Deployment")
+    commitAll(root)
+    // A later commit moves HEAD; it must not date the guide.
+    write(path.join(root, "app/content/other.mdx"), "# Other")
+    commitAll(root, "2026-10-27T12:00:00Z")
+
+    const guide = path.join(routesDir, "en/guide/deployment.mdx")
+    write(guide, "---\nsourceFile: app/content/deployment.mdx\n---\n# Deployment")
+    const reference = path.join(routesDir, "en/api/button.md")
+    write(reference, "---\ntitle: Button\nlastUpdated: false\n---\n# Button")
+    for (const file of [guide, reference]) fs.utimesSync(file, copiedAt, copiedAt)
+
+    const config = resolveConfig(
+      { title: "Docs", siteUrl: "https://example.test", seo: { llms: false, robots: false } },
+      root
+    )
+    const manifest = await scanRouteManifest(routesDir, createRouteManifestOptions(config))
+    // A configured output path that is not spelled the way route source paths are.
+    const options = { routesDir, referenceDirs: ["tmp/../en/api/"] }
+    const sitemap = (pageDates?: Awaited<ReturnType<typeof readRouteSources>>) =>
+      String(
+        createBuildOutputAssets(manifest, config, { ...options, pageDates }).find(
+          (asset) => asset.fileName === "sitemap.xml"
+        )?.source
+      )
+    const xml = sitemap()
+    const shown = await readRouteSources({ root, routesDir, config, routes: manifest })
+    expect(shown.get(guide)?.lastUpdated).toBe(COMMITTED)
+    expect(xml).toContain(
+      `<loc>https://example.test/en/guide/deployment</loc>\n    <lastmod>${new Date(COMMITTED).toISOString()}</lastmod>`
+    )
+    expect(xml).toContain(
+      "<loc>https://example.test/en/api/button</loc>\n    <changefreq>weekly</changefreq>"
+    )
+    // The build passes the dates its route table read; the result is the same.
+    expect(sitemap(shown)).toBe(xml)
+  })
+
+  it("keep the newest post date of a gitignored publication index and tag archive", async () => {
+    const root = temporaryDirectory("ardo-sitemap-publication-")
+    const routesDir = path.join(root, "app/routes")
+    write(path.join(root, ".gitignore"), "/app/routes/news/\n")
+    const post = (id: string, publishedAt: string) =>
+      write(
+        path.join(root, "posts", `${id}.md`),
+        `---\nid: ${id}\ntitle: ${id}\npublishedAt: ${publishedAt}\nauthors: [alex]\ntags: [design]\n---\nA complete article.\n`
+      )
+    post("first", "2026-01-02T10:00:00Z")
+    post("latest", "2026-11-01T22:02:42Z")
+    commitAll(root, "2026-12-15T08:30:08Z")
+
+    const config = resolveConfig(
+      { title: "Docs", siteUrl: "https://example.test", seo: { llms: false, robots: false } },
+      root
+    )
+    const builder: PublicationBuilder = {
+      options: { from: "posts", tags: true, authors: { alex: { name: "Alex" } } },
+      site: { resolvedConfig: config, routesDir },
+      prepared: [],
+      publications: {},
+      sources: new Map(),
+      posts: new Map(),
+      queue: Promise.resolve(),
+    }
+    await refreshPublication(builder)
+    const manifest = await scanRouteManifest(routesDir, createRouteManifestOptions(config))
+    const sitemap = (publicationListingDate?: (file: string) => string | undefined) =>
+      String(
+        createBuildOutputAssets(manifest, config, { routesDir, publicationListingDate }).find(
+          (asset) => asset.fileName === "sitemap.xml"
+        )?.source
+      )
+    // Git ignores the generated routes, so the route table shows no date for the listings.
+    const ignored = sitemap()
+    expect(sitemapDate(ignored, "/news")).toBeUndefined()
+    const xml = sitemap((file) => builder.listingDates?.get(normalizePath(file)))
+    for (const page of ["/news", "/news/tags/design", "/news/latest"])
+      expect(sitemapDate(xml, page)).toBe("2026-11-01T22:02:42.000Z")
+    expect(sitemapDate(xml, "/news/first")).toBe("2026-01-02T10:00:00.000Z")
   })
 })

@@ -120,3 +120,50 @@ describe("Mermaid diagrams in the route module", () => {
     expect(code).not.toContain("_components.CodeBlock")
   })
 })
+
+const compileMdxPage = (source: string) =>
+  compileMdxRouteModule({ format: "mdx", id: "page.mdx", markdownConfig: undefined, source }).code
+
+describe("built-in MDX components in the route module", () => {
+  it("imports only the built-ins the page references", () => {
+    const code = compileMdxPage(
+      `import { Local } from "./local"\n\n<Tabs><Tab>One</Tab></Tabs>\n\n> [!TIP]\n> Read this.\n\n<Local />\n\n<Custom.Thing />\n`
+    )
+
+    expect(code).toContain(
+      'import { useArdoRouteMDXComponents as _ardoUseMDXComponents } from "ardo/mdx-provider";'
+    )
+    expect(code).not.toMatch(/import \{\s*useMDXComponents/u)
+    expect(code).toContain(
+      'import { ArdoTab as _ardoMdx_Tab, ArdoTabs as _ardoMdx_Tabs, ArdoTip as _ardoMdx_Tip } from "ardo/ui";'
+    )
+    expect(code).toContain(
+      "const _ardoMdxBuiltIns = { Tab: _ardoMdx_Tab, Tabs: _ardoMdx_Tabs, Tip: _ardoMdx_Tip };"
+    )
+  })
+
+  it("passes Ardo's image component only to a page with a Markdown image", () => {
+    expect(compileMdxPage("# Shot\n\n![A screenshot](/shot.png)\n")).toContain(
+      "const _ardoMdxBuiltIns = { Image: _ardoMdx_Image, img: _ardoMdx_Image };"
+    )
+  })
+
+  it("imports no component for a page without built-ins", () => {
+    const code = compileMdxPage("# Plain\n\nJust [a link](/guide).\n\n```ts\nconst a = 1\n```\n")
+
+    expect(code.split("\n")[0]).toBe(
+      'import { useArdoRouteMDXComponents as _provideComponents } from "ardo/mdx-provider";'
+    )
+    expect(code).not.toContain('from "ardo/ui"')
+    expect(code).not.toContain("_ardoMdxBuiltIns")
+    // Code fences render through CodeBlock, which comes with the Markdown elements.
+    expect(code).toContain("_components.CodeBlock")
+  })
+
+  it("keeps the provider import on its own line, so the source map holds", () => {
+    const lines = compileMdxPage("# Title\n\n<Badge>new</Badge>\n").split("\n")
+
+    expect(lines[0]).toMatch(/^import \{ useArdoRouteMDXComponents /u)
+    expect(lines[1]).toBe("function _createMdxContent(props) {")
+  })
+})

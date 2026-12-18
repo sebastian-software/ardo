@@ -20,7 +20,6 @@ import { fetchNpmFacts } from "./app/home/npm-facts.ts"
 const require = createRequire(import.meta.url)
 const fontPackages = [
   "@fontsource-variable/bricolage-grotesque",
-  "@fontsource-variable/caveat",
   "@fontsource-variable/figtree",
 ].map((name) => path.dirname(require.resolve(`${name}/package.json`)))
 
@@ -87,6 +86,8 @@ export default defineConfig({
       description:
         "React docs, baked into plain HTML. Ardo is a static site generator for React projects: guides in Markdown and MDX, an API reference read from your TypeScript, and search, all prerendered at build time.",
       siteUrl: "https://ardo-docs.dev",
+      // Every page shares the social card unless its frontmatter or post sets its own image.
+      metadata: { image: "/social-card.png" },
       // GitHub Pages redirects /guide to /guide/, so canonical and sitemap URLs use that spelling.
       trailingSlash: true,
       seo: {

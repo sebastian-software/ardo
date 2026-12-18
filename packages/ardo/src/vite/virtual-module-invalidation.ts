@@ -2,6 +2,7 @@ import type { ViteDevServer } from "vite"
 import type { ResolvedConfig } from "../config/types"
 import type { ArdoVirtualModuleState } from "./virtual-modules"
 import { isPathInsideDirectory, normalizePath } from "./path-utils"
+import { isInsideLinkedDirectory } from "./route-directories"
 import { refreshSidebarFrontmatter } from "./sidebar-frontmatter"
 import {
   RESOLVED_IDS,
@@ -46,7 +47,9 @@ function shouldInvalidateRouteVirtualModules(changedPath: string, routesDir: str
   const normalizedPath = normalizePath(changedPath)
   return (
     isPathInsideDirectory(normalizedPath, routesDir) &&
-    (normalizedPath.endsWith(".md") || normalizedPath.endsWith(".mdx"))
+    (normalizedPath.endsWith(".md") || normalizedPath.endsWith(".mdx")) &&
+    // Route scans skip linked folders, so their files change no page or sidebar.
+    !isInsideLinkedDirectory(changedPath, routesDir)
   )
 }
 

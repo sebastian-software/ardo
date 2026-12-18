@@ -477,3 +477,48 @@ it("selects a section on a complete segment and preserves an external sidebar ta
   expect(section?.text).toBe("Reference")
   expect(items).toStrictEqual([{ text: "Project", href: "https://example.com" }])
 })
+
+it("keeps authored links but reads no generated sidebar on a fallback without a sidebar", () => {
+  const record = vi.fn()
+  const sidebar = (
+    <ArdoSidebar>
+      <ArdoSidebarSection id="guide" label="Guide" to="/guide" match="/guide">
+        <ArdoSidebarLink to="/intro">Intro</ArdoSidebarLink>
+        <ArdoSidebarLink to="/guide">Guide</ArdoSidebarLink>
+        <ArdoGeneratedSidebar section="guide" />
+      </ArdoSidebarSection>
+    </ArdoSidebar>
+  )
+
+  expect(
+    resolveArdoSidebarNavigation(sidebar, "/intro", { record, generatedOnFallback: false })
+  ).toStrictEqual({
+    items: [
+      { text: "Intro", to: "/intro" },
+      { text: "Guide", to: "/guide" },
+    ],
+    section: { text: "Guide", to: "/guide" },
+  })
+  expect(record).not.toHaveBeenCalled()
+})
+
+it.each(["/", "/missing"])(
+  "gives a page without a sidebar at %s no fallback section it isn't listed in",
+  (path) => {
+    const record = vi.fn()
+    const sidebar = (
+      <ArdoSidebar>
+        <ArdoSidebarSection id="guide" label="Guide" to="/guide" match="/guide">
+          <ArdoSidebarLink to="/intro">Intro</ArdoSidebarLink>
+          <ArdoSidebarLink to="/guide">Guide</ArdoSidebarLink>
+          <ArdoGeneratedSidebar section="guide" />
+        </ArdoSidebarSection>
+      </ArdoSidebar>
+    )
+
+    expect(
+      resolveArdoSidebarNavigation(sidebar, path, { record, generatedOnFallback: false })
+    ).toStrictEqual({ items: [] })
+    expect(record).not.toHaveBeenCalled()
+  }
+)

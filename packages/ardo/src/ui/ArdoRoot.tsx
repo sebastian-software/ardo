@@ -269,7 +269,11 @@ export function ArdoRoot({
       withGeneratedSections(resolveSidebarSlot(sidebarProp ?? chrome.sidebar), config, pathname),
     [sidebarProp, chrome.sidebar, config, pathname]
   )
-  const { items: sidebarItems, section: sidebarSection } = useSidebarNavigation(sidebar, pathname)
+  const { items: sidebarItems, section: sidebarSection } = useSidebarNavigation(
+    sidebar,
+    pathname,
+    isBareLayout
+  )
   // Search lives in the header now. The sidebar no longer carries it.
   const resolvedSidebar = isBareLayout ? undefined : sidebar
   const resolvedHeader = showChrome ? resolveHeaderSlot(header ?? chrome.header) : null
@@ -314,13 +318,17 @@ export function ArdoRoot({
   return import.meta.env?.DEV === true ? <ArdoRootContext value>{root}</ArdoRootContext> : root
 }
 
-/** The active sidebar, for prev/next links and breadcrumbs. */
-function useSidebarNavigation(sidebar: ReactNode, pathname: string) {
+/**
+ * The active sidebar, for prev/next links and breadcrumbs. A bare page outside every section,
+ * such as a home page, still falls back to the first section's own links, but it shows no
+ * sidebar, so it doesn't read that section's generated tree, which would load with the page.
+ */
+function useSidebarNavigation(sidebar: ReactNode, pathname: string, bare: boolean) {
   // Server only: the generated sidebars these come from load before hydration.
   const record = use(ArdoGeneratedSidebarRecorderContext)
   return useMemo(
-    () => resolveArdoSidebarNavigation(sidebar, pathname, record),
-    [sidebar, pathname, record]
+    () => resolveArdoSidebarNavigation(sidebar, pathname, { record, generatedOnFallback: !bare }),
+    [sidebar, pathname, record, bare]
   )
 }
 

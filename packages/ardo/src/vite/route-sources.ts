@@ -23,7 +23,7 @@ type RouteSourcesInput = {
   root: string
   routesDir: string
   config?: ResolvedConfig
-  routes: readonly RouteInfo[]
+  routes: ReadonlyArray<Pick<RouteInfo, "filePath">>
   contentRoutes?: ContentRouteLookup
 }
 

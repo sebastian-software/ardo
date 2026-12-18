@@ -1,7 +1,12 @@
 import path from "node:path"
 import type { PublicationTag } from "../publication/types"
 import type { ArdoMetaDescriptor } from "../runtime/page-context"
-import { canonicalUrl, publicationUrl, type PublicationContext } from "./publication-context"
+import {
+  canonicalUrl,
+  publicationUrl,
+  type PublicationContext,
+  siteImageMeta,
+} from "./publication-context"
 import type { PublicationComponents } from "./publication-options"
 import {
   feedDiscoveryMeta,
@@ -87,6 +92,7 @@ export function createTagRoute(input: {
     { name: "description", content: options.description ?? config.description },
     // Like a post's default canonical, it matches the tag's sitemap entry.
     { tagName: "link", rel: "canonical", href: canonicalUrl(tag.path, context) },
+    ...siteImageMeta(context),
     ...feedDiscoveryMeta(publication),
   ]
   // The tag is a literal, so the route type-checks without narrowing `publication.tags`. The

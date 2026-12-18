@@ -41,24 +41,12 @@ export function locateContentError(file: string, source: string, error: unknown)
     })
   }
   if (!(error instanceof Error)) return error
-  const span = /^invalid MDX at Span \{ start: (\d+), end: \d+ \}: (.*)$/su.exec(error.message)
-  if (span == null) {
-    if (
-      /^\[ardo\] (?:\w+ frontmatter is not supported|YAML frontmatter must|YAML frontmatter field names)/u.test(
-        error.message
-      )
-    ) {
-      return new ContentError({
-        file,
-        source,
-        offset: 0,
-        message: error.message.replace(/^\[ardo\] /u, ""),
-        cause: error,
-      })
-    }
-    return error
-  }
-  const message = span[2]
+  // Ferromark names every source error by its span: `invalid MDX at Span {…}: unclosed JSX element`,
+  // `nesting too deep at Span {…}: maximum depth is 100`, and so on.
+  const span = /^(.+?) at Span \{ start: (\d+), end: \d+ \}(?:: (.*))?$/su.exec(error.message)
+  if (span == null) return locateFrontmatterRule(file, source, error)
+  const [, kind = "", start = "0", detail] = span
+  const message = spanMessage(kind, detail)
   if (message.startsWith("unclosed JSX element")) {
     const unclosed = findUnclosedTag(source)
     if (unclosed != null) {
@@ -71,7 +59,31 @@ export function locateContentError(file: string, source: string, error: unknown)
       })
     }
   }
-  return contentErrorAtByte({ file, source, offset: Number(span[1]), message, cause: error })
+  return contentErrorAtByte({ file, source, offset: Number(start), message, cause: error })
+}
+
+/** Ardo's own frontmatter rules apply to the whole block, so they point at its start. */
+function locateFrontmatterRule(file: string, source: string, error: Error): unknown {
+  if (
+    !/^\[ardo\] (?:\w+ frontmatter is not supported|YAML frontmatter must|YAML frontmatter field names)/u.test(
+      error.message
+    )
+  ) {
+    return error
+  }
+  return new ContentError({
+    file,
+    source,
+    offset: 0,
+    message: error.message.replace(/^\[ardo\] /u, ""),
+    cause: error,
+  })
+}
+
+/** `invalid MDX` adds nothing to its detail; other kinds, such as `nesting too deep`, say what failed. */
+function spanMessage(kind: string, detail: string | undefined): string {
+  if (detail == null) return kind
+  return kind === "invalid MDX" ? detail : `${kind}: ${detail}`
 }
 
 /** Ferromark locates an unclosed tag at EOF. Find its opening tag for the diagnostic. */
