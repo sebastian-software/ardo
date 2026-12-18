@@ -25,6 +25,7 @@ import {
   toFrontmatterRecord,
   validatePageFrontmatter,
 } from "./page-metadata"
+import { routeEntryKind } from "./route-directories"
 import { createRouteIdentity, type RouteIdentity } from "./route-identity"
 import { applyDynamicSegments, isIgnoredRouteFile, isIndexRoute } from "./routes-core"
 
@@ -154,9 +155,14 @@ async function collectRouteFiles(dir: string, files: string[]): Promise<void> {
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name)
-    if (entry.isDirectory()) {
+    const kind = routeEntryKind(entry, fullPath)
+    if (kind === "directory") {
       await collectRouteFiles(fullPath, files)
-    } else if (getRouteExtension(fullPath) != null && !isIgnoredRouteFile(entry.name)) {
+    } else if (
+      kind === "file" &&
+      getRouteExtension(fullPath) != null &&
+      !isIgnoredRouteFile(entry.name)
+    ) {
       files.push(fullPath)
     }
   }

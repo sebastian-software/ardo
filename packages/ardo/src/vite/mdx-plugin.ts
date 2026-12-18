@@ -1,4 +1,4 @@
-import type { Plugin } from "vite"
+import type { Connect, Plugin } from "vite"
 
 import { transformWithOxc } from "vite"
 
@@ -15,6 +15,7 @@ import {
   prepareMdxRouteWithImages,
 } from "./mdx-compile"
 import type { PublicationPostBinding } from "./publication-routes"
+import { frameRouteError, ROUTE_SOURCE_MAPS_PLUGIN, type RouteSourceMaps } from "./route-diagnostic"
 import { readSidebarPageFrontmatter } from "./sidebar-frontmatter"
 
 type CompileInput = {
@@ -64,9 +65,13 @@ export function createMdxPlugin(
   /** The project root, whose persistent build cache keeps compiled routes. */
   let cacheRoot: string | undefined
   let enableRefresh = false
+  /** The last compiled source map of each route, so build errors can point at the source. */
+  const sourceMaps = new Map<string, { mappings: string }>()
+  const routeSourceMap: RouteSourceMaps = (file) => sourceMaps.get(file)
   return {
     enforce: "pre",
-    name: "ardo:ferromark",
+    name: ROUTE_SOURCE_MAPS_PLUGIN,
+    api: { routeSourceMap },
     configResolved(config) {
       cacheRoot = config.root
       enableRefresh =
@@ -74,6 +79,17 @@ export function createMdxPlugin(
         !config.isProduction &&
         config.server?.hmr !== false &&
         config.plugins.some(({ name }) => name === "vite:react-refresh")
+    },
+    configureServer(server) {
+      // Added after Vite's transform middleware, so it frames a route's module errors before Vite
+      // reports them. Ardo's page renderer frames its own errors.
+      return () => {
+        // oxlint-disable-next-line max-params -- Connect knows an error handler by its four parameters.
+        server.middlewares.use(((error, _request, _response, next) => {
+          frameRouteError(error)
+          next(error)
+        }) satisfies Connect.ErrorHandleFunction)
+      }
     },
     async transform(source, id) {
       const format = getMarkdownFormat(id)
@@ -98,6 +114,7 @@ export function createMdxPlugin(
         })
         // The server entry needs the alternate URL for <head>; a client route already
         // passes it to the page data provider, so it needs no extra export.
+        sourceMaps.set(sourceName, compiled.map)
         const markdown = compiled.markdownPath
         const code =
           markdown !== undefined && this?.environment?.name === "ssr"

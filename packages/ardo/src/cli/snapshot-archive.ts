@@ -1,5 +1,8 @@
 import { execFile } from "node:child_process"
-import { copyFile, mkdir, rename, rm, writeFile } from "node:fs/promises"
+import { randomUUID } from "node:crypto"
+import { rmSync } from "node:fs"
+import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
+import { hostname } from "node:os"
 import path from "node:path"
 import { promisify } from "node:util"
 
@@ -11,11 +14,18 @@ import {
   readAssets,
   readObject,
   safeStat,
+  statIfPresent,
 } from "./snapshot-files"
 import type { VersionFolder } from "./version-snapshots"
 
 const run = promisify(execFile)
 const metadataName = "snapshots.json"
+/** The lock and work folder of a snapshot that is being written. */
+export const snapshotLockName = ".ardo-snapshot"
+const lockFileName = "lock.json"
+
+/** The process holding a lock, and a token that tells this lock from a later one. */
+type SnapshotLock = { pid: number; hostname: string; startedAt: string; token: string }
 
 async function tar(args: string[]): Promise<string> {
   try {
@@ -33,7 +43,8 @@ async function tar(args: string[]): Promise<string> {
 
 async function assertArchive(archive: string, version: VersionFolder, assets: string[]) {
   const listed = await tar(["-tzf", archive])
-  for (const item of listed.trimEnd().split("\n")) {
+  // Windows' tar ends its listing lines with CRLF.
+  for (const item of listed.trimEnd().split(/\r?\n/u)) {
     const name = item.replace(/^\.\//u, "").replace(/\/$/u, "")
     if (
       !isSafeRelativeName(name) ||
@@ -48,7 +59,7 @@ async function assertArchive(archive: string, version: VersionFolder, assets: st
   if (
     types
       .trimEnd()
-      .split("\n")
+      .split(/\r?\n/u)
       .some((entry) => !/^[d-]/u.test(entry))
   ) {
     throw new Error(
@@ -68,18 +79,126 @@ export async function archiveSnapshot(request: ArchiveRequest): Promise<string> 
   const { snapshots } = request
   await mkdir(snapshots, { recursive: true })
   // Serialize metadata updates made by concurrent captures in the same directory.
-  const temp = path.join(snapshots, ".ardo-snapshot")
-  await mkdir(temp).catch((error: unknown) => {
-    if (error instanceof Error && "code" in error && error.code === "EEXIST") {
-      throw new Error(`Another snapshot is being written in ${snapshots}.`, { cause: error })
-    }
-    throw error
-  })
+  const temp = path.join(snapshots, snapshotLockName)
+  await acquireSnapshotLock(temp)
+  // Ctrl+C or a CI timeout would otherwise leave the lock behind and block every later snapshot.
+  const release = () => rmSync(temp, { recursive: true, force: true })
+  const onSignal = (signal: NodeJS.Signals) => {
+    release()
+    process.off("SIGINT", onSignal)
+    process.off("SIGTERM", onSignal)
+    process.kill(process.pid, signal)
+  }
+  process.on("SIGINT", onSignal)
+  process.on("SIGTERM", onSignal)
   try {
     return await writeArchive(request, temp)
   } finally {
+    process.off("SIGINT", onSignal)
+    process.off("SIGTERM", onSignal)
     await rm(temp, { recursive: true, force: true })
   }
+}
+
+/**
+ * Create the snapshot directory's lock, recording who holds it. A lock whose process on this
+ * machine has ended is stale, for example after a crash, and is replaced.
+ */
+export async function acquireSnapshotLock(temp: string): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await mkdir(temp)
+      break
+    } catch (error) {
+      if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error
+      const holder = await readSnapshotLock(temp)
+      if (holder == null || mayStillRun(holder) || attempt === maxLockAttempts) {
+        throw new Error(await lockedMessage(temp, holder), { cause: error })
+      }
+      await takeOverStaleLock(temp, holder)
+    }
+  }
+  const lock: SnapshotLock = {
+    pid: process.pid,
+    hostname: hostname(),
+    startedAt: new Date().toISOString(),
+    token: randomUUID(),
+  }
+  await writeFile(path.join(temp, lockFileName), `${JSON.stringify(lock)}\n`)
+}
+
+const maxLockAttempts = 3
+
+/**
+ * Remove a stale lock while holding a second lock, so that of several processes that found it
+ * stale only one removes it, and none removes the fresh lock another one created after that.
+ */
+async function takeOverStaleLock(temp: string, stale: SnapshotLock): Promise<void> {
+  const guard = takeoverGuard(temp)
+  try {
+    await mkdir(guard)
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "EEXIST") return
+    throw error
+  }
+  try {
+    // Only the guard's holder removes a stale lock, so this one cannot change before `rm`.
+    const current = await readSnapshotLock(temp)
+    if (current?.token === stale.token) {
+      await rm(temp, { recursive: true, force: true })
+    }
+  } finally {
+    await rm(guard, { recursive: true, force: true })
+  }
+}
+
+function takeoverGuard(temp: string): string {
+  return `${temp}-takeover`
+}
+
+async function readSnapshotLock(temp: string): Promise<SnapshotLock | undefined> {
+  try {
+    const lock: unknown = JSON.parse(await readFile(path.join(temp, lockFileName), "utf8"))
+    if (
+      isRecord(lock) &&
+      typeof lock.pid === "number" &&
+      typeof lock.hostname === "string" &&
+      typeof lock.startedAt === "string" &&
+      typeof lock.token === "string"
+    ) {
+      return {
+        pid: lock.pid,
+        hostname: lock.hostname,
+        startedAt: lock.startedAt,
+        token: lock.token,
+      }
+    }
+  } catch {
+    // A lock without a readable record is still being created, or comes from an older Ardo.
+  }
+  return undefined
+}
+
+/** `false` only when the holder ran on this machine and its process is gone. */
+function mayStillRun(lock: SnapshotLock): boolean {
+  if (lock.hostname !== hostname()) return true
+  try {
+    process.kill(lock.pid, 0)
+    return true
+  } catch (error) {
+    return !(error instanceof Error && "code" in error && error.code === "ESRCH")
+  }
+}
+
+async function lockedMessage(temp: string, holder: SnapshotLock | undefined): Promise<string> {
+  const owner =
+    holder == null
+      ? ""
+      : ` by process ${holder.pid} on ${holder.hostname}, started ${holder.startedAt}`
+  // A process killed while taking over a stale lock leaves its guard behind as well.
+  const guard = takeoverGuard(temp)
+  const folders = (await statIfPresent(guard)) == null ? temp : `${temp} and ${guard}`
+  return `Another snapshot is being written${owner}. If no "ardo version snapshot" is running, delete ${folders} and try again.`
 }
 
 async function writeArchive(request: ArchiveRequest, temp: string): Promise<string> {

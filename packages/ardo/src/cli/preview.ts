@@ -51,6 +51,8 @@ const previewParseOptions = {
 
 const previewHelp = `Usage: ardo preview [root] [options]
 
+Serves the static client build under <outDir>/client (default: build/client).
+
 Options:
 ${helpColumns([
   ["--host [host]", "Bind to a host (default: localhost)"],
