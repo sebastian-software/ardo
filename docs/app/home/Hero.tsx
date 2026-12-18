@@ -17,9 +17,16 @@ import { formatCount, NPM_PACKAGE_URL, type NpmFacts } from "./npm-facts"
 const GITHUB_URL = "https://github.com/sebastian-software/ardo"
 
 // The teaser screenshots in the widths a phone or a desktop needs. The guide page is the largest
-// element of the first screen on a desktop, so it loads first.
+// element of the first screen on a desktop, so it loads first; the code block sits further down
+// and loads lazily.
 const guidePageSrcSet = `${guidePage640} 640w, ${guidePage960} 960w, ${guidePage1280} 1280w, ${guidePage1600} 1600w`
 const codeBlockSrcSet = `${codeBlock480} 480w, ${codeBlock940} 940w`
+// The rendered widths, from home.css.ts. `wrap` pads 16px a side up to 768px and 24px above, and
+// the guide page stops at 920px. The code block spans the column up to 760px; above that it
+// takes 39% of the teaser, which `wrap` caps at 87rem (1440px) including its padding.
+const guidePageSizes =
+  "(max-width: 768px) calc(100vw - 32px), (max-width: 968px) calc(100vw - 48px), 920px"
+const codeBlockSizes = "(max-width: 760px) calc(100vw - 32px), (max-width: 1440px) 39vw, 562px"
 
 function NpmLabel({ facts }: { facts: NpmFacts | null }) {
   if (facts === null) {
@@ -132,7 +139,7 @@ export function Teaser() {
             className={styles.shotCover}
             src={guidePage1600}
             srcSet={guidePageSrcSet}
-            sizes="(max-width: 960px) 100vw, 920px"
+            sizes={guidePageSizes}
             fetchPriority="high"
             alt={text(
               "The top of an Ardo guide page: section rail, sidebar, title and table of contents"
@@ -149,7 +156,9 @@ export function Teaser() {
             className={styles.shotCover}
             src={codeBlock940}
             srcSet={codeBlockSrcSet}
-            sizes="(max-width: 760px) 100vw, 460px"
+            sizes={codeBlockSizes}
+            loading="lazy"
+            decoding="async"
             alt={text(
               "Ardo's current API documentation guide, showing a typed configuration with its required tsconfig"
             )}

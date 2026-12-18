@@ -670,16 +670,24 @@ export function isArdoSidebarElement(child: ReactNode): child is ReactElement<Ar
 }
 
 /**
+ * How sidebar items read generated sidebars: through an optional recorder, or, with `false`,
+ * not at all.
+ */
+type GeneratedSidebarReads = GeneratedSidebarRecorder | undefined | false
+
+/**
  * The sidebar's active section and items, for breadcrumbs and prev/next links. `record`
- * receives the generated sidebars the items come from.
+ * receives the generated sidebars the items come from. A path outside every section falls back
+ * to the first one; with `generatedOnFallback: false`, that fallback keeps only the links the
+ * site wrote and reads none of the section's generated sidebars.
  */
 export function resolveArdoSidebarNavigation(
   sidebar: ReactNode,
   currentPath: string,
   {
     record,
-    fallbackToFirstSection = true,
-  }: { record?: GeneratedSidebarRecorder; fallbackToFirstSection?: boolean } = {}
+    generatedOnFallback = true,
+  }: { record?: GeneratedSidebarRecorder; generatedOnFallback?: boolean } = {}
 ): { items: SidebarItemType[]; section?: Pick<SidebarItemType, "text" | "to"> } {
   if (!isArdoSidebarElement(sidebar)) return { items: [] }
 
@@ -689,13 +697,12 @@ export function resolveArdoSidebarNavigation(
   }
 
   const [firstSection] = sections
-  const activeSection =
-    findMatchingSidebarSection(sections, currentPath) ??
-    (fallbackToFirstSection ? firstSection : undefined)
-  if (activeSection == null) return { items: [] }
+  const matchingSection = findMatchingSidebarSection(sections, currentPath)
+  const activeSection = matchingSection ?? firstSection
+  const generated = matchingSection == null && !generatedOnFallback ? false : record
   const { children, label, to } = activeSection.props
   return {
-    items: sidebarItemsFromChildren(children, currentPath, record),
+    items: sidebarItemsFromChildren(children, currentPath, generated),
     section: { text: label, to: routePathToString(to) },
   }
 }
@@ -749,12 +756,12 @@ function routePathToString(to: RoutePath | undefined): string | undefined {
 function sidebarItemsFromChildren(
   children: ReactNode,
   currentPath: string,
-  record: GeneratedSidebarRecorder | undefined
+  generated: GeneratedSidebarReads
 ): SidebarItemType[] {
   const items: SidebarItemType[] = []
 
   for (const child of flattenSidebarChildren(children)) {
-    items.push(...sidebarItemsFromChild(child, currentPath, record))
+    items.push(...sidebarItemsFromChild(child, currentPath, generated))
   }
 
   return items
@@ -763,13 +770,14 @@ function sidebarItemsFromChildren(
 function sidebarItemsFromChild(
   child: ReactNode,
   currentPath: string,
-  record: GeneratedSidebarRecorder | undefined
+  generated: GeneratedSidebarReads
 ): SidebarItemType[] {
   if (!isValidElement(child)) return []
   if (isSidebarLinkElement(child)) return [sidebarItemFromLink(child)]
-  if (isSidebarGroupElement(child)) return [sidebarItemFromGroup(child, currentPath, record)]
+  if (isSidebarGroupElement(child)) return [sidebarItemFromGroup(child, currentPath, generated)]
   if (isGeneratedSidebarElement(child)) {
-    return generatedSidebarItemsFromElement(child, currentPath, record)
+    if (generated === false) return []
+    return generatedSidebarItemsFromElement(child, currentPath, generated)
   }
   return []
 }
@@ -784,9 +792,9 @@ function sidebarItemFromLink(child: ReactElement<ArdoSidebarLinkProps>): Sidebar
 function sidebarItemFromGroup(
   child: ReactElement<ArdoSidebarGroupProps>,
   currentPath: string,
-  record: GeneratedSidebarRecorder | undefined
+  generated: GeneratedSidebarReads
 ): SidebarItemType {
-  const childItems = sidebarItemsFromChildren(child.props.children, currentPath, record)
+  const childItems = sidebarItemsFromChildren(child.props.children, currentPath, generated)
   return {
     text: child.props.title,
     to: routePathToString(child.props.to),

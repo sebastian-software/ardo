@@ -320,15 +320,14 @@ export function ArdoRoot({
 
 /**
  * The active sidebar, for prev/next links and breadcrumbs. A bare page outside every section,
- * such as a home page, shows no sidebar, so it doesn't fall back to the first section, whose
- * generated tree would otherwise load with the page.
+ * such as a home page, still falls back to the first section's own links, but it shows no
+ * sidebar, so it doesn't read that section's generated tree, which would load with the page.
  */
 function useSidebarNavigation(sidebar: ReactNode, pathname: string, bare: boolean) {
   // Server only: the generated sidebars these come from load before hydration.
   const record = use(ArdoGeneratedSidebarRecorderContext)
   return useMemo(
-    () =>
-      resolveArdoSidebarNavigation(sidebar, pathname, { record, fallbackToFirstSection: !bare }),
+    () => resolveArdoSidebarNavigation(sidebar, pathname, { record, generatedOnFallback: !bare }),
     [sidebar, pathname, record, bare]
   )
 }
