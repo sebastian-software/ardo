@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest"
+import fs from "node:fs/promises"
+import os from "node:os"
+import path from "node:path"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
 import type { ApiDeclaration } from "./types"
 
+import { generateDeclarationDocs } from "./generator"
 import { resolveApiLabels } from "./labels"
 import { apiPageDescription } from "./page-description"
 import { renderDeclarationDocs } from "./renderer-project"
@@ -41,12 +45,13 @@ describe("API page descriptions", () => {
     expect(describeComment('Says "done." Then more.')).toBe('Says "done."')
   })
 
-  it("leave out Markdown and HTML syntax and code blocks", () => {
+  it("leave out Markdown syntax and code blocks, and keep tags as the page shows them", () => {
+    // The page escapes tags in comment prose, so it shows `<em>` as written.
     expect(
       describeComment("See [Foo](https://example.test/a_(b)) and *this* <em>feature</em>.")
-    ).toBe("See Foo and this feature.")
-    expect(describeComment("    indented();\n\nRuns the indented example.")).toBe(
-      "Runs the indented example."
+    ).toBe("See Foo and this <em>feature</em>.")
+    expect(describeComment("```ts\nexample()\n\nmore()\n```\n\nRuns the example.")).toBe(
+      "Runs the example."
     )
     expect(describeComment("Use {@link Foo} here.")).toBe("Use Foo here.")
   })
@@ -132,5 +137,47 @@ describe("API page descriptions", () => {
       description: "General-purpose documentation card.",
       lede: false,
     })
+  })
+})
+
+describe("API page descriptions from source comments", () => {
+  let temporary: string
+  beforeEach(async () => {
+    temporary = await fs.mkdtemp(path.join(os.tmpdir(), "ardo-api-description-"))
+  })
+  afterEach(async () => {
+    await fs.rm(temporary, { recursive: true, force: true })
+  })
+
+  /** The description and body of each generated page, from comments in a declaration file. */
+  async function generate(comments: Record<string, string>) {
+    const source = Object.entries(comments)
+      .map(([name, comment]) => `${comment}\nexport declare function ${name}(): void;`)
+      .join("\n\n")
+    const entry = path.join(temporary, "index.d.ts")
+    await fs.writeFile(entry, source)
+    const { pages } = await generateDeclarationDocs({ entryPoints: [entry] }, temporary)
+    return (name: string) => {
+      const page = pages.find((item) => item.path === `functions/${name.toLowerCase()}.md`)
+      return { description: page?.frontmatter.description, content: page?.content ?? "" }
+    }
+  }
+
+  it("match the summary the page shows", async () => {
+    const page = await generate({
+      generic: "/** Returns a Promise<string> or Promise<number>. Then more. */",
+      dots: "/** Returns the `.` or `..` entry of a directory. Then more. */",
+      indented: ["/**", " *     indented();", " *", " * Runs the indented example.", " */"].join(
+        "\n"
+      ),
+    })
+    // Generics and element names in prose are escaped on the page and survive as text.
+    expect(page("generic").content).toContain("Returns a Promise&lt;string> or Promise&lt;number>.")
+    expect(page("generic").description).toBe("Returns a Promise<string> or Promise<number>.")
+    // A full stop inside inline code does not end the sentence.
+    expect(page("dots").description).toBe("Returns the . or .. entry of a directory.")
+    // The comment parser trims the first line's indentation, so the page shows it as prose.
+    expect(page("indented").content).toMatch(/\nindented\(\);\n\nRuns the indented example\./u)
+    expect(page("indented").description).toBe("indented();")
   })
 })
