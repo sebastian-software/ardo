@@ -183,11 +183,11 @@ describe("theme bootstrap on a page without a toggle", () => {
 
 describe("getNextThemeMode", () => {
   it.each([
-    ["light", "light", "dark"],
-    ["dark", "light", "system"],
-    ["dark", "dark", "light"],
-    ["light", "dark", "system"],
-  ] as const)("flips a visible %s scheme on a %s system to %s", (resolved, system, next) => {
-    expect(getNextThemeMode(resolved, system)).toBe(next)
+    ["dark", "light", "dark"],
+    ["light", "light", "system"],
+    ["light", "dark", "light"],
+    ["dark", "dark", "system"],
+  ] as const)("shows %s on a %s system with mode %s", (target, system, next) => {
+    expect(getNextThemeMode(target, system)).toBe(next)
   })
 })

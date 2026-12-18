@@ -25,7 +25,7 @@ export function ArdoThemeToggle() {
     <button
       type="button"
       className={styles.themeToggle}
-      onClick={() => setMode(getNextThemeMode(resolved, resolveThemeMode("system")))}
+      onClick={() => setMode(getNextThemeMode(target, resolveThemeMode("system")))}
       disabled={!canSetMode}
       aria-label={canSetMode ? labels[target] : labels.fixed(mode)}
     >
