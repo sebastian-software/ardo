@@ -184,7 +184,8 @@ function warnHistoryFailure(directory: string, error: unknown): void {
 
 /**
  * Run Git without blocking. With `onToken`, stdout is read as NUL-separated tokens, and Git is
- * stopped once `onToken` returns true; otherwise the whole stdout is the result.
+ * stopped once `onToken` returns true; otherwise the whole stdout is the result. A stopped Git
+ * settles once it has exited, so no process outlives the call in the directory.
  */
 function runGit(
   directory: string,
@@ -198,18 +199,18 @@ function runGit(
     let output = ""
     let stderr = ""
     let done = false
+    let stopped = false
     child.stdout.setEncoding("utf8")
     child.stderr.setEncoding("utf8")
     child.stdout.on("data", (chunk: string) => {
-      if (done) return
+      if (done || stopped) return
       output += chunk
       if (onToken == null) return
       const tokens = output.split("\0")
       output = tokens.pop() ?? ""
       if (tokens.some((token) => onToken(token))) {
-        done = true
+        stopped = true
         child.kill()
-        resolve("")
       }
     })
     child.stderr.on("data", (chunk: string) => {
@@ -219,6 +220,10 @@ function runGit(
     child.on("close", (code) => {
       if (done) return
       done = true
+      if (stopped) {
+        resolve("")
+        return
+      }
       if (code !== 0) {
         reject(Object.assign(new Error(`git ${args[0]} exited with ${code}`), { stderr }))
         return

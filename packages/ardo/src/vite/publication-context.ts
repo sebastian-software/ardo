@@ -9,6 +9,8 @@ import { ardoImagePresets } from "../images/presets"
 import type { ImageAsset } from "./post-images"
 import { validatePublicationOptions } from "./publication-options"
 import { spellPagePath } from "../runtime/trailing-slash"
+import type { ArdoMetaDescriptor } from "../runtime/page-context"
+import { toMetaUrl } from "./markdown-meta"
 
 export type PublicationInput = {
   options: PublicationConfig
@@ -96,6 +98,17 @@ export function canonicalUrl(routePath: string, { config }: Pick<PublicationInpu
     config.deploymentBase
   )
   return absoluteSiteUrl(pathname, config.siteUrl)
+}
+
+/** The site's share image, `metadata.image`, as Markdown pages without their own image show it. */
+export function siteImageMeta({ config }: Pick<PublicationInput, "config">): ArdoMetaDescriptor[] {
+  const image = toMetaUrl(config.metadata.image, config)
+  if (image == null) return []
+  return [
+    { property: "og:image", content: image },
+    { name: "twitter:card", content: config.metadata.twitterCard ?? "summary_large_image" },
+    { name: "twitter:image", content: image },
+  ]
 }
 
 /** Language of the publication's feeds: its locale, or the site language. */

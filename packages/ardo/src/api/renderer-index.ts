@@ -1,6 +1,8 @@
 import type { ApiLabels } from "./labels"
 import type { ApiDeclaration, DeclarationDocsResult } from "./types"
 
+import { apiIndexDescription } from "./page-description"
+
 type IndexOptions = { url: (item: ApiDeclaration) => string; labels: ApiLabels }
 
 /** The API index lists public pages by kind within each entry point. */
@@ -26,6 +28,8 @@ export function renderIndex(
     content: lines.join("\n"),
     frontmatter: {
       title: options.title,
+      description: apiIndexDescription(options.labels),
+      lede: false,
       sidebar_position: 0,
       contentWidth: "page",
       _ardoApi: { section: options.title },

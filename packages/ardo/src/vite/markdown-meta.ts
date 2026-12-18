@@ -280,7 +280,7 @@ function hasMetaExport(code: string): boolean {
  * the site under the deployment base, like the public file Vite serves there. A value that
  * already starts with the base keeps it once.
  */
-function toMetaUrl(
+export function toMetaUrl(
   value: string | undefined,
   { deploymentBase, siteUrl }: { deploymentBase: string; siteUrl: string }
 ): string | undefined {

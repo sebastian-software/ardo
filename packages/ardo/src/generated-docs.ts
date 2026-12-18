@@ -11,6 +11,8 @@ export type GeneratedDoc = {
     title: string
     contentWidth?: "reading" | "page"
     description?: string
+    /** False keeps the description out of the visible page, when the body already says it. */
+    lede?: false
     sidebar_position?: number
     sidebar?: "leaf" | boolean
     _ardoApi?: ApiPageMetadata
@@ -54,6 +56,7 @@ function formatGeneratedPage(doc: GeneratedDoc): string {
     lines.push(`contentWidth: ${doc.frontmatter.contentWidth}`)
   if (doc.frontmatter.description != null)
     lines.push(`description: ${JSON.stringify(doc.frontmatter.description)}`)
+  if (doc.frontmatter.lede === false) lines.push("lede: false")
   if (doc.frontmatter.sidebar_position != null)
     lines.push(`order: ${doc.frontmatter.sidebar_position}`)
   if (doc.frontmatter.sidebar === false) lines.push("sidebar: false")

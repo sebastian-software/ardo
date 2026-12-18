@@ -1,3 +1,5 @@
+import path from "node:path"
+
 import { toPosixSegments } from "./llms-pages"
 import type { LlmsRouteEntry, LlmsScope, OrderedPage } from "./llms-text"
 
@@ -6,7 +8,7 @@ export type LlmsLink = OrderedPage & { referencePages?: number }
 
 /** Matches only generated reference pages with an identical default-language counterpart. */
 export function sharedReferenceLookup(root: LlmsScope, directories: readonly string[] = []) {
-  const referenceDirs = directories.map((dir) => toPosixSegments(dir)).filter(Boolean)
+  const referenceDirs = directories.map((dir) => referenceDirSegments(dir)).filter(Boolean)
   const isReference = referenceRouteLookup(referenceDirs)
   const referenceContent = (entry: LlmsRouteEntry, localeId: string | undefined) => {
     if (localeId == null) return entry.content
@@ -46,13 +48,18 @@ export function sharedReferenceLookup(root: LlmsScope, directories: readonly str
   }
 }
 
-function referenceRouteLookup(referenceDirs: readonly string[] = []) {
-  const dirs = referenceDirs.map((dir) => toPosixSegments(dir)).filter((dir) => dir !== "")
-  return (entry: LlmsRouteEntry) => {
+export function referenceRouteLookup(referenceDirs: readonly string[] = []) {
+  const dirs = referenceDirs.map((dir) => referenceDirSegments(dir)).filter((dir) => dir !== "")
+  return (entry: Pick<LlmsRouteEntry, "metadata">) => {
     const sourcePath = toPosixSegments(entry.metadata.sourcePath)
     const dir = dirs.find((candidate) => sourcePath.startsWith(`${candidate}/`))
     return dir == null ? undefined : { dir, file: sourcePath.slice(dir.length + 1) }
   }
+}
+
+/** A configured output folder as route source paths spell it: `tmp/../api/` is `api`. */
+function referenceDirSegments(dir: string): string {
+  return toPosixSegments(path.posix.normalize(dir.replaceAll("\\", "/")))
 }
 
 /** Replaces the pages of each generated reference folder with a link to its index. */

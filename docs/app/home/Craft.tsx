@@ -19,6 +19,8 @@ export function Components() {
           <div className={`${styles.tornBoth} ${styles.componentsFrame}`}>
             <img
               className={styles.shotCover}
+              loading="lazy"
+              decoding="async"
               src={components}
               alt={text("Ardo cards with icons, above the MDX that renders them")}
               width={1100}
@@ -31,6 +33,8 @@ export function Components() {
           <div className={`${styles.tornBoth} ${styles.componentsSecondFrame}`}>
             <img
               className={styles.shotCover}
+              loading="lazy"
+              decoding="async"
               src={callouts}
               alt={text("Ardo callouts: note, tip, important and warning")}
               width={1100}
@@ -83,6 +87,8 @@ export function ApiReference() {
           <div className={`${styles.tornBoth} ${styles.mediaFrame}`}>
             <img
               className={styles.shotCover}
+              loading="lazy"
+              decoding="async"
               src={apiPage}
               alt={text("A generated API page for defineConfig")}
               width={1100}

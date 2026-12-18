@@ -10,7 +10,7 @@ import { publicationModuleCode } from "./publication-module"
 import { createPageMetadata } from "./page-metadata"
 import { createCurrentRouteIdentity } from "./route-identity"
 import type { RouteManifestEntry } from "./route-manifest"
-import { sitemapLastmod } from "./sitemap"
+import { generateSitemap, sitemapLastmod } from "./sitemap"
 
 const roots: string[] = []
 afterEach(async () => {
@@ -110,6 +110,8 @@ describe("custom post fields", () => {
 })
 
 const commit = () => Date.parse("2026-03-01T00:00:00Z")
+// A page the route table shows no date for, such as a generated one.
+const undated = (entry: RouteManifestEntry) => new Map<string, number>().get(entry.filePath)
 
 describe("sitemap lastmod", () => {
   const config = resolveConfig({ title: "Docs", siteUrl: "https://example.com" }, "/site")
@@ -129,18 +131,29 @@ describe("sitemap lastmod", () => {
       source: "markdown",
     }
   }
-  it("prefers a post's dates, then the page's last commit, then its file time", () => {
+  it("prefers a post's dates, then the page's last-updated date, then its file time", () => {
     const post = entry({ publishedAt: "2026-02-01T00:00:00Z" }, "2026-02-01T00:00:00Z")
-    expect(sitemapLastmod(post, config, commit).toISOString()).toBe("2026-02-01T00:00:00.000Z")
+    expect(sitemapLastmod(post, config, commit)?.toISOString()).toBe("2026-02-01T00:00:00.000Z")
+    expect(sitemapLastmod(post, config, undated)?.toISOString()).toBe("2026-02-01T00:00:00.000Z")
     const page = entry({}, "2026-11-07T12:00:00Z")
-    expect(sitemapLastmod(page, config, commit).toISOString()).toBe("2026-03-01T00:00:00.000Z")
-    expect(sitemapLastmod(page, config).toISOString()).toBe("2026-11-07T12:00:00.000Z")
+    expect(sitemapLastmod(page, config, commit)?.toISOString()).toBe("2026-03-01T00:00:00.000Z")
+    expect(sitemapLastmod(page, config)?.toISOString()).toBe("2026-11-07T12:00:00.000Z")
+  })
+
+  it("leaves out the date of a page that shows none instead of using its file time", () => {
+    const generated = entry({}, "2026-11-07T12:00:00Z")
+    expect(sitemapLastmod(generated, config, undated)).toBeUndefined()
+    const xml = generateSitemap([generated], config, undated)
+    expect(xml).toContain("<loc>https://example.com/guide</loc>")
+    expect(xml).not.toContain("<lastmod>")
   })
 
   it("never reports a change after a pinned buildTime", () => {
     const pinned = { buildTime: "2026-06-01T00:00:00.000Z" }
     const untracked = entry({}, "2026-11-07T12:00:00Z")
-    expect(sitemapLastmod(untracked, pinned).toISOString()).toBe(pinned.buildTime)
-    expect(sitemapLastmod(untracked, pinned, commit).toISOString()).toBe("2026-03-01T00:00:00.000Z")
+    expect(sitemapLastmod(untracked, pinned)?.toISOString()).toBe(pinned.buildTime)
+    expect(sitemapLastmod(untracked, pinned, commit)?.toISOString()).toBe(
+      "2026-03-01T00:00:00.000Z"
+    )
   })
 })
