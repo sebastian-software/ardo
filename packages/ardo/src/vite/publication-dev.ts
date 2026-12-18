@@ -4,6 +4,7 @@ import { isInside, refreshPublication, type PublicationBuilder } from "./publica
 import {
   coordinatePublicationRequests,
   invalidatePublicationModules,
+  isGeneratedPublicationFile,
 } from "./publication-dev-cache"
 
 export function configurePublicationDev(server: ViteDevServer, builder: PublicationBuilder): void {
@@ -26,6 +27,8 @@ export function configurePublicationDev(server: ViteDevServer, builder: Publicat
         await waitForRequests()
         await refreshPublication(builder)
         watchImages(server, builder)
+        // The watcher ignores generated routes, so it never reports their rewrites.
+        builder.site.forgetRouteSources?.((route) => isGeneratedPublicationFile(route, builder))
         invalidatePublicationModules(server, builder)
         server.ws.send({ type: "full-reload" })
       })

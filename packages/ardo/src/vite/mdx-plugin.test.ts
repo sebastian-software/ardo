@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { PostImage } from "../images/types"
 import { useMDXComponents } from "../mdx/provider"
 import { createMdxPlugin } from "./mdx-plugin"
+import { normalizePath } from "./path-utils"
 
 const packageRoot = path.resolve(import.meta.dirname, "../..")
 let tempDirectory: string
@@ -191,7 +192,7 @@ describe("createMdxPlugin", () => {
       transformMarkdownFile('---\ntitle: "unterminated\nfoo: [\n---\n\n# Bad\n', "bad.md")
     ).rejects.toMatchObject({
       message: expect.stringContaining("Invalid YAML frontmatter"),
-      loc: { file, line: 4, column: 0 },
+      loc: { file: normalizePath(file), line: 4, column: 0 },
       frame: expect.stringContaining("4 | ---\n  | ^"),
     })
   })

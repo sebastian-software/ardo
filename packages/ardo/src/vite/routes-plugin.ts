@@ -10,6 +10,8 @@ import { isMarkdownFile } from "../shared/url"
 import { findArdoPackageRoot } from "./managed-runtime"
 import {
   createRouteSourceCache,
+  forgetRouteSourceFile,
+  forgetRouteSourceFiles,
   getRouteSources,
   readRouteSources,
   type RouteSourceCache,
@@ -19,6 +21,17 @@ import { serializeClientPaths } from "./client-paths"
 import { withRouteFallbacks } from "./i18n-routes"
 import { isDynamicRoutePath, DYNAMIC_ROUTE_WARNING } from "./route-manifest"
 import { type RouteInfo, scanRoutesSync } from "./routes-core"
+
+/** What the routes plugin shares with the other Ardo plugins. */
+export type RoutesPluginState = {
+  resolvedConfig?: ResolvedConfig
+  contentRoutes?: ContentRouteLookup
+  /**
+   * Set by a dev server: forget the route files a generator rewrote without the watcher
+   * reporting them, before it invalidates the route modules.
+   */
+  forgetRouteSources?: (isAffected: (file: string) => boolean) => void
+}
 
 export type ArdoRoutesPluginOptions = {
   /** Directory where routes are located (default: "./app/routes") */
@@ -69,7 +82,7 @@ type VirtualId = keyof typeof RESOLVED
  */
 export function ardoRoutesPlugin(
   options: ArdoRoutesPluginOptions = {},
-  state?: { resolvedConfig?: ResolvedConfig; contentRoutes?: ContentRouteLookup }
+  state?: RoutesPluginState
 ): Plugin {
   let root = process.cwd()
   let routesDir = resolveRoutesDir(root, options.routesDir)
@@ -78,7 +91,8 @@ export function ardoRoutesPlugin(
     () => routesDir,
     (file) => warn(`[ardo] ${file}: ${DYNAMIC_ROUTE_WARNING}`)
   )
-  // Only a dev server keeps route sources between rebuilds: its watcher says what changed.
+  // Only a dev server keeps route sources between rebuilds: its watcher says what changed. One
+  // plugin instance serves one dev server at a time.
   let cache: RouteSourceCache | undefined
 
   return {
@@ -90,8 +104,7 @@ export function ardoRoutesPlugin(
       root = config.root
       routesDir = resolveRoutesDir(root, options.routesDir)
       scan.reset()
-      cache?.declarations.clear()
-      cache?.ignored.clear()
+      if (cache != null) Object.assign(cache, createRouteSourceCache())
     },
 
     resolveId(id) {
@@ -142,9 +155,12 @@ export const renderPage = (path, options) => withRenderContext({ path, staticNot
     },
 
     configureServer(server) {
-      cache = createRouteSourceCache()
+      const known = createRouteSourceCache()
+      cache = known
+      if (state != null)
+        state.forgetRouteSources = (isAffected) => forgetRouteSourceFiles(known, isAffected)
       server.watcher.add(routesDir)
-      forgetChangedSources(server, routesDir, cache)
+      forgetChangedSources(server, routesDir, known)
       const handleChange = (changedPath: string) => {
         if (isRouteFile(changedPath, routesDir) || isRootFile(changedPath, routesDir))
           invalidateRoutes(server, scan)
@@ -164,19 +180,24 @@ export const renderPage = (path, options) => withRenderContext({ path, staticNot
 }
 
 /**
- * Drop what the dev server's route source cache knows about a file the watcher reports changed,
- * so the next route table rebuild reads it again and keeps everything else.
+ * Forget what the dev server's route source cache knows about each file the watcher reports, so
+ * the next route table rebuild reads it again and keeps everything else. A `.gitignore` change
+ * forgets every ignore status; ignore files outside the watched project, such as a parent
+ * folder's `.gitignore` or `.git/info/exclude`, apply from the next server start.
  */
 function forgetChangedSources(server: ViteDevServer, routesDir: string, cache: RouteSourceCache) {
   server.watcher.on("all", (event: string, changedPath: string) => {
-    // Ignore rules change only with an ignore file. Rules outside the watched project, such as a
-    // parent folder's .gitignore or .git/info/exclude, apply from the next server start.
-    if (path.basename(changedPath) === ".gitignore") cache.ignored.clear()
-    if (!isRouteFile(changedPath, routesDir) || !isMarkdownFile(changedPath)) return
-    // A changed path in another form than the route scan's would leave its entry stale, so read
-    // every page again instead.
-    const forgotten = cache.declarations.delete(normalizePath(changedPath))
-    if (!forgotten && event === "change") cache.declarations.clear()
+    forgetRouteSourceFile(cache, changedPath)
+    // A change to a Markdown route under a path in another form than the route scan's would
+    // leave its entry stale, so read every route again instead. A route of the latest rebuild
+    // stays known, so a second save before the next rebuild forgets only that file again.
+    if (
+      event === "change" &&
+      isRouteFile(changedPath, routesDir) &&
+      isMarkdownFile(changedPath) &&
+      !cache.routes.has(normalizePath(changedPath))
+    )
+      cache.files.clear()
   })
 }
 

@@ -26,6 +26,8 @@ export type PublicationSite = {
   command?: "build" | "serve"
   /** The binding of a generated post route, or undefined for any other file. */
   publicationPost?: (file: string) => PublicationPostBinding | undefined
+  /** Set by the routes plugin of a dev server: forget what it read from rewritten route files. */
+  forgetRouteSources?: (isAffected: (file: string) => boolean) => void
 }
 
 /** Own generated routes and assets; canonical content retains its original import provenance. */
