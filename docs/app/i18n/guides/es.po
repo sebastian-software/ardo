@@ -3994,6 +3994,17 @@ msgstr ""
 "Las clases generadas son internas. Usa las clases estables para ajustes "
 "concretos:"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Ardo's layout ids now contain an underscore, which heading slugs never do. A "
+"heading such as \"Main content\" no longer gives the page a second <0/> id. "
+"Update custom skip links, CSS, and scripts that use the old ids:"
+msgstr ""
+"Los identificadores del layout de Ardo ahora contienen un guion bajo, algo que"
+" los slugs de títulos nunca incluyen. Un título como «Main content» ya no "
+"da a la página un segundo identificador <0/>. Actualiza los enlaces de salto,"
+" el CSS y los scripts propios que usen los identificadores antiguos:"
+
 #: docs/app/content/guide/theming.mdx
 msgid ""
 "Ardo's own documentation uses all of it for the owl palette from its logo: "
@@ -12651,6 +12662,24 @@ msgstr ""
 "grupos TypeDoc sin asumir resultados idénticos. Cambian la organización y "
 "algunas rutas; comprueba los enlaces tras regenerar."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The footer now follows <0/> instead of sitting inside it, so it stays a "
+"top-level landmark. On wide frames in the default viewport scroll mode, a <1/>"
+" element around <2/> and the footer scrolls, not <3/>. Point custom code that "
+"reads or sets the scroll position, or listens for <4/> events, at <5/>. Below "
+"<6/> and with <7/>, the document scrolls as before. <8/> no longer sets <9/>, "
+"and a custom <10/> passed to the layout is a landmark without it."
+msgstr ""
+"El pie de página ahora va después de <0/> en lugar de estar dentro, así que"
+" sigue siendo un punto de referencia de primer nivel. En marcos anchos con el "
+"modo de desplazamiento predeterminado, se desplaza un elemento <1/> que rodea "
+"<2/> y el pie de página, no <3/>. Apunta a <5/> el código propio que lee o "
+"fija la posición de desplazamiento o que escucha eventos <4/>. Por debajo de "
+"<6/> y con <7/>, el documento se desplaza como antes. <8/> ya no define <9/>, "
+"y un elemento <10/> propio que pases al layout es un punto de referencia sin "
+"ese atributo."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid "The generated reference includes:"
 msgstr "La referencia generada incluye:"
@@ -13795,6 +13824,11 @@ msgstr ""
 "identificador. Los títulos, el índice, la búsqueda y la comprobación de "
 "enlaces comparten los identificadores nativos. Ejecuta una compilación de "
 "producción con validación de enlaces para detectar fragmentos obsoletos."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Update layout ids and scroll code"
+msgstr ""
+"Actualizar los identificadores del layout y el código de desplazamiento"
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid "Update Programmatic Hosts and Setup"
