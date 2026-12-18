@@ -34,8 +34,22 @@ it("emits a distinct lazy search resource for each language and keeps browser re
       ),
     }
     const loaders = await loadVirtualModule("\0virtual:ardo/search-loaders", state)
-    expect(loaders).toContain('"de": () => import("virtual:ardo/search-index?locale=de")')
-    expect(loaders).toContain('"en": () => import("virtual:ardo/search-index?locale=en")')
+    expect(loaders).toContain('"de": () => import("virtual:ardo/search-headings?locale=de")')
+    expect(loaders).toContain('"en": () => import("virtual:ardo/search-headings?locale=en")')
+    const headings = await loadVirtualModule(
+      resolveVirtualModuleId("virtual:ardo/search-headings?locale=de")!,
+      state
+    )
+    expect(headings).toContain("Erste Schritte")
+    expect(headings).toContain('import("virtual:ardo/search-text?locale=de&shard=0")')
+    expect(headings).not.toContain("Install Ardo")
+    expect(headings).not.toContain("Getting started")
+    const text = await loadVirtualModule(
+      resolveVirtualModuleId("virtual:ardo/search-text?locale=de&shard=0")!,
+      state
+    )
+    expect(text).toContain("Install Ardo")
+    expect(text).not.toContain("Getting started")
     const id = resolveVirtualModuleId(`${VIRTUAL_SEARCH_ID}?locale=de`)
     expect(id).toBe(`${RESOLVED_IDS[VIRTUAL_SEARCH_ID]}?locale=de`)
     const code = await loadVirtualModule(id!, state)

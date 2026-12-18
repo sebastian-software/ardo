@@ -27,6 +27,7 @@
     "docs:build": "pnpm -r --filter './docs' build",
     "docs:prepare-pages": "node scripts/prepare-pages-artifact.mjs",
     "docs:budgets": "node scripts/check-budgets.mjs",
+    "search:budget": "node scripts/check-search-budget.mjs",
     "prepare": "husky",
     "test:e2e:docs-dev": "playwright test --config tests/e2e/docs-development/playwright.config.ts",
     "test:e2e:recovery": "playwright test --config tests/e2e/client-recovery/playwright.config.ts"

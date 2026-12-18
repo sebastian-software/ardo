@@ -52,9 +52,12 @@ const budgets = {
     // 2026-11: lowered from 225 KB by the ≈36 KB the entry lost with the route table.
     // 2026-12: lowered from 189,000 B by the ≈17 KB the shared UI chunk lost when the generated
     // sidebars split per locale and section (#631); a page preloads only its own section's tree.
+    // 2026-12: raised from 172,000 B. Loading search headings first and refining with the text
+    // (#887) adds ≈0.5 KB to the eager search code; main was already at 167.6 KB of 168.0 KB.
+    // The first search download fell from ≈159 KB to ≈11 KB per locale in exchange.
     label: "largest page eager JS gzip",
-    budget: 172_000,
-    baseline: "≈161 KB largest page, ≈141 KB median (2026-12, v6/de/guide/configuration)",
+    budget: 174_000,
+    baseline: "≈168.1 KB largest page, ≈147 KB median (2026-12, v7/de/guide/layout-and-navigation)",
   },
   eagerJsGzip: {
     // Largest union of HTML-referenced JS for one locale. Catalogs are
@@ -83,8 +86,15 @@ const budgets = {
     budget: 4_200_000,
     baseline: "≈3,905,000 B (2026-12, expanded package reference in four languages)",
   },
+  searchFirstGzip: {
+    // What the first query waits for: one locale's titles and headings. The text follows.
+    label: "largest locale first search gzip",
+    budget: 16_000,
+    baseline: "≈11 KB per locale (2026-12, headings split from the text, #887)",
+  },
   searchIndexGzip: {
-    // Loaded when a reader first focuses search, not with the page.
+    // Loaded when a reader first focuses search, not with the page: one locale's headings
+    // and all of its text shards.
     label: "largest locale search index gzip",
     // 2026-11: the same coordinated all-four checkpoint adds 7,042 B of generated
     // API, guide, and comparison text to the largest locale search index.
@@ -92,8 +102,10 @@ const budgets = {
     // 2026-12: API pages render @see, @throws, @since, and property examples
     // (#673); the property examples of Ardo's own API add about 2.5 KB.
     // Index all the additional declarations, with one copy of the shared SVG props table.
+    // 2026-12: the split into headings and text shards (#887) writes each page's fields once
+    // and leaves the headings out of the text, which brings the total down by about 14 KB.
     budget: 172_000,
-    baseline: "≈159,000 B (2026-12, expanded package reference)",
+    baseline: "≈145,000 B (2026-12, headings and text shards)",
   },
   catalogGzip: {
     label: "largest locale catalog gzip",
@@ -206,16 +218,28 @@ async function measurePageEagerJs(jsFiles, directory) {
   return { largest: pages.at(-1), median: pages[Math.floor(pages.length / 2)].total }
 }
 
-async function measureLocaleChunks(jsFiles, locales, prefix) {
-  const chunks = await Promise.all(
+/**
+ * Each locale's search: the headings chunk the first query waits for, and the total with the
+ * text shards that follow. Only the current build's assets count, not version snapshots.
+ */
+async function measureLocaleSearch(jsFiles, locales) {
+  const assetsDir = path.join(clientDir, "assets")
+  const assets = jsFiles.filter((file) => path.dirname(file) === assetsDir)
+  const named = (prefix) => assets.filter((file) => path.basename(file).startsWith(prefix))
+  const searches = await Promise.all(
     locales.map(async (locale) => {
-      const files = jsFiles.filter((file) => path.basename(file).startsWith(`${prefix}${locale}-`))
-      if (files.length === 0) throw new Error(`Missing ${prefix}${locale} chunk`)
-      const sizes = await Promise.all(files.map((file) => gzipSize(file)))
-      return Math.max(...sizes)
+      const headings = named(`search-headings_locale_${locale}-`)
+      if (headings.length !== 1)
+        throw new Error(`Expected one search-headings_locale_${locale} chunk`)
+      const text = named(`search-text_locale_${locale}_shard_`)
+      const sizes = await Promise.all([...headings, ...text].map((file) => gzipSize(file)))
+      return { first: sizes[0], total: sizes.reduce((sum, size) => sum + size, 0) }
     })
   )
-  return Math.max(...chunks)
+  return {
+    first: Math.max(...searches.map(({ first }) => first)),
+    total: Math.max(...searches.map(({ total }) => total)),
+  }
 }
 
 /** Bound the complete active-locale catalog, including fragments from lazy routes. */
@@ -276,7 +300,7 @@ async function main() {
     jsFiles,
     path.join(clientDir, current.path.replace(/^\//u, ""))
   )
-  const searchIndex = await measureLocaleChunks(jsFiles, current.locales, "search-index_locale_")
+  const search = await measureLocaleSearch(jsFiles, current.locales)
   const catalog = await measureLocaleCatalogs(jsFiles, current.locales)
 
   const results = [
@@ -284,7 +308,8 @@ async function main() {
     { key: "pageEagerJsGzip", value: pageEager.largest.total, format: formatBytes },
     { key: "eagerJsGzip", value: eager.total, format: formatBytes },
     { key: "totalJsGzip", value: await measureTotalJs(jsFiles), format: formatBytes },
-    { key: "searchIndexGzip", value: searchIndex, format: formatBytes },
+    { key: "searchFirstGzip", value: search.first, format: formatBytes },
+    { key: "searchIndexGzip", value: search.total, format: formatBytes },
     { key: "catalogGzip", value: catalog, format: formatBytes },
   ]
   if (buildDurationMs != null) {

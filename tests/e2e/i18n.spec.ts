@@ -104,7 +104,7 @@ for (const language of languages) {
   }) => {
     const indexes: string[] = []
     page.on("request", (request) => {
-      if (/search-index_locale_/.test(request.url())) indexes.push(request.url())
+      if (/search-(?:headings|text)_locale_/.test(request.url())) indexes.push(request.url())
     })
     await page.goto(`/v7/${language.id}/guide/getting-started/`)
     expect(indexes).toEqual([])
@@ -116,8 +116,12 @@ for (const language of languages) {
     )) {
       expect(href).toMatch(new RegExp(`^/(?:v7/)?${language.id}/`))
     }
-    expect(indexes).toHaveLength(1)
-    expect(indexes[0]).toContain(`search-index_locale_${language.id}-`)
+    // The headings load first, then the text shards of the same language.
+    await expect.poll(() => indexes.length).toBeGreaterThan(1)
+    expect(indexes[0]).toContain(`search-headings_locale_${language.id}-`)
+    for (const url of indexes.slice(1)) {
+      expect(url).toContain(`search-text_locale_${language.id}_shard_`)
+    }
     await results.first().click()
     await expect(page).toHaveURL(new RegExp(`/(?:v7/)?${language.id}/`))
     await expect(page.locator("html")).toHaveAttribute("lang", language.id)

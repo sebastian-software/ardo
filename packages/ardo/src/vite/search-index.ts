@@ -3,6 +3,7 @@ import type { TextExtraction } from "ferromark"
 import path from "node:path"
 
 import { readNativeMarkdownMetadata } from "../markdown/native-metadata"
+import { collapseWhitespace, joinSearchText } from "../shared/search-text"
 import { formatTitleFromName } from "../shared/title-case"
 import { stripTrailingExtension } from "./path-utils"
 import {
@@ -85,7 +86,8 @@ function createEntryRecords(entry: RouteManifestEntry): SearchDoc[] {
         id: `${entry.metadata.sourcePath}#${section.anchor ?? `page-${index}`}`,
         title,
         pageTitle,
-        content: joinSearchTextParts([title, pageTitle, ...headingHierarchy, body]),
+        // Starts with joinSearchHeadings(), so the first search can index the headings alone.
+        content: joinSearchText([title, pageTitle, ...headingHierarchy, body]),
         excerpt,
         ...(startsWithTable(section.content) ? { table: true } : {}),
         path: pathWithAnchor,
@@ -167,22 +169,6 @@ function startsWithTable(content: string): boolean {
   return /^[^\n\t]+\t[^\n]*\n[^\n\t]+\t/u.test(content.trimStart())
 }
 
-function joinSearchTextParts(parts: string[]): string {
-  const seen = new Set<string>()
-  const uniqueParts: string[] = []
-  for (const part of parts) {
-    const normalizedPart = collapseWhitespace(part)
-    if (normalizedPart === "" || seen.has(normalizedPart)) {
-      continue
-    }
-
-    seen.add(normalizedPart)
-    uniqueParts.push(normalizedPart)
-  }
-
-  return uniqueParts.join(" ")
-}
-
 function removeCompletedHeadings(
   headingStack: Array<{ level: number; title: string }>,
   nextLevel: number
@@ -196,28 +182,6 @@ function removeCompletedHeadings(
 
 function appendAnchor(routePath: string, anchor: string | undefined): string {
   return anchor == null ? routePath : `${routePath}#${anchor}`
-}
-
-function collapseWhitespace(content: string): string {
-  let result = ""
-  let previousWasSpace = false
-
-  for (const character of content) {
-    const isSpace =
-      character === " " || character === "\n" || character === "\t" || character === "\r"
-    if (isSpace) {
-      if (!previousWasSpace) {
-        result += " "
-      }
-      previousWasSpace = true
-      continue
-    }
-
-    result += character
-    previousWasSpace = false
-  }
-
-  return result.trim()
 }
 
 function isSearchableEntry(entry: RouteManifestEntry): boolean {

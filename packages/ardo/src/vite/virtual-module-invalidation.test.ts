@@ -41,6 +41,17 @@ describe("configureVirtualModuleInvalidation", () => {
     expect(dev.invalidated()).toContain(SEARCH)
   })
 
+  it("drops the search records shared by the headings and text shards after an edit", async () => {
+    const state = { routesDir, devSearchScan: { at: 0, records: Promise.resolve([]) } }
+    const dev = createDevServer(state)
+    await writeRoute("guide/one.md", "---\ntitle: One\norder: 1\n---\n\nA new body\n")
+
+    dev.emit("change", page("guide/one.md"))
+
+    expect(state.devSearchScan).toBeUndefined()
+    expect(dev.invalidated()).toContain("\0virtual:ardo/search-headings")
+  })
+
   it("reloads when frontmatter changes without invalidating the sidebars", async () => {
     const dev = createDevServer()
     await writeRoute(
@@ -94,7 +105,9 @@ describe("configureVirtualModuleInvalidation", () => {
   })
 })
 
-function createDevServer(): {
+function createDevServer(
+  state: Parameters<typeof configureVirtualModuleInvalidation>[1] = { routesDir }
+): {
   emit: (event: string, changedPath: string) => void
   invalidated: () => string[]
   reloads: () => number
@@ -122,7 +135,7 @@ function createDevServer(): {
     },
     ws: { send },
   } as unknown as ViteDevServer
-  configureVirtualModuleInvalidation(server, { routesDir })
+  configureVirtualModuleInvalidation(server, state)
   return {
     emit: (event, changedPath) => handlers.get(event)?.(changedPath),
     invalidated: () => invalidated,

@@ -20,8 +20,18 @@ import {
   VIRTUAL_GENERATED_SIDEBARS_ID,
 } from "./generated-sidebar-modules"
 import { createSearchRecords, type SearchDoc } from "./search-index"
+import {
+  filterSearchLocale,
+  packExcerpt,
+  readSearchModuleQuery,
+  searchHeadingsModule,
+  searchModuleId,
+  searchTextModule,
+  VIRTUAL_SEARCH_HEADINGS_ID,
+  VIRTUAL_SEARCH_TEXT_ID,
+} from "./search-modules"
 
-export { VIRTUAL_GENERATED_SIDEBARS_ID }
+export { VIRTUAL_GENERATED_SIDEBARS_ID, VIRTUAL_SEARCH_HEADINGS_ID, VIRTUAL_SEARCH_TEXT_ID }
 export const VIRTUAL_MODULE_ID = "virtual:ardo/config"
 export const VIRTUAL_SEARCH_LOADERS_ID = "virtual:ardo/search-loaders"
 export const VIRTUAL_SEARCH_ID = "virtual:ardo/search-index"
@@ -33,6 +43,7 @@ export const RESOLVED_IDS: Record<string, string> = {
   [VIRTUAL_GENERATED_SIDEBARS_ID]: `\0${VIRTUAL_GENERATED_SIDEBARS_ID}`,
   [VIRTUAL_SEARCH_LOADERS_ID]: `\0${VIRTUAL_SEARCH_LOADERS_ID}`,
   [VIRTUAL_SEARCH_ID]: `\0${VIRTUAL_SEARCH_ID}`,
+  [VIRTUAL_SEARCH_HEADINGS_ID]: `\0${VIRTUAL_SEARCH_HEADINGS_ID}`,
   [VIRTUAL_MARKDOWN_PAGES_ID]: `\0${VIRTUAL_MARKDOWN_PAGES_ID}`,
   [VIRTUAL_COLLECTIONS_ID]: `\0${VIRTUAL_COLLECTIONS_ID}`,
 }
@@ -53,7 +64,16 @@ export type ArdoVirtualModuleState = {
   routeScan?: RouteScan
   /** The current build's generated sidebars, shared by the eager module and the section modules. */
   sidebarScan?: Promise<GeneratedSidebarData>
+  /** The development server's latest search records, shared by modules that load together. */
+  devSearchScan?: { at: number; records: Promise<SearchDoc[]> }
 }
+
+/**
+ * How long the development server reuses its latest search records. The headings and their
+ * text shards load within moments of each other and must describe the same records. An edit
+ * clears them at once.
+ */
+const DEV_SEARCH_SCAN_MS = 2000
 
 /** The main plugin's hooks that serve Ardo's virtual modules. */
 export function createVirtualModuleHooks(
@@ -82,6 +102,9 @@ export function createVirtualModuleHooks(
 
 export function resolveVirtualModuleId(id: string): string | undefined {
   if (id.startsWith(`${VIRTUAL_SEARCH_ID}?locale=`)) return `\0${id}`
+  if (id.startsWith(`${VIRTUAL_SEARCH_HEADINGS_ID}?locale=`)) return `\0${id}`
+  if (id.startsWith(`${VIRTUAL_SEARCH_TEXT_ID}?`) && readSearchModuleQuery(id).shard != null)
+    return `\0${id}`
   if (
     id.startsWith(`${VIRTUAL_GENERATED_SIDEBARS_ID}?`) &&
     readGeneratedSidebarSectionKey(id) != null
@@ -140,6 +163,13 @@ async function readSearchRecords(
   state: ArdoVirtualModuleState,
   config: ResolvedConfig
 ): Promise<SearchDoc[]> {
+  if (state.command !== "build") {
+    const recent = state.devSearchScan
+    if (recent != null && performance.now() - recent.at < DEV_SEARCH_SCAN_MS) return recent.records
+    const records = readRouteManifest(state, config).then((entries) => createSearchRecords(entries))
+    state.devSearchScan = { at: performance.now(), records }
+    return records
+  }
   const manifest = readRouteManifest(state, config)
   if (state.routeScan == null) return createSearchRecords(await manifest)
   state.routeScan.search ??= manifest.then((entries) => createSearchRecords(entries))
@@ -197,18 +227,8 @@ export async function loadVirtualModule(
     )
   }
 
-  if (id === RESOLVED_IDS[VIRTUAL_SEARCH_LOADERS_ID]) {
-    return consumer === "server"
-      ? serverSearchLoadersModule(state.resolvedConfig)
-      : searchLoadersModule(state.resolvedConfig)
-  }
-
-  if (
-    id === RESOLVED_IDS[VIRTUAL_SEARCH_ID] ||
-    id.startsWith(`${RESOLVED_IDS[VIRTUAL_SEARCH_ID]}?locale=`)
-  ) {
-    return searchIndexModule(id, await readSearchRecords(state, state.resolvedConfig))
-  }
+  const searchModule = loadSearchModule(id, { config: state.resolvedConfig, consumer, state })
+  if (searchModule != null) return searchModule
 
   if (id === RESOLVED_IDS[VIRTUAL_COLLECTIONS_ID]) {
     const collections = await readCollections({
@@ -236,11 +256,44 @@ async function markdownPagesModule(
   return `export default ${JSON.stringify(paths)}`
 }
 
+/** The code of the search module `id` names, if it names one. */
+function loadSearchModule(
+  id: string,
+  {
+    config,
+    consumer,
+    state,
+  }: {
+    config: ResolvedConfig
+    consumer: "client" | "server" | undefined
+    state: ArdoVirtualModuleState
+  }
+): string | Promise<string> | undefined {
+  if (id === RESOLVED_IDS[VIRTUAL_SEARCH_LOADERS_ID]) {
+    return consumer === "server" ? serverSearchLoadersModule(config) : searchLoadersModule(config)
+  }
+  const searchModule = readSearchModule(id)
+  return searchModule == null ? undefined : readSearchRecords(state, config).then(searchModule)
+}
+
+/** The search module `id` names, as a function of every locale's records. */
+function readSearchModule(id: string): ((docs: SearchDoc[]) => string) | undefined {
+  const { locale, shard } = readSearchModuleQuery(id)
+  const isModule = (virtualId: string) =>
+    id === RESOLVED_IDS[virtualId] || id.startsWith(`${RESOLVED_IDS[virtualId]}?`)
+  if (isModule(VIRTUAL_SEARCH_ID)) return (docs) => searchIndexModule(id, docs)
+  if (isModule(VIRTUAL_SEARCH_HEADINGS_ID)) {
+    return (docs) => searchHeadingsModule(filterSearchLocale(docs, locale), locale ?? "")
+  }
+  if (!id.startsWith(`\0${VIRTUAL_SEARCH_TEXT_ID}?`) || shard == null) return undefined
+  // A shard past the end, after an edit removed text, completes no record.
+  return (docs) =>
+    searchTextModule(filterSearchLocale(docs, locale), shard) ?? "export default [0, []];"
+}
+
+/** Every record with its full text, for code that imports `virtual:ardo/search-index`. */
 function searchIndexModule(moduleId: string, searchIndex: SearchDoc[]): string {
-  const locale = moduleId.includes("?locale=")
-    ? decodeURIComponent(moduleId.slice(moduleId.indexOf("?locale=") + "?locale=".length))
-    : undefined
-  const docs = locale == null ? searchIndex : searchIndex.filter((doc) => doc.localeId === locale)
+  const docs = filterSearchLocale(searchIndex, readSearchModuleQuery(moduleId).locale)
   // Group page-level fields before section text so repeated prefixes compress together.
   const records = docs.map(({ path, section, pageTitle, id, title, content, excerpt, table }) => ({
     path,
@@ -260,16 +313,10 @@ for (const doc of docs) {
 export default docs;`
 }
 
-/** The excerpt usually occurs verbatim in the indexed text. Use UTF-16 offsets for slice. */
-function packExcerpt(content: string, excerpt: string): string | [number, number] {
-  if (excerpt.length < 12) return excerpt
-  const start = content.indexOf(excerpt)
-  return start === -1 ? excerpt : [start, start + excerpt.length]
-}
-
+/** Site search loads a locale's headings first; they load its text shards. */
 function searchLoadersModule(config: ResolvedConfig): string {
   const locales = searchLocales(config)
-  return `export default {${locales.map((locale) => `${JSON.stringify(locale)}: () => import(${JSON.stringify(locale === "" ? VIRTUAL_SEARCH_ID : `${VIRTUAL_SEARCH_ID}?locale=${encodeURIComponent(locale)}`)})`).join(",")}}`
+  return `export default {${locales.map((locale) => `${JSON.stringify(locale)}: () => import(${JSON.stringify(searchModuleId(VIRTUAL_SEARCH_HEADINGS_ID, locale))})`).join(",")}}`
 }
 
 /**

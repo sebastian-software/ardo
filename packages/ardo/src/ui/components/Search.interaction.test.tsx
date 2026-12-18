@@ -14,7 +14,7 @@ import { ArdoRoutePathsContext } from "../../runtime/route-paths"
 import { ArdoSiteConfigProvider } from "../../runtime/hooks"
 import { resolveArdoLabels } from "../labels"
 import { ArdoSearch } from "./Search"
-import { loadSearchIndex } from "./search-index"
+import { loadSearchIndex, loadSearchIndexes } from "./search-index"
 import { consumeSearchRecoveryQuery, reloadSearch } from "./search-recovery"
 
 vi.mock("./search-recovery", () => ({
@@ -24,7 +24,11 @@ vi.mock("./search-recovery", () => ({
 
 vi.mock("./search-index", async (importOriginal) => {
   const original = await importOriginal<typeof searchIndexModule>()
-  return { ...original, loadSearchIndex: vi.fn(original.loadSearchIndex) }
+  return {
+    ...original,
+    loadSearchIndex: vi.fn(original.loadSearchIndex),
+    loadSearchIndexes: vi.fn(original.loadSearchIndexes),
+  }
 })
 
 vi.mock("../../runtime/page-context", async (importOriginal) => ({
@@ -68,9 +72,10 @@ function renderSearch() {
 describe("ArdoSearch interactions", () => {
   it("preserves a failed query when requesting a reload with localized recovery labels", async () => {
     const user = userEvent.setup()
-    vi.mocked(loadSearchIndex)
-      .mockRejectedValueOnce(new Error("Prefetch unavailable"))
-      .mockRejectedValueOnce(new Error("Request unavailable"))
+    vi.mocked(loadSearchIndex).mockRejectedValueOnce(new Error("Prefetch unavailable"))
+    const unavailable = Promise.reject(new Error("Request unavailable"))
+    unavailable.catch(vi.fn())
+    vi.mocked(loadSearchIndexes).mockReturnValueOnce({ first: unavailable, complete: unavailable })
     render(
       <ArdoPageProvider>
         <ArdoSiteConfigProvider
