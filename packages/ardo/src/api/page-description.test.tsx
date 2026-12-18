@@ -9,6 +9,8 @@ import { generateDeclarationDocs } from "./generator"
 import { resolveApiLabels } from "./labels"
 import { apiPageDescription } from "./page-description"
 import { renderDeclarationDocs } from "./renderer-project"
+import { renderToStaticMarkup } from "react-dom/server"
+import { ArdoDocumentProvider, ArdoHead } from "../runtime/document"
 
 let temporary: string
 beforeEach(async () => {
@@ -26,13 +28,14 @@ const jsdoc = (text: string) =>
  * The description and body of each generated page, for functions documented by these summaries.
  * The summaries go through the real comment parser and page renderer.
  */
-async function generate(summaries: Record<string, string>) {
-  const source = Object.entries(summaries)
-    .map(
+async function generate(summaries: Record<string, string>, declarations = "") {
+  const source = [
+    declarations,
+    ...Object.entries(summaries).map(
       ([name, summary]) =>
         `${summary === "" ? "" : jsdoc(summary)}\nexport declare function ${name}(): void;`
-    )
-    .join("\n\n")
+    ),
+  ].join("\n\n")
   const entry = path.join(temporary, "index.d.ts")
   await fs.writeFile(entry, source)
   const { pages } = await generateDeclarationDocs({ entryPoints: [entry] }, temporary)
@@ -124,21 +127,63 @@ describe("API page descriptions from source comments", () => {
   })
 })
 
+/** The head HTML Ardo renders for a page with this meta description. */
+function head(description: string | undefined): string {
+  const value = {
+    meta: [{ name: "description", content: String(description) }],
+    stylesheets: [],
+    modulePreloads: [],
+  }
+  return renderToStaticMarkup(
+    <ArdoDocumentProvider value={value}>
+      <ArdoHead />
+    </ArdoDocumentProvider>
+  )
+}
+
+describe("API page descriptions with code and links", () => {
+  it("cut before a code span that does not fit, and fall back when nothing else is left", async () => {
+    const page = await generate({
+      longCode: `Returns ${"the value ".repeat(13)}\`Record<Key, ReadonlyArray<string>>\`.`,
+      onlyCode: `\`${"x".repeat(200)}\`.`,
+    })
+    expect(page("longCode").description).toBe(`Returns ${"the value ".repeat(13).trim()}…`)
+    expect(page("onlyCode").description).toBe("API reference for onlyCode.")
+  })
+
+  it("read linked names as the page body shows their labels, escaped once in the meta tag", async () => {
+    const page = await generate(
+      { generic: "Returns {@link Foo | Foo<T>}.", bold: "Use {@link Foo | **Foo**}." },
+      "/** A documented class. */\nexport declare class Foo<T> {}"
+    )
+    // The body links both labels, so the reader sees `Foo<T>` and a bold `Foo`.
+    expect(page("generic").content).toMatch(/\[Foo&lt;T>\]\([^)]+\)/u)
+    expect(page("generic").description).toBe("Returns Foo<T>.")
+    expect(page("bold").description).toBe("Use Foo.")
+    expect(head(page("generic").description)).toBe(
+      '<meta name="description" content="Returns Foo&lt;T&gt;."/>'
+    )
+    expect(head(page("bold").description)).toBe('<meta name="description" content="Use Foo."/>')
+  })
+})
+
 describe("API page description labels", () => {
   it("fall back to a localized line without a summary", () => {
     const comment = { description: "", tags: [] }
-    expect(apiPageDescription("ArdoCard", comment, resolveApiLabels("de"))).toBe(
+    expect(apiPageDescription("ArdoCard", comment, { labels: resolveApiLabels("de") })).toBe(
       "API-Referenz für ArdoCard."
     )
-    expect(apiPageDescription("ArdoCard", comment, resolveApiLabels("fr"))).toBe(
+    expect(apiPageDescription("ArdoCard", comment, { labels: resolveApiLabels("fr") })).toBe(
       "Référence de l’API de ArdoCard."
     )
-    expect(apiPageDescription("ArdoCard", comment, resolveApiLabels("es"))).toBe(
+    expect(apiPageDescription("ArdoCard", comment, { labels: resolveApiLabels("es") })).toBe(
       "Referencia de la API de ArdoCard."
     )
     // Labels a site supplies in full, written before this label existed, still work.
     const custom = { ...resolveApiLabels("en"), pageDescription: undefined }
-    expect(apiPageDescription("ArdoCard", comment, custom)).toBe("API reference for ArdoCard.")
+    expect(apiPageDescription("ArdoCard", comment, { labels: custom })).toBe(
+      "API reference for ArdoCard."
+    )
   })
 
   it("describe the index page in its language", () => {

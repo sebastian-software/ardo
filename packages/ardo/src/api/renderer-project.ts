@@ -105,7 +105,7 @@ function renderPage(
     members: ReadonlyMap<string, ApiDeclaration[]>
   }
 ): Page {
-  const frontmatter = pageFrontmatter(item, options.title, context.labels)
+  const frontmatter = pageFrontmatter(item, options.title, context)
   if (item.kind === "namespace") {
     const children =
       options.members.get(namespaceKey(item, [...(item.namespace ?? []), item.name])) ?? []
@@ -125,14 +125,14 @@ function renderPage(
 function pageFrontmatter(
   item: ApiDeclaration,
   title: string,
-  labels: ApiLabels
+  { labels, links }: ApiRenderContext
 ): Page["frontmatter"] {
   const category = labels[item.namespace == null ? item.kind : "namespace"]
   const name = fullApiName(item)
   return {
     title: name,
     // The page body already shows the summary; the description is only for search and sharing.
-    description: apiPageDescription(name, item.comment, labels),
+    description: apiPageDescription(name, item.comment, { labels, links }),
     lede: false,
     contentWidth: "page",
     _ardoApi: {

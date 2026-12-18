@@ -5,6 +5,7 @@ import type { ApiComment } from "./types"
 
 import { englishApiLabels } from "./labels"
 import { renderLinks } from "./renderer-comments"
+import type { Links } from "./renderer-markdown"
 
 /** Without targets, linked names read as code, as on a page that cannot resolve them. */
 const noLinks = new Map<string, string>()
@@ -24,12 +25,19 @@ const BLOCK_TAG =
 
 /**
  * A page's meta description: the first sentence of the summary as the page shows it, in plain
- * text, or a localized "API reference for" line when the source has no summary.
+ * text, or a localized "API reference for" line when the source has no summary. With the page's
+ * `links`, linked names read as their labels, as in the page body.
  */
-export function apiPageDescription(name: string, comment: ApiComment, labels: ApiLabels): string {
-  const summary = firstSentence(firstProseBlock(comment.description))
+export function apiPageDescription(
+  name: string,
+  comment: ApiComment,
+  { labels, links = noLinks }: { labels: ApiLabels; links?: Links }
+): string {
+  const { text, codes } = firstProseBlock(comment.description, links)
+  const summary = truncate(firstSentence(text), codes)
+  if (summary !== "") return summary
   const fallback = labels.pageDescription ?? englishApiLabels.pageDescription
-  return truncate(summary === "" ? (fallback?.(name) ?? name) : summary)
+  return truncate(fallback?.(name) ?? name)
 }
 
 /** The description of the API index page, in the page's language. */
@@ -43,9 +51,9 @@ export function apiIndexDescription(labels: ApiLabels): string {
  * linked names, so emphasis closes and reference links resolve. Code blocks are left out; each
  * inline code span becomes a placeholder, and `codes` holds its text.
  */
-function firstProseBlock(description: string): { text: string; codes: string[] } {
+function firstProseBlock(description: string, links: Links): { text: string; codes: string[] } {
   const codes: string[] = []
-  const html = toHtml(renderLinks(description, noLinks))
+  const html = toHtml(renderLinks(description, links))
     .replaceAll(/<pre\b[\s\S]*?<\/pre>/gu, "\n")
     .replaceAll(/<code\b[^>]*>([\s\S]*?)<\/code>/gu, (_match, code: string) => {
       codes.push(decodeEntities(code))
@@ -60,17 +68,15 @@ function firstProseBlock(description: string): { text: string; codes: string[] }
 
 /**
  * Up to the first `.`, `!`, or `?` before a space, unless it ends "e.g." or "etc.". Code spans are
- * placeholders here, so their punctuation never ends a sentence; they are restored afterwards.
+ * still placeholders, so their punctuation never ends a sentence.
  */
-function firstSentence({ text, codes }: { text: string; codes: string[] }): string {
-  let sentence = text
+function firstSentence(text: string): string {
   for (const end of text.matchAll(/[.!?]+["'”’)\]]*(?=\s|$)/gu)) {
     const before = /(?:^|[^\p{L}.])((?:\p{L}\.?)*\p{L})\.$/u.exec(text.slice(0, end.index + 1))
     if (end[0] === "." && before != null && ABBREVIATIONS.has(before[1].toLowerCase())) continue
-    sentence = text.slice(0, end.index + end[0].length)
-    break
+    return text.slice(0, end.index + end[0].length).trim()
   }
-  return sentence.replaceAll(CODE, (_match, index: string) => codes[Number(index)] ?? "").trim()
+  return text.trim()
 }
 
 /** The characters Ferromark's HTML spells as references. */
@@ -84,15 +90,46 @@ function decodeEntities(html: string): string {
   })
 }
 
-/** At most MAX_LENGTH characters, cut at a word where possible and never inside a character. */
-function truncate(text: string): string {
-  const graphemes = [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)]
-  if (graphemes.length <= MAX_LENGTH) return text
-  const cut = graphemes
-    .slice(0, MAX_LENGTH - 1)
-    .map(({ segment }) => segment)
-    .join("")
-  const space = cut.lastIndexOf(" ")
-  const words = space > cut.length / 2 ? cut.slice(0, space) : cut
-  return `${words.replace(/[\s,;:.]+$/u, "")}…`
+/** A character as a reader counts it, or a whole code span, which a cut never splits. */
+type Unit = { source: string; text: string; width: number }
+
+/**
+ * At most MAX_LENGTH characters with code spans restored, cut at a word where possible. A cut
+ * never splits a character or a code span; empty when not even the first span fits.
+ */
+function truncate(text: string, codes: readonly string[] = []): string {
+  const units = toUnits(text, codes)
+  const width = (list: readonly Unit[]) => list.reduce((sum, unit) => sum + unit.width, 0)
+  const restore = (list: readonly Unit[]) => list.map((unit) => unit.text).join("")
+  if (width(units) <= MAX_LENGTH) return restore(units)
+  const kept: Unit[] = []
+  for (const unit of units) {
+    if (width(kept) + unit.width > MAX_LENGTH - 1) break
+    kept.push(unit)
+  }
+  const space = kept.map((unit) => unit.source).lastIndexOf(" ")
+  const words =
+    space > 0 && width(kept.slice(0, space)) > width(kept) / 2 ? kept.slice(0, space) : kept
+  const cut = restore(words).replace(/[\s,;:.]+$/u, "")
+  return cut === "" ? "" : `${cut}…`
+}
+
+/** The characters of `text`, with each code placeholder as one unit holding the span's text. */
+function toUnits(text: string, codes: readonly string[]): Unit[] {
+  const units: Unit[] = []
+  let last = 0
+  for (const match of text.matchAll(CODE)) {
+    units.push(...characters(text.slice(last, match.index)))
+    const code = codes[Number(match[1])] ?? ""
+    units.push({ source: match[0], text: code, width: characters(code).length })
+    last = match.index + match[0].length
+  }
+  units.push(...characters(text.slice(last)))
+  return units
+}
+
+function characters(text: string): Unit[] {
+  return [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text)].map(
+    ({ segment }) => ({ source: segment, text: segment, width: 1 })
+  )
 }
