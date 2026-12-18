@@ -73,7 +73,7 @@ type RouteSourcesInput = {
   root: string
   routesDir: string
   config?: ResolvedConfig
-  routes: readonly RouteInfo[]
+  routes: ReadonlyArray<Pick<RouteInfo, "filePath">>
   contentRoutes?: ContentRouteLookup
   /** What an earlier rebuild read. Without it, every route is read again. */
   cache?: RouteSourceCache
@@ -284,7 +284,7 @@ function routeFacts(cache: RouteSourceCache | undefined, filePath: string): Rout
   return facts.link === true ? {} : facts
 }
 
-function keepCurrentRoutes(cache: RouteSourceCache, routes: readonly RouteInfo[]) {
+function keepCurrentRoutes(cache: RouteSourceCache, routes: RouteSourcesInput["routes"]) {
   cache.routes = new Set(routes.map(({ filePath }) => normalizePath(filePath)))
   for (const file of cache.files.keys()) if (!cache.routes.has(file)) cache.files.delete(file)
 }

@@ -8,6 +8,7 @@ import { createServer, type Plugin, type TransformResult, type ViteDevServer } f
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { PostImage } from "../images/types"
+import { builtInMdxNames } from "../mdx/built-in-names"
 import { useMDXComponents } from "../mdx/provider"
 import { createMdxPlugin } from "./mdx-plugin"
 import { normalizePath } from "./path-utils"
@@ -31,6 +32,7 @@ beforeEach(async () => {
       alias: [
         { find: "ardo/mdx-provider", replacement: path.join(tempDirectory, "provider.mjs") },
         { find: "ardo/runtime", replacement: path.join(tempDirectory, "runtime.mjs") },
+        { find: "ardo/ui", replacement: path.join(tempDirectory, "ui.mjs") },
       ],
     },
     root: packageRoot,
@@ -361,7 +363,15 @@ async function writeHarnessModules(): Promise<void> {
         `const CodeBlock = (props) => jsx("aside", { "data-title": props.title, ` +
         `"data-language": props.language, "data-label": props["data-label"], ` +
         `"data-line-numbers": props.lineNumbers, children: props.children ?? props.code });\n` +
-        `export function useMDXComponents() { return { wrapper, CodeBlock }; }\n`
+        `export function useArdoRouteMDXComponents(builtIns = {}) { ` +
+        `return { wrapper, CodeBlock, ...builtIns }; }\n`
+    ),
+    // Generated routes import the other built-ins their page references from `ardo/ui`.
+    fs.writeFile(
+      path.join(tempDirectory, "ui.mjs"),
+      builtInMdxNames
+        .map((name) => `export const Ardo${name} = ({ children }) => children ?? null;\n`)
+        .join("")
     ),
     fs.writeFile(
       path.join(tempDirectory, "runtime.mjs"),

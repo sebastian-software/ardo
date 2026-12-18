@@ -226,6 +226,24 @@ describe("publication route modules", () => {
 })
 
 describe("publication URLs and feeds", () => {
+  it("shares the site image on the index and tag archives, as on Markdown pages", async () => {
+    const p = await project({ metadata: { image: "/social.png" } })
+    await p.write("first", "tags: [design]\n")
+    p.options.tags = true
+    const result = await preparePublication(p)
+    const image = '"content":"https://example.test/project/social.png"'
+    for (const file of ["app/routes/news/index.tsx", "app/routes/news/tags/design/index.tsx"]) {
+      const route = routeAt(result.routes, file).content
+      expect(route).toContain(`{"property":"og:image",${image}}`)
+      expect(route).toContain('{"name":"twitter:card","content":"summary_large_image"}')
+      expect(route).toContain(`{"name":"twitter:image",${image}}`)
+    }
+    const plain = await project()
+    await plain.write("first")
+    const { routes } = await preparePublication(plain)
+    expect(routeAt(routes, "app/routes/news/index.tsx").content).not.toContain("og:image")
+  })
+
   it("omits trailing slashes from publication, post, and feed URLs with the site setting", async () => {
     const p = await project({ trailingSlash: false })
     await p.write("first", "", "[Jump](#detail) and [the guide](/guide/intro/)")

@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs"
 import path from "node:path"
 import { createBuilder, createServer, type InlineConfig, type LogLevel } from "vite"
 
-import { type ContentError, isContentError } from "../markdown/content-error"
+import { readBuilderRouteSourceMaps } from "../vite/route-diagnostic"
+import { buildFailure, quietPluginTimings } from "./build-failure"
 import { resolveSnapshotRestore, restoreVersionSnapshots } from "./version-snapshots"
 import { configLoadError, prepareProjectConfig } from "./project-config"
 import { createProjectConfigLogger } from "./project-logger"
@@ -18,6 +19,8 @@ export type ProjectConfigPreparer = (
 export type ViteCommandOptions = {
   cwd: string
   prepareProjectConfig?: ProjectConfigPreparer
+  /** Creates the dev server; tests replace Vite's. */
+  createServer?: typeof createServer
 }
 
 /** Resolves when the command is done: after a build, or when the dev server closes. */
@@ -32,6 +35,7 @@ type ParsedViteArguments = {
   help: boolean
   snapshots?: string
   verbose?: true
+  debug?: true
 }
 
 const commonOptions = {
@@ -139,9 +143,12 @@ export async function runViteCommand(
     customLogger: createProjectConfigLogger(configFile, parsed.inline, {
       quietBuild,
     }),
+    ...(quietBuild && parsed.debug !== true ? { plugins: [quietPluginTimings()] } : {}),
   }
 
-  return command === "build" ? buildProject(inline, parsed, start) : startDevServer(inline)
+  return command === "build"
+    ? buildProject(inline, parsed, start)
+    : startDevServer(inline, options.createServer)
 }
 
 async function buildProject(
@@ -157,13 +164,7 @@ async function buildProject(
   try {
     await builder.buildApp()
   } catch (error) {
-    const errors = viteBuildErrors(error)
-    if (!errors.every((cause): cause is ContentError => isContentError(cause))) throw error
-    const messages = errors.map(
-      ({ loc, frame, message }) =>
-        `${path.relative(root, loc.file)}:${loc.line}:${loc.column + 1} ${message}\n${frame}`
-    )
-    throw new Error([...new Set(messages)].join("\n"), { cause: error })
+    throw buildFailure(error, root, readBuilderRouteSourceMaps(builder))
   }
   if (restoration != null) await restoreVersionSnapshots(restoration)
   const output = path.resolve(root, builder.environments.client.config.build.outDir)
@@ -174,25 +175,21 @@ async function buildProject(
   return { code: 0 }
 }
 
-/** Rolldown's aggregate message embeds stacks, while its individual errors retain source fields. */
-export function viteBuildErrors(error: unknown): unknown[] {
-  if (
-    error instanceof Error &&
-    "errors" in error &&
-    Array.isArray(error.errors) &&
-    error.errors.length > 0
-  ) {
-    return error.errors as unknown[]
-  }
-  return [error]
-}
-
 /** Serve until the dev server closes, for example through its `q` shortcut. */
-async function startDevServer(inline: InlineConfig): Promise<ViteCommandResult> {
-  const server = await createServer(inline).catch((error: unknown) => {
+async function startDevServer(
+  inline: InlineConfig,
+  createDevServer: typeof createServer = createServer
+): Promise<ViteCommandResult> {
+  const server = await createDevServer(inline).catch((error: unknown) => {
     throw configLoadError(error)
   })
-  await server.listen()
+  try {
+    await server.listen()
+  } catch (error) {
+    // The server already watches files, which would keep the process alive after the failure.
+    await Promise.allSettled([server.close()])
+    throw error
+  }
   server.printUrls()
   server.bindCLIShortcuts({ print: true })
   return new Promise((resolve) => {
@@ -254,6 +251,7 @@ export function parseViteArguments(
     help: values.help === true,
     ...(values.snapshots === undefined ? {} : { snapshots: stringValue(values.snapshots) }),
     ...(values.verbose === true ? { verbose: true } : {}),
+    ...(values.debug === true ? { debug: true } : {}),
   }
 }
 

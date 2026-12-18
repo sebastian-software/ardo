@@ -2,7 +2,7 @@ import { use, useEffect } from "react"
 
 import { useArdoLabels } from "../runtime/hooks"
 import { useArdoHomePath } from "../runtime/locale"
-import { ArdoNotFoundDocumentContext, DEFAULT_NOT_FOUND_TITLE } from "../runtime/not-found"
+import { ArdoNotFoundDocumentContext, DEFAULT_NOT_FOUND_TITLE } from "../runtime/not-found-context"
 import { ArdoLink } from "../runtime/page"
 import { type ArdoPageError, isArdoNotFound, useArdoPage } from "../runtime/page-context"
 

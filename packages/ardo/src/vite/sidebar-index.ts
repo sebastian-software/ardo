@@ -12,6 +12,7 @@ import {
 
 import { formatTitleFromName } from "../shared/title-case"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
+import { isLinkedDirectory, routeEntryKind } from "./route-directories"
 import type { RouteIdentity } from "./route-identity"
 import { isIgnoredRouteFile, isIndexRoute } from "./routes-core"
 import {
@@ -76,7 +77,7 @@ async function generateNonLocalizedContextSidebars(
   const sidebars: Record<string, SidebarItem[]> = {}
   const entries = await readDirectoryEntries(routesDir)
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue
+    if (routeEntryKind(entry, path.join(routesDir, entry.name)) !== "directory") continue
     const nodes = await scanSidebarDirectory(path.join(routesDir, entry.name), {
       options,
       rootDir: routesDir,
@@ -93,9 +94,10 @@ async function generateLocalizedContextSidebars(
   const sidebars: Record<string, SidebarItem[]> = {}
   for (const localeId of options.localeIds ?? []) {
     const localeDir = path.join(routesDir, localeId)
+    if (isLinkedDirectory(localeDir)) continue
     const entries = await readDirectoryEntries(localeDir)
     for (const entry of entries) {
-      if (!entry.isDirectory()) continue
+      if (routeEntryKind(entry, path.join(localeDir, entry.name)) !== "directory") continue
       const nodes = await scanSidebarDirectory(path.join(localeDir, entry.name), {
         localePrefix: localeId,
         options: { ...options, localeId, localeIds: undefined },
@@ -129,19 +131,14 @@ async function scanSidebarDirectory(
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name)
-
-    if (entry.isDirectory()) {
-      const directoryNode = await createDirectoryNode(entry, fullPath, context)
-      if (directoryNode != null) {
-        nodes.push(directoryNode)
-      }
-      continue
-    }
-
-    const fileNode = await createMarkdownNode(entry, fullPath, context)
-    if (fileNode != null) {
-      nodes.push(fileNode)
-    }
+    const kind = routeEntryKind(entry, fullPath)
+    const node =
+      kind === "directory"
+        ? await createDirectoryNode(entry, fullPath, context)
+        : kind === "file"
+          ? await createMarkdownNode(entry, fullPath, context)
+          : null
+    if (node != null) nodes.push(node)
   }
 
   sortNodes(nodes)

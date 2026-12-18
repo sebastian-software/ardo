@@ -1,7 +1,9 @@
 import fsSync from "node:fs"
 import path from "node:path"
 
+import { foldCase } from "../shared/case-fold"
 import { routeFileStem, stripTrailingExtension } from "./path-utils"
+import { routeEntryKind } from "./route-directories"
 
 export type RouteInfo = {
   /** Language of the source file when this URL has no translation. */
@@ -28,11 +30,12 @@ function scanRouteDirectory({ dir, rootDir }: { dir: string; rootDir: string }):
 
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name)
+    const kind = routeEntryKind(entry, fullPath)
 
-    if (entry.isDirectory()) {
+    if (kind === "directory") {
       routes.push(...scanRouteDirectory({ dir: fullPath, rootDir }))
-      continue
     }
+    if (kind !== "file") continue
 
     const route = createRouteInfo({ entryName: entry.name, fullPath, rootDir })
     if (route != null) {
@@ -43,21 +46,37 @@ function scanRouteDirectory({ dir, rootDir }: { dir: string; rootDir: string }):
   return routes
 }
 
+/**
+ * Two route files for one URL overwrite each other. URLs that differ only in letter case collide
+ * too: their pages are written to the same file on case-insensitive file systems and hosts.
+ */
 function assertUniqueRoutePaths(routes: RouteInfo[]): void {
-  const filesByPath = new Map<string, string[]>()
+  const routesByPath = new Map<string, RouteInfo[]>()
   for (const route of routes) {
-    const key = route.path.replace(/\/$/u, "") || "/"
-    const files = filesByPath.get(key) ?? []
-    files.push(route.filePath)
-    filesByPath.set(key, files)
+    const key = routeCollisionKey(route.path)
+    const group = routesByPath.get(key)
+    if (group == null) routesByPath.set(key, [route])
+    else group.push(route)
   }
-  const collisions = [...filesByPath].filter(([, files]) => files.length > 1)
+  const collisions = [...routesByPath.values()].filter((group) => group.length > 1)
   if (collisions.length === 0) return
 
-  const details = collisions
-    .map(([routePath, files]) => `- ${routePath}\n${files.map((file) => `  - ${file}`).join("\n")}`)
-    .join("\n")
+  const details = collisions.map((group) => formatRouteCollision(group)).join("\n")
   throw new Error(`[ardo] Multiple route files resolve to the same URL:\n${details}`)
+}
+
+/** URL path without its trailing slash, with letter case and Unicode composition folded. */
+function routeCollisionKey(routePath: string): string {
+  return foldCase(routePath.replace(/\/$/u, "") || "/")
+}
+
+function formatRouteCollision(group: RouteInfo[]): string {
+  const paths = group.map((route) => route.path.replace(/\/$/u, "") || "/")
+  if (new Set(paths).size === 1) {
+    return `- ${paths[0]}\n${group.map((route) => `  - ${route.filePath}`).join("\n")}`
+  }
+  const files = group.map((route, index) => `  - ${route.filePath} (${paths[index]})`).join("\n")
+  return `- ${paths[0]} (URLs that differ only in letter case share one output file)\n${files}`
 }
 
 function readDirectoryEntries(dir: string): fsSync.Dirent[] {

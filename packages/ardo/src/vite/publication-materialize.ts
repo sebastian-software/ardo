@@ -32,6 +32,8 @@ export type PublicationBuilder = {
   sources: Map<string, string>
   /** Generated post routes by normalized file path, with the modules they mount. */
   posts: Map<string, PublicationPostBinding>
+  /** Generated index and tag archive routes by normalized file path, dated by their newest post. */
+  listingDates?: Map<string, string>
   queue: Promise<void>
   /** Author profiles whose `url` structured data leaves out, from the last refresh. */
   invalidAuthorUrls?: InvalidAuthorUrl[]
@@ -51,10 +53,11 @@ export async function refreshPublication(builder: PublicationBuilder): Promise<v
     path.resolve(builder.site.routesDir, locale ?? "", builder.options.to ?? "news")
   )
   await validateDirectories(directories, path.resolve(config.root, builder.options.from))
-  const { sources, posts } = await writeRoutes(directories, prepared)
+  const { sources, posts, listingDates } = await writeRoutes(directories, prepared)
   builder.prepared = prepared
   builder.sources = sources
   builder.posts = posts
+  builder.listingDates = listingDates
   builder.publications = Object.fromEntries(
     prepared.map((entry, index) => [locales[index] ?? "default", entry.publication])
   )
@@ -116,9 +119,14 @@ async function validateDirectories(directories: string[], source: string): Promi
 async function writeRoutes(
   directories: string[],
   prepared: PreparedPublication[]
-): Promise<{ sources: Map<string, string>; posts: Map<string, PublicationPostBinding> }> {
+): Promise<{
+  sources: Map<string, string>
+  posts: Map<string, PublicationPostBinding>
+  listingDates: Map<string, string>
+}> {
   const sources = new Map<string, string>()
   const posts = new Map<string, PublicationPostBinding>()
+  const listingDates = new Map<string, string>()
   for (const directory of directories) {
     await fs.rm(directory, { recursive: true, force: true })
     await fs.mkdir(directory, { recursive: true })
@@ -130,9 +138,10 @@ async function writeRoutes(
       await writeRoute(route)
       if (route.sourceFile != null) sources.set(route.filePath, route.sourceFile)
       if (route.post != null) posts.set(normalizePath(route.filePath), route.post)
+      else if (route.lastmod != null) listingDates.set(normalizePath(route.filePath), route.lastmod)
     }
   }
-  return { sources, posts }
+  return { sources, posts, listingDates }
 }
 
 /** Write a route and give it the date of its content, so a rewrite does not look like an edit. */
