@@ -3,6 +3,7 @@ import { renameSync, rmSync } from "node:fs"
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { hostname } from "node:os"
 import path from "node:path"
+import { setTimeout as delay } from "node:timers/promises"
 
 import { isRecord, statIfPresent } from "./snapshot-files"
 
@@ -72,14 +73,39 @@ export function releaseOnInterrupt(lock: string, work: string) {
  */
 export async function releaseLock(lock: string): Promise<void> {
   const released = releasedFolder(lock)
-  try {
-    await rename(lock, released)
-  } catch {
-    return
-  }
-  await removeIfPossible(released)
+  if (await moveAside(lock, released)) await removeIfPossible(released)
 }
 
+/**
+ * Windows refuses to rename a folder while another process has a file in it open, as a capture
+ * does for a moment when it reads `lock.json` to check the lock. Those reads end quickly, so the
+ * rename is retried. There is deliberately no fallback to removing the lock in place: that could
+ * delete its record and then fail on the folder, leaving a lock no one can take over. A lock that
+ * still cannot be moved keeps its record, so it is released or taken over on a later attempt.
+ */
+async function moveAside(lock: string, released: string): Promise<boolean> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await rename(lock, released)
+      return true
+    } catch (error) {
+      if (!isBusy(error) || attempt === moveAttempts) return false
+      await delay(10 * attempt)
+    }
+  }
+}
+
+const moveAttempts = 10
+
+function isBusy(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    "code" in error &&
+    (error.code === "EPERM" || error.code === "EBUSY" || error.code === "EACCES")
+  )
+}
+
+/** Release a lock from a signal handler, which cannot wait for a rename to be retried. */
 function releaseLockSync(lock: string): void {
   const released = releasedFolder(lock)
   try {

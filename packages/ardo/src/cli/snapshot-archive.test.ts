@@ -292,6 +292,31 @@ describe("archiveSnapshot", () => {
     expect(JSON.parse(readFileSync(path.join(lock, "lock.json"), "utf8")).token).toBe(token)
   })
 
+  it("takes over a stale lock while another process briefly holds its record open", async () => {
+    const { lock, snapshots } = project()
+    const ended = spawnSync(process.execPath, ["-e", ""]).pid
+    leaveLock(lock, ended)
+    // Windows refuses to rename the lock folder while a reader has `lock.json` open.
+    vi.mocked(rename).mockRejectedValueOnce(busy("EPERM")).mockRejectedValueOnce(busy("EBUSY"))
+
+    const token = await acquireSnapshotLock(lock)
+
+    expect(JSON.parse(readFileSync(path.join(lock, "lock.json"), "utf8")).token).toBe(token)
+    expect(readdirSync(snapshots)).toStrictEqual([snapshotLockName])
+  })
+
+  it("keeps the record of a stale lock it cannot move aside", async () => {
+    const { lock } = project()
+    const ended = spawnSync(process.execPath, ["-e", ""]).pid
+    leaveLock(lock, ended)
+    vi.mocked(rename).mockRejectedValue(busy("EPERM"))
+
+    await expect(acquireSnapshotLock(lock)).rejects.toThrow(
+      `Another snapshot is being written by process ${ended}`
+    )
+    expect(readdirSync(lock)).toStrictEqual(["lock.json"])
+  })
+
   it("removes no folder a stale lock's token was not generated for", async () => {
     const { lock, request } = project()
     const ended = spawnSync(process.execPath, ["-e", ""]).pid
@@ -310,6 +335,10 @@ function deferred() {
     resolve = done
   })
   return { promise, resolve }
+}
+
+function busy(code: string) {
+  return Object.assign(new Error(`${code}: resource busy or locked, rename`), { code })
 }
 
 /** Delete the owner record of a lock being removed, then fail on its folder. */
