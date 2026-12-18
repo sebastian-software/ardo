@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react"
-
 /**
  * Release facts for the home page, read from npm's public APIs. The build
- * fetches them once and prerenders them; the browser refreshes them after the
- * page has loaded. A request that fails changes nothing on the page.
+ * fetches them once and prerenders them. The browser never asks npm itself, so
+ * a visit sends no request to a third party; the site redeploys often enough
+ * to keep the numbers current.
  */
 export type NpmFacts = {
   version: string
@@ -46,23 +45,6 @@ export async function fetchNpmFacts(name: string): Promise<NpmFacts | null> {
   const lastMonth = field(downloads, "downloads")
   if (typeof version !== "string" || typeof lastMonth !== "number") return null
   return { version, lastMonth }
-}
-
-/** Starts from the build-time facts and swaps in fresher ones once npm answers. */
-export function useLiveNpmFacts(name: string, initial: NpmFacts | null): NpmFacts | null {
-  const [facts, setFacts] = useState(initial)
-
-  useEffect(() => {
-    let active = true
-    void fetchNpmFacts(name).then((live) => {
-      if (active && live !== null) setFacts(live)
-    })
-    return () => {
-      active = false
-    }
-  }, [name])
-
-  return facts
 }
 
 export function formatCount(value: number, locale = "en-US"): string {

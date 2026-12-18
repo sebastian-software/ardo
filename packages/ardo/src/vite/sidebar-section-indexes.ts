@@ -1,5 +1,6 @@
 import path from "node:path"
 
+import { isLinkedDirectory, routeEntryKind } from "./route-directories"
 import type { RouteManifestOptions } from "./route-manifest"
 
 import {
@@ -24,6 +25,7 @@ export async function generateContextSectionIndexes(
 
   const indexes: Record<string, string> = {}
   for (const localeId of localeIds) {
+    if (isLinkedDirectory(path.join(routesDir, localeId))) continue
     const localized = await sectionIndexesIn(
       path.join(routesDir, localeId),
       { ...options, localeId, localeIds: undefined },
@@ -43,7 +45,7 @@ async function sectionIndexesIn(
 ): Promise<Record<string, string>> {
   const indexes: Record<string, string> = {}
   for (const entry of await readDirectoryEntries(dir)) {
-    if (!entry.isDirectory()) continue
+    if (routeEntryKind(entry, path.join(dir, entry.name)) !== "directory") continue
     if ((await readDirectoryIndexMetadata(path.join(dir, entry.name), options.markdown)) == null)
       continue
     const identity = createSidebarRouteIdentity(entry.name, options)

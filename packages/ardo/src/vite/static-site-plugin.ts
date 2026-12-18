@@ -17,6 +17,7 @@ import { configureStaticPreview } from "./preview-static"
 import { scanRoutesSync } from "./routes-core"
 import { VIRTUAL_ENTRY_CLIENT_ID, VIRTUAL_ENTRY_SERVER_ID } from "./routes-plugin"
 import { checkSiteLinks, prerenderSite, resolvePageDirectory } from "./static-site"
+import { assertOutputDirectory } from "../config/validation"
 import { snapshotBuild } from "./snapshot-build"
 import { createLinkCheckSources } from "./link-check-sources"
 import type { MarkdownLinkState } from "./markdown-links-plugin"
@@ -64,6 +65,23 @@ function staticEnvironments(userConfig: UserConfig, buildDir: string): UserConfi
   }
 }
 
+/** Reject build folders that overlap the public or routes folder. */
+function assertBuildFolders(config: ViteResolvedConfig, state: StaticSiteState): void {
+  // The main plugin has resolved the routes folder by now.
+  assertOutputDirectory({
+    root: config.root,
+    outDir: state.outDir ?? "build",
+    environmentOutDirs: Object.fromEntries(
+      Object.entries(config.environments ?? {}).map(([name, environment]) => [
+        name,
+        environment.build.outDir,
+      ])
+    ),
+    publicDir: config.publicDir,
+    routesDir: state.routesDir,
+  })
+}
+
 /**
  * Build the site as static HTML: a client and a server build, then one HTML
  * file per route and a check of every internal link. In development, the same
@@ -87,6 +105,7 @@ export function createStaticSitePlugin(state: StaticSiteState): Plugin {
     },
     configResolved(config) {
       viteConfig = config
+      assertBuildFolders(config, state)
     },
     buildApp: {
       async handler(builder) {

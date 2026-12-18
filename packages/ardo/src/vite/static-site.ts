@@ -1,3 +1,4 @@
+import { foldCase } from "../shared/case-fold"
 import { trimSlashes } from "../shared/url"
 import { assertRouteSegments } from "./path-utils"
 import type { Logger } from "vite"
@@ -124,13 +125,27 @@ export function toHtmlFile(pagePath: string): string {
   return `${trimmed}/index.html`
 }
 
-function uniquePrerenderPaths(server: ServerEntry): string[] {
+/**
+ * Every static path once per output file. Paths that differ only in letter case would overwrite
+ * each other on case-insensitive file systems and hosts, so they are rejected on every OS.
+ */
+export function uniquePrerenderPaths(server: Pick<ServerEntry, "getStaticPaths" | "routes">) {
   const paths = server.getStaticPaths()
-  const outputFiles = new Set<string>()
+  const pathsByFile = new Map<string, string>()
   for (const pagePath of paths) {
     const file = toHtmlFile(pagePath)
-    if (outputFiles.has(file)) throw new Error(`[ardo] Duplicate prerender output: ${file}.`)
-    outputFiles.add(file)
+    const key = foldCase(file)
+    const other = pathsByFile.get(key)
+    if (other != null) {
+      const source = (routePath: string) => {
+        const id = server.routes.find((route) => route.path === routePath)?.id
+        return id == null ? routePath : `${routePath} (${id})`
+      }
+      throw new Error(
+        `[ardo] Duplicate prerender output ${file}: ${source(other)} and ${source(pagePath)} write the same file. Rename one so their URLs differ by more than letter case.`
+      )
+    }
+    pathsByFile.set(key, pagePath)
   }
   return paths
 }
@@ -179,7 +194,7 @@ export async function prerenderSite(options: {
   await writePages(paths, write)
   recordSnapshot(options, pageDir === clientDir ? manifest : undefined)
   rmSync(path.dirname(manifestPath), { recursive: true, force: true })
-  logger.info(`[ardo] Prerendered ${paths.length} pages`)
+  logger.info(`[ardo] Prerendered ${count(paths.length, "page")}`)
   return paths.length
 }
 
@@ -270,7 +285,7 @@ export async function checkSiteLinks(options: {
     ...(options.siteUrl == null ? {} : { siteUrl: options.siteUrl }),
   })
   const { pages, internalLinks } = report.summary
-  const checked = `${internalLinks} internal links in ${pages} pages`
+  const checked = `${count(internalLinks, "internal link")} in ${count(pages, "page")}`
   const findings = formatSiteLinkIssues(report.issues, options.sources, {
     assumePresent,
     base: options.deploymentBase,
@@ -336,4 +351,8 @@ function removeEmptyDirectories(directory: string, stop: string): void {
     if (readdirSync(current).length > 0) return
     rmdirSync(current)
   }
+}
+
+function count(value: number, noun: string): string {
+  return `${value} ${noun}${value === 1 ? "" : "s"}`
 }

@@ -1,16 +1,9 @@
-import { createContext } from "react"
-
 import type { SerializedClientConfig } from "../config/types"
+import { DEFAULT_NOT_FOUND_TITLE } from "./not-found-context"
 import type { ArdoMetaDescriptor } from "./page-context"
-
 import { collapseSlashes } from "../shared/url"
 
-export const DEFAULT_NOT_FOUND_TITLE = "Page not found"
-
-export const ArdoNotFoundDocumentContext = createContext<{
-  recordTitle?: (label: string) => void
-  updateTitle?: (label: string) => void
-} | null>(null)
+export { ArdoNotFoundDocumentContext, DEFAULT_NOT_FOUND_TITLE } from "./not-found-context"
 
 /**
  * Resolve a missing public URL to the logical path used by the root and its links. Repeated

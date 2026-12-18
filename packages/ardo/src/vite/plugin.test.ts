@@ -25,7 +25,13 @@ type ArdoPluginHooks = {
     config: UserConfig,
     env: { command: "build" | "serve"; isPreview?: boolean; mode: string }
   ) => UserConfig
-  configResolved: (config: { base: string; build: { ssr: boolean }; root: string }) => void
+  configResolved: (config: {
+    base: string
+    build: { ssr: boolean }
+    environments?: Record<string, { build: { outDir: string } }>
+    publicDir?: string
+    root: string
+  }) => void
   load: (id: string) => Promise<string | undefined>
 }
 
@@ -43,6 +49,12 @@ function hasArdoPluginHooks(plugin: Plugin): plugin is ArdoPluginHooks & Plugin 
     typeof plugin.configResolved === "function" &&
     typeof plugin.load === "function"
   )
+}
+
+type ConfigResolvedHook = Pick<ArdoPluginHooks, "configResolved">
+
+function hasConfigResolvedHook(plugin: Plugin): plugin is ConfigResolvedHook & Plugin {
+  return typeof plugin.configResolved === "function"
 }
 
 type TransformHandler = (code: string, id: string) => Promise<{ code: string } | undefined>
@@ -244,6 +256,36 @@ describe("ardoPlugin", () => {
     const config = plugin.config({ root: "/project" }, { command: "build", mode: "production" })
 
     expect(config.base).toBe("/v3/")
+  })
+
+  it("rejects an outDir inside the public folder", () => {
+    const plugins = ardoPlugin({ icons: false, title: "Docs", outDir: "public/site" })
+    const root = path.resolve("/project")
+    const config = { base: "/", build: { ssr: false }, publicDir: path.join(root, "public"), root }
+    findPlugin(plugins, "ardo", hasArdoPluginHooks).configResolved(config)
+    const staticSite = findPlugin(plugins, "ardo:static-site", hasConfigResolvedHook)
+
+    expect(() => staticSite.configResolved(config)).toThrow(
+      /outDir "public\/site" .* is inside the public folder/u
+    )
+  })
+
+  it("rejects a build environment folder inside the public folder", () => {
+    const plugins = ardoPlugin({ icons: false, title: "Docs" })
+    const root = path.resolve("/project")
+    const config = {
+      base: "/",
+      build: { ssr: false },
+      environments: { client: { build: { outDir: path.join(root, "public/client") } } },
+      publicDir: path.join(root, "public"),
+      root,
+    }
+    findPlugin(plugins, "ardo", hasArdoPluginHooks).configResolved(config)
+    const staticSite = findPlugin(plugins, "ardo:static-site", hasConfigResolvedHook)
+
+    expect(() => staticSite.configResolved(config)).toThrow(
+      /the client build folder .* is inside the public folder/u
+    )
   })
 
   it("uses resolved Vite base in the virtual Ardo config", async () => {

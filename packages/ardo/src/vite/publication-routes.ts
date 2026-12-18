@@ -3,7 +3,12 @@ import { stringify } from "yaml"
 import type { PreparedJsxDocument } from "ferromark"
 import type { Post, Publication } from "../publication/types"
 import type { ArdoMetaDescriptor } from "../runtime/page-context"
-import { canonicalUrl, publicationLanguage, type PublicationContext } from "./publication-context"
+import {
+  canonicalUrl,
+  publicationLanguage,
+  type PublicationContext,
+  siteImageMeta,
+} from "./publication-context"
 import { importPath, isAbsoluteHttpUrl, type PublicationComponents } from "./publication-options"
 import { normalizePath } from "./path-utils"
 
@@ -157,6 +162,7 @@ export function createPublicationIndex(
     { name: "description", content: options.description ?? config.description },
     // Spelled like the sitemap entry, as tag archives are.
     { tagName: "link", rel: "canonical", href: canonicalUrl(publication.path, context) },
+    ...siteImageMeta(context),
     ...feedDiscoveryMeta(publication),
   ]
   const filePath = path.join(context.routesDir, context.localizedPrefix, "index.tsx")
