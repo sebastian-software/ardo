@@ -13,7 +13,7 @@ test("printing a docs page paginates the whole article without site chrome", asy
   await expect(page.locator(".ardo-page-rail")).toBeHidden()
   await expect(page.locator(".ardo-copy-button").first()).toBeHidden()
   await expect(page.getByRole("heading", { level: 1, name: "Components" })).toBeVisible()
-  const main = page.locator("#main-content")
+  const main = page.locator(".ardo-main-scroll")
   expect(await main.evaluate((element) => element.scrollHeight - element.clientHeight)).toBe(0)
 
   // Print engines paginate the document, so an inner scroller would print one screen.

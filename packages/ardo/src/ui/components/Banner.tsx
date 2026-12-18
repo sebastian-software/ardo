@@ -3,6 +3,7 @@ import { type ReactNode, useState, useSyncExternalStore } from "react"
 import type { PageBannerConfig, PageBannerVariant } from "../../config/types"
 import { useArdoLabels } from "../../runtime/hooks"
 import { ChromeIcon } from "../chrome-icons"
+import { ARDO_MAIN_ELEMENT_ID } from "../layout-ids"
 import * as styles from "./Banner.css"
 
 export type ArdoBannerVariant = PageBannerVariant
@@ -49,7 +50,7 @@ function writeDismissed(id: string): void {
  * unmounts. Otherwise focus falls back to the document body.
  */
 function focusMainContent(): void {
-  globalThis.document.getElementById("main-content")?.focus({ preventScroll: true })
+  globalThis.document.getElementById(ARDO_MAIN_ELEMENT_ID)?.focus({ preventScroll: true })
 }
 
 // The stores below never change while the page is open, so nothing subscribes to them.

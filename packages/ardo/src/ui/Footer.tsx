@@ -227,21 +227,17 @@ export function ArdoFooter({
   // Docs pages show the version at the end of the sidebar; bare pages have none.
   const showsVersion = useArdoLayoutVariant() === "bare"
 
-  // The layout renders the footer inside the scrolling <main>, where <footer> loses its
-  // implicit contentinfo role, so name the landmark explicitly.
+  // The layout renders the footer after <main>, where <footer> is the contentinfo landmark.
   if (children != null) {
     return (
-      <footer
-        className={joinClassNames("ardo-footer", styles.footer, className)}
-        role="contentinfo"
-      >
+      <footer className={joinClassNames("ardo-footer", styles.footer, className)}>
         <div className={styles.footerContainer}>{children}</div>
       </footer>
     )
   }
 
   return (
-    <footer className={joinClassNames("ardo-footer", styles.footer, className)} role="contentinfo">
+    <footer className={joinClassNames("ardo-footer", styles.footer, className)}>
       <div className={styles.footerContainer}>
         <FooterPrimaryLine
           project={project}

@@ -6,7 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { ArdoPageProvider } from "../runtime/page"
 import { ArdoLayout, ArdoRootLayout } from "./Layout"
-import { MAIN_SCROLL_RESTORATION_SCRIPT, MAIN_SCROLL_STORAGE_PREFIX } from "./main-scroll"
+import { ARDO_MAIN_ELEMENT_ID } from "./layout-ids"
+import {
+  ARDO_MAIN_SCROLLER_CLASS,
+  MAIN_SCROLL_RESTORATION_SCRIPT,
+  MAIN_SCROLL_STORAGE_PREFIX,
+} from "./main-scroll"
 
 function makeScroller(main: HTMLElement, { clientHeight = 800, scrollHeight = 4000 } = {}) {
   main.style.overflowY = "auto"
@@ -25,9 +30,10 @@ function renderLayout(props: { bare?: boolean; scrollMode?: "document" | "viewpo
       </ArdoLayout>
     </ArdoPageProvider>
   )
-  const main = document.getElementById("main-content")
-  if (main == null) throw new Error("main is missing")
-  return { main, scrollBy: makeScroller(main) }
+  const main = document.getElementById(ARDO_MAIN_ELEMENT_ID)
+  const scroller = main?.parentElement
+  if (main == null || scroller == null) throw new Error("main is missing")
+  return { main, scroller, scrollBy: makeScroller(scroller) }
 }
 
 describe("keyboard scrolling in the viewport shell", () => {
@@ -125,8 +131,8 @@ describe("main scroll restoration", () => {
     )
     globalThis.history.replaceState(null, "", "/guide/")
     sessionStorage.clear()
-    main = document.createElement("main")
-    main.id = "main-content"
+    main = document.createElement("div")
+    main.className = ARDO_MAIN_SCROLLER_CLASS
     makeScroller(main)
     document.body.append(main)
   })
@@ -189,10 +195,10 @@ describe("main scroll restoration", () => {
   it("is part of the default HTML shell, after the app markup", () => {
     const html = renderToStaticMarkup(
       <ArdoRootLayout>
-        <div id="ardo-app" />
+        <div id="ardo_app" />
       </ArdoRootLayout>
     )
 
-    expect(html).toContain(`<div id="ardo-app"></div><script>${MAIN_SCROLL_RESTORATION_SCRIPT}`)
+    expect(html).toContain(`<div id="ardo_app"></div><script>${MAIN_SCROLL_RESTORATION_SCRIPT}`)
   })
 })

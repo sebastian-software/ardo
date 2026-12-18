@@ -106,12 +106,11 @@ test("a built page hydrates from its own preloaded chunk without the loader tabl
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto(gettingStartedPath)
 
-  const data = await page.locator("#ardo-app").getAttribute("data-ardo-page")
+  const data = await page.locator("#ardo_app").getAttribute("data-ardo-page")
   const pageModule = (JSON.parse(data ?? "{}") as { module?: string }).module ?? ""
   expect(pageModule).toMatch(/^\/assets\/.+\.js$/u)
   await expect(page.locator(`link[rel="modulepreload"][href="${pageModule}"]`)).toHaveCount(1)
   // The theme toggle responds only once the page has hydrated.
-  await page.getByRole("button", { name: "Switch to light theme", exact: true }).click()
   await page.getByRole("button", { name: "Switch to dark theme", exact: true }).click()
   await expect(page.locator("html")).toHaveClass(/dark/)
   await expect.poll(() => requests.filter((pathname) => pathname === pageModule)).toHaveLength(1)
@@ -142,7 +141,7 @@ test("a built page loads only its section's sidebar and hydrates it unchanged", 
   await page.emulateMedia({ colorScheme: "light" })
   await page.goto(gettingStartedPath)
 
-  const data = await page.locator("#ardo-app").getAttribute("data-ardo-page")
+  const data = await page.locator("#ardo_app").getAttribute("data-ardo-page")
   expect((JSON.parse(data ?? "{}") as { sidebars?: string[] }).sidebars).toEqual(["en:guide"])
   const preload = page.locator('link[rel="modulepreload"][href*="generated-sidebars"]')
   await expect(preload).toHaveCount(1)
@@ -152,7 +151,6 @@ test("a built page loads only its section's sidebar and hydrates it unchanged", 
   expect(serverRendered).toContain("Getting Started")
 
   // The theme toggle responds only once the page has hydrated.
-  await page.getByRole("button", { name: "Switch to light theme", exact: true }).click()
   await page.getByRole("button", { name: "Switch to dark theme", exact: true }).click()
   await expect(page.locator("html")).toHaveClass(/dark/)
   expect(await navigation.innerHTML()).toBe(serverRendered)
@@ -175,14 +173,15 @@ test("built docs persist the selected theme and navigate search by keyboard", as
 
   await expect(page.getByRole("heading", { level: 1, name: "Getting Started" })).toBeVisible()
 
-  await page.getByRole("button", { name: "Switch to light theme", exact: true }).click()
   await page.getByRole("button", { name: "Switch to dark theme", exact: true }).click()
   await expect(page.locator("html")).toHaveClass(/dark/)
   await page.reload()
   await expect(page.locator("html")).toHaveClass(/dark/)
-  await expect(
-    page.getByRole("button", { name: "Switch to system theme", exact: true })
-  ).toBeVisible()
+  // Light is the system scheme, so the next click returns to following the system.
+  const lightToggle = page.getByRole("button", { name: "Switch to light theme", exact: true })
+  await lightToggle.click()
+  await expect(page.locator("html")).toHaveClass(/light/)
+  expect(await page.evaluate(() => localStorage.getItem("ardo-theme"))).toBe("system")
 
   const searchInput = page.getByRole("combobox", { name: "Search" }).last()
   await page.keyboard.press("ControlOrMeta+k")
@@ -254,11 +253,11 @@ test("the default docs layout keeps its viewport-owned main scroll region", asyn
   await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto(gettingStartedPath)
 
-  const main = page.locator("#main-content")
+  const main = page.locator(".ardo-main-scroll")
   await expect(main).toHaveCSS("overflow-y", "auto")
 
   const scrollState = await page.evaluate(() => {
-    const mainElement = document.querySelector("#main-content")
+    const mainElement = document.querySelector(".ardo-main-scroll")
     return {
       documentHeight: document.documentElement.scrollHeight,
       mainClientHeight: mainElement?.clientHeight ?? 0,

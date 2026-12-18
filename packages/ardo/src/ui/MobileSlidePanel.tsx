@@ -10,7 +10,7 @@ import { logoLink, siteTitle } from "./Header.css"
 import { type ArdoLogo, HeaderLogo } from "./HeaderLogo"
 import * as styles from "./MobileSlidePanel.css"
 import { handleModalKeyDown, openModal } from "./modal-focus"
-import { getSidebarScrollTop } from "./sidebar-scroll"
+import { alignSidebarLink } from "./sidebar-scroll"
 import { ArdoLocaleSwitcher, ArdoVersionSwitcher } from "./site-controls"
 import {
   ArdoMobilePanelContext,
@@ -135,15 +135,7 @@ function focusActiveSidebarLink(panel: HTMLDialogElement): void {
   const link = panel.querySelector<HTMLAnchorElement>('.ardo-sidebar-nav a[aria-current="page"]')
   if (link == null) return
   link.focus({ preventScroll: true })
-  const scrollTop = getSidebarScrollTop(
-    panel.getBoundingClientRect(),
-    link.getBoundingClientRect(),
-    {
-      scrollTop: panel.scrollTop,
-      alignIfVisible: true,
-    }
-  )
-  if (scrollTop !== undefined) panel.scrollTop = scrollTop
+  alignSidebarLink(panel, link, true)
 }
 
 function hideRepeatedSectionLinks(panel: HTMLElement, nav: HTMLElement | null): void {

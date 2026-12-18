@@ -3989,6 +3989,16 @@ msgstr ""
 "Ardo's generated Vanilla Extract class names are implementation details. Use "
 "the stable hook classes for narrowly scoped overrides:"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Ardo's layout ids now contain an underscore, which heading slugs never do. A "
+"heading such as \"Main content\" no longer gives the page a second <0/> id. "
+"Update custom skip links, CSS, and scripts that use the old ids:"
+msgstr ""
+"Ardo's layout ids now contain an underscore, which heading slugs never do. A "
+"heading such as \"Main content\" no longer gives the page a second <0/> id. "
+"Update custom skip links, CSS, and scripts that use the old ids:"
+
 #: docs/app/content/guide/theming.mdx
 msgid ""
 "Ardo's own documentation uses all of it for the owl palette from its logo: "
@@ -12643,6 +12653,22 @@ msgstr ""
 "assuming the native renderer reproduces them. Generated page organization and "
 "some paths differ, so check links to individual API pages after regeneration."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The footer now follows <0/> instead of sitting inside it, so it stays a "
+"top-level landmark. On wide frames in the default viewport scroll mode, a <1/>"
+" element around <2/> and the footer scrolls, not <3/>. Point custom code that "
+"reads or sets the scroll position, or listens for <4/> events, at <5/>. Below "
+"<6/> and with <7/>, the document scrolls as before. <8/> no longer sets <9/>, "
+"and a custom <10/> passed to the layout is a landmark without it."
+msgstr ""
+"The footer now follows <0/> instead of sitting inside it, so it stays a "
+"top-level landmark. On wide frames in the default viewport scroll mode, a <1/>"
+" element around <2/> and the footer scrolls, not <3/>. Point custom code that "
+"reads or sets the scroll position, or listens for <4/> events, at <5/>. Below "
+"<6/> and with <7/>, the document scrolls as before. <8/> no longer sets <9/>, "
+"and a custom <10/> passed to the layout is a landmark without it."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid "The generated reference includes:"
 msgstr "The generated reference includes:"
@@ -13782,6 +13808,10 @@ msgstr ""
 "Update handwritten fragment links when an ID changes. Rendered headings, the "
 "table of contents, search records, and link checking share native IDs. Run a "
 "production build with link validation enabled to catch stale fragments."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Update layout ids and scroll code"
+msgstr "Update layout ids and scroll code"
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid "Update Programmatic Hosts and Setup"

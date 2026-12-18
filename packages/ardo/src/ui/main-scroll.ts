@@ -1,6 +1,14 @@
-// The viewport shell scrolls `#main-content`, not the document. While focus rests on <body>,
-// browsers send scroll keys to the document, and a reload restores only the document's position.
-// These helpers carry both over to the shell's scroller.
+// The viewport shell scrolls the element around <main> and the footer, not the document. While
+// focus rests on <body>, browsers send scroll keys to the document, and a reload restores only the
+// document's position. These helpers carry both over to the shell's scroller.
+
+/** Class of the element that holds <main> and the footer, and scrolls them in the viewport shell. */
+export const ARDO_MAIN_SCROLLER_CLASS = "ardo-main-scroll"
+
+/** The shell's scroller, or `null` on bare and custom layouts. */
+export function getMainScroller(): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`.${ARDO_MAIN_SCROLLER_CLASS}`)
+}
 
 const ARROW_STEP = 40
 // Browsers keep a little of the previous page in view when paging.
@@ -19,20 +27,20 @@ function isRestingFocus(element: Element | null): boolean {
   return element == null || element === document.body || element === document.documentElement
 }
 
-/** Whether a click on this node chose a scroller other than main for the keyboard. */
-function isInOtherScroller(node: Node | null, main: HTMLElement): boolean {
+/** Whether a click on this node chose a scroller other than the shell's for the keyboard. */
+function isInOtherScroller(node: Node | null, scroller: HTMLElement): boolean {
   let element = node instanceof Element ? node : (node?.parentElement ?? null)
   while (element != null && element !== document.body) {
-    if (element === main) return false
+    if (element === scroller) return false
     if (isScrollable(element)) return true
     element = element.parentElement
   }
   return false
 }
 
-function getScrollDelta(event: KeyboardEvent, main: HTMLElement): number | undefined {
+function getScrollDelta(event: KeyboardEvent, scroller: HTMLElement): number | undefined {
   if (event.altKey || event.ctrlKey || event.metaKey) return undefined
-  const page = main.clientHeight * PAGE_FRACTION
+  const page = scroller.clientHeight * PAGE_FRACTION
   if (event.key === " ") return event.shiftKey ? -page : page
   if (event.shiftKey) return undefined
   switch (event.key) {
@@ -45,9 +53,9 @@ function getScrollDelta(event: KeyboardEvent, main: HTMLElement): number | undef
     case "PageUp":
       return -page
     case "End":
-      return main.scrollHeight
+      return scroller.scrollHeight
     case "Home":
-      return -main.scrollHeight
+      return -scroller.scrollHeight
     default:
       return undefined
   }
@@ -62,10 +70,10 @@ function getScrollBehavior(event: KeyboardEvent): ScrollBehavior {
 }
 
 /**
- * Scroll main with the keyboard while focus rests on the page itself. Focus stays where it is, so
- * the first Tab still reaches the skip link and screen readers start at the top of the page.
+ * Scroll the shell's scroller with the keyboard while focus rests on the page itself. Focus stays
+ * where it is, so the first Tab still reaches the skip link and screen readers start at the top.
  */
-export function forwardMainScrollKeys(main: HTMLElement): () => void {
+export function forwardMainScrollKeys(scroller: HTMLElement): () => void {
   let pointerTarget: EventTarget | null = null
   const onPointerDown = (event: PointerEvent) => {
     pointerTarget = event.target
@@ -74,11 +82,11 @@ export function forwardMainScrollKeys(main: HTMLElement): () => void {
     if (event.defaultPrevented || event.isComposing) return
     if (!isRestingFocus(document.activeElement)) return
     if (event.target instanceof Element && !isRestingFocus(event.target)) return
-    if (pointerTarget instanceof Node && isInOtherScroller(pointerTarget, main)) return
-    const delta = getScrollDelta(event, main)
-    if (delta === undefined || !isScrollable(main)) return
+    if (pointerTarget instanceof Node && isInOtherScroller(pointerTarget, scroller)) return
+    const delta = getScrollDelta(event, scroller)
+    if (delta === undefined || !isScrollable(scroller)) return
     event.preventDefault()
-    main.scrollBy({ top: delta, behavior: getScrollBehavior(event) })
+    scroller.scrollBy({ top: delta, behavior: getScrollBehavior(event) })
   }
   document.addEventListener("pointerdown", onPointerDown, true)
   document.addEventListener("keydown", onKeyDown)
@@ -89,13 +97,13 @@ export function forwardMainScrollKeys(main: HTMLElement): () => void {
 }
 
 /**
- * Inline script placed right after the app markup. It saves main's position when the page is left
+ * Inline script placed right after the app markup. It saves the scroller's position when the page is left
  * and restores it on reload or history navigation before the first paint, unless a fragment names
  * the target. Pages served from the back/forward cache keep their position without it.
  */
 export const MAIN_SCROLL_RESTORATION_SCRIPT = `(() => {
   try {
-    const main = document.getElementById("main-content");
+    const main = document.querySelector(${JSON.stringify(`.${ARDO_MAIN_SCROLLER_CLASS}`)});
     if (main == null) return;
     const key = ${JSON.stringify(MAIN_SCROLL_STORAGE_PREFIX)} + location.pathname + location.search;
     const scrolls = () => {

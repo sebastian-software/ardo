@@ -111,6 +111,17 @@ export function resolveThemeMode(theme: ArdoThemeMode): "dark" | "light" {
     : "light"
 }
 
+/**
+ * The mode a click selects to show `target`, the opposite of the visible scheme. Choosing the
+ * scheme the system already uses returns to following the system, so no click is a no-op.
+ */
+export function getNextThemeMode(
+  target: "dark" | "light",
+  system: "dark" | "light"
+): ArdoThemeMode {
+  return target === system ? "system" : target
+}
+
 export function applyThemeMode(theme: ArdoThemeMode): void {
   const resolvedTheme = resolveThemeMode(getConfiguredThemeMode() ?? theme)
   const root = document.documentElement

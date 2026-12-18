@@ -77,23 +77,38 @@ function renderHeaderAndDrawerToggles() {
 }
 
 describe("ArdoThemeToggle interactions", () => {
-  it("cycles theme modes, applies root classes, and persists the selection", async () => {
+  it("changes the visible scheme on every click and returns to the system scheme", async () => {
     const user = userEvent.setup()
     render(<ArdoThemeToggle />)
+    const root = document.documentElement
 
-    const button = screen.getByRole("button", { name: "Switch to light theme" })
-
-    await user.click(button)
-    expect(localStorage.getItem(ARDO_THEME_STORAGE_KEY)).toBe("light")
-    expect(document.documentElement.classList.contains("light")).toBe(true)
-
+    // A light system: the first click must not be a no-op "light" choice.
     await user.click(screen.getByRole("button", { name: "Switch to dark theme" }))
     expect(localStorage.getItem(ARDO_THEME_STORAGE_KEY)).toBe("dark")
-    expect(document.documentElement.classList.contains("dark")).toBe(true)
+    expect(root.classList.contains("dark")).toBe(true)
 
-    await user.click(screen.getByRole("button", { name: "Switch to system theme" }))
+    // Light is what the system shows, so the reader follows the system again.
+    await user.click(screen.getByRole("button", { name: "Switch to light theme" }))
     expect(localStorage.getItem(ARDO_THEME_STORAGE_KEY)).toBe("system")
-    expect(document.documentElement.classList.contains("light")).toBe(true)
+    expect(root.classList.contains("light")).toBe(true)
+
+    await user.click(screen.getByRole("button", { name: "Switch to dark theme" }))
+    expect(root.classList.contains("dark")).toBe(true)
+  })
+
+  it("keeps an explicit choice that differs from a dark system", async () => {
+    systemScheme.dark = true
+    const user = userEvent.setup()
+    render(<ArdoThemeToggle />)
+    const root = document.documentElement
+
+    await user.click(screen.getByRole("button", { name: "Switch to light theme" }))
+    expect(localStorage.getItem(ARDO_THEME_STORAGE_KEY)).toBe("light")
+    expect(root.classList.contains("light")).toBe(true)
+
+    await user.click(screen.getByRole("button", { name: "Switch to dark theme" }))
+    expect(localStorage.getItem(ARDO_THEME_STORAGE_KEY)).toBe("system")
+    expect(root.classList.contains("dark")).toBe(true)
   })
 
   it("keeps every toggle on the page in sync with the chosen theme", async () => {
@@ -102,8 +117,8 @@ describe("ArdoThemeToggle interactions", () => {
 
     await user.click(drawer)
 
-    expect(header.getAttribute("aria-label")).toBe("Switch to dark theme")
-    expect(drawer.getAttribute("aria-label")).toBe("Switch to dark theme")
+    expect(header.getAttribute("aria-label")).toBe("Switch to light theme")
+    expect(drawer.getAttribute("aria-label")).toBe("Switch to light theme")
   })
 
   it("keeps an explicit choice when the system color scheme changes", async () => {
@@ -112,9 +127,10 @@ describe("ArdoThemeToggle interactions", () => {
 
     await user.click(drawer)
     changeSystemScheme(true)
+    changeSystemScheme(false)
 
-    expect(document.documentElement.classList.contains("light")).toBe(true)
-    expect(document.documentElement.classList.contains("dark")).toBe(false)
+    expect(document.documentElement.classList.contains("dark")).toBe(true)
+    expect(document.documentElement.classList.contains("light")).toBe(false)
   })
 
   it("follows a theme chosen in another tab", () => {
@@ -123,7 +139,7 @@ describe("ArdoThemeToggle interactions", () => {
     localStorage.setItem(ARDO_THEME_STORAGE_KEY, "dark")
     dispatchStorageChange(ARDO_THEME_STORAGE_KEY)
 
-    expect(header.getAttribute("aria-label")).toBe("Switch to system theme")
+    expect(header.getAttribute("aria-label")).toBe("Switch to light theme")
     expect(document.documentElement.classList.contains("dark")).toBe(true)
   })
 })

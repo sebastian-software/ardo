@@ -93,6 +93,21 @@ Replace strings like `"^/guide/"` with `"/guide"`. For custom matching, pass a r
 
 `lastUpdated={{ text: "Updated" }}` now shows the date when it is available. Omit the option or set `enabled: false` to hide it. Page frontmatter can still opt out with `lastUpdated: false`.
 
+## Update layout ids and scroll code
+
+Ardo's layout ids now contain an underscore, which heading slugs never do. A heading such as "Main content" no longer gives the page a second `main-content` id. Update custom skip links, CSS, and scripts that use the old ids:
+
+| Ardo 6          | Ardo 7       |
+| --------------- | ------------ |
+| `#main-content` | `#ardo_main` |
+| `#ardo-app`     | `#ardo_app`  |
+
+```tsx
+<a href="#ardo_main">Skip to content</a>
+```
+
+The footer now follows `<main>` instead of sitting inside it, so it stays a top-level landmark. On wide frames in the default viewport scroll mode, a `.ardo-main-scroll` element around `<main>` and the footer scrolls, not `<main>`. Point custom code that reads or sets the scroll position, or listens for `scroll` events, at `document.querySelector(".ardo-main-scroll")`. Below `64rem` and with `scrollMode="document"`, the document scrolls as before. `ArdoFooter` no longer sets `role="contentinfo"`, and a custom `<footer>` passed to the layout is a landmark without it.
+
 ## Verify the upgrade
 
 Run the project's typecheck first: it reports the old imports and type names, and `link` wherever a value is checked against an Ardo type. It cannot see every leftover `link`. A sidebar array declared without an Ardo type, such as `const items = [{ text: "Start", link: "/start" }]`, and a `link` passed to a component through spread props both pass strict typechecking. Ardo then drops the destination at runtime, so the item renders without a working link.

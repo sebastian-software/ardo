@@ -4053,6 +4053,17 @@ msgstr ""
 "Generierte Vanilla-Extract-Klassennamen sind Implementierungsdetails. Nutze "
 "für gezielte Anpassungen die stabilen Klassen:"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Ardo's layout ids now contain an underscore, which heading slugs never do. A "
+"heading such as \"Main content\" no longer gives the page a second <0/> id. "
+"Update custom skip links, CSS, and scripts that use the old ids:"
+msgstr ""
+"Ardos Layout-IDs enthalten jetzt einen Unterstrich, den Überschriften-Slugs "
+"nie enthalten. Eine Überschrift wie „Main content“ erzeugt daher keine "
+"zweite <0/>-ID mehr auf der Seite. Passe eigene Sprunglinks, CSS und Skripte "
+"an, die die alten IDs verwenden:"
+
 #: docs/app/content/guide/theming.mdx
 msgid ""
 "Ardo's own documentation uses all of it for the owl palette from its logo: "
@@ -12794,6 +12805,23 @@ msgstr ""
 "statt eine identische Umsetzung anzunehmen. Seitenorganisation und einige "
 "Pfade unterscheiden sich; kontrolliere Links nach der Neugenerierung."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The footer now follows <0/> instead of sitting inside it, so it stays a "
+"top-level landmark. On wide frames in the default viewport scroll mode, a <1/>"
+" element around <2/> and the footer scrolls, not <3/>. Point custom code that "
+"reads or sets the scroll position, or listens for <4/> events, at <5/>. Below "
+"<6/> and with <7/>, the document scrolls as before. <8/> no longer sets <9/>, "
+"and a custom <10/> passed to the layout is a landmark without it."
+msgstr ""
+"Die Fußzeile folgt jetzt auf <0/>, statt darin zu liegen, und bleibt so eine "
+"Landmark auf oberster Ebene. Bei breiten Rahmen im Standard-Scrollmodus "
+"scrollt ein <1/>-Element um <2/> und die Fußzeile, nicht mehr <3/>. Richte "
+"eigenen Code, der die Scrollposition liest oder setzt oder auf <4/>-Events "
+"hört, auf <5/> aus. Unter <6/> und mit <7/> scrollt wie bisher das Dokument. "
+"<8/> setzt <9/> nicht mehr, und ein eigenes <10/>-Element, das du dem Layout "
+"übergibst, ist auch ohne dieses Attribut eine Landmark."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid "The generated reference includes:"
 msgstr "Die generierte Referenz enthält:"
@@ -13955,6 +13983,10 @@ msgstr ""
 "Gerenderte Überschriften, Inhaltsverzeichnis, Suchdatensätze und "
 "Linkprüfung teilen die nativen IDs. Ein Produktionsbuild mit aktivierter "
 "Linkprüfung findet veraltete Sprungmarken."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Update layout ids and scroll code"
+msgstr "Layout-IDs und Scroll-Code anpassen"
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid "Update Programmatic Hosts and Setup"

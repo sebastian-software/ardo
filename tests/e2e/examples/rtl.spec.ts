@@ -23,7 +23,7 @@ for (const [locale, dir] of [
 
     // The skip link appears at the inline-start corner when it takes focus.
     await page.keyboard.press("Tab")
-    const skip = await box(page, 'a[href="#main-content"]')
+    const skip = await box(page, 'a[href="#ardo_main"]')
     if (dir === "rtl") expect(skip.x + skip.width).toBeGreaterThan(1440 / 2)
     else expect(skip.x).toBeLessThan(1440 / 2)
   })

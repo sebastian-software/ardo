@@ -4050,6 +4050,18 @@ msgstr ""
 "Les classes générées sont internes. Utilisez les classes stables pour des "
 "ajustements ciblés :"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Ardo's layout ids now contain an underscore, which heading slugs never do. A "
+"heading such as \"Main content\" no longer gives the page a second <0/> id. "
+"Update custom skip links, CSS, and scripts that use the old ids:"
+msgstr ""
+"Les identifiants de mise en page d’Ardo contiennent désormais un tiret bas,"
+" ce que les slugs de titres ne contiennent jamais. Un titre comme « Main "
+"content » ne donne donc plus à la page un second identifiant <0/>. Mettez à"
+" jour les liens d’évitement, le CSS et les scripts personnalisés qui "
+"utilisent les anciens identifiants :"
+
 #: docs/app/content/guide/theming.mdx
 msgid ""
 "Ardo's own documentation uses all of it for the owl palette from its logo: "
@@ -12843,6 +12855,25 @@ msgstr ""
 "identique. L’organisation et certains chemins changent : vérifiez les liens"
 " après régénération."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The footer now follows <0/> instead of sitting inside it, so it stays a "
+"top-level landmark. On wide frames in the default viewport scroll mode, a <1/>"
+" element around <2/> and the footer scrolls, not <3/>. Point custom code that "
+"reads or sets the scroll position, or listens for <4/> events, at <5/>. Below "
+"<6/> and with <7/>, the document scrolls as before. <8/> no longer sets <9/>, "
+"and a custom <10/> passed to the layout is a landmark without it."
+msgstr ""
+"Le pied de page suit désormais <0/> au lieu de s’y trouver, et reste ainsi "
+"un point de repère de premier niveau. Dans les cadres larges en mode de "
+"défilement par défaut, c’est un élément <1/> autour de <2/> et du pied "
+"de page qui défile, et non plus <3/>. Faites pointer le code personnalisé "
+"qui lit ou définit la position de défilement, ou qui écoute les "
+"événements <4/>, vers <5/>. En dessous de <6/> et avec <7/>, le document "
+"défile comme avant. <8/> ne définit plus <9/>, et un élément <10/> "
+"personnalisé transmis à la mise en page reste un point de repère sans cet "
+"attribut."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid "The generated reference includes:"
 msgstr "La référence générée comprend :"
@@ -14002,6 +14033,11 @@ msgstr ""
 " Titres rendus, sommaire, recherche et vérification des liens partagent les "
 "identifiants natifs. Un build de production avec validation des liens repère "
 "les fragments périmés."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Update layout ids and scroll code"
+msgstr ""
+"Mettre à jour les identifiants de mise en page et le code de défilement"
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid "Update Programmatic Hosts and Setup"
