@@ -159,11 +159,13 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
   const rendersScrollScript = useSyncExternalStore(subscribeNever, afterHydration, inServerMarkup)
   const navRef = useRef<HTMLElement>(null)
   // Fallback for a blocked inline script, or a sidebar that was hidden at load: align once, as
-  // soon as the nav has a height. It leaves a link that is already in view alone.
+  // soon as the nav has a height. A nav the script marked may have been scrolled by the reader
+  // since, and a link that is already in view stays where it is.
   useEffect(() => {
     const nav = navRef.current
     // Test DOMs such as jsdom have no ResizeObserver.
     if (inMobilePanel || nav == null || typeof ResizeObserver !== "function") return
+    if (nav.dataset.aligned != null) return
     const observer = new ResizeObserver(() => {
       if (nav.clientHeight === 0) return
       observer.disconnect()
@@ -186,8 +188,10 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
           {header != null && (
             <div className={`ardo-sidebar-header ${styles.sidebarHeader}`}>{header}</div>
           )}
+          {/* The inline script adds data-aligned before hydration. */}
           <nav
             ref={navRef}
+            suppressHydrationWarning
             aria-label={labels.sidebar.mainNavigation}
             className={`ardo-sidebar-nav ${styles.sidebarNav}`}
           >

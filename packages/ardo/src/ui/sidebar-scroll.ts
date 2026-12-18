@@ -13,7 +13,8 @@ export function alignSidebarLink(scroller: Element, link: Element, alignIfVisibl
 /**
  * Inline script placed right after the sidebar's markup. Every page is a full document load, so it
  * brings the active link into view as soon as the sidebar is parsed, before the first paint, with
- * the same placement as `alignSidebarLink`. It reads nothing page-specific, so a CSP hash for
+ * the same placement as `alignSidebarLink`, and marks the nav `data-aligned` so the client
+ * fallback leaves the reader's scrolling alone. It reads nothing page-specific, so a CSP hash for
  * it stays valid on every page.
  */
 export const SIDEBAR_SCROLL_SCRIPT = `(() => {
@@ -21,6 +22,7 @@ export const SIDEBAR_SCROLL_SCRIPT = `(() => {
     const nav = document.currentScript?.previousElementSibling?.querySelector(".ardo-sidebar-nav");
     const link = nav?.querySelector("a[aria-current=page]");
     if (link == null || nav.clientHeight === 0) return;
+    nav.setAttribute("data-aligned", "");
     const box = nav.getBoundingClientRect();
     const { top, bottom } = link.getBoundingClientRect();
     if (top < box.top || bottom > box.bottom) {

@@ -3,8 +3,9 @@
 import type { ReactNode } from "react"
 import type { SidebarItem } from "../config/types"
 
-import { render } from "@testing-library/react"
-import { renderToStaticMarkup } from "react-dom/server"
+import { act, render } from "@testing-library/react"
+import { hydrateRoot, type Root } from "react-dom/client"
+import { renderToStaticMarkup, renderToString } from "react-dom/server"
 import { ArdoPageProvider } from "../runtime/page"
 import { describe, expect, it, vi } from "vitest"
 
@@ -444,8 +445,38 @@ describe("pre-paint sidebar scrolling", () => {
     vi.unstubAllGlobals()
   })
 
+  it("keeps the reader's scrolling when the script already aligned the sidebar", () => {
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver)
+    const errors = vi.spyOn(console, "error").mockImplementation(vi.fn())
+    const container = document.createElement("div")
+    container.innerHTML = renderToString(sidebar)
+    document.body.append(container)
+    const nav = container.querySelector<HTMLElement>(".ardo-sidebar-nav")!
+    const link = nav.querySelector<HTMLElement>('a[aria-current="page"]')!
+    // The script aligned the nav, then the reader scrolled it before the bundles arrived.
+    nav.dataset.aligned = ""
+    nav.scrollTop = 100
+    Object.defineProperty(nav, "clientHeight", { configurable: true, value: 600 })
+    nav.getBoundingClientRect = () => ({ top: 100, bottom: 700, height: 600 }) as DOMRect
+    link.getBoundingClientRect = () => ({ top: 1146, bottom: 1176, height: 30 }) as DOMRect
+
+    let root: Root | undefined
+    act(() => {
+      root = hydrateRoot(container, sidebar)
+    })
+    FakeResizeObserver.notify()
+
+    expect(nav.scrollTop).toBe(100)
+    expect(errors).not.toHaveBeenCalled()
+    act(() => root?.unmount())
+    container.remove()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
   it("moves a link below the fold into the upper third", () => {
     expect(runSidebarScrollScript({ top: 1246, bottom: 1276 })).toBe(946)
+    expect(document.querySelector<HTMLElement>("nav")!.dataset.aligned).toBe("")
   })
 
   it("leaves a visible link where it is", () => {

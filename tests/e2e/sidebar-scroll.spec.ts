@@ -109,3 +109,37 @@ test("a sidebar that appears when the window widens shows the active link", asyn
 
   await expect.poll(() => activeLinkInView(page)).toBe(true)
 })
+
+test("hydration keeps where the reader scrolled the sidebar before it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  // Hold every bundle until the reader has scrolled, as on a slow connection.
+  let release!: () => void
+  const bundles = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route("**/assets/**/*.js", async (route) => {
+    await bundles
+    await route.continue()
+  })
+
+  await page.goto(deepPage, { waitUntil: "commit" })
+  const nav = page.locator(".ardo-sidebar-nav[data-aligned]")
+  await expect(nav).toBeAttached()
+  expect(await nav.evaluate((element) => element.scrollTop)).toBeGreaterThan(100)
+  await nav.evaluate((element) => {
+    element.scrollTop = 100
+  })
+  expect(await activeLinkInView(page)).toBe(false)
+
+  release()
+  await waitForHydration(page)
+  // Give the client fallback a few frames to act, as it would have before the fix.
+  await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(resolve))
+      })
+  )
+
+  expect(await nav.evaluate((element) => element.scrollTop)).toBe(100)
+})
