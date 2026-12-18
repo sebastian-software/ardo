@@ -35,7 +35,8 @@ export function apiPageDescription(
 ): string {
   const { text, codes } = firstProseBlock(comment.description, links)
   const summary = truncate(firstSentence(text), codes)
-  if (summary !== "") return summary
+  // A summary of only blank code has nothing to show.
+  if (summary.trim() !== "") return summary
   const fallback = labels.pageDescription ?? englishApiLabels.pageDescription
   return truncate(fallback?.(name) ?? name)
 }
@@ -103,15 +104,18 @@ function truncate(text: string, codes: readonly string[] = []): string {
   const restore = (list: readonly Unit[]) => list.map((unit) => unit.text).join("")
   if (width(units) <= MAX_LENGTH) return restore(units)
   const kept: Unit[] = []
+  let used = 0
   for (const unit of units) {
-    if (width(kept) + unit.width > MAX_LENGTH - 1) break
+    if (used + unit.width > MAX_LENGTH - 1) break
     kept.push(unit)
+    used += unit.width
   }
   const space = kept.map((unit) => unit.source).lastIndexOf(" ")
-  const words =
-    space > 0 && width(kept.slice(0, space)) > width(kept) / 2 ? kept.slice(0, space) : kept
-  const cut = restore(words).replace(/[\s,;:.]+$/u, "")
-  return cut === "" ? "" : `${cut}…`
+  const words = space > 0 && width(kept.slice(0, space)) > used / 2 ? kept.slice(0, space) : kept
+  // Trim trailing prose punctuation only; a code span keeps its last character.
+  while (words.length > 0 && /^[\s,;:.]$/u.test(words.at(-1)?.source ?? "")) words.pop()
+  const cut = restore(words)
+  return cut.trim() === "" ? "" : `${cut}…`
 }
 
 /** The characters of `text`, with each code placeholder as one unit holding the span's text. */
@@ -119,12 +123,13 @@ function toUnits(text: string, codes: readonly string[]): Unit[] {
   const units: Unit[] = []
   let last = 0
   for (const match of text.matchAll(CODE)) {
-    units.push(...characters(text.slice(last, match.index)))
+    for (const unit of characters(text.slice(last, match.index))) units.push(unit)
     const code = codes[Number(match[1])] ?? ""
     units.push({ source: match[0], text: code, width: characters(code).length })
     last = match.index + match[0].length
   }
-  units.push(...characters(text.slice(last)))
+  // A loop, not a spread: a very long summary has more characters than a call takes arguments.
+  for (const unit of characters(text.slice(last))) units.push(unit)
   return units
 }
 

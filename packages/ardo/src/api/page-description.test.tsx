@@ -151,6 +151,18 @@ describe("API page descriptions with code and links", () => {
     expect(page("onlyCode").description).toBe("API reference for onlyCode.")
   })
 
+  it("trim only prose before the ellipsis, and fall back for blank or very long input", async () => {
+    const page = await generate({
+      keptCode: `Reads \`foo/..\` \`${"y".repeat(150)}\`.`,
+      blank: "` `",
+      huge: "x".repeat(130_000),
+    })
+    // The kept code span ends in dots; only prose punctuation is trimmed before the ellipsis.
+    expect(page("keptCode").description).toBe("Reads foo/..…")
+    expect(page("blank").description).toBe("API reference for blank.")
+    expect(page("huge").description).toBe(`${"x".repeat(159)}…`)
+  })
+
   it("read linked names as the page body shows their labels, escaped once in the meta tag", async () => {
     const page = await generate(
       { generic: "Returns {@link Foo | Foo<T>}.", bold: "Use {@link Foo | **Foo**}." },
