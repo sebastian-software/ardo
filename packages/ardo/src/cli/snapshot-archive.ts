@@ -15,6 +15,7 @@ import {
 import {
   acquireSnapshotLock,
   releaseOnInterrupt,
+  releaseLock,
   removeIfPossible,
   snapshotLockName,
   workFolder,
@@ -80,26 +81,24 @@ export async function archiveSnapshot(request: ArchiveRequest): Promise<string> 
   // The lock folder holds only its owner record. Each capture writes into a folder of its own, so
   // a `tar` that outlives an interrupted capture cannot touch the files of the next one.
   const work = workFolder(lock, token)
-  const interrupt = releaseOnInterrupt([lock, work])
+  const interrupt = releaseOnInterrupt(lock, work)
   try {
     await mkdir(work)
-    return await writeArchive(request, work, interrupt.assertNotInterrupted)
+    return await writeArchive(request, work, interrupt.publish)
   } finally {
     interrupt.dispose()
-    if (interrupt.happened()) {
-      // The lock may belong to another capture by now: remove only this capture's own folder.
-      await removeIfPossible(work)
-    } else {
-      await rm(work, { recursive: true, force: true })
-      await rm(lock, { recursive: true, force: true })
-    }
+    // Neither step throws, so a failed cleanup never hides a published snapshot.
+    await removeIfPossible(work)
+    // After an interrupt, the lock may belong to another capture by now.
+    if (!interrupt.happened()) await releaseLock(lock)
+    interrupt.resendDeferredSignal()
   }
 }
 
 async function writeArchive(
   request: ArchiveRequest,
   work: string,
-  assertLocked: () => void
+  publish: (step: () => Promise<void>) => Promise<void>
 ): Promise<string> {
   const { client, snapshots, version, assets } = request
   const archiveName = `${version.folder}.tar.gz`
@@ -113,7 +112,7 @@ async function writeArchive(
   const tempMetadata = path.join(work, metadataName)
   await writeFile(tempMetadata, `${JSON.stringify(updated, null, 2)}\n`)
   const archive = path.join(snapshots, archiveName)
-  await publishArchive({ archive, tempArchive, tempMetadata, snapshots, assertLocked })
+  await publish(() => publishArchive({ archive, tempArchive, tempMetadata, snapshots }))
   return archive
 }
 
@@ -135,15 +134,11 @@ async function publishArchive(options: {
   tempArchive: string
   tempMetadata: string
   snapshots: string
-  assertLocked: () => void
 }): Promise<void> {
-  const { archive, tempArchive, tempMetadata, snapshots, assertLocked } = options
+  const { archive, tempArchive, tempMetadata, snapshots } = options
   await mkdir(path.dirname(archive), { recursive: true })
-  // A capture that lost its lock to an interrupt must not overwrite what the next one publishes.
-  assertLocked()
   await rename(tempArchive, archive)
   try {
-    assertLocked()
     await rename(tempMetadata, path.join(snapshots, metadataName))
   } catch (error) {
     await rm(archive, { force: true })

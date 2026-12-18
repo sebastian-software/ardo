@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
-import { rmSync } from "node:fs"
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises"
+import { renameSync, rmSync } from "node:fs"
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { hostname } from "node:os"
 import path from "node:path"
 
@@ -19,15 +19,23 @@ export function workFolder(lock: string, token: string): string {
 }
 
 /**
- * Remove the given folders on Ctrl+C or a CI timeout, which would otherwise leave the lock behind
- * and block every later snapshot, and then end the process with the same signal.
+ * Release the lock and remove the work folder on Ctrl+C or a CI timeout, which would otherwise
+ * leave the lock behind and block every later snapshot, and then end the process with the same
+ * signal. While a snapshot is being published, a signal only waits for publication to finish.
  */
-export function releaseOnInterrupt(folders: string[]) {
+export function releaseOnInterrupt(lock: string, work: string) {
   let interrupted = false
+  let publishing = false
+  let deferredSignal: NodeJS.Signals | undefined
   const onSignal = (signal: NodeJS.Signals) => {
+    if (publishing) {
+      deferredSignal ??= signal
+      return
+    }
     dispose()
     interrupted = true
-    for (const folder of folders) removeQuietly(folder)
+    releaseLockSync(lock)
+    removeQuietly(work)
     process.kill(process.pid, signal)
   }
   function dispose() {
@@ -39,10 +47,51 @@ export function releaseOnInterrupt(folders: string[]) {
   return {
     dispose,
     happened: () => interrupted,
-    assertNotInterrupted() {
+    /** Run the publication, or its rollback, to its end under the lock. */
+    async publish(step: () => Promise<void>): Promise<void> {
+      // A capture that lost its lock to an interrupt must not overwrite the next one's snapshot.
       if (interrupted) throw new Error("The snapshot was interrupted before it was published.")
+      publishing = true
+      try {
+        await step()
+      } finally {
+        publishing = false
+      }
+    },
+    /** Send a signal that arrived during publication again, once the lock is released. */
+    resendDeferredSignal() {
+      if (deferredSignal != null) process.kill(process.pid, deferredSignal)
     },
   }
+}
+
+/**
+ * Release a lock by moving it aside first. Removing it in place could delete its owner record
+ * and then fail on the folder, leaving a lock no one can take over. A lock that cannot be moved
+ * keeps its record, so it is taken over once its process has ended.
+ */
+export async function releaseLock(lock: string): Promise<void> {
+  const released = releasedFolder(lock)
+  try {
+    await rename(lock, released)
+  } catch {
+    return
+  }
+  await removeIfPossible(released)
+}
+
+function releaseLockSync(lock: string): void {
+  const released = releasedFolder(lock)
+  try {
+    renameSync(lock, released)
+  } catch {
+    return
+  }
+  removeQuietly(released)
+}
+
+function releasedFolder(lock: string): string {
+  return `${lock}-released-${randomUUID()}`
 }
 
 /** Remove a folder from a signal handler, which must never throw. */
@@ -50,16 +99,16 @@ function removeQuietly(folder: string): void {
   try {
     rmSync(folder, { recursive: true, force: true, maxRetries: 3, retryDelay: 10 })
   } catch {
-    // A lock left behind is taken over once its process has ended; a work folder is never read.
+    // A released lock or a work folder is never read, so one left behind does no harm.
   }
 }
 
-/** Remove a work folder that a `tar` started by an ended capture may still write into. */
+/** Remove a folder that is never read again, which a `tar` may still write into. */
 export async function removeIfPossible(folder: string): Promise<void> {
   try {
     await rm(folder, { recursive: true, force: true, maxRetries: 3, retryDelay: 10 })
   } catch {
-    // A work folder is never read, so one left behind does no harm.
+    // A released lock or a work folder is never read, so one left behind does no harm.
   }
 }
 
@@ -92,6 +141,7 @@ export async function acquireSnapshotLock(temp: string): Promise<string> {
 }
 
 const maxLockAttempts = 3
+const generatedToken = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u
 
 /**
  * Remove a stale lock while holding a second lock, so that of several processes that found it
@@ -109,8 +159,9 @@ async function takeOverStaleLock(temp: string, stale: SnapshotLock): Promise<voi
     // Only the guard's holder removes a stale lock, so this one cannot change before `rm`.
     const current = await readSnapshotLock(temp)
     if (current?.token === stale.token) {
-      await rm(temp, { recursive: true, force: true })
-      await removeIfPossible(workFolder(temp, stale.token))
+      await releaseLock(temp)
+      // The token comes from a file on disk: only one this code generated names a work folder.
+      if (generatedToken.test(stale.token)) await removeIfPossible(workFolder(temp, stale.token))
     }
   } finally {
     await rm(guard, { recursive: true, force: true })
