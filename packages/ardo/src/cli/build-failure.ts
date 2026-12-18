@@ -35,7 +35,7 @@ function describeCause(cause: unknown, root: string): string {
     typeof loc?.line === "number" && typeof loc.column === "number"
       ? `:${loc.line}:${loc.column + 1}`
       : ""
-  const where = file == null ? "" : `${path.relative(root, file)}${position} `
+  const where = file == null ? "" : `${displayPath(root, file)}${position} `
   // Ardo's own errors already say where they come from.
   const label =
     typeof plugin === "string" && !plugin.startsWith("ardo") && !cause.message.startsWith("[ardo]")
@@ -43,6 +43,11 @@ function describeCause(cause: unknown, root: string): string {
       : ""
   const body = typeof frame === "string" && frame !== "" ? `\n${frame}` : ""
   return `${where}${label}${cause.message}${body}`
+}
+
+/** Absolute paths relative to the project root; a plugin's relative file name stays as it is. */
+function displayPath(root: string, file: string): string {
+  return path.isAbsolute(file) ? path.relative(root, file) : file
 }
 
 /**

@@ -43,7 +43,8 @@ async function tar(args: string[]): Promise<string> {
 
 async function assertArchive(archive: string, version: VersionFolder, assets: string[]) {
   const listed = await tar(["-tzf", archive])
-  for (const item of listed.trimEnd().split("\n")) {
+  // Windows' tar ends its listing lines with CRLF.
+  for (const item of listed.trimEnd().split(/\r?\n/u)) {
     const name = item.replace(/^\.\//u, "").replace(/\/$/u, "")
     if (
       !isSafeRelativeName(name) ||
@@ -58,7 +59,7 @@ async function assertArchive(archive: string, version: VersionFolder, assets: st
   if (
     types
       .trimEnd()
-      .split("\n")
+      .split(/\r?\n/u)
       .some((entry) => !/^[d-]/u.test(entry))
   ) {
     throw new Error(

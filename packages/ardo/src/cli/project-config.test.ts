@@ -56,7 +56,7 @@ describe("assertProjectRoot", () => {
     writeFileSync(path.join(path.dirname(root), "package.json"), '{ "name": "workspace" }')
     const outside = mkdtempSync(path.join(tmpdir(), "ardo-project-link-"))
     const linked = path.join(outside, "docs")
-    symlinkSync(root, linked, "dir")
+    symlinkSync(root, linked, "junction")
     try {
       await expect(assertProjectRoot(linked)).resolves.toBeUndefined()
     } finally {
@@ -69,7 +69,8 @@ describe("assertProjectRoot", () => {
     writeFileSync(path.join(root, "package.json"), "{")
 
     await expect(assertProjectRoot(root)).rejects.toThrow(
-      `Cannot read ${path.join(realpathSync(root), "package.json")}:`
+      // The same native realpath as the code under test: on Windows it expands 8.3 short names.
+      `Cannot read ${path.join(realpathSync.native(root), "package.json")}:`
     )
   })
 })

@@ -188,6 +188,69 @@ describe("locateRouteDiagnostic", () => {
     })
   })
 
+  it.each([
+    [
+      "a string in an exported array",
+      [
+        "export const paths = [",
+        "  './one',",
+        "  '../Missing',",
+        "]",
+        "",
+        "import { Thing } from '../Missing'",
+      ],
+      6,
+    ],
+    [
+      "a fenced example opened on a list item",
+      [
+        "- Example:",
+        "  ```mdx",
+        "import { Thing } from '../Missing'",
+        "  ```",
+        "",
+        "import { Thing } from '../Missing'",
+      ],
+      6,
+    ],
+    [
+      "a fence opened after a list marker",
+      [
+        "1. ```mdx",
+        "import { Thing } from '../Missing'",
+        "```",
+        "",
+        "import { Thing } from '../Missing'",
+      ],
+      5,
+    ],
+    [
+      "an indented import in a list item",
+      [
+        "- Example:",
+        "",
+        "  import { Thing } from '../Missing'",
+        "",
+        "import { Thing } from '../Missing'",
+      ],
+      5,
+    ],
+    [
+      "an exported string before a side-effect import",
+      ["export const note = '../Missing'", "", "import '../Missing'"],
+      3,
+    ],
+  ])("skips %s and finds the import that MDX runs", (_name, lines, line) => {
+    directory = mkdtempSync(path.join(tmpdir(), "ardo-route-diagnostic-"))
+    const file = path.join(directory, "route.mdx")
+    writeFileSync(file, [...lines, "", "<Thing />", ""].join("\n"))
+    const error = new Error(
+      `Failed to load url ../Missing (resolved id: ../Missing) in ${file}. Does the file exist?`
+    )
+
+    expect(locateRouteDiagnostic(error, { mapped: true })).toMatchObject({ loc: { file, line } })
+  })
+
   it("leaves errors outside Markdown routes unchanged", () => {
     const error = Object.assign(new Error("broken"), {
       loc: { file: "/project/app/Widget.tsx", line: 1, column: 0 },

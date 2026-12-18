@@ -175,40 +175,45 @@ function offsetOf(source: string, line: number, column: number): number | undefi
 }
 
 /**
- * The offset of `specifier` in the route's ESM: an import or export statement, which may span
- * lines until the blank line that ends its block, outside any fenced code example.
+ * The offset of `specifier` in the route's ESM. MDX reads a line as ESM only when it starts with
+ * `import` or `export` at column 0 outside fenced code; the statement may continue on the following
+ * lines, up to the blank line that ends its block. The specifier is the one after `from`, or
+ * directly after `import`.
  */
 function findImportSpecifier(source: string, specifier: string): number | undefined {
   const escaped = specifier.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&")
   const statements = new RegExp(
-    `^[ \\t]*(?:import|export)\\b(?:(?!\\n[ \\t]*\\n)[\\s\\S])*?(["'])${escaped}\\1`,
+    `^(?:import|(?:import|export)\\b(?:(?!\\n[ \\t]*\\n)[\\s\\S])*?\\bfrom)[ \\t\\n]*(["'])${escaped}\\1`,
     "gmu"
   )
   const fences = fencedCode(source)
+  const inFence = (offset: number) =>
+    fences.some(({ start, end }) => offset >= start && offset < end)
   for (const match of source.matchAll(statements)) {
     const offset = match.index + match[0].length - specifier.length - 2
-    if (!fences.some(({ start, end }) => offset >= start && offset < end)) return offset
+    if (!inFence(match.index) && !inFence(offset)) return offset
   }
   return undefined
 }
 
-/** The ranges of fenced code blocks; an unclosed fence runs to the end of the file. */
+/**
+ * The ranges of fenced code blocks, also those opened on a list item; an unclosed fence runs to
+ * the end of the file.
+ */
 function fencedCode(source: string): Array<{ start: number; end: number }> {
   const ranges: Array<{ start: number; end: number }> = []
   let open: { start: number; marker: string } | undefined
   let offset = 0
   for (const line of source.split("\n")) {
-    const fence = /^ {0,3}(`{3,}|~{3,})/u.exec(line)?.[1]
-    if (open == null && fence != null) {
-      open = { start: offset, marker: fence }
-    } else if (
-      open != null &&
-      fence?.[0] === open.marker[0] &&
-      fence.length >= open.marker.length &&
-      line.trim() === fence
-    ) {
-      ranges.push({ start: open.start, end: offset + line.length })
-      open = undefined
+    if (open == null) {
+      const marker = /^\s*(?:(?:[-*+>]|\d+[.)])\s+)*(`{3,}|~{3,})/u.exec(line)?.[1]
+      if (marker != null) open = { start: offset, marker }
+    } else {
+      const marker = /^\s*(`{3,}|~{3,})\s*$/u.exec(line)?.[1]
+      if (marker?.[0] === open.marker[0] && marker.length >= open.marker.length) {
+        ranges.push({ start: open.start, end: offset + line.length })
+        open = undefined
+      }
     }
     offset += line.length + 1
   }
