@@ -5,9 +5,15 @@ import path from "node:path"
 import type { ResolvedConfig } from "../config/types"
 import type { ContentRouteLookup } from "./content-sources"
 import { resolveRoutePublicPath } from "../shared/route-links"
+import { isMarkdownFile } from "../shared/url"
 
 import { findArdoPackageRoot } from "./managed-runtime"
-import { getRouteSources, readRouteSources } from "./route-sources"
+import {
+  createRouteSourceCache,
+  getRouteSources,
+  readRouteSources,
+  type RouteSourceCache,
+} from "./route-sources"
 import { isPathInsideDirectory, normalizePath, resolveRoutesDir } from "./path-utils"
 import { serializeClientPaths } from "./client-paths"
 import { withRouteFallbacks } from "./i18n-routes"
@@ -72,6 +78,8 @@ export function ardoRoutesPlugin(
     () => routesDir,
     (file) => warn(`[ardo] ${file}: ${DYNAMIC_ROUTE_WARNING}`)
   )
+  // Only a dev server keeps route sources between rebuilds: its watcher says what changed.
+  let cache: RouteSourceCache | undefined
 
   return {
     name: "ardo:routes",
@@ -82,6 +90,8 @@ export function ardoRoutesPlugin(
       root = config.root
       routesDir = resolveRoutesDir(root, options.routesDir)
       scan.reset()
+      cache?.declarations.clear()
+      cache?.ignored.clear()
     },
 
     resolveId(id) {
@@ -96,6 +106,7 @@ export function ardoRoutesPlugin(
           config: state?.resolvedConfig,
           routes: scan.read(this.environment?.name, id),
           contentRoutes: state?.contentRoutes,
+          cache,
         }
         return createRoutesModule({ ...input, sources: await readRouteSources(input) })
       }
@@ -131,7 +142,9 @@ export const renderPage = (path, options) => withRenderContext({ path, staticNot
     },
 
     configureServer(server) {
+      cache = createRouteSourceCache()
       server.watcher.add(routesDir)
+      forgetChangedSources(server, routesDir, cache)
       const handleChange = (changedPath: string) => {
         if (isRouteFile(changedPath, routesDir) || isRootFile(changedPath, routesDir))
           invalidateRoutes(server, scan)
@@ -148,6 +161,23 @@ export const renderPage = (path, options) => withRenderContext({ path, staticNot
       })
     },
   }
+}
+
+/**
+ * Drop what the dev server's route source cache knows about a file the watcher reports changed,
+ * so the next route table rebuild reads it again and keeps everything else.
+ */
+function forgetChangedSources(server: ViteDevServer, routesDir: string, cache: RouteSourceCache) {
+  server.watcher.on("all", (event: string, changedPath: string) => {
+    // Ignore rules change only with an ignore file. Rules outside the watched project, such as a
+    // parent folder's .gitignore or .git/info/exclude, apply from the next server start.
+    if (path.basename(changedPath) === ".gitignore") cache.ignored.clear()
+    if (!isRouteFile(changedPath, routesDir) || !isMarkdownFile(changedPath)) return
+    // A changed path in another form than the route scan's would leave its entry stale, so read
+    // every page again instead.
+    const forgotten = cache.declarations.delete(normalizePath(changedPath))
+    if (!forgotten && event === "change") cache.declarations.clear()
+  })
 }
 
 /**

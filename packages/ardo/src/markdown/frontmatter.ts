@@ -18,32 +18,40 @@ export type MarkdownFrontmatterBlock = {
  * after a fence are accepted. Returns undefined when the file has no frontmatter block.
  */
 export function findMarkdownFrontmatter(source: string): MarkdownFrontmatterBlock | undefined {
-  // A block opens with a fence on the first line, so a file starting with anything else has none.
-  if (!/^\s*[+-]/u.test(source)) return undefined
-  // The block ends at the first closing fence, so a head of whole lines that contains that fence
-  // finds the same block as the whole file, without parsing the page body.
-  for (let size = FRONTMATTER_HEAD; size < source.length; size *= 8) {
-    const end = source.lastIndexOf("\n", size - 1) + 1
-    const block = end === 0 ? undefined : findBlock(source.slice(0, end))
-    if (block != null) return block
-  }
-  return findBlock(source)
-}
-
-/** Characters read before the whole file, enough for nearly every page's frontmatter. */
-const FRONTMATTER_HEAD = 4096
-
-function findBlock(source: string): MarkdownFrontmatterBlock | undefined {
-  const { metadata } = prepareDocument(source, { format: "md", frontMatter: true })
+  const head = frontmatterHead(source)
+  if (head == null) return undefined
+  // Ferromark stays the authority on the block; it parses only the lines up to the closing fence.
+  const { metadata } = prepareDocument(head, { format: "md", frontMatter: true })
   if (metadata.frontMatter == null || metadata.frontMatterSpan == null) return undefined
 
   // The span counts UTF-8 bytes; the caller indexes the JavaScript string.
-  const head = Buffer.from(source, "utf8").subarray(0, metadata.frontMatterSpan.end)
+  const block = Buffer.from(head, "utf8").subarray(0, metadata.frontMatterSpan.end)
   return {
-    bodyStart: head.toString("utf8").length,
+    bodyStart: block.toString("utf8").length,
     kind: metadata.frontMatterKind,
     source: metadata.frontMatter,
   }
+}
+
+const OPENING_FENCE = /^﻿?(?:(---)|\+\+\+)[ \t]*(?:\r\n|\r|\n)/u
+
+/**
+ * The file up to the end of its frontmatter's closing fence line, or undefined without a block.
+ * A block opens with `---` or `+++` alone on the first line, after an optional byte order mark,
+ * and closes at the first later line holding the same fence, each followed only by spaces or tabs.
+ */
+function frontmatterHead(source: string): string | undefined {
+  const opening = OPENING_FENCE.exec(source)
+  if (opening == null) return undefined
+  const closing = opening[1] == null ? /^\+\+\+[ \t]*$/u : /^---[ \t]*$/u
+  const line = /([^\r\n]*)(?:\r\n|\r|\n|$)/uy
+  line.lastIndex = opening[0].length
+  while (line.lastIndex < source.length) {
+    const match = line.exec(source)
+    if (match == null) return undefined
+    if (closing.test(match[1] ?? "")) return source.slice(0, line.lastIndex)
+  }
+  return undefined
 }
 
 /**

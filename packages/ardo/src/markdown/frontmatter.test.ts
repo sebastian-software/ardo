@@ -1,7 +1,13 @@
+import type * as Ferromark from "ferromark"
 import { prepareDocument } from "ferromark"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import { findMarkdownFrontmatter, readMarkdownFrontmatter } from "./frontmatter"
+
+vi.mock("ferromark", async (importOriginal) => {
+  const actual = await importOriginal<typeof Ferromark>()
+  return { ...actual, prepareDocument: vi.fn(actual.prepareDocument) }
+})
 
 describe("findMarkdownFrontmatter", () => {
   it("finds a block after a byte order mark and points at the body as a string index", () => {
@@ -24,7 +30,7 @@ describe("findMarkdownFrontmatter", () => {
     expect(findMarkdownFrontmatter("---\ntitle: x\n")).toBeUndefined()
   })
 
-  it("finds the same block from the head of a long file as from the whole file", () => {
+  it("finds the same block from the frontmatter lines as from the whole file", () => {
     const blocks = [
       "---\ntitle: x\n---\n",
       "﻿---\ntitle: ✓ é\n---\n",
@@ -43,8 +49,19 @@ describe("findMarkdownFrontmatter", () => {
       "---\ntitle: x\n",
       "\n---\ntitle: x\n---\n",
       "# Title\n---\ntitle: x\n---\n",
+      "---\t\ntitle: x\n---\t",
+      "---\ntitle: x\n---",
+      "---\r\n---",
+      "+++\ntitle = 'x'\n---\n+++\n",
+      "\uFEFF\uFEFF---\ntitle: x\n---\n",
+      "\t---\ntitle: x\n---\n",
+      "---\n",
+      "---",
+      "- list item\n- title: x\n---\n",
     ]
     const sources = blocks.flatMap((block) => [
+      block,
+      `${block}# Body`,
       `${block}\n${long("Body ✓ text.")}\n---\nlater: z\n---\n`,
       `${block.replace("title", `${long("# comment ✓").trimEnd()}\ntitle`)}${long("Body.")}`,
       `${block.replace("title", "a".repeat(5000))}${long("Body.")}`,
@@ -57,7 +74,7 @@ describe("findMarkdownFrontmatter", () => {
   })
 })
 
-/** Repeat a line until it is longer than the head the reader looks at first. */
+/** Repeat a line into a few thousand characters of page. */
 function long(text: string): string {
   return `${text}\n`.repeat(Math.ceil(5000 / (text.length + 1)))
 }
@@ -73,6 +90,20 @@ function findInWholeFile(source: string): ReturnType<typeof findMarkdownFrontmat
     source: metadata.frontMatter,
   }
 }
+
+describe("parsing cost", () => {
+  it("parses nothing without an opening fence and only the block with one", () => {
+    const parse = vi.mocked(prepareDocument)
+    parse.mockClear()
+    expect(findMarkdownFrontmatter("- list item\n".repeat(10_000))).toBeUndefined()
+    expect(findMarkdownFrontmatter(`---\ntitle: x\n${long("Body.")}`)).toBeUndefined()
+    expect(parse).not.toHaveBeenCalled()
+
+    const block = findMarkdownFrontmatter(`---\ntitle: x\n---\n${long("Body.")}`)
+    expect(block?.source).toBe("title: x\n")
+    expect(parse.mock.calls.map(([source]) => source)).toStrictEqual(["---\ntitle: x\n---\n"])
+  })
+})
 
 describe("readMarkdownFrontmatter", () => {
   it("parses YAML fields and returns no fields without a block", () => {

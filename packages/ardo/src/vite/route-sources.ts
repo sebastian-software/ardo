@@ -19,12 +19,30 @@ import { isPathInsideDirectory, normalizePath } from "./path-utils"
 
 type RouteSource = NonNullable<ArdoPage["source"]>
 
+/**
+ * What a dev server keeps between route table rebuilds, so a rebuild after a save reads only
+ * what changed. Its watcher drops the entries a change affects; entries of routes that are gone
+ * are pruned on the next rebuild.
+ */
+export type RouteSourceCache = {
+  /** The `sourceFile` frontmatter value of each Markdown route, by normalized file path. */
+  declarations: Map<string, unknown>
+  /** Whether Git ignores each route file, by ignore directory and path. */
+  ignored: Map<string, boolean>
+}
+
+export function createRouteSourceCache(): RouteSourceCache {
+  return { declarations: new Map(), ignored: new Map() }
+}
+
 type RouteSourcesInput = {
   root: string
   routesDir: string
   config?: ResolvedConfig
   routes: readonly RouteInfo[]
   contentRoutes?: ContentRouteLookup
+  /** What an earlier rebuild read. Without it, every route is read again. */
+  cache?: RouteSourceCache
 }
 
 export function getRouteSources(input: RouteSourcesInput): Map<string, RouteSource> {
@@ -43,9 +61,25 @@ export async function readRouteSources(
   const { directory, files } = sources.ignored
   const [histories, ignored] = await Promise.all([
     readSourceHistories(sources.directories),
-    readGitIgnoredFiles(directory, files),
+    readIgnoredFiles(directory, files, input.cache?.ignored),
   ])
   return sources.resolve(histories, ignored)
+}
+
+/** Ask Git only about the files whose ignore status is not known yet. */
+async function readIgnoredFiles(
+  directory: string,
+  files: readonly string[],
+  known: Map<string, boolean> | undefined
+): Promise<Set<string>> {
+  if (known == null) return readGitIgnoredFiles(directory, files)
+  const key = (file: string) => `${directory}\0${file}`
+  const current = new Set(files.map((file) => key(file)))
+  for (const file of known.keys()) if (!current.has(file)) known.delete(file)
+  const unknown = files.filter((file) => !known.has(key(file)))
+  const ignored = await readGitIgnoredFiles(directory, unknown)
+  for (const file of unknown) known.set(key(file), ignored.has(file))
+  return new Set(files.filter((file) => known.get(key(file)) === true))
 }
 
 /** A site may map many source folders. Keep Git's child process count bounded. */
@@ -68,6 +102,7 @@ function createRouteSourcePlan({
   config,
   routes,
   contentRoutes,
+  cache,
 }: RouteSourcesInput) {
   const historyRoutesDir = sourceHistoryDirectory(routesDir, config)
   const historyRoot = config?.sourceRoot ?? root
@@ -77,8 +112,10 @@ function createRouteSourcePlan({
     statSync(historyRoutesDir, { throwIfNoEntry: false })?.isDirectory() === true
       ? historyRoutesDir
       : historyRoot
+  const declarations = cache?.declarations
+  if (declarations != null) pruneDeclarations(declarations, routes)
   const records = routes.map(({ filePath }) => {
-    const declaredFile = declaredSourceFile(root, filePath)
+    const declaredFile = declaredSourceFile(root, filePath, declarations)
     const authoredFile = declaredFile ?? contentRoutes?.authoredFile(filePath)
     const sourceFile = authoredFile ?? filePath
     const historyFile = sourceHistoryDirectory(sourceFile, config)
@@ -144,9 +181,16 @@ function sourceHistoryBase(input: {
   return input.historyRoutesDir
 }
 
-function declaredSourceFile(root: string, filePath: string): string | undefined {
+function declaredSourceFile(
+  root: string,
+  filePath: string,
+  declarations: Map<string, unknown> | undefined
+): string | undefined {
   if (!isMarkdownFile(filePath)) return
-  const sourceFile = readSourceFileField(filePath)
+  const key = normalizePath(filePath)
+  const sourceFile =
+    declarations?.has(key) === true ? declarations.get(key) : readSourceFileField(filePath)
+  declarations?.set(key, sourceFile)
   if (
     typeof sourceFile !== "string" ||
     sourceFile === "" ||
@@ -159,28 +203,18 @@ function declaredSourceFile(root: string, filePath: string): string | undefined 
   if (isPathInsideDirectory(resolved, root) && resolved !== root) return resolved
 }
 
-/**
- * The `sourceFile` field of each Markdown route, by file path. The dev server rebuilds the route
- * table after every route file save, so reading only the files that changed since the last
- * rebuild keeps that cost from growing with the number of pages.
- */
-const sourceFileFields = new Map<string, { stamp: string; sourceFile: unknown }>()
-
 function readSourceFileField(filePath: string): unknown {
-  const stats = statSync(filePath, { bigint: true })
-  const stamp = `${stats.ino}:${stats.size}:${stats.mtimeNs}:${stats.ctimeNs}`
-  const cached = sourceFileFields.get(filePath)
-  if (cached?.stamp === stamp) return cached.sourceFile
-  // Stat before reading: a write in between changes the stamp, so the next rebuild reads again.
   const source = readFileSync(filePath, "utf8")
-  let sourceFile: unknown
   try {
-    sourceFile = readMarkdownFrontmatter(source).data.sourceFile
+    return readMarkdownFrontmatter(source).data.sourceFile
   } catch {
     // The route table covers every page, so a frontmatter error here would fail them all. The
     // page itself reports the error, with its file and line, when it is compiled.
-    sourceFile = undefined
+    return undefined
   }
-  sourceFileFields.set(filePath, { stamp, sourceFile })
-  return sourceFile
+}
+
+function pruneDeclarations(declarations: Map<string, unknown>, routes: readonly RouteInfo[]) {
+  const current = new Set(routes.map(({ filePath }) => normalizePath(filePath)))
+  for (const file of declarations.keys()) if (!current.has(file)) declarations.delete(file)
 }
