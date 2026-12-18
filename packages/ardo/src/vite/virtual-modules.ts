@@ -23,9 +23,11 @@ import { createSearchRecords, type SearchDoc } from "./search-index"
 import {
   filterSearchLocale,
   packExcerpt,
+  planSearch,
   readSearchModuleQuery,
   searchHeadingsModule,
   searchModuleId,
+  type SearchPlan,
   searchTextModule,
   VIRTUAL_SEARCH_HEADINGS_ID,
   VIRTUAL_SEARCH_TEXT_ID,
@@ -66,7 +68,12 @@ export type ArdoVirtualModuleState = {
   sidebarScan?: Promise<GeneratedSidebarData>
   /** The development server's latest search records, shared by modules that load together. */
   devSearchScan?: { at: number; records: Promise<SearchDoc[]> }
+  /** Recent headings' plans by generation, for text shards requested after an edit. */
+  devSearchPlans?: Map<string, SearchPlan>
 }
+
+/** How many headings generations the development server keeps for their text shards. */
+const DEV_SEARCH_PLANS = 4
 
 /**
  * How long the development server reuses its latest search records. The headings and their
@@ -272,23 +279,52 @@ function loadSearchModule(
   if (id === RESOLVED_IDS[VIRTUAL_SEARCH_LOADERS_ID]) {
     return consumer === "server" ? serverSearchLoadersModule(config) : searchLoadersModule(config)
   }
-  const searchModule = readSearchModule(id)
+  const searchModule = readSearchModule(id, state)
   return searchModule == null ? undefined : readSearchRecords(state, config).then(searchModule)
 }
 
 /** The search module `id` names, as a function of every locale's records. */
-function readSearchModule(id: string): ((docs: SearchDoc[]) => string) | undefined {
-  const { locale, shard } = readSearchModuleQuery(id)
+function readSearchModule(
+  id: string,
+  state: ArdoVirtualModuleState
+): ((docs: SearchDoc[]) => string) | undefined {
+  const { locale, shard, generation } = readSearchModuleQuery(id)
   const isModule = (virtualId: string) =>
     id === RESOLVED_IDS[virtualId] || id.startsWith(`${RESOLVED_IDS[virtualId]}?`)
   if (isModule(VIRTUAL_SEARCH_ID)) return (docs) => searchIndexModule(id, docs)
   if (isModule(VIRTUAL_SEARCH_HEADINGS_ID)) {
-    return (docs) => searchHeadingsModule(filterSearchLocale(docs, locale), locale ?? "")
+    return (docs) => {
+      const plan = planSearch(docs, locale)
+      // One build scans once. The development server rescans, and pins shards to these headings.
+      const pinned = state.command !== "build"
+      if (pinned) rememberDevSearchPlan(state, plan)
+      return searchHeadingsModule(plan, { pinned })
+    }
   }
   if (!id.startsWith(`\0${VIRTUAL_SEARCH_TEXT_ID}?`) || shard == null) return undefined
-  // A shard past the end, after an edit removed text, completes no record.
-  return (docs) =>
-    searchTextModule(filterSearchLocale(docs, locale), shard) ?? "export default [0, []];"
+  return (docs) => {
+    const current = planSearch(docs, locale)
+    const plan =
+      generation == null || generation === current.generation
+        ? current
+        : state.devSearchPlans?.get(generation)
+    if (plan == null) {
+      return 'throw new Error("[ardo] The pages changed while search loaded. Reload to search them.");'
+    }
+    // A shard past the end, after an edit removed text, completes no record.
+    return searchTextModule(plan, shard) ?? "export default [0, []];"
+  }
+}
+
+/** Keep the latest headings' plans, so their shards still load after an edit. */
+function rememberDevSearchPlan(state: ArdoVirtualModuleState, plan: SearchPlan): void {
+  state.devSearchPlans ??= new Map()
+  state.devSearchPlans.delete(plan.generation)
+  state.devSearchPlans.set(plan.generation, plan)
+  for (const generation of state.devSearchPlans.keys()) {
+    if (state.devSearchPlans.size <= DEV_SEARCH_PLANS) break
+    state.devSearchPlans.delete(generation)
+  }
 }
 
 /** Every record with its full text, for code that imports `virtual:ardo/search-index`. */
@@ -316,7 +352,7 @@ export default docs;`
 /** Site search loads a locale's headings first; they load its text shards. */
 function searchLoadersModule(config: ResolvedConfig): string {
   const locales = searchLocales(config)
-  return `export default {${locales.map((locale) => `${JSON.stringify(locale)}: () => import(${JSON.stringify(searchModuleId(VIRTUAL_SEARCH_HEADINGS_ID, locale))})`).join(",")}}`
+  return `export default {${locales.map((locale) => `${JSON.stringify(locale)}: () => import(${JSON.stringify(searchModuleId(VIRTUAL_SEARCH_HEADINGS_ID, { locale }))})`).join(",")}}`
 }
 
 /**

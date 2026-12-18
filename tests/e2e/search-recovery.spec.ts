@@ -54,3 +54,27 @@ test("failed search recovers by reloading once and keeps short-viewport results 
   await expect(dialog).toBeHidden()
   expect(errors).toEqual([])
 })
+
+test("failed text shards keep heading results with a working retry", async ({ page }) => {
+  const errors: string[] = []
+  page.on("pageerror", (error) => errors.push(error.message))
+  await page.setViewportSize({ width: 1440, height: 900 })
+  const shards = "**/assets/search-text_locale_en_shard_*.js"
+  await page.route(shards, (route) => route.abort("failed"))
+  await page.goto("/v7/en/guide/getting-started/")
+  const input = page.getByRole("combobox", { name: "Search", exact: true })
+  await input.fill("markdown")
+
+  const retry = page.getByRole("button", { name: "Try again", exact: true })
+  await expect(retry).toBeVisible()
+  await expect(page.getByText("Some results couldn't load.", { exact: true })).toBeVisible()
+  const results = page.getByRole("listbox", { name: "Search results" }).getByRole("option")
+  await expect(results.first()).toBeVisible()
+
+  await page.unroute(shards)
+  await retry.click()
+  await expect(retry).toBeHidden()
+  await expect(results.first()).toBeVisible()
+  await expect(input).toHaveValue("markdown")
+  expect(errors).toEqual([])
+})

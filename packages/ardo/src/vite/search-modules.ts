@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto"
+
 import type { SearchDoc } from "./search-index"
 
 import {
@@ -22,64 +24,110 @@ export function filterSearchLocale(docs: SearchDoc[], locale: string | undefined
   return locale == null ? docs : docs.filter((doc) => doc.localeId === locale)
 }
 
+/** Which locale, shard, and (in development) headings generation a search module ID names. */
+export type SearchModuleQuery = { locale?: string; shard?: number; generation?: string }
+
 /** The module ID of a locale's headings, or of one of its text shards. */
-export function searchModuleId(base: string, locale: string, shard?: number): string {
+export function searchModuleId(base: string, { locale, shard, generation }: SearchModuleQuery) {
   const query = [
-    ...(locale === "" ? [] : [`locale=${encodeURIComponent(locale)}`]),
+    ...(locale == null || locale === "" ? [] : [`locale=${encodeURIComponent(locale)}`]),
     ...(shard == null ? [] : [`shard=${shard}`]),
+    ...(generation == null ? [] : [`generation=${generation}`]),
   ]
   return query.length === 0 ? base : `${base}?${query.join("&")}`
 }
 
-/** Read `locale` and `shard` from a module ID created by searchModuleId(). */
-export function readSearchModuleQuery(id: string): { locale?: string; shard?: number } {
+/** Read the query of a module ID created by searchModuleId(). */
+export function readSearchModuleQuery(id: string): SearchModuleQuery {
   const queryStart = id.indexOf("?")
   if (queryStart === -1) return {}
   const query = new URLSearchParams(id.slice(queryStart + 1))
   const locale = query.get("locale")
   const shard = query.get("shard")
+  const generation = query.get("generation")
   return {
     ...(locale == null ? {} : { locale }),
     ...(shard == null || !/^\d+$/u.test(shard) ? {} : { shard: Number(shard) }),
+    ...(generation == null ? {} : { generation }),
   }
+}
+
+/** A locale's split search, encoded once per route scan and shared by all of its modules. */
+export type SearchPlan = {
+  locale: string
+  pages: SearchHeadingsPage[]
+  text: SearchTextRecord[]
+  /** The index of each shard's first record. */
+  starts: number[]
+  /** Identifies the headings, and so the position of every record. */
+  generation: string
+}
+
+const plans = new WeakMap<SearchDoc[], Map<string, SearchPlan>>()
+
+/** The plan for `locale` in one scan's records, computed on first use. */
+export function planSearch(docs: SearchDoc[], locale: string | undefined): SearchPlan {
+  let byLocale = plans.get(docs)
+  if (byLocale == null) {
+    byLocale = new Map()
+    plans.set(docs, byLocale)
+  }
+  const key = locale ?? ""
+  let plan = byLocale.get(key)
+  if (plan == null) {
+    plan = createSearchPlan(filterSearchLocale(docs, locale), key)
+    byLocale.set(key, plan)
+  }
+  return plan
+}
+
+function createSearchPlan(docs: SearchDoc[], locale: string): SearchPlan {
+  const pages = encodeSearchHeadings(docs)
+  const text = docs.map((doc) => encodeSearchText(doc))
+  const generation = createHash("sha256")
+    .update(JSON.stringify(pages))
+    .digest("base64url")
+    .slice(0, 12)
+  return { locale, pages, text, starts: planShards(text), generation }
 }
 
 /**
  * The first search's module: every page's titles and headings, and loaders for the text shards.
- * Repeated page fields are written once per page, so the module stays small on large sites.
+ * Repeated page fields are written once per page, so the module stays small on large sites. In
+ * development, the shard IDs name the headings' generation, so an edit between the two requests
+ * cannot pair these headings with text from different records.
  */
-export function searchHeadingsModule(docs: SearchDoc[], locale: string): string {
-  const loaders = planSearchTextShards(docs).map(
-    (_start, shard) =>
-      `() => import(${JSON.stringify(searchModuleId(VIRTUAL_SEARCH_TEXT_ID, locale, shard))})`
-  )
-  return `export const pages = ${JSON.stringify(encodeSearchHeadings(docs))};
+export function searchHeadingsModule(plan: SearchPlan, { pinned }: { pinned: boolean }): string {
+  const loaders = plan.starts.map((_start, shard) => {
+    const id = searchModuleId(VIRTUAL_SEARCH_TEXT_ID, {
+      locale: plan.locale,
+      shard,
+      ...(pinned ? { generation: plan.generation } : {}),
+    })
+    return `() => import(${JSON.stringify(id)})`
+  })
+  return `export const pages = ${JSON.stringify(plan.pages)};
 export const text = [${loaders.join(",")}];`
 }
 
 /** One text shard: the rest of each record's `content` after its headings, and its excerpt. */
-export function searchTextModule(docs: SearchDoc[], shard: number): string | undefined {
-  const starts = planSearchTextShards(docs)
-  const start = starts[shard]
+export function searchTextModule(plan: SearchPlan, shard: number): string | undefined {
+  const start = plan.starts[shard]
   if (start == null) return undefined
-  const records = docs
-    .slice(start, starts[shard + 1] ?? docs.length)
-    .map((doc) => encodeSearchText(doc))
-  const value: SearchTextShard = [start, records]
+  const value: SearchTextShard = [start, plan.text.slice(start, plan.starts[shard + 1])]
   return `export default ${JSON.stringify(value)};`
 }
 
 /** The index of each shard's first record. Shards end at the record that crosses the limit. */
-function planSearchTextShards(docs: SearchDoc[]): number[] {
+function planShards(text: SearchTextRecord[]): number[] {
   const starts: number[] = []
   let length = SEARCH_TEXT_SHARD_LENGTH
-  for (const [index, doc] of docs.entries()) {
+  for (const [index, [rest, excerpt]] of text.entries()) {
     if (length >= SEARCH_TEXT_SHARD_LENGTH) {
       starts.push(index)
       length = 0
     }
-    const [text, excerpt] = encodeSearchText(doc)
-    length += text.length + (typeof excerpt === "string" ? excerpt.length : 0)
+    length += rest.length + (typeof excerpt === "string" ? excerpt.length : 0)
   }
   return starts
 }

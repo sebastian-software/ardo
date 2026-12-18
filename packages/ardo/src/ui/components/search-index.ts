@@ -109,7 +109,8 @@ type SearchRecords = {
 }
 
 type LocaleSearch = {
-  records: Promise<SearchRecords>
+  /** The headings' records, released once the index over the full text is ready. */
+  records?: Promise<SearchRecords>
   first: Promise<MiniSearch<SearchDoc>>
   complete?: Promise<MiniSearch<SearchDoc>>
 }
@@ -137,18 +138,29 @@ export function loadSearchIndex(locale = ""): Promise<MiniSearch<SearchDoc>> {
   return loadSearchIndexes(locale).complete
 }
 
+/** Load only the titles and headings, for a reader who may be about to search. */
+export function loadSearchHeadings(locale = ""): Promise<MiniSearch<SearchDoc>> {
+  return getLocaleSearch(locale).first
+}
+
 /**
- * Load search in two steps. The headings arrive first and answer title and heading queries; the
- * text shards then download in parallel, and an index over the full text replaces them.
+ * Load search in two steps. The headings arrive first and answer title and heading queries. The
+ * text shards start once the headings have arrived, so they never compete with them, and an
+ * index over the full text replaces the first one.
  */
 export function loadSearchIndexes(locale = ""): SearchIndexLoad {
+  const search = getLocaleSearch(locale)
+  search.complete ??= loadCompleteIndex(locale, search)
+  return { first: search.first, complete: search.complete }
+}
+
+function getLocaleSearch(locale: string): LocaleSearch {
   let search = searches.get(locale)
   if (search == null) {
     search = loadLocaleSearch(locale)
     searches.set(locale, search)
   }
-  search.complete ??= loadCompleteIndex(locale, search)
-  return { first: search.first, complete: search.complete }
+  return search
 }
 
 function loadLocaleSearch(locale: string): LocaleSearch {
@@ -179,17 +191,19 @@ function loadLocaleSearch(locale: string): LocaleSearch {
 }
 
 function loadCompleteIndex(locale: string, search: LocaleSearch): Promise<MiniSearch<SearchDoc>> {
-  const complete = search.records.then(async ({ docs, text, builder }) => {
-    if (text.length === 0) return search.first
-    const shards = await Promise.all(
-      text.map(async (load) => {
-        const { default: shard } = await load()
-        return shard
-      })
-    )
-    const textDocs = builder.completeSearchDocs(docs, shards)
-    const index = await builder.buildSearchIndex(textDocs, searchIndexOptions)
+  const records = search.records ?? Promise.reject(new Error("Search records were released"))
+  const complete = records.then(async ({ docs, text, builder }) => {
+    const index =
+      text.length === 0
+        ? await search.first
+        : await builder.buildSearchIndex(
+            builder.completeSearchDocs(docs, await loadSearchText(text)),
+            searchIndexOptions
+          )
     loadedSearchIndexes.set(locale, { index, complete: true })
+    // The full index answers every query now: let the headings' index and records go.
+    search.records = undefined
+    search.first = complete
     return index
   })
   // The headings keep answering, and the next query tries the text again.
@@ -197,4 +211,13 @@ function loadCompleteIndex(locale: string, search: LocaleSearch): Promise<MiniSe
     if (search.complete === complete) search.complete = undefined
   })
   return complete
+}
+
+function loadSearchText(text: SearchTextLoader[]): Promise<SearchTextShard[]> {
+  return Promise.all(
+    text.map(async (load) => {
+      const { default: shard } = await load()
+      return shard
+    })
+  )
 }

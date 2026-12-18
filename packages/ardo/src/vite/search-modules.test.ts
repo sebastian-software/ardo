@@ -11,6 +11,7 @@ import { completeSearchDocs, decodeSearchHeadings } from "../ui/components/build
 import { generateSearchIndex, type SearchDoc } from "./search-index"
 import {
   encodeSearchHeadings,
+  planSearch,
   readSearchModuleQuery,
   searchHeadingsModule,
   searchModuleId,
@@ -34,12 +35,13 @@ async function importModule<T>(code: string): Promise<T> {
 
 /** Encode records as the headings and text modules do, then restore them as the browser does. */
 async function roundTrip(docs: SearchDoc[]) {
-  const headings = searchHeadingsModule(docs, "")
+  const plan = planSearch(docs, undefined)
+  const headings = searchHeadingsModule(plan, { pinned: false })
   const shardCount = headings.split("virtual:ardo/search-text?shard=").length - 1
   const shards: SearchTextShard[] = []
   for (let shard = 0; shard < shardCount; shard++) {
     const { default: value } = await importModule<{ default: SearchTextShard }>(
-      searchTextModule(docs, shard)!
+      searchTextModule(plan, shard)!
     )
     shards.push(value)
   }
@@ -138,14 +140,41 @@ describe("split search modules", () => {
     expect(complete.map((doc) => searchFields(doc))).toStrictEqual(
       docs.map((doc) => searchFields(doc))
     )
-    expect(searchTextModule(docs, shardCount)).toBeUndefined()
+    expect(searchTextModule(planSearch(docs, undefined), shardCount)).toBeUndefined()
+  })
+
+  it("plans each locale once per scan and names the headings' generation", () => {
+    const docs = [
+      { id: "a", title: "A", pageTitle: "A", content: "A body", excerpt: "body", path: "/a" },
+    ].map((doc) => ({ ...doc, publicPath: doc.path, routePath: doc.path, headingHierarchy: [] }))
+    const plan = planSearch(docs, undefined)
+
+    expect(planSearch(docs, undefined)).toBe(plan)
+    expect(searchHeadingsModule(plan, { pinned: true })).toContain(
+      `virtual:ardo/search-text?shard=0&generation=${plan.generation}`
+    )
+    // Text edits keep the generation; a changed heading changes it.
+    const edited = docs.map((doc) => ({ ...doc, content: "A new body" }))
+    const renamed = docs.map((doc) => ({ ...doc, title: "B", pageTitle: "B", content: "B" }))
+    expect(planSearch(edited, undefined).generation).toBe(plan.generation)
+    expect(planSearch(renamed, undefined).generation).not.toBe(plan.generation)
   })
 
   it("names each locale's modules and reads their query back", () => {
-    const id = searchModuleId("virtual:ardo/search-text", "pt BR", 3)
-    expect(id).toBe("virtual:ardo/search-text?locale=pt%20BR&shard=3")
-    expect(readSearchModuleQuery(id)).toStrictEqual({ locale: "pt BR", shard: 3 })
-    expect(searchModuleId("virtual:ardo/search-headings", "")).toBe("virtual:ardo/search-headings")
+    const id = searchModuleId("virtual:ardo/search-text", {
+      locale: "pt BR",
+      shard: 3,
+      generation: "abc",
+    })
+    expect(id).toBe("virtual:ardo/search-text?locale=pt%20BR&shard=3&generation=abc")
+    expect(readSearchModuleQuery(id)).toStrictEqual({
+      locale: "pt BR",
+      shard: 3,
+      generation: "abc",
+    })
+    expect(searchModuleId("virtual:ardo/search-headings", { locale: "" })).toBe(
+      "virtual:ardo/search-headings"
+    )
     expect(readSearchModuleQuery("virtual:ardo/search-text?shard=x")).toStrictEqual({})
   })
 })

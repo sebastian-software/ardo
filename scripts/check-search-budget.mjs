@@ -4,8 +4,9 @@
  *
  * Generates a synthetic site with 1,000 Markdown pages from the sentences and headings of
  * Ardo's own guides, builds it with the Basic example's setup, and measures the search
- * chunks. The first search downloads the eager index (titles, headings, short excerpts);
- * the full text follows in content shards. Exits non-zero when a budget is exceeded.
+ * chunks. Opening search downloads the headings index (titles, headings, short excerpts).
+ * A query then also downloads every text shard, so body search costs the headings plus all
+ * shards: the text transfer is staged, not removed. Exits non-zero when a budget is exceeded.
  *
  *   node scripts/check-search-budget.mjs [--pages 1000] [--no-build]
  *
@@ -26,14 +27,14 @@ const assetsDir = path.join(siteDir, "build", "client", "assets")
 
 const budgets = {
   firstSearchGzip: {
-    // What the first query waits for: every page's titles and headings.
-    label: "1,000-page first search gzip",
+    // What opening search downloads and the first results wait for: titles and headings.
+    label: "1,000-page first search (headings) gzip",
     budget: 100_000,
     baseline: "80.5 KB (2026-12, headings split from the text; was 1,718 KB in one chunk, #887)",
   },
   fullSearchGzip: {
-    // The headings and every text shard, which download after the first results show.
-    label: "1,000-page full search gzip",
+    // What body matches wait for: the headings plus every text shard, fetched after a query.
+    label: "1,000-page body search (headings + all shards) gzip",
     budget: 1_600_000,
     baseline: "1,397 KB (2026-12, headings and 18 text shards; was 1,718 KB)",
   },
@@ -176,7 +177,7 @@ async function main() {
   }
   const result = await measure()
   console.log(
-    `[search-budget] ${result.chunks} search chunks; first search ${formatBytes(result.firstSearchGzip)} gzip (${formatBytes(result.firstSearchRaw)} raw), all ${formatBytes(result.fullSearchGzip)} gzip (${formatBytes(result.fullSearchRaw)} raw)\n`
+    `[search-budget] ${result.chunks} search chunks; first search (headings) ${formatBytes(result.firstSearchGzip)} gzip (${formatBytes(result.firstSearchRaw)} raw), body search (headings + all shards) ${formatBytes(result.fullSearchGzip)} gzip (${formatBytes(result.fullSearchRaw)} raw)\n`
   )
   if (pageCount !== 1000) return
 
