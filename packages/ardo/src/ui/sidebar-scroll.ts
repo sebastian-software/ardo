@@ -1,22 +1,19 @@
-type VerticalBox = Pick<DOMRect, "top" | "bottom" | "height">
-
 /**
- * Returns the nav scroll position that shows the active link in the upper third,
- * or `undefined` when the link is already fully visible and alignment is optional.
+ * Scrolls `scroller` so the active `link` sits in its upper third. A fully visible link stays
+ * where it is unless `alignIfVisible` is set.
  */
-export function getSidebarScrollTop(
-  nav: VerticalBox,
-  link: VerticalBox,
-  { scrollTop, alignIfVisible = false }: { scrollTop: number; alignIfVisible?: boolean }
-): number | undefined {
-  if (!alignIfVisible && link.top >= nav.top && link.bottom <= nav.bottom) return undefined
-  return Math.max(0, scrollTop + link.top - nav.top - nav.height / 3)
+export function alignSidebarLink(scroller: Element, link: Element, alignIfVisible = false): void {
+  const box = scroller.getBoundingClientRect()
+  const { top, bottom } = link.getBoundingClientRect()
+  if (alignIfVisible || top < box.top || bottom > box.bottom) {
+    scroller.scrollTop = Math.max(0, scroller.scrollTop + top - box.top - box.height / 3)
+  }
 }
 
 /**
  * Inline script placed right after the sidebar's markup. Every page is a full document load, so it
  * brings the active link into view as soon as the sidebar is parsed, before the first paint, with
- * the same placement as `getSidebarScrollTop`. It reads nothing page-specific, so a CSP hash for
+ * the same placement as `alignSidebarLink`. It reads nothing page-specific, so a CSP hash for
  * it stays valid on every page.
  */
 export const SIDEBAR_SCROLL_SCRIPT = `(() => {

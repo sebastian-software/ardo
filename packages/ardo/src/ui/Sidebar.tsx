@@ -7,8 +7,10 @@ import {
   type ReactElement,
   type ReactNode,
   use,
+  useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react"
@@ -28,7 +30,7 @@ import { InlineScript } from "./inline-script"
 import { ArdoRootContext } from "./layout-context"
 import { resolveSectionIcon } from "./section-catalog"
 import * as styles from "./Sidebar.css"
-import { SIDEBAR_SCROLL_SCRIPT } from "./sidebar-scroll"
+import { alignSidebarLink, SIDEBAR_SCROLL_SCRIPT } from "./sidebar-scroll"
 import { warnEmptySidebar } from "./sidebar-warnings"
 import { getNodeText } from "./text-content"
 import { ArdoVersionControl } from "./site-controls"
@@ -155,6 +157,22 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
   // before the first paint; only the nav scrolls. It exists in server markup and during
   // hydration only, since React never runs a script it creates on the client.
   const rendersScrollScript = useSyncExternalStore(subscribeNever, afterHydration, inServerMarkup)
+  const navRef = useRef<HTMLElement>(null)
+  // Fallback for a blocked inline script, or a sidebar that was hidden at load: align once, as
+  // soon as the nav has a height. It leaves a link that is already in view alone.
+  useEffect(() => {
+    const nav = navRef.current
+    // Test DOMs such as jsdom have no ResizeObserver.
+    if (inMobilePanel || nav == null || typeof ResizeObserver !== "function") return
+    const observer = new ResizeObserver(() => {
+      if (nav.clientHeight === 0) return
+      observer.disconnect()
+      const link = nav.querySelector('a[aria-current="page"]')
+      if (link != null) alignSidebarLink(nav, link)
+    })
+    observer.observe(nav)
+    return () => observer.disconnect()
+  }, [inMobilePanel])
 
   return (
     <SidebarContext value={contextValue}>
@@ -169,6 +187,7 @@ export function ArdoSidebar({ children, header, className }: ArdoSidebarProps) {
             <div className={`ardo-sidebar-header ${styles.sidebarHeader}`}>{header}</div>
           )}
           <nav
+            ref={navRef}
             aria-label={labels.sidebar.mainNavigation}
             className={`ardo-sidebar-nav ${styles.sidebarNav}`}
           >

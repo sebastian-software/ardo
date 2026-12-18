@@ -20,7 +20,7 @@ import {
   resolveArdoSidebarNavigation,
 } from "./Sidebar"
 import { resolveArdoLabels } from "./labels"
-import { getSidebarScrollTop, SIDEBAR_SCROLL_SCRIPT } from "./sidebar-scroll"
+import { alignSidebarLink, SIDEBAR_SCROLL_SCRIPT } from "./sidebar-scroll"
 
 vi.mock("virtual:ardo/generated-sidebars", () => ({
   sections: {
@@ -351,6 +351,26 @@ describe("ArdoSidebar", () => {
   })
 })
 
+class FakeResizeObserver {
+  static active = new Set<FakeResizeObserver>()
+  static notify() {
+    for (const observer of FakeResizeObserver.active) observer.callback([], observer)
+  }
+  readonly callback: ResizeObserverCallback
+  constructor(callback: ResizeObserverCallback) {
+    this.callback = callback
+  }
+  observe() {
+    FakeResizeObserver.active.add(this)
+  }
+  unobserve() {
+    FakeResizeObserver.active.delete(this)
+  }
+  disconnect() {
+    FakeResizeObserver.active.delete(this)
+  }
+}
+
 function runSidebarScrollScript(linkBox: { top: number; bottom: number }, scrollTop = 0) {
   document.body.innerHTML = `<aside><nav class="ardo-sidebar-nav"><a href="/a" aria-current="page">A</a></nav></aside><script></script>`
   const nav = document.querySelector<HTMLElement>("nav")!
@@ -393,9 +413,35 @@ describe("pre-paint sidebar scrolling", () => {
   })
 
   it("creates no inert script when the sidebar renders on the client", () => {
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver)
     const view = render(sidebar)
     expect(view.container.querySelector("script")).toBeNull()
     view.unmount()
+    vi.unstubAllGlobals()
+  })
+
+  it("falls back to aligning the link once the hidden sidebar gets a height", () => {
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver)
+    const view = render(sidebar)
+    const nav = view.container.querySelector<HTMLElement>(".ardo-sidebar-nav")!
+    const link = nav.querySelector<HTMLElement>('a[aria-current="page"]')!
+    nav.getBoundingClientRect = () => ({ top: 100, bottom: 700, height: 600 }) as DOMRect
+    link.getBoundingClientRect = () => ({ top: 1246, bottom: 1276, height: 30 }) as DOMRect
+
+    // Hidden below the desktop breakpoint: nothing to align yet.
+    FakeResizeObserver.notify()
+    expect(nav.scrollTop).toBe(0)
+
+    Object.defineProperty(nav, "clientHeight", { configurable: true, value: 600 })
+    FakeResizeObserver.notify()
+    expect(nav.scrollTop).toBe(946)
+
+    // Aligning happens once; later resizes leave the reader's scroll position alone.
+    nav.scrollTop = 0
+    FakeResizeObserver.notify()
+    expect(nav.scrollTop).toBe(0)
+    view.unmount()
+    vi.unstubAllGlobals()
   })
 
   it("moves a link below the fold into the upper third", () => {
@@ -407,30 +453,31 @@ describe("pre-paint sidebar scrolling", () => {
   })
 })
 
-describe("getSidebarScrollTop", () => {
-  const nav = { top: 100, bottom: 700, height: 600 }
+function align(
+  link: { top: number; bottom: number },
+  { scrollTop = 0, alignIfVisible = false } = {}
+): number {
+  const nav = { scrollTop, getBoundingClientRect: () => ({ top: 100, bottom: 700, height: 600 }) }
+  alignSidebarLink(
+    nav as unknown as Element,
+    { getBoundingClientRect: () => ({ ...link, height: 30 }) } as unknown as Element,
+    alignIfVisible
+  )
+  return nav.scrollTop
+}
 
+describe("alignSidebarLink", () => {
   it("leaves a fully visible active link alone", () => {
-    expect(
-      getSidebarScrollTop(nav, { top: 400, bottom: 430, height: 30 }, { scrollTop: 0 })
-    ).toBeUndefined()
+    expect(align({ top: 400, bottom: 430 })).toBe(0)
   })
   it("can align a fully visible active link with the upper third", () => {
-    expect(
-      getSidebarScrollTop(
-        nav,
-        { top: 400, bottom: 430, height: 30 },
-        { scrollTop: 0, alignIfVisible: true }
-      )
-    ).toBe(100)
+    expect(align({ top: 400, bottom: 430 }, { alignIfVisible: true })).toBe(100)
   })
   it("scrolls a link below the fold into the upper third", () => {
-    expect(
-      getSidebarScrollTop(nav, { top: 1246, bottom: 1276, height: 30 }, { scrollTop: 0 })
-    ).toBe(946)
+    expect(align({ top: 1246, bottom: 1276 })).toBe(946)
   })
   it("scrolls back up to a link above the visible area without going negative", () => {
-    expect(getSidebarScrollTop(nav, { top: 40, bottom: 70, height: 30 }, { scrollTop: 50 })).toBe(0)
+    expect(align({ top: 40, bottom: 70 }, { scrollTop: 50 })).toBe(0)
   })
 })
 

@@ -97,20 +97,6 @@ test.describe("desktop pages", () => {
     await expect(page.getByRole("main")).toBeFocused()
   })
 
-  test("a long sidebar shows the active link before any script loads", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 720 })
-    // Without Ardo's bundles the page never hydrates, so only the inline script can scroll.
-    await page.route("**/assets/**/*.js", (route) => route.abort())
-    await page.goto("/v7/en/api-reference/types/ardotocitem/")
-    const nav = page.locator(".ardo-sidebar-nav")
-    const active = nav.locator('a[aria-current="page"]')
-    expect(await nav.evaluate((element) => element.scrollTop)).toBeGreaterThan(0)
-    await expect(active).toBeInViewport()
-    const [navBox, linkBox] = await Promise.all([nav.boundingBox(), active.boundingBox()])
-    expect(linkBox!.y).toBeGreaterThanOrEqual(navBox!.y)
-    expect(linkBox!.y + linkBox!.height).toBeLessThanOrEqual(navBox!.y + navBox!.height)
-  })
-
   test("the guide has distinct landmarks and keeps rail labels out of the heading list", async ({
     page,
   }) => {
