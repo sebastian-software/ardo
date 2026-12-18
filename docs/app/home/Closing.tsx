@@ -21,7 +21,15 @@ export function FinalCallToAction() {
           className={`${styles.hideSmall} ${styles.peekWindow} ${styles.peeking}`}
           aria-hidden="true"
         >
-          <img className={styles.peekOwl} src={mascot} alt="" width={720} height={747} />
+          <img
+            className={styles.peekOwl}
+            src={mascot}
+            alt=""
+            width={720}
+            height={747}
+            loading="lazy"
+            decoding="async"
+          />
         </div>
         <span className={`${styles.tape} ${styles.tapeFinal}`} />
         <h2 className={`${styles.h2} ${styles.finalTitle}`}>{text("Ready to hatch your docs?")}</h2>
@@ -50,6 +58,8 @@ export function CompanyCards({ facts }: { facts: NpmFacts | null }) {
           <p className={styles.cardKicker}>{text("powered by")}</p>
           <img
             className={styles.companyLogo}
+            loading="lazy"
+            decoding="async"
             src={sebastianSoftware}
             alt="Sebastian Software"
             width={270}
@@ -69,6 +79,8 @@ export function CompanyCards({ facts }: { facts: NpmFacts | null }) {
           <p className={styles.cardKicker}>{text("need a hand?")}</p>
           <img
             className={styles.companyLogo}
+            loading="lazy"
+            decoding="async"
             src={sebastianConsulting}
             alt="Sebastian Consulting"
             width={280}

@@ -16,6 +16,7 @@ import { parsePageFrontmatterMetadata } from "./page-metadata"
 import type { PublicationPostBinding } from "./publication-routes"
 import { collectImageInputs, isLocalPageImage } from "./image-references"
 import { FREEZE_SOURCE } from "./publication-freeze"
+import { builtInBindings, provideReferencedBuiltIns } from "./mdx-built-ins"
 
 /** What the document's ESM exports and binds at the top level, as Ferromark reports it. */
 type AuthoredScope = { bindings: Set<string>; exports: Set<string> }
@@ -40,6 +41,7 @@ const routeBindings = [
   "_ardoTagArchive",
   "_ardoTagLabel",
   "_ardoToc",
+  ...builtInBindings,
 ]
 
 /**
@@ -178,7 +180,7 @@ function renderMdxRouteModule(
       : ""
   return {
     code:
-      formatMissingReference(result.code) +
+      provideReferencedBuiltIns(formatMissingReference(result.code)) +
       createRouteCode({
         metadata,
         toc: buildToc(

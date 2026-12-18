@@ -11,8 +11,18 @@ export type ArdoIconProps = {
   size?: number
 } & SVGAttributes<SVGSVGElement>
 
-// Core icons are available immediately; sites can add or override names.
-const iconRegistry = new Map<string, IconComponent>(Object.entries(builtinIcons))
+// Core icons are available immediately; sites can add or override names. Registered icons live
+// apart from the built-in map, so a site that only calls `registerIcons()` doesn't bundle the
+// built-in set: only `ArdoIcon` and `getRegisteredIconNames()` read it.
+const customIcons = new Map<string, IconComponent>()
+const builtinIconMap: Readonly<Record<string, IconComponent>> = builtinIcons
+
+function resolveIcon(name: string): IconComponent | undefined {
+  return (
+    customIcons.get(name) ??
+    (Object.hasOwn(builtinIconMap, name) ? builtinIconMap[name] : undefined)
+  )
+}
 
 /**
  * Add custom icons or override built-in names for the Icon component.
@@ -29,7 +39,7 @@ const iconRegistry = new Map<string, IconComponent>(Object.entries(builtinIcons)
  */
 export function registerIcons(icons: Record<string, IconComponent>): void {
   for (const [name, icon] of Object.entries(icons)) {
-    iconRegistry.set(name, icon)
+    customIcons.set(name, icon)
   }
 }
 
@@ -37,7 +47,7 @@ export function registerIcons(icons: Record<string, IconComponent>): void {
  * Get all registered icon names (useful for documentation).
  */
 export function getRegisteredIconNames(): string[] {
-  return [...iconRegistry.keys()]
+  return [...new Set([...Object.keys(builtinIconMap), ...customIcons.keys()])]
 }
 
 /**
@@ -54,7 +64,7 @@ export function getRegisteredIconNames(): string[] {
  * @see ardo/icons for the built-in Streamline Core components
  */
 export function ArdoIcon({ name, ...props }: ArdoIconProps): ReactNode {
-  const IconComp = iconRegistry.get(name)
+  const IconComp = resolveIcon(name)
 
   if (!IconComp) {
     console.warn(

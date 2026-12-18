@@ -20,7 +20,6 @@ import { fetchNpmFacts } from "./app/home/npm-facts.ts"
 const require = createRequire(import.meta.url)
 const fontPackages = [
   "@fontsource-variable/bricolage-grotesque",
-  "@fontsource-variable/caveat",
   "@fontsource-variable/figtree",
 ].map((name) => path.dirname(require.resolve(`${name}/package.json`)))
 

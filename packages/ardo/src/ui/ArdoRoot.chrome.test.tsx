@@ -3,12 +3,12 @@ import type { ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 
-import { ArdoConfigProvider } from "../runtime/hooks"
+import { ArdoConfigProvider, useArdoSidebar } from "../runtime/hooks"
 import { ArdoOutlet, ArdoPageProvider } from "../runtime/page"
 import { ArdoRoot } from "./ArdoRoot"
 import { ArdoFooter } from "./Footer"
 import { ArdoHeader } from "./Header"
-import { ArdoSidebar, ArdoSidebarLink } from "./Sidebar"
+import { ArdoSidebar, ArdoSidebarLink, ArdoSidebarSection } from "./Sidebar"
 
 vi.mock("virtual:ardo/search-index", () => ({ default: [] }))
 
@@ -36,6 +36,17 @@ function Banner() {
 
 function GuideArticle() {
   return <article>Guide article</article>
+}
+
+function SidebarItemsProbe() {
+  return (
+    <p>
+      Sidebar:{" "}
+      {useArdoSidebar()
+        .map((item) => item.text)
+        .join(", ")}
+    </p>
+  )
 }
 
 function renderRoot(element: ReactNode): string {
@@ -250,6 +261,34 @@ describe("the home page layout", () => {
 
       expect(html.includes("ardo-sidebar")).toBe(hasSidebar)
       expect(html).toContain("<article>Guide article</article>")
+    }
+  )
+
+  it.each([
+    { path: "/intro", items: "Intro, Guide" },
+    { path: "/", items: "" },
+    { path: "/missing", items: "" },
+  ])(
+    "gives a bare page at $path only the authored sidebar links it is listed in",
+    ({ path, items }) => {
+      const html = renderToStaticMarkup(
+        <ArdoPageProvider path={path} handle={{ layout: "bare" }} component={SidebarItemsProbe}>
+          <ArdoRoot
+            config={config}
+            sidebar={
+              <ArdoSidebar>
+                <ArdoSidebarSection id="guide" label="Guide" to="/guide">
+                  <ArdoSidebarLink to="/intro">Intro</ArdoSidebarLink>
+                  <ArdoSidebarLink to="/guide">Guide</ArdoSidebarLink>
+                </ArdoSidebarSection>
+              </ArdoSidebar>
+            }
+          />
+        </ArdoPageProvider>
+      )
+
+      expect(html).not.toContain("ardo-sidebar")
+      expect(html).toContain(`<p>Sidebar: ${items}</p>`)
     }
   )
 })

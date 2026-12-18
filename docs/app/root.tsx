@@ -1,9 +1,8 @@
 import { t } from "@palamedes/core/macro"
 import { Trans } from "@palamedes/react/macro"
 import { getI18n } from "@palamedes/runtime"
-import { LocalizedContent } from "./i18n/Content"
+import { lazy, Suspense } from "react"
 import { translatedLabels } from "./i18n/labels"
-import { publications } from "virtual:ardo/publication"
 
 import { useArdoPath, type ArdoMetaFunction } from "ardo/runtime"
 import {
@@ -14,7 +13,6 @@ import {
   ArdoHeaderActions,
   ArdoNav,
   ArdoNavLink,
-  ArdoPostNavigation,
   ArdoSidebar,
   ArdoSidebarSection,
   ArdoGeneratedSidebar,
@@ -31,6 +29,14 @@ export const meta: ArdoMetaFunction = () => [
 ]
 
 export const ErrorBoundary = ArdoErrorBoundary
+
+// Only API reference pages use this wrapper, and only news pages show the post navigation, so
+// neither loads with the other pages. Server rendering waits for both, and hydration keeps the
+// server's markup until they arrive.
+const LocalizedContent = lazy(async () => ({
+  default: (await import("./i18n/Content")).LocalizedContent,
+}))
+const NewsNavigation = lazy(async () => import("./NewsNavigation"))
 
 // The owl palette from the logo: olive brand, terracotta accent, and a barely
 // warm off-white. The owl colors are calmer than Ardo's default, so chroma turns
@@ -72,7 +78,11 @@ export default function Root() {
       <ArdoHeader
         searchPlaceholder={t`Search documentation...`}
         mobileMenuContent={
-          news ? <ArdoPostNavigation publication={publications[locale]} /> : undefined
+          news ? (
+            <Suspense>
+              <NewsNavigation />
+            </Suspense>
+          ) : undefined
         }
       >
         <ArdoNav>
