@@ -195,3 +195,37 @@ it("links repeated component props to the complete exported type without losing 
   }
   expect(read("components/three")).toContain("Only for Three")
 })
+
+function apiDeclaration(name: string, kind: ApiDeclaration["kind"]): ApiDeclaration {
+  return {
+    name,
+    kind,
+    signature: `function ${name}(): void`,
+    comment: noComment,
+    signatures: [signature()],
+    properties: [],
+    propertiesComplete: true,
+    source: { file: "src/index.ts", line: 1 },
+  }
+}
+
+it("keeps top-level declarations named index or home off their category page", () => {
+  const pages = renderDeclarationDocs(
+    [
+      apiDeclaration("index", "function"),
+      apiDeclaration("home", "function"),
+      apiDeclaration("Index", "interface"),
+      apiDeclaration("index", "namespace"),
+    ],
+    "api-reference",
+    { title: "API" }
+  )
+
+  expect(pages.map((page) => page.path)).toStrictEqual([
+    "index.md",
+    "functions/index-export.md",
+    "functions/home-export.md",
+    "interfaces/index-export.md",
+    "namespaces/index/index.md",
+  ])
+})
