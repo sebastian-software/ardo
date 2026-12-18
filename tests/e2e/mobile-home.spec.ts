@@ -32,3 +32,26 @@ for (const locale of ["de", "fr", "es"]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   })
 }
+
+test("homepage loads only its own assets and keeps images below the fold for later", async ({
+  page,
+  baseURL,
+}) => {
+  const origin = new URL(baseURL!).origin
+  const requests: string[] = []
+  page.on("request", (request) => requests.push(request.url()))
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/en/")
+  await page.waitForLoadState("networkidle")
+
+  // The build bakes in the npm facts, so a reader's browser never contacts npm.
+  expect(requests.filter((url) => !url.startsWith(origin) && !url.startsWith("data:"))).toEqual([])
+  // Doc-only code stays off the home page.
+  expect(
+    requests.filter((url) => /\/(?:DocPage|generated-sidebars_)[^/]*\.js$/u.test(url))
+  ).toEqual([])
+  expect(requests.some((url) => /\/assets\/(?:callouts|components|api-page)-/u.test(url))).toBe(
+    false
+  )
+  await expect(page.locator('img[fetchpriority="high"]')).toHaveAttribute("srcset", /640w/u)
+})

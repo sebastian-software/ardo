@@ -2,8 +2,12 @@ import { text } from "../i18n/messages"
 import { t } from "@palamedes/core/macro"
 import { getI18n } from "@palamedes/runtime"
 import { Trans } from "@palamedes/react/macro"
-import codeBlock from "../assets/home/code-block.png"
-import guidePage from "../assets/home/guide-page.png"
+import codeBlock480 from "../assets/home/code-block-480.webp"
+import codeBlock940 from "../assets/home/code-block-940.webp"
+import guidePage640 from "../assets/home/guide-page-640.webp"
+import guidePage960 from "../assets/home/guide-page-960.webp"
+import guidePage1280 from "../assets/home/guide-page-1280.webp"
+import guidePage1600 from "../assets/home/guide-page-1600.webp"
 import mascot from "../assets/mascot.webp"
 import { ArrowDownRight, ArrowRight, Footprints } from "./doodles"
 import * as styles from "./home.css"
@@ -11,6 +15,11 @@ import { type MarkName, ToolMark } from "./logos"
 import { formatCount, NPM_PACKAGE_URL, type NpmFacts } from "./npm-facts"
 
 const GITHUB_URL = "https://github.com/sebastian-software/ardo"
+
+// The teaser screenshots in the widths a phone or a desktop needs. The guide page is the largest
+// element of the first screen on a desktop, so it loads first.
+const guidePageSrcSet = `${guidePage640} 640w, ${guidePage960} 960w, ${guidePage1280} 1280w, ${guidePage1600} 1600w`
+const codeBlockSrcSet = `${codeBlock480} 480w, ${codeBlock940} 940w`
 
 function NpmLabel({ facts }: { facts: NpmFacts | null }) {
   if (facts === null) {
@@ -121,7 +130,10 @@ export function Teaser() {
         <div className={`${styles.tornBottom} ${styles.teaserMainFrame}`}>
           <img
             className={styles.shotCover}
-            src={guidePage}
+            src={guidePage1600}
+            srcSet={guidePageSrcSet}
+            sizes="(max-width: 960px) 100vw, 920px"
+            fetchPriority="high"
             alt={text(
               "The top of an Ardo guide page: section rail, sidebar, title and table of contents"
             )}
@@ -135,7 +147,9 @@ export function Teaser() {
         <div className={`${styles.tornBoth} ${styles.teaserSecondFrame}`}>
           <img
             className={styles.shotCover}
-            src={codeBlock}
+            src={codeBlock940}
+            srcSet={codeBlockSrcSet}
+            sizes="(max-width: 760px) 100vw, 460px"
             alt={text(
               "Ardo's current API documentation guide, showing a typed configuration with its required tsconfig"
             )}

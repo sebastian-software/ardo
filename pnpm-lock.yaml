@@ -290,9 +290,6 @@ importers:
       '@fontsource-variable/bricolage-grotesque':
         specifier: ^5.3.2
         version: 5.3.2
-      '@fontsource-variable/caveat':
-        specifier: ^5.3.0
-        version: 5.3.1
       '@fontsource-variable/figtree':
         specifier: ^5.3.0
         version: 5.3.1
@@ -934,9 +931,6 @@ packages:
 
   '@fontsource-variable/bricolage-grotesque@5.3.2':
     resolution: {integrity: sha512-Q4zdPkiFwxUc4xSvYU5fUrmBErcyiB/Il1ovE91Esz5GG/IzVHRK5GJsYmc/TINqlWnoM8UVqJkpjP7x2awYIQ==}
-
-  '@fontsource-variable/caveat@5.3.1':
-    resolution: {integrity: sha512-8fgFbsdZ9haWtTiHyBpojgjfTp+fKiy6zJYS7dLCFS9eY5gm+qbmBk/+u4V0OhfXHR3mokwuyOq5NLqG88rVHA==}
 
   '@fontsource-variable/figtree@5.3.1':
     resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
@@ -4022,8 +4016,6 @@ snapshots:
     optional: true
 
   '@fontsource-variable/bricolage-grotesque@5.3.2': {}
-
-  '@fontsource-variable/caveat@5.3.1': {}
 
   '@fontsource-variable/figtree@5.3.1': {}
 

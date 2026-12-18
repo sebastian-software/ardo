@@ -1,11 +1,12 @@
 import "@fontsource-variable/bricolage-grotesque/opsz.css"
-import "@fontsource-variable/caveat"
 import "@fontsource-variable/figtree"
+import "./caveat.css"
 
 import { t } from "@palamedes/core/macro"
 import { getI18n } from "@palamedes/runtime"
 
 import type { ArdoMetaDescriptor, ArdoMetaFunction } from "ardo/runtime"
+// The build bakes in the npm facts of its deploy; the browser never asks npm.
 import npmFacts from "virtual:docs/npm-facts"
 
 import { CompanyCards, FinalCallToAction } from "./Closing"
@@ -13,7 +14,6 @@ import { ApiReference, Components, Theming } from "./Craft"
 import { Engines } from "./Engines"
 import { Hero, Teaser, ToolStrip } from "./Hero"
 import * as styles from "./home.css"
-import { useLiveNpmFacts } from "./npm-facts"
 import { FitCheck, WhereArdoFits, WhyArdo } from "./Orientation"
 import { AgentSetup, HowItWorks } from "./Story"
 import socialCard from "../assets/social-card.png"
@@ -55,12 +55,9 @@ export const meta: ArdoMetaFunction = (): ArdoMetaDescriptor[] => {
 export const handle = { layout: "bare" }
 
 export default function HomePage() {
-  // The build bakes in the npm facts of its deploy; the browser refreshes them.
-  const facts = useLiveNpmFacts("ardo", npmFacts)
-
   return (
     <div className={styles.page}>
-      <Hero facts={facts} />
+      <Hero facts={npmFacts} />
       <ToolStrip />
       <Teaser />
       <HowItWorks />
@@ -73,7 +70,7 @@ export default function HomePage() {
       <FitCheck />
       <WhyArdo />
       <FinalCallToAction />
-      <CompanyCards facts={facts} />
+      <CompanyCards facts={npmFacts} />
     </div>
   )
 }
