@@ -676,7 +676,10 @@ export function isArdoSidebarElement(child: ReactNode): child is ReactElement<Ar
 export function resolveArdoSidebarNavigation(
   sidebar: ReactNode,
   currentPath: string,
-  record?: GeneratedSidebarRecorder
+  {
+    record,
+    fallbackToFirstSection = true,
+  }: { record?: GeneratedSidebarRecorder; fallbackToFirstSection?: boolean } = {}
 ): { items: SidebarItemType[]; section?: Pick<SidebarItemType, "text" | "to"> } {
   if (!isArdoSidebarElement(sidebar)) return { items: [] }
 
@@ -686,7 +689,10 @@ export function resolveArdoSidebarNavigation(
   }
 
   const [firstSection] = sections
-  const activeSection = findMatchingSidebarSection(sections, currentPath) ?? firstSection
+  const activeSection =
+    findMatchingSidebarSection(sections, currentPath) ??
+    (fallbackToFirstSection ? firstSection : undefined)
+  if (activeSection == null) return { items: [] }
   const { children, label, to } = activeSection.props
   return {
     items: sidebarItemsFromChildren(children, currentPath, record),

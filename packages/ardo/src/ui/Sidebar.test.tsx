@@ -477,3 +477,20 @@ it("selects a section on a complete segment and preserves an external sidebar ta
   expect(section?.text).toBe("Reference")
   expect(items).toStrictEqual([{ text: "Project", href: "https://example.com" }])
 })
+
+it("reads no section for a path outside every section when the page shows no sidebar", () => {
+  const record = vi.fn()
+  const sidebar = (
+    <ArdoSidebar>
+      <ArdoSidebarSection id="guide" label="Guide" to="/guide/start" match="/guide">
+        <ArdoGeneratedSidebar section="guide" />
+      </ArdoSidebarSection>
+    </ArdoSidebar>
+  )
+
+  expect(
+    resolveArdoSidebarNavigation(sidebar, "/", { record, fallbackToFirstSection: false })
+  ).toStrictEqual({ items: [] })
+  expect(record).not.toHaveBeenCalled()
+  expect(resolveArdoSidebarNavigation(sidebar, "/", { record }).section?.text).toBe("Guide")
+})
