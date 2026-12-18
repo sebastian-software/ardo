@@ -80,8 +80,11 @@ it("keeps a text failure visible, whichever index finishes first, and retries it
   expect(screen.getByRole("option", { name: /Lockfile/ })).toBeTruthy()
   expect(screen.queryByRole("option", { name: /Deploy/ })).toBeNull()
 
+  // A retry during the pause after typing runs the query in the field, not the one shown.
+  fireEvent.change(input, { target: { value: "deploy" } })
   fireEvent.click(screen.getByRole("button", { name: "Try again" }))
   expect(await screen.findByRole("option", { name: /Deploy/ })).toBeTruthy()
-  expect(screen.queryByText("Some results couldn't load.")).toBeNull()
+  await waitFor(() => expect(screen.queryByText("Some results couldn't load.")).toBeNull())
+  expect(screen.queryByRole("option", { name: /Lockfile/ })).toBeNull()
   expect(search.loadText).toHaveBeenCalledTimes(3)
 })

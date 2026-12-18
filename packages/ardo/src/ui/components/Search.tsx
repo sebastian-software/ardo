@@ -156,8 +156,15 @@ function useSearchRecovery(
   }, [inputRef, search])
 }
 
-/** Load the search text again, keeping focus in the field. */
-function retryInField(inputRef: React.RefObject<HTMLInputElement | null>, state: SearchState) {
+/**
+ * Load the search text again, keeping focus in the field. A second failure may be a browser that
+ * keeps a failed module, so it reloads the page with the query instead.
+ */
+function retryPartial(inputRef: React.RefObject<HTMLInputElement | null>, state: SearchState) {
+  if (state.retriedText) {
+    reloadSearch(state.query)
+    return
+  }
   inputRef.current?.focus()
   state.retryText()
 }
@@ -305,7 +312,8 @@ export function SearchField({
             labels={labels.search}
             status={state.status}
             onRetry={() => reloadSearch(state.query)}
-            onRetryPartial={state.partial ? () => retryInField(inputRef, state) : undefined}
+            onRetryPartial={state.partial ? () => retryPartial(inputRef, state) : undefined}
+            partialReload={state.retriedText}
             onShowMore={() => {
               inputRef.current?.focus()
               state.showMore()

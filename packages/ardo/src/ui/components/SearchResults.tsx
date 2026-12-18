@@ -22,6 +22,7 @@ export function SearchResults({
   status = "ready",
   onRetry,
   onRetryPartial,
+  partialReload = false,
 }: SearchResultsProps) {
   const resultsRef = useRef<HTMLUListElement>(null)
   const groups = useMemo(() => groupVisibleResults(results), [results])
@@ -79,7 +80,7 @@ export function SearchResults({
       </ul>
       {results.length === 0 && <SearchNoResults {...{ labels, onRetry, status, statusText }} />}
       {results.length > 0 && onRetryPartial != null && (
-        <SearchPartialNotice labels={labels} onRetry={onRetryPartial} />
+        <SearchPartialNotice labels={labels} onRetry={onRetryPartial} reload={partialReload} />
       )}
       <div className={styles.searchFooter}>
         {results.length > 0 && (
@@ -140,15 +141,17 @@ function SearchNoResults({
 function SearchPartialNotice({
   labels,
   onRetry,
+  reload,
 }: {
   labels: ArdoLabels["search"]
   onRetry: () => void
+  reload: boolean
 }) {
   return (
     <div className={styles.searchPartial}>
       <span>{labels.partialResults}</span>
       <button type="button" className={styles.searchRetry} onClick={onRetry}>
-        {labels.retryPartial}
+        {reload ? labels.retry : labels.retryPartial}
       </button>
     </div>
   )
@@ -227,6 +230,8 @@ type SearchResultsProps = {
   onRetry?: () => void
   /** Present when the text failed to load: the results come from titles and headings only. */
   onRetryPartial?: () => void
+  /** The text failed again after a retry, so the notice offers a page reload. */
+  partialReload?: boolean
 }
 function SearchGroup({
   index,

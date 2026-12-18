@@ -55,7 +55,7 @@ test("failed search recovers by reloading once and keeps short-viewport results 
   expect(errors).toEqual([])
 })
 
-test("failed text shards keep heading results with a working retry", async ({ page }) => {
+test("failed text shards keep heading results and recover their body matches", async ({ page }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   await page.setViewportSize({ width: 1440, height: 900 })
@@ -65,16 +65,23 @@ test("failed text shards keep heading results with a working retry", async ({ pa
   const input = page.getByRole("combobox", { name: "Search", exact: true })
   await input.fill("markdown")
 
-  const retry = page.getByRole("button", { name: "Try again", exact: true })
-  await expect(retry).toBeVisible()
   await expect(page.getByText("Some results couldn't load.", { exact: true })).toBeVisible()
   const results = page.getByRole("listbox", { name: "Search results" }).getByRole("option")
   await expect(results.first()).toBeVisible()
+  const status = page.getByRole("status").filter({ hasText: /\d+ results?/u })
+  const total = async () => Number(/(\d+) results?/u.exec((await status.textContent()) ?? "")?.[1])
+  const headingMatches = await total()
 
+  // A retry that fails again offers a page reload, which keeps the query.
+  await page.getByRole("button", { name: "Try again", exact: true }).click()
+  const reload = page.getByRole("button", { name: "Reload search", exact: true })
+  await expect(reload).toBeVisible()
   await page.unroute(shards)
-  await retry.click()
-  await expect(retry).toBeHidden()
-  await expect(results.first()).toBeVisible()
+  await Promise.all([page.waitForEvent("load"), reload.click()])
+
   await expect(input).toHaveValue("markdown")
+  // Matches only the body text contains join the heading matches.
+  await expect.poll(total).toBeGreaterThan(headingMatches)
+  await expect(page.getByText("Some results couldn't load.", { exact: true })).toBeHidden()
   expect(errors).toEqual([])
 })

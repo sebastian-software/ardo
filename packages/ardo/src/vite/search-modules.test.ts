@@ -146,6 +146,7 @@ describe("split search modules", () => {
   it("plans each locale once per scan and names the headings' generation", () => {
     const docs = [
       { id: "a", title: "A", pageTitle: "A", content: "A body", excerpt: "body", path: "/a" },
+      { id: "b", title: "B", pageTitle: "B", content: "B body", excerpt: "body", path: "/b" },
     ].map((doc) => ({ ...doc, publicPath: doc.path, routePath: doc.path, headingHierarchy: [] }))
     const plan = planSearch(docs, undefined)
 
@@ -154,10 +155,15 @@ describe("split search modules", () => {
       `virtual:ardo/search-text?shard=0&generation=${plan.generation}`
     )
     // Text edits keep the generation; a changed heading changes it.
-    const edited = docs.map((doc) => ({ ...doc, content: "A new body" }))
-    const renamed = docs.map((doc) => ({ ...doc, title: "B", pageTitle: "B", content: "B" }))
+    const edited = docs.map((doc) => ({ ...doc, content: `${doc.title} new body` }))
+    const renamed = docs.map((doc) => ({ ...doc, title: "C", pageTitle: "C", content: "C" }))
     expect(planSearch(edited, undefined).generation).toBe(plan.generation)
     expect(planSearch(renamed, undefined).generation).not.toBe(plan.generation)
+    // A body edit that moves a shard boundary changes it too.
+    const grown = [{ ...docs[0], content: `A ${"long ".repeat(60_000)}` }, docs[1]]
+    const split = planSearch(grown, undefined)
+    expect(split.starts).toStrictEqual([0, 1])
+    expect(split.generation).not.toBe(plan.generation)
   })
 
   it("names each locale's modules and reads their query back", () => {

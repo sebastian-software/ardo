@@ -59,7 +59,7 @@ export type SearchPlan = {
   text: SearchTextRecord[]
   /** The index of each shard's first record. */
   starts: number[]
-  /** Identifies the headings, and so the position of every record. */
+  /** Identifies the headings and shard boundaries, and so where every record is. */
   generation: string
 }
 
@@ -84,11 +84,13 @@ export function planSearch(docs: SearchDoc[], locale: string | undefined): Searc
 function createSearchPlan(docs: SearchDoc[], locale: string): SearchPlan {
   const pages = encodeSearchHeadings(docs)
   const text = docs.map((doc) => encodeSearchText(doc))
+  const starts = planShards(text)
+  // Records are placed by position, and the headings module lists the shards by number.
   const generation = createHash("sha256")
-    .update(JSON.stringify(pages))
+    .update(JSON.stringify([pages, starts]))
     .digest("base64url")
     .slice(0, 12)
-  return { locale, pages, text, starts: planShards(text), generation }
+  return { locale, pages, text, starts, generation }
 }
 
 /**

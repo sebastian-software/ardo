@@ -52,12 +52,9 @@ const budgets = {
     // 2026-11: lowered from 225 KB by the ≈36 KB the entry lost with the route table.
     // 2026-12: lowered from 189,000 B by the ≈17 KB the shared UI chunk lost when the generated
     // sidebars split per locale and section (#631); a page preloads only its own section's tree.
-    // 2026-12: raised from 172,000 B. Loading search headings first and refining with the text
-    // (#887) adds ≈0.5 KB to the eager search code; main was already at 167.6 KB of 168.0 KB.
-    // The first search download fell from ≈159 KB to ≈11 KB per locale in exchange.
     label: "largest page eager JS gzip",
-    budget: 174_000,
-    baseline: "≈168.1 KB largest page, ≈147 KB median (2026-12, v7/de/guide/layout-and-navigation)",
+    budget: 172_000,
+    baseline: "≈158.8 KB largest page, ≈135.5 KB median (2026-12, v7/de/guide/components)",
   },
   eagerJsGzip: {
     // Largest union of HTML-referenced JS for one locale. Catalogs are

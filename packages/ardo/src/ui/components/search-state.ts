@@ -77,13 +77,29 @@ function limitShowing(index: number): number {
   return Math.ceil((index + 1) / SEARCH_PAGE_SIZE) * SEARCH_PAGE_SIZE
 }
 
+type Place = { selectedIndex: number; limit: number }
+
+/** The reader's place in refined results: the same result, or "Show more", and the pages shown. */
+function keepPlace({ selectedIndex, limit }: Place, before: SearchMatch[], after: SearchMatch[]) {
+  if (selectedIndex >= limit && before.length > limit) {
+    // "Show more" is selected. It stays selected while there is more to show.
+    return { selectedIndex: after.length > limit ? limit : 0, limit }
+  }
+  const id = before[selectedIndex]?.id
+  const kept = Math.max(
+    0,
+    after.findIndex((match) => match.id === id)
+  )
+  return { selectedIndex: kept, limit: Math.max(limit, limitShowing(kept)) }
+}
+
 /**
  * Results on screen, the reader's selection and page limit, and where the results came from.
  * Results for one request can arrive twice, from the headings and then from the full text, and
  * the text can fail before or after the headings answer. Status follows from what is known for
  * the request, so the order of those events does not matter.
  */
-function useShownResults() {
+export function useShownResults() {
   const hasShownResultsRef = useRef(false)
   const sourceRef = useRef<ShownSource>({ request: -1, matches: [] })
   /** The latest request whose text failed to load. */
@@ -112,14 +128,9 @@ function useShownResults() {
       sourceRef.current = { request, index, matches, complete }
       if (previous.request === request) {
         // The full text refines the same query: keep the selected result and the pages shown.
-        const place = placeRef.current
-        const id = previous.matches[place.selectedIndex]?.id
-        const selected = Math.max(
-          0,
-          matches.findIndex((match) => match.id === id)
-        )
-        setSelectedIndex(selected)
-        setLimit(Math.max(place.limit, limitShowing(selected)))
+        const place = keepPlace(placeRef.current, previous.matches, matches)
+        setSelectedIndex(place.selectedIndex)
+        setLimit(place.limit)
       } else {
         setLimit(SEARCH_PAGE_SIZE)
       }
@@ -134,6 +145,7 @@ function useShownResults() {
   /** An empty field: no results, nothing loading, and nothing to keep on screen. */
   const clearResults = useCallback(() => {
     hasShownResultsRef.current = false
+    sourceRef.current = { request: -1, matches: [] }
     setShown(NO_RESULTS)
     setStatus("ready")
     setPartial(false)
@@ -182,6 +194,8 @@ export function useSearch(locale: string) {
   const { cancel: cancelPending, schedule, take } = usePendingQuery()
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState("")
+  /** The text already failed after a retry, so the next failure offers a page reload. */
+  const [retriedText, setRetriedText] = useState(false)
   const shownResults = useShownResults()
   const { sourceRef, textFailedRef, shown, limit, setLimit, setSelectedIndex } = shownResults
   const { setStatus, setPartial, showResults, failText } = shownResults
@@ -219,8 +233,10 @@ export function useSearch(locale: string) {
   const retryText = useCallback(() => {
     textFailedRef.current = -1
     setPartial(false)
-    runSearch(shown.query)
-  }, [runSearch, setPartial, shown.query, textFailedRef])
+    setRetriedText(true)
+    // A query still waiting for the reader to pause is the one in the field: run that.
+    runSearch(take() ?? shown.query)
+  }, [runSearch, setPartial, shown.query, take, textFailedRef])
 
   const search = useCallback(
     (searchQuery: string) => {
@@ -268,6 +284,7 @@ export function useSearch(locale: string) {
     /** The text failed to load, so the results come from titles and headings only. */
     partial: shownResults.partial,
     retryText,
+    retriedText,
   }
 }
 
