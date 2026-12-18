@@ -490,6 +490,15 @@ msgstr ""
 "entera. El <1>catálogo</1> enumera los 50 exports Core. Las marcas como <2/> "
 "permanecen."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"<0/> now shows the date when it is available. Omit the option or set <1/> to "
+"hide it. Page frontmatter can still opt out with <2/>."
+msgstr ""
+"<0/> ahora muestra la fecha cuando está disponible. Omite la opción o define"
+" <1/> para ocultarla. El frontmatter de una página puede seguir "
+"desactivándola con <2/>."
+
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> option, <1/>"
 msgstr "<0/> option, <1/>"
@@ -1803,9 +1812,18 @@ msgstr ""
 "<0>Actualizar a Ardo 6</0> desde Ardo 5: build estático sin React Router y "
 "menos archivos."
 
+#~ #@ obsolete-since: 2026-12-17
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid "<0>Upgrade to Ardo 7</0>"
+#~ msgstr "<0>Actualizar a Ardo 7</0>"
+
 #: docs/app/content/guide/releases/index.mdx
-msgid "<0>Upgrade to Ardo 7</0>"
-msgstr "<0>Actualizar a Ardo 7</0>"
+msgid ""
+"<0>Upgrade to Ardo 7</0> from Ardo 6: a types-only package root, Ardo-prefixed"
+" content types, and <1/> and <2/> for links."
+msgstr ""
+"<0>Actualizar a Ardo 7</0> desde Ardo 6: una raíz del paquete solo con tipos,"
+" tipos de contenido con el prefijo Ardo, y <1/> y <2/> para los enlaces."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "<0>VitePress</0>"
@@ -2867,6 +2885,7 @@ msgid "Ardo 5 with the build fixes from PR #382"
 msgstr "Ardo 5 con correcciones de PR #382"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid "Ardo 6"
 msgstr "Ardo 6"
 
@@ -2901,13 +2920,14 @@ msgstr ""
 #~ "Ardo 6 ya no renderiza estas etiquetas. Exporta <0/> desde <1/> o una ruta con"
 #~ " el tipo <2/> de <3/>."
 
-#: docs/app/content/guide/configuration.mdx
-msgid ""
-"Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
-"instead, typed as <2/> from <3/>."
-msgstr ""
-"Ardo 6 rechaza esta opción con un error. Exporta <0/> desde <1/> o una ruta "
-"con el tipo <2/> de <3/>."
+#~ #@ obsolete-since: 2026-12-17
+#~ #: docs/app/content/guide/configuration.mdx
+#~ msgid ""
+#~ "Ardo 6 rejects this option with an error. Export <0/> from <1/> or a route "
+#~ "instead, typed as <2/> from <3/>."
+#~ msgstr ""
+#~ "Ardo 6 rechaza esta opción con un error. Exporta <0/> desde <1/> o una ruta "
+#~ "con el tipo <2/> de <3/>."
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid ""
@@ -2947,6 +2967,43 @@ msgstr ""
 #: docs/app/content/compare/nimbus.mdx
 msgid "Ardo 6.5.0"
 msgstr "Ardo 6.5.0"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Ardo 7"
+msgstr "Ardo 7"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Ardo 7 changes how a project imports Ardo and how it names link targets. The "
+"build and the route tree work as in Ardo 6, and no project files are removed. "
+"The typechecker finds most of the renamed imports, types, and props, but not "
+"every leftover <0/>. Links in MDX and frontmatter, path-match strings, untyped"
+" object literals, and spread props need a manual pass; see <1>Verify the "
+"upgrade</1>."
+msgstr ""
+"Ardo 7 cambia cómo un proyecto importa Ardo y cómo nombra los destinos de "
+"los enlaces. El build y el árbol de rutas funcionan como en Ardo 6, y no se "
+"elimina ningún archivo del proyecto. La comprobación de tipos encuentra la "
+"mayoría de los imports, tipos y props renombrados, pero no todos los <0/> que"
+" quedan. Los enlaces en MDX y en el frontmatter, las cadenas de coincidencia "
+"de rutas, los literales de objeto sin tipo y las props pasadas por spread "
+"requieren una revisión manual; consulta <1>Verificar la actualización</1>."
+
+#~ #@ obsolete-since: 2026-12-17
+#~ #: docs/app/content/guide/releases/upgrade-to-v7.mdx
+#~ msgid ""
+#~ "Ardo 7 changes how a project imports Ardo and how it names link targets. The "
+#~ "build and the route tree work as in Ardo 6, and no project files are removed. "
+#~ "The typechecker finds the renamed imports, types, and props in TypeScript "
+#~ "files. Links in MDX and frontmatter, and path-match strings, need a manual "
+#~ "pass."
+#~ msgstr ""
+#~ "Ardo 7 cambia cómo un proyecto importa Ardo y cómo nombra los destinos de "
+#~ "los enlaces. El build y el árbol de rutas funcionan como en Ardo 6, y no se "
+#~ "elimina ningún archivo del proyecto. La comprobación de tipos encuentra los "
+#~ "imports, tipos y props renombrados en los archivos TypeScript. Los enlaces en "
+#~ "MDX y en el frontmatter, y las cadenas de coincidencia de rutas, requieren una"
+#~ " revisión manual."
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "Ardo 7 Project Rules"
@@ -3503,6 +3560,14 @@ msgstr ""
 "llamadas de snapshot, emisión y resolución necesarias. Se admite una nightly"
 " fijada, no una beta 7.1 publicada. Los proyectos que usan el alias <0/> "
 "siguen funcionando."
+
+#: docs/app/content/guide/configuration.mdx
+msgid ""
+"Ardo rejects this option with an error. Export <0/> from <1/> or a route "
+"instead, typed as <2/> from <3/>."
+msgstr ""
+"Ardo rechaza esta opción con un error. Exporta <0/> desde <1/> o una ruta con"
+" el tipo <2/> de <3/>."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid ""
@@ -5183,6 +5248,14 @@ msgstr "Configuración y mantenimiento"
 #~ "Configuración de la generación automática de rutas. <0/> la desactiva por "
 #~ "completo."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Configuration types such as <0/> keep their names. Move publication and image "
+"type imports from <1/> to <2/> or the root."
+msgstr ""
+"Los tipos de configuración como <0/> conservan su nombre. Importa los tipos "
+"de publicación e imagen desde <2/> o la raíz en lugar de <1/>."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid "Configure a Local Spec"
 msgstr "Configurar una especificación local"
@@ -5334,6 +5407,16 @@ msgstr ""
 "documentación que vive junto al código en otro repositorio, descarga ese "
 "repositorio dentro del proyecto antes del build y luego asócialo como "
 "cualquier otro directorio:"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Content types now start with <0/> in both <1/> and <2/>. The same rule applies"
+" to page, post, author, publication, image, sidebar item, and social link "
+"types:"
+msgstr ""
+"Los tipos de contenido ahora empiezan por <0/> tanto en <1/> como en <2/>. La "
+"regla se aplica a los tipos de página, artículo, autor, publicación, "
+"imagen, elemento de la barra lateral y enlace social:"
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Content-heavy Astro docs"
@@ -6622,20 +6705,36 @@ msgstr ""
 "Retira las dependencias directas React, React DOM y Vite cuando el paquete "
 "deje de importarlas directamente: ahora las gestiona Ardo."
 
+#~ #@ obsolete-since: 2026-12-17
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "For an <0>upgrade</0>, update the dependency and the documented integration "
+#~ "changes. Compare the existing setup with the matching Basic example. Preserve "
+#~ "authored content and application-specific behavior; do not replace the root "
+#~ "component or custom shell code wholesale. Delete only the files the <1>upgrade"
+#~ " guide</1> lists as removed."
+#~ msgstr ""
+#~ "Para una <0>actualización</0>, actualiza la dependencia y los cambios de "
+#~ "integración documentados. Compara la instalación con el ejemplo Basic "
+#~ "correspondiente. Conserva el contenido y el comportamiento propios de la "
+#~ "aplicación; no sustituyas por completo la raíz ni la estructura HTML "
+#~ "personalizada. Elimina solo los archivos que la <1>guía de actualización</1>"
+#~ " indique como retirados."
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
 "For an <0>upgrade</0>, update the dependency and the documented integration "
 "changes. Compare the existing setup with the matching Basic example. Preserve "
 "authored content and application-specific behavior; do not replace the root "
-"component or custom shell code wholesale. Delete only the files the <1>upgrade"
-" guide</1> lists as removed."
+"component or custom shell code wholesale. Follow the upgrade guide for each "
+"major you cross, and delete only the files it lists as removed."
 msgstr ""
 "Para una <0>actualización</0>, actualiza la dependencia y los cambios de "
 "integración documentados. Compara la instalación con el ejemplo Basic "
 "correspondiente. Conserva el contenido y el comportamiento propios de la "
 "aplicación; no sustituyas por completo la raíz ni la estructura HTML "
-"personalizada. Elimina solo los archivos que la <1>guía de actualización</1>"
-" indique como retirados."
+"personalizada. Sigue la guía de actualización de cada versión principal que"
+" atravieses y elimina solo los archivos que indique como retirados."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -7432,6 +7531,11 @@ msgstr ""
 " de errores de React del sitio. Usa una versión publicada de Ardo que "
 "contenga esta función antes de depender de ella en un sitio consumidor."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "If the project still uses Ardo 5, first follow <0>Upgrade to Ardo 6</0>."
+msgstr ""
+"Si el proyecto aún usa Ardo 5, sigue primero <0>Actualizar a Ardo 6</0>."
+
 #: docs/app/content/guide/troubleshooting.mdx
 msgid ""
 "If the root URL itself returns 404 during local development, add <0/> or <1/>."
@@ -7600,17 +7704,28 @@ msgstr "Rutas de importación"
 msgid "Import React APIs and types from <0/>"
 msgstr "Importa las API y tipos React de <0/>."
 
+#~ #@ obsolete-since: 2026-12-17
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "Import React APIs from <0/>, runtime APIs such as <1/>, <2/>, and <3/> from "
+#~ "<4/>, components from <5/>, and Vite helpers from <6/>. Never import runtime "
+#~ "values from the package root <7/> in browser code; that entry also contains "
+#~ "Node-only build code."
+#~ msgstr ""
+#~ "Importa React de <0/>, las API de ejecución como <1/>, <2/> y <3/> de <4/>, "
+#~ "componentes de <5/> y herramientas de Vite de <6/>. Nunca importes valores de "
+#~ "ejecución de la raíz <7/> en el navegador: también contiene código Node de"
+#~ " compilación."
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
 "Import React APIs from <0/>, runtime APIs such as <1/>, <2/>, and <3/> from "
-"<4/>, components from <5/>, and Vite helpers from <6/>. Never import runtime "
-"values from the package root <7/> in browser code; that entry also contains "
-"Node-only build code."
+"<4/>, components from <5/>, and Vite helpers from <6/>. The package root <7/> "
+"exports only types, so import from it with <8/>."
 msgstr ""
 "Importa React de <0/>, las API de ejecución como <1/>, <2/> y <3/> de <4/>, "
-"componentes de <5/> y herramientas de Vite de <6/>. Nunca importes valores de "
-"ejecución de la raíz <7/> en el navegador: también contiene código Node de"
-" compilación."
+"componentes de <5/> y herramientas de Vite de <6/>. La raíz <7/> solo exporta"
+" tipos: impórtala con <8/>."
 
 #: docs/app/content/guide/markdown.mdx
 msgid ""
@@ -7693,6 +7808,10 @@ msgid ""
 msgstr ""
 "Importa el archivo en <0/>. Ardo carga su hoja después, así que se aplica "
 "este orden. Pon <1/> antes de <2/> y <3/> para priorizar las utilidades."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Import values from the subpaths"
+msgstr "Importar valores desde las subrutas"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid ""
@@ -8038,6 +8157,14 @@ msgid ""
 msgstr ""
 "Conserva title y description; cambia sidebar.order por order. Revisa los "
 "demás campos de <0>frontmatter</0> individualmente."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Keep using <0/> with an ordinary default image import. Import the component "
+"from <1/> so the Vite transform recognizes it."
+msgstr ""
+"Sigue usando <0/> con un import de imagen por defecto normal. Importa el "
+"componente desde <1/> para que la transformación de Vite lo reconozca."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid ""
@@ -8447,6 +8574,10 @@ msgstr "markdown.theme"
 #: docs/app/content/guide/configuration.mdx
 msgid "markdown.toc"
 msgstr "markdown.toc"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Match paths by prefix"
+msgstr "Comparar rutas por prefijo"
 
 #: docs/app/content/guide/agent-instructions.mdx
 msgid "Match the Version First"
@@ -9392,6 +9523,14 @@ msgstr "Opiniones por página"
 msgid "Page Filenames"
 msgstr "Nombres de archivos de página"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Page frontmatter follows the same rule. Rename <0/> to <1/> or <2/> in <3/> "
+"actions, <4/>, and the object form of <5/> and <6/>:"
+msgstr ""
+"El frontmatter sigue la misma regla. Renombra <0/> a <1/> o <2/> en las "
+"acciones de <3/>, en <4/> y en la forma de objeto de <5/> y <6/>:"
+
 #: docs/app/content/guide/theming.mdx
 msgid "Page metadata and actions"
 msgstr "Metadatos y acciones de página"
@@ -9643,6 +9782,10 @@ msgstr ""
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "Placeholder for the search input."
 msgstr "Texto de ayuda de búsqueda."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Plain functions such as <0/> and <1/> keep their names."
+msgstr "Las funciones simples como <0/> y <1/> conservan su nombre."
 
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "Plain HTML Pages"
@@ -10183,6 +10326,16 @@ msgstr ""
 msgid "Remove API configuration."
 msgstr "Retira la configuración API."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Remove calls to <0/>. The plugin resolves project defaults and the Vite base "
+"during startup. Use <1/> to author options and <2/> from <3/> to read "
+"configuration in components."
+msgstr ""
+"Elimina las llamadas a <0/>. El plugin resuelve los valores por defecto del "
+"proyecto y la base de Vite al arrancar. Usa <1/> para escribir opciones y <2/>"
+" de <3/> para leer la configuración en componentes."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid "Remove secrets and private examples before publishing."
 msgstr "Elimina los secretos y los ejemplos privados antes de publicar."
@@ -10218,6 +10371,14 @@ msgstr "Eliminado. <0/> genera las rutas."
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Removed. Use <0/> from <1/>."
 msgstr "Eliminado. Usa <0/> de <1/>."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Rename <0/> to <1/>."
+msgstr "Renombra <0/> a <1/>."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Rename content types"
+msgstr "Renombrar los tipos de contenido"
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -10255,6 +10416,14 @@ msgstr "Sustituye los usos de <0/> o <1/> por Markdown, MDX o React mantenido."
 msgid "Replace Parts of the Chrome"
 msgstr "Reemplazar elementos de la interfaz"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Replace reads of the raw <0/> with <1/> inside a provider. The context object "
+"is private."
+msgstr ""
+"Sustituye las lecturas directas de <0/> por <1/> dentro de un provider. El "
+"objeto de contexto es privado."
+
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Replace route loaders"
 msgstr "Reemplazar loaders"
@@ -10262,6 +10431,14 @@ msgstr "Reemplazar loaders"
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Replace router imports"
 msgstr "Reemplazar imports del router"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Replace strings like <0/> with <1/>. For custom matching, pass a real regular "
+"expression or a function that receives the pathname."
+msgstr ""
+"Sustituye cadenas como <0/> por <1/>. Para una coincidencia personalizada, "
+"pasa una expresión regular real o una función que reciba la ruta."
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid ""
@@ -10539,6 +10716,37 @@ msgstr ""
 "Ejecuta comprobación de tipos, pruebas y <0/>. No debe haber enlaces internos"
 " rotos. Con <1/>, abre varias páginas, sigue enlaces y comprueba la consola."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Run the project's typecheck first: it reports the old imports and type names, "
+"and <0/> wherever a value is checked against an Ardo type. It cannot see every"
+" leftover <1/>. A sidebar array declared without an Ardo type, such as <2/>, "
+"and a <3/> passed to a component through spread props both pass strict "
+"typechecking. Ardo then drops the destination at runtime, so the item renders "
+"without a working link."
+msgstr ""
+"Ejecuta primero la comprobación de tipos del proyecto: informa de los imports"
+" y nombres de tipos antiguos, y de <0/> allí donde un valor se comprueba "
+"contra un tipo de Ardo. No ve todos los <1/> que quedan. Un array de la barra "
+"lateral declarado sin tipo de Ardo, como <2/>, y un <3/> pasado a un "
+"componente mediante spread superan la comprobación estricta de tipos. Ardo "
+"descarta entonces el destino en tiempo de ejecución y el elemento se muestra "
+"sin un enlace que funcione."
+
+#~ #@ obsolete-since: 2026-12-17
+#~ #: docs/app/content/guide/releases/upgrade-to-v7.mdx
+#~ msgid ""
+#~ "Run the project's typecheck first: it reports the old imports, type names, and"
+#~ " <0/> props in TypeScript files. Then run <1/>, the tests, and <2/>. The build"
+#~ " should report no broken internal links. Open a few pages with <3/> and check "
+#~ "that the header and sidebar highlight the current section."
+#~ msgstr ""
+#~ "Ejecuta primero la comprobación de tipos del proyecto: informa de los "
+#~ "imports, nombres de tipos y props <0/> antiguos en los archivos TypeScript. "
+#~ "Después ejecuta <1/>, las pruebas y <2/>. El build no debe informar de "
+#~ "enlaces internos rotos. Abre algunas páginas con <3/> y comprueba que la "
+#~ "cabecera y la barra lateral resaltan la sección actual."
+
 #: docs/app/content/guide/api-documentation.mdx
 msgid "Run the usual docs build after a specification change:"
 msgstr "Tras cambiar la especificación, ejecuta la compilación habitual:"
@@ -10643,6 +10851,20 @@ msgstr ""
 #: docs/app/content/guide/troubleshooting.mdx
 msgid "Search Not Working"
 msgstr "La búsqueda no funciona"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Search the project for <0/> and <1/> to find the rest: in TypeScript object "
+"literals, spread props, MDX, and frontmatter. Replace each one with <2/> or "
+"<3/>. Then run <4/>, the tests, and <5/>. The build should report no broken "
+"internal links. Open a few pages with <6/> and check that the header and "
+"sidebar highlight the current section."
+msgstr ""
+"Busca <0/> y <1/> en el proyecto para encontrar el resto: en literales de "
+"objeto de TypeScript, props pasadas por spread, MDX y frontmatter. Sustituye "
+"cada uno por <2/> o <3/>. Después ejecuta <4/>, las pruebas y <5/>. El build "
+"no debe informar de enlaces internos rotos. Abre algunas páginas con <6/> y "
+"comprueba que la cabecera y la barra lateral resaltan la sección actual."
 
 #: docs/app/content/guide/components.mdx
 msgid "Security checks and quality guarantees"
@@ -11300,6 +11522,10 @@ msgstr "Disponible"
 msgid "Show line numbers in code blocks."
 msgstr "Muestra números de línea en los bloques de código."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Show the last-updated date"
+msgstr "Mostrar la fecha de última actualización"
+
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/agent-ready.mdx
 #~ msgid ""
@@ -11499,6 +11725,14 @@ msgstr "sourceRoot"
 #: docs/app/content/guide/components.mdx
 msgid "Speed and quick actions"
 msgstr "Velocidad y acciones rápidas"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Split imports between the types-only root and the subpaths, adopt the "
+"Ardo-prefixed content types, and switch links to to and href."
+msgstr ""
+"Repartir los imports entre la raíz solo con tipos y las subrutas, adoptar los"
+" tipos de contenido con prefijo Ardo y cambiar los enlaces a to y href."
 
 #: docs/app/content/compare/nimbus.mdx
 msgid "src/components.ts and Astro components"
@@ -12022,6 +12256,16 @@ msgstr ""
 #: docs/app/content/guide/components.mdx
 msgid "The <0/> prop and template literal children are also supported:"
 msgstr "También funcionan la prop <0/> y los literales de plantilla:"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The <0/> prop of <1/> and the <2/> prop of <3/> treat strings as literal "
+"prefixes that end at a path boundary. A trailing slash is optional. The prefix"
+" <4/> includes <5/> and excludes <6/> and <7/>."
+msgstr ""
+"La prop <0/> de <1/> y la prop <2/> de <3/> tratan las cadenas como prefijos "
+"literales que terminan en un límite de ruta. La barra final es opcional. El "
+"prefijo <4/> incluye <5/> y excluye <6/> y <7/>."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
@@ -12556,6 +12800,14 @@ msgstr ""
 " interno roto. Comprueba cada enlace y ancla del HTML generado. "
 "Previsualízalo localmente antes de desplegar:"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The package root <0/> now exports types only. Split mixed imports by where the"
+" values run:"
+msgstr ""
+"La raíz del paquete <0/> ahora solo exporta tipos. Divide los imports mixtos "
+"según dónde se ejecutan los valores:"
+
 #: docs/app/content/guide/components.mdx
 msgid ""
 "The page around these examples is the live layout example: header, section "
@@ -12598,6 +12850,18 @@ msgstr ""
 #: docs/app/content/guide/what-is-ardo.mdx
 msgid "The Problem with Documentation Frameworks"
 msgstr "El problema de los frameworks de documentación"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The prop types of the UI components moved to <0/>, next to their components: "
+"<1/>, <2/>, <3/>, <4/>, <5/>, <6/>, <7/>, <8/>, <9/>, <10/>, <11/>, <12/>, "
+"<13/>, <14/>, <15/>, <16/>, <17/>, <18/>, <19/>, <20/>, <21/>, <22/>, <23/>, "
+"<24/>, <25/>, and <26/>. Importing them from the root fails to compile:"
+msgstr ""
+"Los tipos de props de los componentes de interfaz pasaron a <0/>, junto a sus "
+"componentes: <1/>, <2/>, <3/>, <4/>, <5/>, <6/>, <7/>, <8/>, <9/>, <10/>, "
+"<11/>, <12/>, <13/>, <14/>, <15/>, <16/>, <17/>, <18/>, <19/>, <20/>, <21/>, "
+"<22/>, <23/>, <24/>, <25/> y <26/>. Importarlos desde la raíz ya no compila:"
 
 #~ #@ obsolete-since: 2026-11-02
 #~ #: docs/app/content/guide/layout-and-navigation.mdx
@@ -12649,6 +12913,28 @@ msgstr ""
 "La raíz del paquete solo exporta tipos, entre ellos <0/> y <1/>. Consulta las"
 " referencias de <2>configuración</2>, <3>ejecución</3> e <4>interfaz</4>. "
 "Importa los hooks desde <5/> y los componentes desde <6/>."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The root keeps configuration, content, and runtime types, including <0/> and "
+"the publication props such as <1/>, <2/>, and <3/>."
+msgstr ""
+"La raíz conserva los tipos de configuración, contenido y ejecución, "
+"incluidos <0/> y las props de publicación como <1/>, <2/> y <3/>."
+
+#~ #@ obsolete-since: 2026-12-18
+#~ #: docs/app/content/guide/releases/upgrade-to-v7.mdx
+#~ msgid ""
+#~ "The root keeps configuration, content, and runtime types. Component prop types"
+#~ " moved to <0/>, next to their components. This covers every <1/> type, such as"
+#~ " <2/>, <3/>, and <4/>, and the helper types <5/>, <6/>, <7/>, and <8/>. "
+#~ "Importing them from the root fails with TS2305:"
+#~ msgstr ""
+#~ "La raíz conserva los tipos de configuración, contenido y ejecución. Los "
+#~ "tipos de props de los componentes pasaron a <0/>, junto a sus componentes. "
+#~ "Esto incluye todos los tipos <1/>, como <2/>, <3/> y <4/>, y los tipos "
+#~ "auxiliares <5/>, <6/>, <7/> y <8/>. Importarlos desde la raíz falla con "
+#~ "TS2305:"
 
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
@@ -13236,6 +13522,10 @@ msgstr ""
 "Así, el sitio queda en <0/>. Despliega ese directorio en lugar de <1/>. El "
 "bundle servidor solo se necesita durante el build."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Three runtime APIs change:"
+msgstr "Cambian tres API de ejecución:"
+
 #: docs/app/content/guide/components.mdx
 msgid "Timing and recent changes"
 msgstr "Tiempo y cambios recientes"
@@ -13534,6 +13824,10 @@ msgstr "Actualizar a Ardo 5"
 msgid "Upgrade to Ardo 6"
 msgstr "Actualizar a Ardo 6"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Upgrade to Ardo 7"
+msgstr "Actualizar a Ardo 7"
+
 #: docs/app/content/guide/components.mdx
 msgid ""
 "Upload the generated client directory to your static host. See "
@@ -13554,6 +13848,10 @@ msgstr "Información urgente que requiere atención inmediata."
 msgid "URLs are automatically converted to links: <0/>"
 msgstr "Las URL se convierten automáticamente en enlaces: <0/>"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Use <0/> and <1/> for link targets"
+msgstr "Usar <0/> y <1/> para los destinos de enlaces"
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "Use <0/> for internal paths and <1/> for external URLs on navigation links, "
@@ -13562,6 +13860,22 @@ msgstr ""
 "Usa <0/> para rutas internas y <1/> para URL externas en los enlaces de "
 "navegación, las tarjetas, las acciones de portada y los elementos de la barra"
 " lateral."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Use <0/> for internal paths and <1/> for external URLs. Replace <2/> in hero "
+"actions, feature cards, sidebar items, and pagination overrides. Sponsor and "
+"social links use <3/>. Change internal card destinations from <4/> to <5/>, "
+"including cards in MDX. Update custom sidebar transforms and pager code that "
+"reads <6/> to use <7/> or <8/>."
+msgstr ""
+"Usa <0/> para rutas internas y <1/> para URL externas. Sustituye <2/> en las "
+"acciones del hero, las tarjetas de funciones, los elementos de la barra "
+"lateral y los enlaces anterior/siguiente personalizados. Los enlaces de "
+"patrocinio y sociales usan <3/>. Cambia los destinos internos de las tarjetas "
+"de <4/> a <5/>, también en las tarjetas MDX. Adapta las transformaciones de "
+"la barra lateral y el código de paginación que lee <6/> para usar <7/> o "
+"<8/>."
 
 #: docs/app/content/guide/components.mdx
 msgid "Use <0/> for related snippets with their own file names:"
@@ -14019,6 +14333,7 @@ msgid "Verify the migration"
 msgstr "Verificar la migración"
 
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid "Verify the upgrade"
 msgstr "Verificar la actualización"
 
@@ -14155,12 +14470,21 @@ msgstr "Webpack"
 msgid "Websites and global availability"
 msgstr "Sitios y disponibilidad global"
 
+#~ #@ obsolete-since: 2026-12-17
+#~ #: docs/app/content/guide/releases/index.mdx
+#~ msgid ""
+#~ "What Ardo 6 ships, what is experimental or planned, and the guides for "
+#~ "upgrading from earlier majors."
+#~ msgstr ""
+#~ "Qué ofrece Ardo 6, las funciones experimentales o previstas y las guías de "
+#~ "migración."
+
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
-"What Ardo 6 ships, what is experimental or planned, and the guides for "
+"What Ardo 7 ships, what is experimental or planned, and the guides for "
 "upgrading from earlier majors."
 msgstr ""
-"Qué ofrece Ardo 6, las funciones experimentales o previstas y las guías de "
+"Qué ofrece Ardo 7, las funciones experimentales o previstas y las guías de "
 "migración."
 
 #: docs/app/content/guide/releases/upgrade-to-v4.mdx
@@ -14238,6 +14562,11 @@ msgstr ""
 "Si un directorio de rutas contiene <0/> o <1/>, su frontmatter configura el "
 "grupo generado por <2/>."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "When a type and a component share a name, alias the type:"
+msgstr ""
+"Cuando un tipo y un componente comparten nombre, importa el tipo con un alias:"
+
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid ""
 "When CSS is not enough, replace a part of the chrome with your own React "
@@ -14293,18 +14622,34 @@ msgstr ""
 "que varios builds, por ejemplo uno por idioma, coincidan en un mismo momento "
 "de publicación, o para previsualizar una fecha futura."
 
+#~ #@ obsolete-since: 2026-12-17
+#~ #: docs/app/content/guide/agent-instructions.mdx
+#~ msgid ""
+#~ "When upgrading from another major, read that major's documentation and the "
+#~ "target major's migration guidance before changing configuration. For Ardo 5, "
+#~ "follow <0>Upgrade to Ardo 6</0>. If a matching release tag or instruction is "
+#~ "unavailable, report the gap rather than guessing from a different version."
+#~ msgstr ""
+#~ "Al cambiar de versión principal, lee la documentación de la versión "
+#~ "anterior y la guía de migración de destino antes de cambiar la "
+#~ "configuración. Desde Ardo 5, sigue <0>Actualizar a Ardo 6</0>. Si falta una "
+#~ "etiqueta o instrucción correspondiente, comunica la carencia en lugar de "
+#~ "deducirla a partir de otra versión."
+
 #: docs/app/content/guide/agent-instructions.mdx
 msgid ""
 "When upgrading from another major, read that major's documentation and the "
-"target major's migration guidance before changing configuration. For Ardo 5, "
-"follow <0>Upgrade to Ardo 6</0>. If a matching release tag or instruction is "
-"unavailable, report the gap rather than guessing from a different version."
+"target major's migration guidance before changing configuration. For Ardo 6, "
+"follow <0>Upgrade to Ardo 7</0>. For Ardo 5, first follow <1>Upgrade to Ardo "
+"6</1>. If a matching release tag or instruction is unavailable, report the gap"
+" rather than guessing from a different version."
 msgstr ""
 "Al cambiar de versión principal, lee la documentación de la versión "
 "anterior y la guía de migración de destino antes de cambiar la "
-"configuración. Desde Ardo 5, sigue <0>Actualizar a Ardo 6</0>. Si falta una "
-"etiqueta o instrucción correspondiente, comunica la carencia en lugar de "
-"deducirla a partir de otra versión."
+"configuración. Desde Ardo 6, sigue <0>Actualizar a Ardo 7</0>. Desde Ardo 5, "
+"sigue primero <1>Actualizar a Ardo 6</1>. Si falta una etiqueta o instrucción"
+" correspondiente, comunica la carencia en lugar de deducirla a partir de otra "
+"versión."
 
 #: docs/app/content/guide/markdown.mdx
 msgid ""

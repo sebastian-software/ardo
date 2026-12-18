@@ -4,10 +4,8 @@ import { describe, expect, it } from "vitest"
 
 import { listRecipes, recipesDirectory } from "./add"
 
-const apiDocsGuide = path.resolve(
-  import.meta.dirname,
-  "../../../../docs/app/content/guide/api-documentation.mdx"
-)
+const repositoryRoot = path.resolve(import.meta.dirname, "../../../..")
+const apiDocsGuide = path.join(repositoryRoot, "docs/app/content/guide/api-documentation.mdx")
 
 /** The compiler and parser pins from the `pnpm add -D typescript@… oxc-parser@…` install line. */
 function pinnedVersions(source: string): string[] {
@@ -85,5 +83,33 @@ describe("shipped agent recipes", () => {
     const recipe = readFileSync(path.join(recipesDirectory, "api-reference.md"), "utf8")
     expect(pinnedVersions(guide)).toHaveLength(2)
     expect(pinnedVersions(recipe)).toStrictEqual(pinnedVersions(guide))
+  })
+
+  it("documents the compiler and parser that the catalog and API fixtures test", () => {
+    const [typescript, oxcParser] = pinnedVersions(readFileSync(apiDocsGuide, "utf8"))
+    const catalog = readFileSync(path.join(repositoryRoot, "pnpm-workspace.yaml"), "utf8")
+    expect(/^ {2}"typescript": "([^"]+)"$/mu.exec(catalog)?.[1]).toBe(typescript)
+    expect(/^ {2}"oxc-parser": "([^"]+)"$/mu.exec(catalog)?.[1]).toBe(oxcParser)
+
+    const typedocGuide = readFileSync(
+      path.join(repositoryRoot, "docs/app/content/guide/releases/migrate-from-typedoc.mdx"),
+      "utf8"
+    )
+    expect(pinnedVersions(typedocGuide)).toStrictEqual([typescript, oxcParser])
+    expect(
+      readFileSync(path.join(repositoryRoot, "packages/ardo/src/api/native-compiler.ts"), "utf8")
+    ).toContain(
+      `Install typescript@${typescript} oxc-parser@${oxcParser} in the documentation package`
+    )
+
+    for (const fixture of ["native-api", "multiple-api-projects"]) {
+      const manifest = JSON.parse(
+        readFileSync(path.join(repositoryRoot, "tests/fixtures", fixture, "package.json"), "utf8")
+      ) as { devDependencies: Record<string, string> }
+      expect(manifest.devDependencies).toMatchObject({
+        typescript,
+        "oxc-parser": oxcParser,
+      })
+    }
   })
 })
