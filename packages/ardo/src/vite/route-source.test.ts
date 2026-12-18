@@ -17,7 +17,8 @@ import { scanRoutesSync } from "./routes-core"
 const directories: string[] = []
 afterEach(() => {
   for (const directory of directories.splice(0))
-    fs.rmSync(directory, { recursive: true, force: true })
+    // Windows refuses to delete a folder a process just left; retry briefly.
+    fs.rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
 })
 
 function temporaryDirectory(prefix: string): string {
