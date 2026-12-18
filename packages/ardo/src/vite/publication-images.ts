@@ -66,6 +66,8 @@ export async function preparePostImages(
     config: context.options.images,
     assets: context.assets,
     dependencies: context.dependencies,
+    // A `.md` post is untrusted like a `.md` route, so its SVGs must not be able to run script.
+    untrusted: !sourceFile.endsWith(".mdx"),
   }
   for (const [src, image] of collectImageInputs({ ...input, markdown: context.config.markdown }))
     images[src] = await preparePostImage({ ...options, image })

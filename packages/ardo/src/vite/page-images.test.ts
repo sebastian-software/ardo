@@ -102,6 +102,51 @@ describe("pageImagesContext", () => {
     })
   })
 
+  it("rejects an SVG that can run script in a .md route but trusts .mdx routes", async () => {
+    const session = createImageSession()
+    const routesDir = path.join(root, "app/routes")
+    await fs.writeFile(
+      path.join(routesDir, "active.svg"),
+      '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3" onload="alert(1)"></svg>'
+    )
+    const state = { resolvedConfig: resolveConfig({ title: "Images" }, root), routesDir }
+    const plugin = createMdxPlugin(undefined, (file) =>
+      pageImagesContext({ state, file, session, content: [] })
+    )
+
+    await expect(
+      transform(plugin, "# Diagram\n\nIntro\n\n![Diagram](./active.svg)", "diagram.md")
+    ).rejects.toMatchObject({
+      loc: { file: path.join(routesDir, "diagram.md"), line: 5, column: 0 },
+      message: expect.stringContaining("onload event handler"),
+    })
+    expect(session.assets.size).toBe(0)
+
+    const trusted = await transform(plugin, "# Diagram\n\n![Diagram](./active.svg)", "diagram.mdx")
+    expect(trusted.code).toContain("/assets/images/")
+    expect(session.assets.size).toBe(1)
+  })
+
+  it("trusts SVGs in public/ even when a .md route processes them", async () => {
+    const session = createImageSession()
+    const routesDir = path.join(root, "app/routes")
+    const active =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"><foreignObject/></svg>'
+    await fs.mkdir(path.join(root, "public"), { recursive: true })
+    await fs.writeFile(path.join(root, "public/logo.svg"), active)
+    await fs.writeFile(path.join(routesDir, "local.svg"), active)
+    const state = { resolvedConfig: resolveConfig({ title: "Images" }, root), routesDir }
+    const plugin = createMdxPlugin(undefined, (file) =>
+      pageImagesContext({ state, file, options: {}, session, content: [] })
+    )
+
+    const page = await transform(plugin, "# Logo\n\n![Logo](/logo.svg)", "logo.md")
+    expect(page.code).toContain("/assets/images/")
+    await expect(transform(plugin, "# Local\n\n![Local](./local.svg)", "local.md")).rejects.toThrow(
+      "<foreignObject> element"
+    )
+  })
+
   it("watches only the images the compiled page reads", async () => {
     const session = createImageSession()
     const routesDir = path.join(root, "app/routes")

@@ -100,6 +100,32 @@ describe("site controls", () => {
     expect(banner).toContain('href="/v3/guide/setup"')
   })
 
+  it.each(["//evil.example/guide", "/\\evil.example/guide"])(
+    "keeps the latest-version link for page path %s on the site",
+    (path) => {
+      const banner = renderToStaticMarkup(
+        <ArdoPageProvider base="/v2/" path={path}>
+          <ArdoProvider
+            config={{
+              title: "Docs",
+              versioning: {
+                current: "v2",
+                versions: [
+                  { id: "v3", path: "/" },
+                  { id: "v2", path: "/v2/" },
+                ],
+              },
+            }}
+            sidebar={[]}
+          >
+            <ArdoVersionBanner />
+          </ArdoProvider>
+        </ArdoPageProvider>
+      )
+      expect(banner).toContain('href="/evil.example/guide"')
+    }
+  )
+
   it("builds the address of the same page in another version", () => {
     expect(getVersionHref("/guide/setup", "/v2/")).toBe("/v2/guide/setup")
     expect(getVersionHref("/guide/setup", "/docs/v2")).toBe("/docs/v2/guide/setup")
