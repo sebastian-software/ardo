@@ -21,6 +21,8 @@ export function SearchResults({
   onShowMore,
   status = "ready",
   onRetry,
+  onRetryPartial,
+  partialReload = false,
 }: SearchResultsProps) {
   const resultsRef = useRef<HTMLUListElement>(null)
   const groups = useMemo(() => groupVisibleResults(results), [results])
@@ -32,14 +34,14 @@ export function SearchResults({
   }, [selectedIndex, results])
 
   const count = hasMore ? labels.shownResultCount(results.length, total) : labels.resultCount(total)
-  const statusText =
-    status === "loading"
-      ? labels.loading
-      : status === "error"
-        ? labels.loadError
-        : results.length > 0
-          ? count
-          : labels.noResults(query)
+  const statusText = getStatusText({
+    count,
+    labels,
+    partial: onRetryPartial != null,
+    query,
+    results,
+    status,
+  })
 
   return (
     <>
@@ -76,17 +78,9 @@ export function SearchResults({
           </li>
         )}
       </ul>
-      {results.length === 0 && (
-        <div className={styles.searchNoResults}>
-          <ArdoOwlMark size={36} className={styles.searchNoResultsOwl} />
-          <span>{statusText}</span>
-          {status === "ready" && <span>{labels.tryAnotherQuery}</span>}
-          {status === "error" && onRetry != null && (
-            <button type="button" className={styles.searchRetry} onClick={onRetry}>
-              {labels.retry}
-            </button>
-          )}
-        </div>
+      {results.length === 0 && <SearchNoResults {...{ labels, onRetry, status, statusText }} />}
+      {results.length > 0 && onRetryPartial != null && (
+        <SearchPartialNotice labels={labels} onRetry={onRetryPartial} reload={partialReload} />
       )}
       <div className={styles.searchFooter}>
         {results.length > 0 && (
@@ -103,6 +97,63 @@ export function SearchResults({
         <SearchEscapeHint id={escapeHintId} label={labels.close} />
       </div>
     </>
+  )
+}
+
+function getStatusText({
+  count,
+  labels,
+  partial,
+  query,
+  results,
+  status,
+}: Pick<SearchResultsProps, "labels" | "query" | "results" | "status"> & {
+  count: string
+  partial: boolean
+}): string {
+  if (status === "loading") return labels.loading
+  if (status === "error") return labels.loadError
+  if (results.length === 0) return labels.noResults(query)
+  return partial ? `${count}. ${labels.partialResults}` : count
+}
+
+function SearchNoResults({
+  labels,
+  onRetry,
+  status,
+  statusText,
+}: Pick<SearchResultsProps, "labels" | "onRetry" | "status"> & { statusText: string }) {
+  return (
+    <div className={styles.searchNoResults}>
+      <ArdoOwlMark size={36} className={styles.searchNoResultsOwl} />
+      <span>{statusText}</span>
+      {status === "ready" && <span>{labels.tryAnotherQuery}</span>}
+      {status === "error" && onRetry != null && (
+        <button type="button" className={styles.searchRetry} onClick={onRetry}>
+          {labels.retry}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** Results from titles and headings only, because the text failed to load. */
+function SearchPartialNotice({
+  labels,
+  onRetry,
+  reload,
+}: {
+  labels: ArdoLabels["search"]
+  onRetry: () => void
+  reload: boolean
+}) {
+  return (
+    <div className={styles.searchPartial}>
+      <span>{labels.partialResults}</span>
+      <button type="button" className={styles.searchRetry} onClick={onRetry}>
+        {reload ? labels.retry : labels.retryPartial}
+      </button>
+    </div>
   )
 }
 
@@ -177,6 +228,10 @@ type SearchResultsProps = {
   onShowMore: () => void
   status?: "loading" | "ready" | "error"
   onRetry?: () => void
+  /** Present when the text failed to load: the results come from titles and headings only. */
+  onRetryPartial?: () => void
+  /** The text failed again after a retry, so the notice offers a page reload. */
+  partialReload?: boolean
 }
 function SearchGroup({
   index,

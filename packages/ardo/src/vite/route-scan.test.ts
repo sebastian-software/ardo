@@ -64,7 +64,7 @@ it("scans the routes once per build and keeps search out of the server render", 
 
   plugin.buildStart.call(client)
   expect(await plugin.load.call(client, "\0virtual:ardo/search-loaders")).toContain(
-    '"de": () => import("virtual:ardo/search-index?locale=de")'
+    '"de": () => import("virtual:ardo/search-headings?locale=de")'
   )
   const german = await plugin.load.call(client, "\0virtual:ardo/search-index?locale=de")
   const english = await plugin.load.call(client, "\0virtual:ardo/search-index?locale=en")

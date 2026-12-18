@@ -188,6 +188,18 @@ export const searchRetry = style({
   font: "inherit",
 })
 
+export const searchPartial = style({
+  display: "flex",
+  flexShrink: 0,
+  alignItems: "center",
+  justifyContent: "space-between",
+  gap: vars.space.sm,
+  padding: `${vars.space.sm} ${vars.space.md}`,
+  borderTop: `1px solid ${vars.color.border}`,
+  fontSize: vars.fontSize.sm,
+  color: vars.color.textLight,
+})
+
 export const searchNoResultsOwl = style({
   color: vars.color.textLighter,
   opacity: 0.55,

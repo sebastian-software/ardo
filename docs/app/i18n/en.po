@@ -857,6 +857,10 @@ msgid "Skip to content"
 msgstr "Skip to content"
 
 #: docs/app/i18n/labels.ts#translatedLabels
+msgid "Some results couldn't load."
+msgstr "Some results couldn't load."
+
+#: docs/app/i18n/labels.ts#translatedLabels
 msgid "Something went wrong"
 msgstr "Something went wrong"
 
@@ -1010,6 +1014,10 @@ msgstr "Toggle theme"
 #: docs/app/i18n/labels.ts#translatedLabels
 msgid "Try a different spelling or fewer words."
 msgstr "Try a different spelling or fewer words."
+
+#: docs/app/i18n/labels.ts#translatedLabels
+msgid "Try again"
+msgstr "Try again"
 
 #: docs/app/i18n/messages.ts
 msgid "Typed content collections"

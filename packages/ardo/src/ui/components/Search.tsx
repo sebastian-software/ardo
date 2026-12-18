@@ -13,7 +13,7 @@ import {
   isComposingKeyEvent,
 } from "./search-a11y"
 import { useGlobalSearchShortcut, useOutsideClick, useSearchShortcutModifier } from "./search-hooks"
-import { loadSearchIndex } from "./search-index"
+import { loadSearchHeadings } from "./search-index"
 import { consumeSearchRecoveryQuery, reloadSearch } from "./search-recovery"
 import { type SearchOption, type SearchState, useSearch } from "./search-state"
 import * as styles from "./Search.css"
@@ -156,6 +156,19 @@ function useSearchRecovery(
   }, [inputRef, search])
 }
 
+/**
+ * Load the search text again, keeping focus in the field. A second failure may be a browser that
+ * keeps a failed module, so it reloads the page with the query instead.
+ */
+function retryPartial(inputRef: React.RefObject<HTMLInputElement | null>, state: SearchState) {
+  if (state.retriedText) {
+    reloadSearch(state.query)
+    return
+  }
+  inputRef.current?.focus()
+  state.retryText()
+}
+
 /** Keys that act on the results, so a query still waiting for a pause runs first. */
 const RESULT_KEYS = new Set(["ArrowDown", "ArrowUp", "Enter"])
 
@@ -265,8 +278,9 @@ export function SearchField({
         onSearch={state.search}
         onKeyDown={handleKeyDown}
         onFocus={() => {
-          // Start loading the index while the reader types the first letters.
-          void loadSearchIndex(locale).catch(() => {
+          // Start loading the headings while the reader types the first letters. The text
+          // waits for a query.
+          void loadSearchHeadings(locale).catch(() => {
             // A query shows the error and a retry action; prefetch stays quiet.
           })
           if (hasQuery) state.setIsOpen(true)
@@ -298,6 +312,8 @@ export function SearchField({
             labels={labels.search}
             status={state.status}
             onRetry={() => reloadSearch(state.query)}
+            onRetryPartial={state.partial ? () => retryPartial(inputRef, state) : undefined}
+            partialReload={state.retriedText}
             onShowMore={() => {
               inputRef.current?.focus()
               state.showMore()

@@ -56,7 +56,14 @@ declare module "virtual:ardo/markdown-pages" {
 }
 
 declare module "virtual:ardo/search-loaders" {
-  import type searchDocs from "virtual:ardo/search-index"
-  const loaders: Record<string, () => Promise<{ default: typeof searchDocs }>>
+  /** Each locale's headings, with loaders for its text shards. Tests may load complete records. */
+  const loaders: Record<
+    string,
+    () => Promise<{
+      default?: Array<import("./ui/components/search-index").SearchDoc>
+      pages?: Array<import("./shared/search-text").SearchHeadingsPage>
+      text?: Array<() => Promise<{ default: import("./shared/search-text").SearchTextShard }>>
+    }>
+  >
   export default loaders
 }
