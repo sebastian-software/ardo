@@ -22,7 +22,7 @@ import { ArdoImage, ArdoLayout } from "ardo/ui"
 import hero from "./hero.jpg"
 ```
 
-The root keeps configuration, content, and runtime types. Component prop types moved to `ardo/ui`, next to their components. This covers every `Ardo*Props` type, such as `ArdoHeroProps`, `ArdoFeatureCardProps`, and `ArdoTabsProps`, and the helper types `ArdoHeroAction`, `ArdoHeroImage`, `ArdoBannerVariant`, and `ArdoContainerType`. Importing them from the root fails with TS2305:
+The prop types of the UI components moved to `ardo/ui`, next to their components: `ArdoBannerProps`, `ArdoBannerVariant`, `ArdoCodeBlockProps`, `ArdoCodeGroupProps`, `ArdoCompareSliderProps`, `ArdoContainerProps`, `ArdoContainerType`, `ArdoDangerProps`, `ArdoEmbedProps`, `ArdoFeatureCardProps`, `ArdoFeaturesProps`, `ArdoFileTreeProps`, `ArdoHeroAction`, `ArdoHeroImage`, `ArdoHeroProps`, `ArdoInfoProps`, `ArdoNoteProps`, `ArdoPackageManagersProps`, `ArdoStepsProps`, `ArdoTabListProps`, `ArdoTabPanelProps`, `ArdoTabPanelsProps`, `ArdoTabProps`, `ArdoTabsProps`, `ArdoTipProps`, and `ArdoWarningProps`. Importing them from the root fails to compile:
 
 ```tsx
 // Ardo 6
@@ -31,6 +31,8 @@ import type { ArdoFeatureCardProps, ArdoHeroProps, ArdoTabsProps } from "ardo"
 // Ardo 7
 import type { ArdoFeatureCardProps, ArdoHeroProps, ArdoTabsProps } from "ardo/ui"
 ```
+
+The root keeps configuration, content, and runtime types, including `ArdoLinkProps` and the publication props such as `ArdoPublicationPostProps`, `ArdoPublicationIndexProps`, and `ArdoPublicationTagProps`.
 
 Keep using `<ArdoImage src={hero} />` with an ordinary default image import. Import the component from `ardo/ui` so the Vite transform recognizes it.
 

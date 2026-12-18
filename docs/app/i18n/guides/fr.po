@@ -12999,6 +12999,19 @@ msgstr ""
 msgid "The Problem with Documentation Frameworks"
 msgstr "Le problème des frameworks de documentation"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The prop types of the UI components moved to <0/>, next to their components: "
+"<1/>, <2/>, <3/>, <4/>, <5/>, <6/>, <7/>, <8/>, <9/>, <10/>, <11/>, <12/>, "
+"<13/>, <14/>, <15/>, <16/>, <17/>, <18/>, <19/>, <20/>, <21/>, <22/>, <23/>, "
+"<24/>, <25/>, and <26/>. Importing them from the root fails to compile:"
+msgstr ""
+"Les types de props des composants d’interface sont passés dans <0/>, à "
+"côté de leurs composants : <1/>, <2/>, <3/>, <4/>, <5/>, <6/>, <7/>, <8/>, "
+"<9/>, <10/>, <11/>, <12/>, <13/>, <14/>, <15/>, <16/>, <17/>, <18/>, <19/>, "
+"<20/>, <21/>, <22/>, <23/>, <24/>, <25/> et <26/>. Les importer depuis la "
+"racine ne compile plus :"
+
 #~ #@ obsolete-since: 2026-11-02
 #~ #: docs/app/content/guide/layout-and-navigation.mdx
 #~ msgid ""
@@ -13053,16 +13066,25 @@ msgstr ""
 
 #: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid ""
-"The root keeps configuration, content, and runtime types. Component prop types"
-" moved to <0/>, next to their components. This covers every <1/> type, such as"
-" <2/>, <3/>, and <4/>, and the helper types <5/>, <6/>, <7/>, and <8/>. "
-"Importing them from the root fails with TS2305:"
+"The root keeps configuration, content, and runtime types, including <0/> and "
+"the publication props such as <1/>, <2/>, and <3/>."
 msgstr ""
-"La racine conserve les types de configuration, de contenu et d’exécution. "
-"Les types de props des composants sont passés dans <0/>, à côté de leurs "
-"composants. Cela concerne chaque type <1/>, comme <2/>, <3/> et <4/>, ainsi "
-"que les types auxiliaires <5/>, <6/>, <7/> et <8/>. Les importer depuis la "
-"racine échoue avec TS2305 :"
+"La racine conserve les types de configuration, de contenu et d’exécution, "
+"dont <0/> et les props de publication comme <1/>, <2/> et <3/>."
+
+#~ #@ obsolete-since: 2026-12-18
+#~ #: docs/app/content/guide/releases/upgrade-to-v7.mdx
+#~ msgid ""
+#~ "The root keeps configuration, content, and runtime types. Component prop types"
+#~ " moved to <0/>, next to their components. This covers every <1/> type, such as"
+#~ " <2/>, <3/>, and <4/>, and the helper types <5/>, <6/>, <7/>, and <8/>. "
+#~ "Importing them from the root fails with TS2305:"
+#~ msgstr ""
+#~ "La racine conserve les types de configuration, de contenu et d’exécution. "
+#~ "Les types de props des composants sont passés dans <0/>, à côté de leurs "
+#~ "composants. Cela concerne chaque type <1/>, comme <2/>, <3/> et <4/>, ainsi "
+#~ "que les types auxiliaires <5/>, <6/>, <7/> et <8/>. Les importer depuis la "
+#~ "racine échoue avec TS2305 :"
 
 #: docs/app/content/guide/custom-pages.mdx
 msgid ""
