@@ -264,24 +264,31 @@ describe("the home page layout", () => {
     }
   )
 
-  it("keeps the authored sidebar links of a bare page outside every section", () => {
-    const html = renderToStaticMarkup(
-      <ArdoPageProvider path="/intro" handle={{ layout: "bare" }} component={SidebarItemsProbe}>
-        <ArdoRoot
-          config={config}
-          sidebar={
-            <ArdoSidebar>
-              <ArdoSidebarSection id="guide" label="Guide" to="/guide">
-                <ArdoSidebarLink to="/intro">Intro</ArdoSidebarLink>
-                <ArdoSidebarLink to="/guide">Guide</ArdoSidebarLink>
-              </ArdoSidebarSection>
-            </ArdoSidebar>
-          }
-        />
-      </ArdoPageProvider>
-    )
+  it.each([
+    { path: "/intro", items: "Intro, Guide" },
+    { path: "/", items: "" },
+    { path: "/missing", items: "" },
+  ])(
+    "gives a bare page at $path only the authored sidebar links it is listed in",
+    ({ path, items }) => {
+      const html = renderToStaticMarkup(
+        <ArdoPageProvider path={path} handle={{ layout: "bare" }} component={SidebarItemsProbe}>
+          <ArdoRoot
+            config={config}
+            sidebar={
+              <ArdoSidebar>
+                <ArdoSidebarSection id="guide" label="Guide" to="/guide">
+                  <ArdoSidebarLink to="/intro">Intro</ArdoSidebarLink>
+                  <ArdoSidebarLink to="/guide">Guide</ArdoSidebarLink>
+                </ArdoSidebarSection>
+              </ArdoSidebar>
+            }
+          />
+        </ArdoPageProvider>
+      )
 
-    expect(html).not.toContain("ardo-sidebar")
-    expect(html).toContain("<p>Sidebar: Intro, Guide</p>")
-  })
+      expect(html).not.toContain("ardo-sidebar")
+      expect(html).toContain(`<p>Sidebar: ${items}</p>`)
+    }
+  )
 })

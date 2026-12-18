@@ -679,7 +679,8 @@ type GeneratedSidebarReads = GeneratedSidebarRecorder | undefined | false
  * The sidebar's active section and items, for breadcrumbs and prev/next links. `record`
  * receives the generated sidebars the items come from. A path outside every section falls back
  * to the first one; with `generatedOnFallback: false`, that fallback keeps only the links the
- * site wrote and reads none of the section's generated sidebars.
+ * site wrote, reads none of the section's generated sidebars, and applies only to a page among
+ * those links.
  */
 export function resolveArdoSidebarNavigation(
   sidebar: ReactNode,
@@ -699,10 +700,13 @@ export function resolveArdoSidebarNavigation(
   const [firstSection] = sections
   const matchingSection = findMatchingSidebarSection(sections, currentPath)
   const activeSection = matchingSection ?? firstSection
-  const generated = matchingSection == null && !generatedOnFallback ? false : record
+  const authoredOnly = matchingSection == null && !generatedOnFallback
   const { children, label, to } = activeSection.props
+  const items = sidebarItemsFromChildren(children, currentPath, authoredOnly ? false : record)
+  // Without its generated sidebars, the fallback section only belongs to a page it links to.
+  if (authoredOnly && !sidebarItemsContainPath(items, currentPath)) return { items: [] }
   return {
-    items: sidebarItemsFromChildren(children, currentPath, generated),
+    items,
     section: { text: label, to: routePathToString(to) },
   }
 }

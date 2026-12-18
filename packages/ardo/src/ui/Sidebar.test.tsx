@@ -501,3 +501,24 @@ it("keeps authored links but reads no generated sidebar on a fallback without a 
   })
   expect(record).not.toHaveBeenCalled()
 })
+
+it.each(["/", "/missing"])(
+  "gives a page without a sidebar at %s no fallback section it isn't listed in",
+  (path) => {
+    const record = vi.fn()
+    const sidebar = (
+      <ArdoSidebar>
+        <ArdoSidebarSection id="guide" label="Guide" to="/guide" match="/guide">
+          <ArdoSidebarLink to="/intro">Intro</ArdoSidebarLink>
+          <ArdoSidebarLink to="/guide">Guide</ArdoSidebarLink>
+          <ArdoGeneratedSidebar section="guide" />
+        </ArdoSidebarSection>
+      </ArdoSidebar>
+    )
+
+    expect(
+      resolveArdoSidebarNavigation(sidebar, path, { record, generatedOnFallback: false })
+    ).toStrictEqual({ items: [] })
+    expect(record).not.toHaveBeenCalled()
+  }
+)
