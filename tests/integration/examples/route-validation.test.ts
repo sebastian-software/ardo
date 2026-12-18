@@ -355,6 +355,39 @@ describe("real CLI check", () => {
     expect(result.output).not.toContain("node_modules/.pnpm")
   })
 
+  it("locates unresolved MDX imports and Ferromark's nesting limit in check and build", () => {
+    const directory = checkProject()
+    writeRoute(
+      directory,
+      "broken.mdx",
+      "---\ntitle: Broken\n---\n\n# Broken\n\nText.\n\nimport { Thing } from '../Missing'\n\n<Thing />\n"
+    )
+    expect(check(directory)).toMatchObject({
+      status: 1,
+      findings: [
+        expect.objectContaining({
+          file: "app/routes/broken.mdx",
+          line: 9,
+          column: 23,
+          frame: expect.stringContaining("9 | import { Thing } from '../Missing'"),
+          message: "Could not resolve '../Missing'",
+        }),
+      ],
+    })
+    let result = build(directory)
+    expect(result.status).toBe(1)
+    expect(result.output).toContain("app/routes/broken.mdx:9:23 Could not resolve '../Missing'")
+    expect(result.output).not.toContain('"../Missing";')
+
+    fs.rmSync(path.join(directory, "app/routes/broken.mdx"))
+    writeRoute(directory, "deep.md", `# Deep\n\n${"> ".repeat(101)}quote\n`)
+    result = build(directory)
+    expect(result.status).toBe(1)
+    expect(result.output).toContain("app/routes/deep.md:3:")
+    expect(result.output).toContain("nesting too deep: maximum depth is 100")
+    expect(result.output).not.toContain("Span {")
+  })
+
   it("resolves built-ins, authored imports, and the site's component map", () => {
     const directory = checkProject()
     fs.writeFileSync(

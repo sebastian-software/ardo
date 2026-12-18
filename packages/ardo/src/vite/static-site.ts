@@ -194,7 +194,7 @@ export async function prerenderSite(options: {
   await writePages(paths, write)
   recordSnapshot(options, pageDir === clientDir ? manifest : undefined)
   rmSync(path.dirname(manifestPath), { recursive: true, force: true })
-  logger.info(`[ardo] Prerendered ${paths.length} pages`)
+  logger.info(`[ardo] Prerendered ${count(paths.length, "page")}`)
   return paths.length
 }
 
@@ -285,7 +285,7 @@ export async function checkSiteLinks(options: {
     ...(options.siteUrl == null ? {} : { siteUrl: options.siteUrl }),
   })
   const { pages, internalLinks } = report.summary
-  const checked = `${internalLinks} internal links in ${pages} pages`
+  const checked = `${count(internalLinks, "internal link")} in ${count(pages, "page")}`
   const findings = formatSiteLinkIssues(report.issues, options.sources, {
     assumePresent,
     base: options.deploymentBase,
@@ -351,4 +351,8 @@ function removeEmptyDirectories(directory: string, stop: string): void {
     if (readdirSync(current).length > 0) return
     rmdirSync(current)
   }
+}
+
+function count(value: number, noun: string): string {
+  return `${value} ${noun}${value === 1 ? "" : "s"}`
 }

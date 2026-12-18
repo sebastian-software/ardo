@@ -15,6 +15,7 @@ import { resolveRoutePublicPath } from "../shared/route-links"
 import { isDynamicRoutePath } from "./route-manifest"
 import { scanRoutesSync } from "./routes-core"
 import { createCurrentRouteIdentity, createSourceRouteIdentity } from "./route-identity"
+import { frameRouteError } from "./route-diagnostic"
 
 type ServerEntry = {
   renderPage: (path: string, options: ArdoRenderOptions) => Promise<ArdoRenderResult>
@@ -45,6 +46,7 @@ export function createDevRenderMiddleware(
       })
       .catch((error: unknown) => {
         if (error instanceof Error) server.ssrFixStacktrace(error)
+        frameRouteError(error)
         next(error)
       })
   }
