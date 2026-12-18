@@ -24,6 +24,8 @@ export type PublicationBuilder = {
     publicDir?: string
     imageSession?: ImageSession
     command?: "build" | "serve"
+    /** Set by the routes plugin of a dev server: forget what it read from rewritten routes. */
+    forgetRouteSources?: (isAffected: (file: string) => boolean) => void
   }
   prepared: PreparedPublication[]
   publications: Record<string, Publication>

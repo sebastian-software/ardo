@@ -106,6 +106,16 @@ function ignoredFiles(output: string): Set<string> {
  * every tracked file has its date, and the result is kept until HEAD moves.
  */
 export async function readGitFileTimestamps(directory: string): Promise<Map<string, number>> {
+  const dates = await readGitFileHistory(directory)
+  // Files deleted since the history was read use file times, as on a fresh read.
+  return new Map([...dates].filter(([file]) => fs.existsSync(path.join(directory, file))))
+}
+
+/**
+ * The dates of `readGitFileTimestamps`, including files deleted since the history was read, for
+ * a caller that checks only the files it looks up. The map is shared until HEAD moves.
+ */
+export async function readGitFileHistory(directory: string): Promise<ReadonlyMap<string, number>> {
   // Source archives and fresh projects have no Git history; use file times.
   let head: string
   try {
@@ -123,9 +133,7 @@ export async function readGitFileTimestamps(directory: string): Promise<Map<stri
       if (read == null) histories.delete(key)
     })
   }
-  const dates = (await history) ?? new Map<string, number>()
-  // Files deleted since the history was read use file times, as on a fresh read.
-  return new Map([...dates].filter(([file]) => fs.existsSync(path.join(directory, file))))
+  return (await history) ?? new Map<string, number>()
 }
 
 /** The dates, or undefined when Git failed partway; the synchronous reader also drops them. */

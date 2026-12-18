@@ -11,6 +11,7 @@ import type { PostImage } from "../images/types"
 import { builtInMdxNames } from "../mdx/built-in-names"
 import { useMDXComponents } from "../mdx/provider"
 import { createMdxPlugin } from "./mdx-plugin"
+import { normalizePath } from "./path-utils"
 
 const packageRoot = path.resolve(import.meta.dirname, "../..")
 let tempDirectory: string
@@ -185,6 +186,17 @@ describe("createMdxPlugin", () => {
     ["an Ardo route binding", "export const _ardoRoute = 1\n\ncontent"],
   ])("rejects an authored declaration of %s", async (_name, source) => {
     await expect(loadRoute(source)).rejects.toThrow(/is reserved in MDX module output/u)
+  })
+
+  it("locates invalid frontmatter in the page that declares it", async () => {
+    const file = path.join(tempDirectory, "bad.md")
+    await expect(
+      transformMarkdownFile('---\ntitle: "unterminated\nfoo: [\n---\n\n# Bad\n', "bad.md")
+    ).rejects.toMatchObject({
+      message: expect.stringContaining("Invalid YAML frontmatter"),
+      loc: { file: normalizePath(file), line: 4, column: 0 },
+      frame: expect.stringContaining("4 | ---\n  | ^"),
+    })
   })
 
   it("replaces the provider wrapper with an authored layout", async () => {

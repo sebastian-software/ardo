@@ -185,6 +185,28 @@ describe("the shared route scan", () => {
     expect(await load(plugin, "virtual:ardo/page-loaders")).toContain("guide/late.mdx")
   })
 
+  it("serves the route table when one page has invalid frontmatter", async () => {
+    await fs.writeFile(
+      path.join(routesDir, "guide/bad.md"),
+      '---\ntitle: "unterminated\nfoo: [\n---\n\n# Bad\n'
+    )
+    await fs.writeFile(
+      path.join(routesDir, "guide/moved.md"),
+      "---\nsourceFile: app/content/moved.md\n---\n# Moved\n"
+    )
+    const source = await load(createPlugin(), "virtual:ardo/routes", "ssr")
+    // The broken page keeps its route, so its own module reports the error when it loads.
+    expect(readTablePaths(source)).toStrictEqual([
+      "/",
+      "/guide/bad",
+      "/guide/intro",
+      "/guide/moved",
+      "/guide/release-6.0",
+    ])
+    expect(source).toContain('"sourcePath":"app/routes/guide/bad.md"')
+    expect(source).toContain('"sourcePath":"app/content/moved.md"')
+  })
+
   it("scans the routes directory of the latest resolved config", async () => {
     const plugin = createPlugin()
     expect(await load(plugin, "virtual:ardo/client-routes")).toContain("/guide/intro")

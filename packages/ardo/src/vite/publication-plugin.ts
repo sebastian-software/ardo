@@ -28,6 +28,8 @@ export type PublicationSite = {
   publicationPost?: (file: string) => PublicationPostBinding | undefined
   /** The newest post date of a generated index or tag archive route, for its sitemap entry. */
   publicationListingDate?: (file: string) => string | undefined
+  /** Set by the routes plugin of a dev server: forget what it read from rewritten route files. */
+  forgetRouteSources?: (isAffected: (file: string) => boolean) => void
 }
 
 /** Own generated routes and assets; canonical content retains its original import provenance. */
