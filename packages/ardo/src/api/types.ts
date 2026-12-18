@@ -149,6 +149,9 @@ export type DeclarationDocsResult = {
     content: string
     frontmatter: {
       title: string
+      /** Meta description; generated pages keep it out of the visible lede. */
+      description?: string
+      lede?: false
       sidebar_position?: number
       contentWidth?: "page"
       sidebar?: "leaf"

@@ -26,6 +26,8 @@ export type PublicationSite = {
   command?: "build" | "serve"
   /** The binding of a generated post route, or undefined for any other file. */
   publicationPost?: (file: string) => PublicationPostBinding | undefined
+  /** The newest post date of a generated index or tag archive route, for its sitemap entry. */
+  publicationListingDate?: (file: string) => string | undefined
 }
 
 /** Own generated routes and assets; canonical content retains its original import provenance. */
@@ -42,6 +44,7 @@ export function createPublicationPlugin(options: PublicationConfig, site: Public
   }
   // The Markdown compiler and metadata transform mount each post's frame from this binding.
   site.publicationPost = (file) => builder.posts.get(normalizePath(file))
+  site.publicationListingDate = (file) => builder.listingDates?.get(normalizePath(file))
   return {
     name: "ardo:publication",
     enforce: "pre",

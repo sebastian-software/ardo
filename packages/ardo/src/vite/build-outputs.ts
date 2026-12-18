@@ -10,12 +10,9 @@ import { createMarkdownRedirects } from "./markdown-redirects"
 import { createLlmsTextAssets, type LlmsTextOptions } from "./llms-text"
 import type { OpenApiSpecAsset } from "./openapi"
 import { createCurrentRouteIdentity, toAbsoluteUrl } from "./route-identity"
-import { generateSitemap } from "./sitemap"
+import { generateSitemap, type SitemapDateOptions, sitemapPageDates } from "./sitemap"
 import { serializeJsonLd } from "../runtime/json-ld"
 import { spellPagePath } from "../runtime/trailing-slash"
-import path from "node:path"
-import { getGitFileTimestamps, sourceHistoryDirectory } from "./git-utils"
-import { normalizePath } from "./path-utils"
 
 export { generateSitemap } from "./sitemap"
 
@@ -215,28 +212,17 @@ function openApiAssets(config: ResolvedConfig, spec?: OpenApiSpecAsset): BuildOu
 export function createBuildOutputAssets(
   entries: RouteManifestEntry[],
   config: ResolvedConfig,
-  llms: LlmsTextOptions & {
-    /** With it, sitemap dates of pages without post dates come from their last Git commit. */
-    routesDir?: string
-    /** Those commit times by path relative to `routesDir`; read from Git when absent. */
-    commits?: ReadonlyMap<string, number>
-    agent?: Pick<AgentOutputs, "assets">
-    openApiSpec?: OpenApiSpecAsset
-  } = {}
+  llms: LlmsTextOptions &
+    SitemapDateOptions & {
+      agent?: Pick<AgentOutputs, "assets">
+      openApiSpec?: OpenApiSpecAsset
+    } = {}
 ): BuildOutputAsset[] {
   const assets: BuildOutputAsset[] = []
   if (config.siteUrl !== "" && config.seo.sitemap !== false) {
-    const commits =
-      llms.routesDir == null
-        ? undefined
-        : (llms.commits ?? getGitFileTimestamps(sourceHistoryDirectory(llms.routesDir, config)))
-    const commitTime = (filePath: string) =>
-      llms.routesDir == null
-        ? undefined
-        : commits?.get(normalizePath(path.relative(llms.routesDir, filePath)))
     assets.push({
       fileName: "sitemap.xml",
-      source: generateSitemap(entries, config, commitTime),
+      source: generateSitemap(entries, config, sitemapPageDates(entries, config, llms)),
     })
   }
 
