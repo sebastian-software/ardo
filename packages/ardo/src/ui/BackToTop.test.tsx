@@ -47,6 +47,16 @@ function renderLayout(main: ReactNode = <h1>Guide</h1>) {
   return screen.getByRole("button", { name: "Back to top", hidden: true })
 }
 
+function layoutWith(props: { bare?: boolean; scrollMode?: "viewport" | "document" }) {
+  return (
+    <ArdoPageProvider>
+      <ArdoLayout backToTop={<ArdoBackToTop />} {...props}>
+        <h1>Guide</h1>
+      </ArdoLayout>
+    </ArdoPageProvider>
+  )
+}
+
 beforeEach(() => {
   // Run scroll updates synchronously, so each assertion sees the settled state. The frame has
   // already run when the ID returns, so 0 leaves nothing pending.
@@ -108,6 +118,33 @@ describe("ArdoBackToTop", () => {
 
     scrollElement(document.documentElement, 2000)
     expect(button.dataset.visible).toBe("true")
+  })
+
+  it("measures again when the layout swaps its scroller without a scroll event", () => {
+    const { rerender } = render(layoutWith({}))
+    const button = screen.getByRole("button", { name: "Back to top", hidden: true })
+    const scroller = getMainScroller()!
+    scroller.style.overflowY = "auto"
+    setMetrics(scroller)
+    scrollElement(scroller, 2000)
+    expect(button.dataset.visible).toBe("true")
+
+    // A bare page has no shell scroller, and the document is still at the top.
+    rerender(layoutWith({ bare: true }))
+    expect(getMainScroller()).toBeNull()
+    expect(button.dataset.visible).toBe("false")
+
+    rerender(layoutWith({}))
+    const nextScroller = getMainScroller()!
+    nextScroller.style.overflowY = "auto"
+    setMetrics(nextScroller)
+    scrollElement(nextScroller, 2000)
+    expect(button.dataset.visible).toBe("true")
+
+    // Document scrolling leaves the scroller's overflow visible; the stylesheet does that in a browser.
+    nextScroller.style.overflowY = "visible"
+    rerender(layoutWith({ scrollMode: "document" }))
+    expect(button.dataset.visible).toBe("false")
   })
 
   it("scrolls the shell smoothly to the top and focuses the skip-link target", () => {
@@ -203,12 +240,16 @@ describe("ArdoRoot back-to-top slot", () => {
     const html = renderRoot(<ArdoRoot config={rootConfig} />)
 
     expect(countButtons(html)).toBe(1)
-    // Outside the scroller and its landmarks: after the footer, the scroller, and the container,
-    // as the frame's last child, where the page rail makes room for it.
-    expect(html).toMatch(/<\/footer><\/div><\/div><button[^>]*class="ardo-back-to-top /u)
-    expect(html.indexOf("ardo-back-to-top")).toBeGreaterThan(
-      html.indexOf(`id="${ARDO_MAIN_ELEMENT_ID}"`)
-    )
+    const page = new DOMParser().parseFromString(html, "text/html")
+    const frame = page.querySelector("[data-ardo-frame]")!
+    const button = page.querySelector(".ardo-back-to-top")!
+    const main = page.getElementById(ARDO_MAIN_ELEMENT_ID)!
+    // Outside the scroller and its landmarks, as the frame's last child, so the page rail makes
+    // room for it and it follows main and the footer.
+    expect(main.tagName).toBe("MAIN")
+    expect(frame.lastElementChild).toBe(button)
+    expect(main.closest(".ardo-main-scroll")?.lastElementChild?.tagName).toBe("FOOTER")
+    expect(button.closest(".ardo-main-scroll, main, footer")).toBeNull()
     expect(html).toContain('data-visible="false"')
     expect(html).toContain('aria-label="Back to top"')
   })

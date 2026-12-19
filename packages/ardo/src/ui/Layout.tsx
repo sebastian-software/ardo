@@ -6,7 +6,11 @@ import { ArdoContext, useArdoLabels } from "../runtime/hooks"
 import { type ArdoTextDirection, resolveTextDirection } from "../shared/text-direction"
 import { ARDO_FAVICON_DATA_URL } from "./favicon"
 import { InlineScript } from "./inline-script"
-import { ArdoLayoutVariantContext, ArdoMobileSidebarContext } from "./layout-context"
+import {
+  ArdoLayoutScrollModeContext,
+  ArdoLayoutVariantContext,
+  ArdoMobileSidebarContext,
+} from "./layout-context"
 import * as styles from "./Layout.css"
 import { ARDO_MAIN_ELEMENT_ID } from "./layout-ids"
 import {
@@ -278,7 +282,7 @@ export function ArdoLayout({
             </div>
           )}
         </div>
-        {backToTop}
+        <ArdoLayoutScrollModeContext value={scrollMode}>{backToTop}</ArdoLayoutScrollModeContext>
       </div>
     </ArdoLayoutVariantContext>
   )

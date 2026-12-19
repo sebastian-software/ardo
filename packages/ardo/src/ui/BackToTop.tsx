@@ -5,6 +5,7 @@ import { defaultBackToTop } from "./labels"
 import * as styles from "./BackToTop.css"
 import { ChromeIcon } from "./chrome-icons"
 import { joinClassNames } from "./classnames"
+import { useArdoLayoutScrollMode, useArdoLayoutVariant } from "./layout-context"
 import { ARDO_MAIN_ELEMENT_ID } from "./layout-ids"
 import { getActiveMainScroller } from "./main-scroll"
 
@@ -60,6 +61,8 @@ function getPageScroller(): Element {
 /** Whether the page has scrolled further than one height of its scroller. */
 function useScrolledPastViewport(): boolean {
   const [scrolled, setScrolled] = useState(false)
+  // A layout change can swap the scroller without a scroll or resize event, so measure again then.
+  const layout = `${useArdoLayoutVariant()}:${useArdoLayoutScrollMode()}`
   useEffect(() => {
     let frame = 0
     const update = () => {
@@ -79,7 +82,7 @@ function useScrolledPastViewport(): boolean {
       removeEventListener("resize", schedule)
       if (frame !== 0) cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [layout])
   return scrolled
 }
 

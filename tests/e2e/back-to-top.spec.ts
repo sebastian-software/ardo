@@ -31,7 +31,28 @@ test.describe("desktop", () => {
     await expect(backToTop(page)).toBeHidden()
   })
 
-  test("works from the keyboard and keeps clear of the page rail", async ({ page }) => {
+  test("keeps clear of the sticky, overflowing page rail", async ({ page }) => {
+    await page.goto(guide)
+    const scroller = page.locator(".ardo-main-scroll")
+    const rail = page.locator(".ardo-page-rail")
+    // Midway through the article the rail is stuck and its outline is taller than it, so only the
+    // clearance keeps its bottom edge above the button. At the end, the footer pushes it up anyway.
+    const scrollTo = (fraction: number) =>
+      scroller.evaluate((element, at) => {
+        element.scrollTop = (element.scrollHeight - element.clientHeight) * at
+      }, fraction)
+    await scrollTo(0.45)
+    const stuckTop = (await rail.boundingBox())!.y
+    await scrollTo(0.5)
+    await expect(backToTop(page)).toBeVisible()
+
+    expect((await rail.boundingBox())!.y).toBe(stuckTop)
+    expect(await rail.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true)
+    const button = (await backToTop(page).boundingBox())!
+    expect(overlaps(button, (await rail.boundingBox())!)).toBe(false)
+  })
+
+  test("works from the keyboard at the end of the page", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(guide)
     const scroller = page.locator(".ardo-main-scroll")
@@ -40,10 +61,6 @@ test.describe("desktop", () => {
       element.scrollTop = element.scrollHeight
     })
     await expect(backToTop(page)).toBeVisible()
-
-    const button = (await backToTop(page).boundingBox())!
-    const rail = (await page.locator(".ardo-page-rail").boundingBox())!
-    expect(overlaps(button, rail)).toBe(false)
 
     await backToTop(page).focus()
     await page.keyboard.press("Enter")
