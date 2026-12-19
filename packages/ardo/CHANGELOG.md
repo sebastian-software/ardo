@@ -1,5 +1,45 @@
 # Changelog
 
+## [7.0.0](https://github.com/sebastian-software/ardo/compare/ardo-v6.13.1...ardo-v7.0.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* ardo build now stops on problems Ardo 6 let through: route files whose URLs are the same after Unicode normalization and case folding (Guide.md next to guide/index.md, straße.md next to strasse.md); an outDir, or the output folder of any Vite environment, that is, sits inside or contains the public or routes folder; and co-located SVGs with <foreignObject>, <script>, on… handlers, javascript: URLs or <!ENTITY> published by .md pages or posts (default draw.io and Mermaid CLI exports). API pages for top-level declarations named index or home move to an -export URL (namespaces keep theirs). On a bare page that no sidebar section matches, such as the default home page, useArdoSidebar() no longer returns the first section's generated items and useArdoContext().sidebarSection is undefined; add the home page to the section's match to restore both. ArdoRoot renders a back-to-top button by default; backToTop={false} turns it off. The "Fix the stricter build checks" and "Rebuild home page navigation from the sidebar" sections of the Ardo 7 upgrade guide describe each change.
+* the layout's main element is now #ardo_main instead of #main-content, and the app root is #ardo_app instead of #ardo-app. On wide frames in the default viewport scroll mode, .ardo-main-scroll scrolls instead of <main>, and the footer follows <main>. ArdoFooter no longer sets role="contentinfo". Update custom skip links, selectors and scroll code as the "Update layout ids and scroll code" section of the Ardo 7 upgrade guide describes.
+* align navigation targets, path matching and last-updated options ([#876](https://github.com/sebastian-software/ardo/issues/876))
+* make the root types-only and standardize public content names ([#875](https://github.com/sebastian-software/ardo/issues/875))
+
+### Features
+
+* add a back-to-top button to the default layout ([#878](https://github.com/sebastian-software/ardo/issues/878)) ([b6d6011](https://github.com/sebastian-software/ardo/commit/b6d601120e8769d0e59e85855d61f977c4216fc1))
+* align navigation targets, path matching and last-updated options ([#876](https://github.com/sebastian-software/ardo/issues/876)) ([5486e1d](https://github.com/sebastian-software/ardo/commit/5486e1df74dde02493da9d4a1efb52912f75de4a))
+* make the root types-only and standardize public content names ([#875](https://github.com/sebastian-software/ardo/issues/875)) ([283723c](https://github.com/sebastian-software/ardo/commit/283723c8aa513875a70ec78977e8046d6a25a2d3))
+
+
+### Bug Fixes
+
+* API page descriptions, sitemap dates and share images ([#918](https://github.com/sebastian-software/ardo/issues/918)) ([bab5713](https://github.com/sebastian-software/ardo/commit/bab571321f052633110ce3fa4cbf8f870712a3ac))
+* clearer CLI errors, quieter build logs, recoverable snapshot locks ([#919](https://github.com/sebastian-software/ardo/issues/919)) ([e51510a](https://github.com/sebastian-software/ardo/commit/e51510a76a249751bda2729cf90f7ee3fb1a4ddd))
+* footer landmark, footer tap targets, layout ids, theme toggle and sidebar first paint ([#925](https://github.com/sebastian-software/ardo/issues/925)) ([ddcde4a](https://github.com/sebastian-software/ardo/commit/ddcde4ad963015ae35e4733f9e1a53315d078141))
+* keep 404 locale links on the site and reject active SVGs in .md routes ([#916](https://github.com/sebastian-software/ardo/issues/916)) ([0ceb5d9](https://github.com/sebastian-software/ardo/commit/0ceb5d985ad4348e9f20e7c868f258bacaec95bd))
+* keep 6.x label sets typing and document the 7.0 breaking changes ([#928](https://github.com/sebastian-software/ardo/issues/928)) ([6039b37](https://github.com/sebastian-software/ardo/commit/6039b37c0f5e8510acd1037809ef46eeb95f6736))
+* keep dev pages working with bad frontmatter and stop rereading every page on save ([#920](https://github.com/sebastian-software/ardo/issues/920)) ([f479fd7](https://github.com/sebastian-software/ardo/commit/f479fd7a724bb8989011ae68817bb6b709f2285b))
+* release the snapshot lock safely when interrupted ([#926](https://github.com/sebastian-software/ardo/issues/926)) ([5804f2c](https://github.com/sebastian-software/ardo/commit/5804f2c990c4151d8b26bbf348473707d8698efd))
+* route collisions, linked folders, API index slugs, outDir checks and link-position speed ([#917](https://github.com/sebastian-software/ardo/issues/917)) ([4a58d77](https://github.com/sebastian-software/ardo/commit/4a58d774aa70bd8acb39e021947ba458653bb6e1))
+* track the layout's scroller in the back-to-top button ([#927](https://github.com/sebastian-software/ardo/issues/927)) ([cf61946](https://github.com/sebastian-software/ardo/commit/cf61946ab86d66eccaacff5c030411449ab0c7a9))
+
+
+### Performance
+
+* load less JS and fewer bytes on docs pages ([#924](https://github.com/sebastian-software/ardo/issues/924)) ([a8f7b54](https://github.com/sebastian-software/ardo/commit/a8f7b5466ae0521086933ff3768051c6d9c719e3))
+* load search headings first and fetch the full text in shards ([#922](https://github.com/sebastian-software/ardo/issues/922)) ([dc527b8](https://github.com/sebastian-software/ardo/commit/dc527b87ef562f7fc0d6210836f29669cb906cee))
+
+
+### Documentation
+
+* publish the Ardo 7 upgrade guide and align the API install pins ([#921](https://github.com/sebastian-software/ardo/issues/921)) ([296de7f](https://github.com/sebastian-software/ardo/commit/296de7f622033189f9ac02bc152466d87cf6a540))
+
 ## [6.13.1](https://github.com/sebastian-software/ardo/compare/ardo-v6.13.0...ardo-v6.13.1) (2026-12-15)
 
 
