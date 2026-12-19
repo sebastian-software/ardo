@@ -6,7 +6,7 @@
     "ardo": "workspace:*"
   },
   "devDependencies": {
-    "oxc-parser": "^0.162.0",
+    "oxc-parser": "^0.163.0",
     "typescript": "7.1.0-dev.20261202.1"
   }
 }
