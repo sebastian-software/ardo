@@ -165,6 +165,11 @@ export type ArdoLayoutProps = {
   footer?: ReactNode
   /** Main content */
   children: ReactNode
+  /**
+   * Floating chrome after the content, such as `<ArdoBackToTop />`. It renders as a direct child
+   * of the layout frame, so the page rail leaves room for it.
+   */
+  backToTop?: ReactNode
   /** Render a plain main element with document scrolling for bare routes. */
   bare?: boolean
   /** Use document scrolling at every width. The default viewport mode does so below 64rem. */
@@ -187,6 +192,7 @@ export function ArdoLayout({
   sidebar,
   footer,
   children,
+  backToTop,
   className,
   bare = false,
   scrollMode = "viewport",
@@ -271,6 +277,7 @@ export function ArdoLayout({
             </div>
           )}
         </div>
+        {backToTop}
       </div>
     </ArdoLayoutVariantContext>
   )

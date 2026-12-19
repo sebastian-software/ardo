@@ -1,6 +1,7 @@
-import { style } from "@vanilla-extract/css"
+import { fallbackVar, style } from "@vanilla-extract/css"
 
 import { vars } from "./theme/contract.css"
+import { backToTopClearance } from "./BackToTop.css"
 import { compactFrame, frameResponsive, narrowFrame, wideFrame } from "./page-frame"
 
 /**
@@ -103,7 +104,8 @@ export const pageRail = style({
   position: "sticky",
   top: vars.space.xl,
   alignSelf: "start",
-  maxHeight: `calc(100dvh - ${vars.layout.headerHeight} - ${vars.space["2xl"]})`,
+  // A long outline ends above the back-to-top button while the layout renders one.
+  maxHeight: `calc(100dvh - ${vars.layout.headerHeight} - ${vars.space["2xl"]} - ${fallbackVar(backToTopClearance, "0px")})`,
   padding: `${vars.space.xs} 0 ${vars.space.lg}`,
   overflowY: "auto",
   // No background, border, radius or shadow — the right column is a column,

@@ -20,6 +20,7 @@ import {
 import { ArdoDocumentIconsContext } from "../runtime/document-context"
 import { ArdoOutlet } from "../runtime/page"
 import { useArdoPage, useArdoPath } from "../runtime/page-context"
+import { ArdoBackToTop } from "./BackToTop"
 import { ArdoFooter } from "./Footer"
 import { createGeneratedSidebarSections } from "./generated-sections"
 import { ArdoGeneratedSidebarRecorderContext } from "./generated-sidebar-data"
@@ -94,6 +95,12 @@ export type ArdoRootProps = {
    */
   sidebar?: false | ReactNode
   /**
+   * The floating back-to-top button, shown once the reader has scrolled past one viewport height.
+   * Pass your own element, such as `<ArdoBackToTop label="Top" />`, or `false` for none.
+   * An `ArdoBackToTop` child fills the same slot.
+   */
+  backToTop?: false | ReactNode
+  /**
    * Replace the current page with custom content. Pass `null` to leave the page slot empty.
    * To wrap the page, include `ArdoOutlet` in the custom content.
    */
@@ -123,26 +130,34 @@ function useRouteChrome(): boolean | undefined {
 }
 
 type RootChrome = {
+  backToTop: ReactNode
   content: ReactNode
   footer: ReactNode
   header: ReactNode
   sidebar: ReactNode
 }
 
+type ChromeSlot = Exclude<keyof RootChrome, "content">
+
+/** The shell slot an `ArdoHeader`, `ArdoSidebar`, `ArdoFooter`, or `ArdoBackToTop` child fills. */
+function getChromeSlot(child: ReactNode): ChromeSlot | undefined {
+  if (isArdoHeaderElement(child)) return "header"
+  if (isArdoSidebarElement(child)) return "sidebar"
+  if (!isValidElement(child)) return undefined
+  if (child.type === ArdoFooter) return "footer"
+  if (child.type === ArdoBackToTop) return "backToTop"
+  return undefined
+}
+
 function splitRootChildren(children: ReactNode, pageContent: ReactNode): RootChrome {
   const content: ReactNode[] = []
+  const slots: Partial<Record<ChromeSlot, ReactNode>> = {}
   let outletIndex = -1
-  let footer: ReactNode
-  let header: ReactNode
-  let sidebar: ReactNode
 
   for (const child of flattenRootChildren(children)) {
-    if (isArdoHeaderElement(child)) {
-      header = child
-    } else if (isArdoSidebarElement(child)) {
-      sidebar = child
-    } else if (isValidElement(child) && child.type === ArdoFooter) {
-      footer = child
+    const slot = getChromeSlot(child)
+    if (slot !== undefined) {
+      slots[slot] = child
     } else if (isValidElement(child) && child.type === ArdoOutlet) {
       outletIndex = outletIndex === -1 ? content.length : outletIndex
     } else {
@@ -156,7 +171,8 @@ function splitRootChildren(children: ReactNode, pageContent: ReactNode): RootChr
     0,
     <Fragment key="outlet">{pageContent === undefined ? <ArdoOutlet /> : pageContent}</Fragment>
   )
-  return { content, footer, header, sidebar }
+  const { backToTop, footer, header, sidebar } = slots
+  return { backToTop, content, footer, header, sidebar }
 }
 
 function flattenRootChildren(children: ReactNode): ReactNode[] {
@@ -184,6 +200,12 @@ function resolveHeaderSlot(header: ReactNode): ReactNode {
 function resolveFooterSlot(footer: false | ReactNode): ReactNode {
   if (footer === false) return null
   return footer ?? <ArdoFooter />
+}
+
+/** A `backToTop` prop wins over an `ArdoBackToTop` child; without either, Ardo renders its own. */
+function resolveBackToTopSlot(backToTop: false | ReactNode): ReactNode {
+  if (backToTop === false) return null
+  return backToTop ?? <ArdoBackToTop />
 }
 
 /** A `sidebar` prop wins over an `ArdoSidebar` child; without either, Ardo generates one. */
@@ -253,6 +275,7 @@ export function ArdoRoot({
   header,
   footer,
   sidebar: sidebarProp,
+  backToTop,
   content: pageContent,
   children,
 }: ArdoRootProps) {
@@ -300,6 +323,7 @@ export function ArdoRoot({
           header={resolvedHeader}
           sidebar={resolvedSidebar}
           footer={showChrome ? resolveFooterSlot(footer ?? chrome.footer) : null}
+          backToTop={showChrome ? resolveBackToTopSlot(backToTop ?? chrome.backToTop) : null}
         >
           <ArdoMDXComponentsContext value={components ?? {}}>
             {chrome.content}

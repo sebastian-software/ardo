@@ -1,5 +1,6 @@
 import { globalStyle, style } from "@vanilla-extract/css"
 
+import { backToTop, backToTopClearance, backToTopClearanceValue } from "./BackToTop.css"
 import { vars } from "./theme/contract.css"
 import {
   compactFrame,
@@ -71,6 +72,10 @@ globalStyle(`${pageFrame} > .ardo-header`, {
   "@media": {
     [compactFrame]: { position: "sticky", top: 0, width: "100%", flexShrink: 0 },
   },
+})
+
+globalStyle(`${pageFrame}:has(> ${backToTop})`, {
+  vars: { [backToTopClearance]: backToTopClearanceValue },
 })
 
 globalStyle(`${pageFrame}:has(> .ardo-header) > ${withHeader}`, {
@@ -206,6 +211,7 @@ globalStyle(
     ".ardo-page-outline",
     ".ardo-page-actions",
     ".ardo-copy-button",
+    ".ardo-back-to-top",
   ]
     .map((selector) => `body ${selector}`)
     .join(", "),

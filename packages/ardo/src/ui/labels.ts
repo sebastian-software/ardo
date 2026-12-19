@@ -113,6 +113,8 @@ export type ArdoLabels = {
   }
   layout: {
     skipToContent: string
+    /** Accessible name of the floating button that returns to the top of the page. */
+    backToTop?: string
   }
   mobilePanel: {
     closeMenu: string
@@ -180,6 +182,7 @@ export type ArdoLabels = {
 export type ArdoLabelsInput = { [Group in keyof ArdoLabels]?: Partial<ArdoLabels[Group]> }
 
 export const defaultSectionLink = (heading: string) => `Link to section: ${heading}`
+export const defaultBackToTop = "Back to top"
 
 export const defaultArdoLabels: ArdoLabels = {
   page: {
@@ -264,6 +267,7 @@ export const defaultArdoLabels: ArdoLabels = {
   },
   layout: {
     skipToContent: "Skip to content",
+    backToTop: defaultBackToTop,
   },
   mobilePanel: {
     closeMenu: "Close menu",

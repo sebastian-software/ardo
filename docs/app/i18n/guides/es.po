@@ -4149,6 +4149,10 @@ msgstr ""
 "Evita usar <0/> como URL canónica. Si se añade un alias <1/>, debe redirigir"
 " a la carpeta de la versión principal actual."
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid "Back to Top"
+msgstr "Volver arriba"
+
 #: docs/app/content/guide/components.mdx
 msgid "Badges"
 msgstr "Insignias"
@@ -9183,6 +9187,23 @@ msgstr ""
 #~ "Hasta 1280 px, el índice se despliega bajo el título y las acciones aparecen"
 #~ " al final del artículo. Las pantallas grandes conservan el panel derecho."
 
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Once a reader scrolls more than one viewport height down a page, a round "
+"button appears in the bottom inline-end corner. It scrolls back to the top, "
+"smoothly unless the reader prefers reduced motion, and moves focus to the "
+"start of the content, so keyboard and screen reader users continue from there."
+" It keeps clear of the safe area, the sidebar, and the page rail, and it uses "
+"the theme's colors, border, radius, and shadow tokens."
+msgstr ""
+"Cuando el lector baja más de una altura de pantalla, aparece un botón "
+"redondo en la esquina inferior del final de línea. Vuelve al principio de la "
+"página, con desplazamiento suave salvo que el lector prefiera movimiento "
+"reducido, y lleva el foco al inicio del contenido, para que quien usa teclado "
+"o lector de pantalla siga desde allí. Respeta el área segura, la barra "
+"lateral y el panel derecho, y usa los tokens de color, borde, radio y sombra "
+"del tema."
+
 #: docs/app/content/guide/configuration.mdx
 msgid ""
 "Once per process for each pinned moment, Ardo logs <0/>. A changed value after"
@@ -11152,6 +11173,16 @@ msgid "Set <0/> on <1/> or <2/> in frontmatter. Try both actions in <3/>."
 msgstr ""
 "Configura <0/> en <1/> o <2/> en el frontmatter. Prueba ambas acciones en "
 "<3/>."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Set <0/> on <1/> to leave it out. Pass <2/> as a child or as the <3/> prop to "
+"change its <4/>, <5/>, or <6/>. Its accessible name comes from <7/>. Routes "
+"with <8/> render no button."
+msgstr ""
+"Define <0/> en <1/> para omitirlo. Pasa <2/> como hijo o en la prop <3/> para "
+"cambiar <4/>, <5/> o <6/>. Su nombre accesible viene de <7/>. Las rutas con "
+"<8/> no muestran el botón."
 
 #~ #@ obsolete-since: 2026-12-14
 #~ #: docs/app/content/guide/agent-ready.mdx
@@ -15117,6 +15148,13 @@ msgid ""
 "your docs should be a hosted SaaS workflow with analytics and API playground "
 "management;"
 msgstr "quieres un flujo SaaS con analítica y gestión de playgrounds;"
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"Your own button in place of <0/>, or <1/> for none; see <2>Back to Top</2>."
+msgstr ""
+"Botón propio en lugar de <0/>, o <1/> para omitirlo; consulta <2>Volver "
+"arriba</2>."
 
 #: docs/app/content/guide/markdown.mdx
 msgid "Your Own Components"
