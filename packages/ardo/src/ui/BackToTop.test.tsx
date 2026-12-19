@@ -11,6 +11,8 @@ import { ArdoRoot } from "./ArdoRoot"
 import { ArdoBackToTop } from "./BackToTop"
 import { resolveArdoLabels } from "./labels"
 import { ArdoLayout } from "./Layout"
+import { ARDO_MAIN_ELEMENT_ID } from "./layout-ids"
+import { getMainScroller } from "./main-scroll"
 
 vi.mock("virtual:ardo/search-index", () => ({ default: [] }))
 
@@ -84,30 +86,47 @@ describe("ArdoBackToTop", () => {
     expect(button.dataset.visible).toBe("false")
   })
 
-  it("follows main when the viewport shell scrolls it", () => {
+  it("follows the scroller around main when the viewport shell scrolls it", () => {
     const button = renderLayout()
-    const main = document.getElementById("main-content")!
-    main.style.overflowY = "auto"
-    setMetrics(main)
+    const scroller = getMainScroller()!
+    scroller.style.overflowY = "auto"
+    setMetrics(scroller)
 
-    scrollElement(main, 2000)
+    scrollElement(scroller, 2000)
 
     expect(button.dataset.visible).toBe("true")
   })
 
-  it("scrolls main smoothly to the top and focuses the skip-link target", () => {
+  it("ignores the shell's scroller while the document scrolls instead", () => {
     const button = renderLayout()
-    const main = document.getElementById("main-content")!
-    main.style.overflowY = "auto"
-    setMetrics(main)
+    // Phones and scrollMode="document" leave the scroller's overflow visible.
+    const scroller = getMainScroller()!
+    setMetrics(scroller)
+
+    scrollElement(scroller, 2000)
+    expect(button.dataset.visible).toBe("false")
+
+    scrollElement(document.documentElement, 2000)
+    expect(button.dataset.visible).toBe("true")
+  })
+
+  it("scrolls the shell smoothly to the top and focuses the skip-link target", () => {
+    const button = renderLayout()
+    const scroller = getMainScroller()!
+    scroller.style.overflowY = "auto"
+    setMetrics(scroller)
     const scrollTo = vi.fn()
-    main.scrollTo = scrollTo as HTMLElement["scrollTo"]
-    scrollElement(main, 2000)
+    scroller.scrollTo = scrollTo as HTMLElement["scrollTo"]
+    const windowScrollTo = vi.fn()
+    vi.stubGlobal("scrollTo", windowScrollTo)
+    scrollElement(scroller, 2000)
 
     fireEvent.click(button)
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" })
-    expect(document.activeElement).toBe(main)
+    expect(windowScrollTo).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(document.getElementById(ARDO_MAIN_ELEMENT_ID))
+    expect(document.activeElement?.tagName).toBe("MAIN")
   })
 
   it("jumps instantly in the document when the reader prefers reduced motion", () => {
@@ -120,10 +139,10 @@ describe("ArdoBackToTop", () => {
     fireEvent.click(button)
 
     expect(windowScrollTo).toHaveBeenCalledWith({ top: 0, behavior: "instant" })
-    expect(document.activeElement?.id).toBe("main-content")
+    expect(document.activeElement?.id).toBe(ARDO_MAIN_ELEMENT_ID)
   })
 
-  it("focuses the first heading when the page has no main-content target", () => {
+  it("focuses the first heading when the page has no main target", () => {
     vi.stubGlobal("scrollTo", vi.fn())
     render(
       <>
@@ -180,11 +199,16 @@ function countButtons(html: string): number {
 }
 
 describe("ArdoRoot back-to-top slot", () => {
-  it("renders one hidden button after the content by default", () => {
+  it("renders one hidden button after the content and footer by default", () => {
     const html = renderRoot(<ArdoRoot config={rootConfig} />)
 
     expect(countButtons(html)).toBe(1)
-    expect(html).toMatch(/<\/main><\/div><button[^>]*class="ardo-back-to-top /u)
+    // Outside the scroller and its landmarks: after the footer, the scroller, and the container,
+    // as the frame's last child, where the page rail makes room for it.
+    expect(html).toMatch(/<\/footer><\/div><\/div><button[^>]*class="ardo-back-to-top /u)
+    expect(html.indexOf("ardo-back-to-top")).toBeGreaterThan(
+      html.indexOf(`id="${ARDO_MAIN_ELEMENT_ID}"`)
+    )
     expect(html).toContain('data-visible="false"')
     expect(html).toContain('aria-label="Back to top"')
   })

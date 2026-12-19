@@ -5,15 +5,15 @@ import { defaultBackToTop } from "./labels"
 import * as styles from "./BackToTop.css"
 import { ChromeIcon } from "./chrome-icons"
 import { joinClassNames } from "./classnames"
-
-const MAIN_CONTENT_ID = "main-content"
+import { ARDO_MAIN_ELEMENT_ID } from "./layout-ids"
+import { getActiveMainScroller } from "./main-scroll"
 
 export type ArdoBackToTopProps = {
   /** Accessible name of the button; defaults to the configured `layout.backToTop` label. */
   label?: string
   /**
-   * ID of the element that receives focus after the scroll. Defaults to `main-content`, the skip
-   * link's target; without that element, focus moves to the page's first `h1`.
+   * ID of the element that receives focus after the scroll. Defaults to `ardo_main`, the `<main>`
+   * element and skip link's target; without that element, focus moves to the page's first `h1`.
    */
   focusTarget?: string
   /** Additional button classes. */
@@ -28,7 +28,7 @@ export type ArdoBackToTopProps = {
  */
 export function ArdoBackToTop({
   label,
-  focusTarget = MAIN_CONTENT_ID,
+  focusTarget = ARDO_MAIN_ELEMENT_ID,
   className,
 }: ArdoBackToTopProps) {
   const labels = useArdoLabels()
@@ -49,18 +49,12 @@ export function ArdoBackToTop({
   )
 }
 
-/** The element that scrolls the page: main in the viewport shell, otherwise the document. */
+/**
+ * The element that scrolls the page: the viewport shell's scroller around `<main>` and the footer
+ * on wide viewports, otherwise the document.
+ */
 function getPageScroller(): Element {
-  const main = document.getElementById(MAIN_CONTENT_ID)
-  if (main != null && scrollsVertically(main)) return main
-  return document.scrollingElement ?? document.documentElement
-}
-
-function scrollsVertically(element: Element): boolean {
-  const { overflowY } = getComputedStyle(element)
-  return (
-    (overflowY === "auto" || overflowY === "scroll") && element.scrollHeight > element.clientHeight
-  )
+  return getActiveMainScroller() ?? document.scrollingElement ?? document.documentElement
 }
 
 /** Whether the page has scrolled further than one height of its scroller. */
@@ -77,7 +71,7 @@ function useScrolledPastViewport(): boolean {
       if (frame === 0) frame = requestAnimationFrame(update)
     }
     update()
-    // Scroll events do not bubble, but a capturing listener sees main's as well as the document's.
+    // Scroll events do not bubble; a capturing listener sees the shell's and the document's.
     addEventListener("scroll", schedule, { capture: true, passive: true })
     addEventListener("resize", schedule, { passive: true })
     return () => {

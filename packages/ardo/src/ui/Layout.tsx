@@ -167,7 +167,8 @@ export type ArdoLayoutProps = {
   children: ReactNode
   /**
    * Floating chrome after the content, such as `<ArdoBackToTop />`. It renders as a direct child
-   * of the layout frame, so the page rail leaves room for it.
+   * of the layout frame, after the scroller that holds `<main>` and the footer: it stays out of
+   * both landmarks, comes last in the tab order, and the page rail leaves room for it.
    */
   backToTop?: ReactNode
   /** Render a plain main element with document scrolling for bare routes. */

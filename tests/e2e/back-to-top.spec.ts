@@ -13,28 +13,30 @@ function overlaps(a: { x: number; y: number; width: number; height: number }, b:
 test.describe("desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } })
 
-  test("returns the scrolling main panel to the top and focuses the content", async ({ page }) => {
+  test("returns the scrolling shell to the top and focuses the content", async ({ page }) => {
     await page.goto(guide)
-    const main = page.locator("#main-content")
+    const scroller = page.locator(".ardo-main-scroll")
     await expect(backToTop(page)).toBeHidden()
 
-    await main.evaluate((element) => {
+    await scroller.evaluate((element) => {
       element.scrollTop = element.clientHeight * 2
     })
     await expect(backToTop(page)).toBeVisible()
 
     await backToTop(page).click()
 
-    await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(0)
-    await expect(main).toBeFocused()
+    await expect.poll(() => scroller.evaluate((element) => element.scrollTop)).toBe(0)
+    expect(await page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(page.locator("#ardo_main")).toBeFocused()
     await expect(backToTop(page)).toBeHidden()
   })
 
   test("works from the keyboard and keeps clear of the page rail", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto(guide)
-    const main = page.locator("#main-content")
-    await main.evaluate((element) => {
+    const scroller = page.locator(".ardo-main-scroll")
+    // The end of the page, where the footer follows main in the same scroller.
+    await scroller.evaluate((element) => {
       element.scrollTop = element.scrollHeight
     })
     await expect(backToTop(page)).toBeVisible()
@@ -47,8 +49,8 @@ test.describe("desktop", () => {
     await page.keyboard.press("Enter")
 
     // Reduced motion jumps at once instead of animating.
-    expect(await main.evaluate((element) => element.scrollTop)).toBe(0)
-    await expect(main).toBeFocused()
+    expect(await scroller.evaluate((element) => element.scrollTop)).toBe(0)
+    await expect(page.locator("#ardo_main")).toBeFocused()
   })
 })
 
@@ -68,7 +70,7 @@ test.describe("phone", () => {
     await backToTop(page).click()
 
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
-    await expect(page.locator("#main-content")).toBeFocused()
+    await expect(page.locator("#ardo_main")).toBeFocused()
   })
 
   test("stays behind the open mobile navigation", async ({ page }) => {

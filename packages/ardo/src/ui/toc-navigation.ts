@@ -1,4 +1,4 @@
-import { getMainScroller } from "./main-scroll"
+import { getActiveMainScroller } from "./main-scroll"
 
 export function getTocScrollBehavior(isReducedMotion: boolean): ScrollBehavior {
   return isReducedMotion ? "auto" : "smooth"
@@ -10,10 +10,8 @@ function hasReducedMotionPreference(): boolean {
 }
 
 export function resolveTocScrollRegion() {
-  const scroller = getMainScroller()
   // Compact layouts and hosts using document scrolling have no inner scroll root.
-  const overflow = scroller == null ? "" : getComputedStyle(scroller).overflowY
-  const root = overflow === "auto" || overflow === "scroll" ? scroller : null
+  const root = getActiveMainScroller()
   const height = root?.clientHeight ?? 0
   return { root, height: height > 0 ? height : globalThis.innerHeight }
 }
