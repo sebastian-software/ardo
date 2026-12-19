@@ -1,6 +1,6 @@
 {
   "name": "ardo",
-  "version": "6.13.1",
+  "version": "7.0.0",
   "description": "React-first Static Documentation Framework",
   "type": "module",
   "main": "./dist/index.js",
