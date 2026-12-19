@@ -134,15 +134,18 @@ export type ArdoLabels = {
     loadError: string
     navigate: string
     noResults: (query: string) => string
-    /** Shown with results from titles and headings when the full text failed to load. */
-    partialResults: string
+    /**
+     * Shown with results from titles and headings when the full text failed to load.
+     * Defaults to the English text when omitted.
+     */
+    partialResults?: string
     placeholder: string
     resultCount: (count: number) => string
     shownResultCount: (shown: number, total: number) => string
     results: string
     retry: string
-    /** Loads the full text again after it failed. */
-    retryPartial: string
+    /** Loads the full text again after it failed. Defaults to the English text when omitted. */
+    retryPartial?: string
     select: string
     showMore: string
     tryAnotherQuery: string

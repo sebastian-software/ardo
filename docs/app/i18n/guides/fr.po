@@ -300,6 +300,16 @@ msgstr ""
 "de types apparaissent dans l’overlay ; les dernières pages valides sont "
 "conservées, puis la génération reprend après correction."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"<0/> has three new optional keys: <1/>, <2/>, and <3/>. A complete label set "
+"written for Ardo 6 still typechecks, and these strings stay in English until "
+"you add them."
+msgstr ""
+"<0/> compte trois nouvelles clés facultatives : <1/>, <2/> et <3/>. Un jeu "
+"complet de libellés écrit pour Ardo 6 passe toujours la vérification des "
+"types, et ces textes restent en anglais jusqu’à ce que vous les ajoutiez."
+
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "<0/> in an error boundary"
 msgstr "<0/> dans une frontière d’erreur"
@@ -498,6 +508,19 @@ msgstr ""
 "<0/> exporte une sélection Streamline Core Line plutôt qu’une "
 "bibliothèque entière. Le <1>catalogue</1> liste les 50 exports Core. Les "
 "marques comme <2/> restent."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"<0/> now renders a back-to-top button in the bottom inline-end corner once the"
+" reader scrolls past the first screen. If the site already places a widget "
+"there, such as a chat button, pass <1/> to <2/> to leave the button out, or "
+"move it with a <3/> on <4/>; see <5>Back to Top</5>."
+msgstr ""
+"<0/> affiche désormais un bouton de retour en haut dans le coin inférieur, "
+"côté fin de ligne, dès que le lecteur dépasse le premier écran. Si le "
+"site place déjà un widget à cet endroit, comme un bouton de chat, passez "
+"<1/> à <2/> pour retirer le bouton, ou déplacez-le avec un <3/> sur <4/> ; "
+"voir <5>Retour en haut</5>."
 
 #: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid ""
@@ -859,6 +882,10 @@ msgstr ""
 "Signals par défaut, car c'est une décision de politique qui vous revient. "
 "Les directives robots ne protègent pas les contenus : utilisez "
 "l'authentification pour tout contenu privé."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "<0/> stops on these problems, which Ardo 6 let through."
+msgstr "<0/> s’arrête sur ces problèmes, qu’Ardo 6 laissait passer."
 
 #: docs/app/content/guide/theming.mdx
 msgid ""
@@ -3013,21 +3040,42 @@ msgstr "Ardo 7"
 
 #: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid ""
-"Ardo 7 changes how a project imports Ardo and how it names link targets. The "
-"build and the route tree work as in Ardo 6, and no project files are removed. "
-"The typechecker finds most of the renamed imports, types, and props, but not "
-"every leftover <0/>. Links in MDX and frontmatter, path-match strings, untyped"
-" object literals, and spread props need a manual pass; see <1>Verify the "
-"upgrade</1>."
+"Ardo 7 changes how a project imports Ardo and how it names link targets. No "
+"project files are removed, but the build now rejects some routes, output "
+"folders, and SVG images that Ardo 6 accepted; see <0>Fix the stricter build "
+"checks</0>. The typechecker finds most of the renamed imports, types, and "
+"props, but not every leftover <1/>. Links in MDX and frontmatter, path-match "
+"strings, untyped object literals, and spread props need a manual pass; see "
+"<2>Verify the upgrade</2>."
 msgstr ""
 "Ardo 7 change la façon dont un projet importe Ardo et nomme les cibles de "
-"liens. Le build et l’arborescence des routes fonctionnent comme dans Ardo 6,"
-" et aucun fichier du projet n’est supprimé. La vérification des types "
-"repère la plupart des imports, types et props renommés, mais pas chaque <0/>"
-" restant. Les liens en MDX et dans le frontmatter, les chaînes de "
-"correspondance de chemin, les littéraux d’objet non typés et les props "
-"transmises par spread demandent une relecture manuelle ; voir <1>Vérifier la "
-"migration</1>."
+"liens. Aucun fichier du projet n’est supprimé, mais le build refuse "
+"désormais certaines routes, certains dossiers de sortie et certaines images "
+"SVG qu’Ardo 6 acceptait ; voir <0>Corriger les vérifications de build plus "
+"strictes</0>. La vérification des types repère la plupart des imports, types"
+" et props renommés, mais pas chaque <1/> restant. Les liens en MDX et dans le"
+" frontmatter, les chaînes de correspondance de chemin, les littéraux "
+"d’objet non typés et les props transmises par spread demandent une "
+"relecture manuelle ; voir <2>Vérifier la migration</2>."
+
+#~ #@ obsolete-since: 2026-12-19
+#~ #: docs/app/content/guide/releases/upgrade-to-v7.mdx
+#~ msgid ""
+#~ "Ardo 7 changes how a project imports Ardo and how it names link targets. The "
+#~ "build and the route tree work as in Ardo 6, and no project files are removed. "
+#~ "The typechecker finds most of the renamed imports, types, and props, but not "
+#~ "every leftover <0/>. Links in MDX and frontmatter, path-match strings, untyped"
+#~ " object literals, and spread props need a manual pass; see <1>Verify the "
+#~ "upgrade</1>."
+#~ msgstr ""
+#~ "Ardo 7 change la façon dont un projet importe Ardo et nomme les cibles de "
+#~ "liens. Le build et l’arborescence des routes fonctionnent comme dans Ardo 6,"
+#~ " et aucun fichier du projet n’est supprimé. La vérification des types "
+#~ "repère la plupart des imports, types et props renommés, mais pas chaque <0/>"
+#~ " restant. Les liens en MDX et dans le frontmatter, les chaînes de "
+#~ "correspondance de chemin, les littéraux d’objet non typés et les props "
+#~ "transmises par spread demandent une relecture manuelle ; voir <1>Vérifier la "
+#~ "migration</1>."
 
 #~ #@ obsolete-since: 2026-12-17
 #~ #: docs/app/content/guide/releases/upgrade-to-v7.mdx
@@ -5879,6 +5927,15 @@ msgstr "Développement et livraison"
 msgid "Development Issues"
 msgstr "Problèmes de développement"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Diagram exports often trip the check: draw.io and Mermaid CLI write labels as "
+"HTML inside <0/> by default. Fix each image in one of three ways:"
+msgstr ""
+"Les exports de diagrammes déclenchent souvent la vérification : draw.io et "
+"Mermaid CLI écrivent par défaut les libellés en HTML dans <0/>. Corrigez "
+"chaque image de l’une de ces trois façons :"
+
 #: docs/app/content/guide/markdown.mdx
 msgid ""
 "Diagrams follow the light and dark color mode. An invalid diagram stays a code"
@@ -6445,6 +6502,16 @@ msgstr "Export"
 msgid "Export <0/> from <1/> to pass options to <2/>:"
 msgstr "Exportez <0/> depuis <1/> pour configurer <2/>:"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Export it again without HTML labels. In draw.io, turn off <0>Formatted "
+"Text</0> for the labels; in Mermaid CLI, pass a config file that sets <1/> to "
+"<2/>."
+msgstr ""
+"Exportez-la de nouveau sans libellés HTML. Dans draw.io, désactivez "
+"<0>Formatted Text</0> pour les libellés ; avec Mermaid CLI, passez un fichier"
+" de configuration qui définit <1/> sur <2/>."
+
 #: docs/app/content/guide/components.mdx
 msgid ""
 "Export your data before replacing a directory that contains work you need."
@@ -6662,6 +6729,14 @@ msgid ""
 msgstr ""
 "Résolvez les problèmes courants d’installation, de build, de styles, de "
 "contenu et de déploiement."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Fix SVGs that could run script in <0/> pages"
+msgstr "Corriger les SVG pouvant exécuter du script dans les pages <0/>"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Fix the stricter build checks"
+msgstr "Corriger les vérifications de build plus strictes"
 
 #: docs/app/content/guide/theming.mdx
 msgid "Fonts"
@@ -8893,6 +8968,17 @@ msgstr ""
 "<3>Internationalisation</3> montre l’isolation des rendus concurrents avec "
 "Palamedes."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Move the output folder out of the public and routes folders"
+msgstr "Sortir le dossier de sortie des dossiers public et des routes"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Move the SVG to <0/> and link to its URL. Ardo serves files there as they are."
+msgstr ""
+"Déplacez le SVG dans <0/> et liez son URL. Ardo sert les fichiers de ce "
+"dossier tels quels."
+
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Move the theme into <0/>"
 msgstr "Déplacer le thème dans <0/>"
@@ -9257,6 +9343,42 @@ msgid "On <0/> events, <1/> is the merge commit, not the head commit."
 msgstr ""
 "Pour les événements <0/>, <1/> est le commit de fusion, et non le commit de "
 "tête."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"On a bare page that no sidebar section matches, such as the default home page,"
+" <0/> no longer reads generated sidebars. It returns the first section's own "
+"links if the page is one of them, and an empty list otherwise. Ardo 6 returned"
+" all of the first section's items, generated ones included, so a home page "
+"that builds navigation cards from the hook now renders none. <1/> changes the "
+"same way: on such a page outside the first section's own links, it's now <2/>,"
+" where Ardo 6 gave the first section."
+msgstr ""
+"Sur une page sans mise en page documentaire qu’aucune section de la barre "
+"latérale ne couvre, comme la page d’accueil par défaut, <0/> ne lit plus "
+"les barres latérales générées. Le hook renvoie les liens propres à la "
+"première section si la page en fait partie, et une liste vide sinon. Ardo 6 "
+"renvoyait toutes les entrées de la première section, y compris les entrées "
+"générées : une page d’accueil qui construit des cartes de navigation à "
+"partir du hook n’en affiche donc plus aucune. <1/> change de la même façon"
+" : sur une telle page, hors des liens propres à la première section, il vaut"
+" désormais <2/>, là où Ardo 6 donnait la première section."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"On a bare page that no sidebar section matches, such as the default home page,"
+" <0/> reads no generated sidebar, so the page doesn't load one. It returns the"
+" first section's own links if the page is one of them, and an empty list "
+"otherwise. To build home page navigation from a section's generated links, add"
+" the home page to the section's <1/>:"
+msgstr ""
+"Sur une page sans mise en page documentaire qu’aucune section de la barre "
+"latérale ne couvre, comme la page d’accueil par défaut, <0/> ne lit aucune"
+" barre latérale générée ; la page n’en charge donc aucune. Le hook "
+"renvoie les liens propres à la première section si la page en fait partie, "
+"et une liste vide sinon. Pour construire la navigation de la page d’accueil "
+"à partir des liens générés d’une section, ajoutez la page d’accueil au"
+" <1/> de la section :"
 
 #: docs/app/content/guide/deployment.mdx
 msgid "On a CI runner, keep the folder between runs:"
@@ -10372,6 +10494,12 @@ msgstr ""
 msgid "Reason"
 msgstr "Raison"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Rebuild home page navigation from the sidebar"
+msgstr ""
+"Reconstruire la navigation de la page d’accueil à partir de la barre "
+"latérale"
+
 #: docs/app/content/compare/nimbus.mdx
 msgid "Recipes"
 msgstr "Recettes"
@@ -10556,6 +10684,20 @@ msgstr "Renommez <0/> en <1/>."
 #: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid "Rename content types"
 msgstr "Renommer les types de contenu"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Rename routes whose URLs collide"
+msgstr "Renommer les routes dont les URL entrent en collision"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Rename the page from <0/> to <1/>. Ardo trusts <2/> routes and doesn't check "
+"their images. MDX reads <3/> and <4/> as code, so make sure the page still "
+"builds."
+msgstr ""
+"Renommez la page de <0/> en <1/>. Ardo fait confiance aux routes <2/> et ne "
+"vérifie pas leurs images. MDX lit <3/> et <4/> comme du code : vérifiez que "
+"la page se construit toujours."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -11082,6 +11224,10 @@ msgstr ""
 "Les <0>ressources standards Ferriki</0> listent langages et thèmes. Un "
 "langage inconnu produit un avertissement et du texte brut."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "See <0>Images</0> for the full rule."
+msgstr "Voir <0>Images</0> pour la règle complète."
+
 #: docs/app/content/guide/components.mdx
 msgid ""
 "See <0>Layout & Navigation</0> for composition examples and <1>Theming</1> to "
@@ -11337,6 +11483,16 @@ msgid ""
 msgstr ""
 "Définissez <0/> sur une locale dont l’ID n’est pas un code de langue, par"
 " exemple un segment d’URL de votre choix :"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Set <0/> to a folder next to them, such as the default <1/>, and point the "
+"deploy step at its <2/> folder. Check the <3/> of custom environments in <4/> "
+"too."
+msgstr ""
+"Définissez <0/> sur un dossier voisin, comme <1/> par défaut, et faites "
+"pointer l’étape de déploiement vers son dossier <2/>. Vérifiez aussi le "
+"<3/> des environnements personnalisés dans <4/>."
 
 #: docs/app/content/guide/agent-ready.mdx
 msgid ""
@@ -12649,6 +12805,25 @@ msgstr ""
 "sûrs. Un playground propre au projet peut être ajouté en React sans "
 "modifier la référence générée."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"The build now stops with an <0/> error when <1><2/></1>, or one of the <3/> "
+"and <4/> build folders, is the public folder or the routes folder, sits inside"
+" one, or contains one. With Ardo 6, each build then copied the previous output"
+" into the next, or emptied a source folder. The check ignores letter case and "
+"follows linked folders, so <5/> and a link to <6/> count too. It also covers "
+"the output folder of every other Vite environment: with the default <7/>, <8/>"
+" built with Ardo 6 and fails now. The error names both folders:"
+msgstr ""
+"Le build s’arrête désormais avec une erreur <0/> lorsque <1><2/></1>, ou "
+"l’un des dossiers de build <3/> et <4/>, est le dossier public ou le dossier"
+" des routes, s’y trouve ou le contient. Avec Ardo 6, chaque build copiait "
+"alors la sortie précédente dans la suivante, ou vidait un dossier source. La"
+" vérification ignore la casse et suit les dossiers liés : <5/> et un lien "
+"vers <6/> comptent aussi. Elle couvre aussi le dossier de sortie de chaque "
+"autre environnement Vite : avec le <7/> par défaut, <8/> passait avec Ardo 6 "
+"et échoue désormais. L’erreur nomme les deux dossiers :"
+
 #: docs/app/content/guide/deployment.mdx
 msgid ""
 "The build output defaults to <0/> and can be deployed to any static hosting "
@@ -12936,6 +13111,15 @@ msgstr ""
 "suivante par pas plus grands, et Début et Fin jusqu'à chaque bord. Les "
 "lecteurs d'écran annoncent la part visible de chaque côté. Le composant "
 "repose sur <0>react-compare-slider</0>."
+
+#: docs/app/content/guide/layout-and-navigation.mdx
+msgid ""
+"The home page then loads that section's generated sidebar, and <0/> returns "
+"its items. Bare pages still show no sidebar."
+msgstr ""
+"La page d’accueil charge alors la barre latérale générée de cette "
+"section, et <0/> renvoie ses entrées. Les pages sans mise en page "
+"documentaire n’affichent toujours pas de barre latérale."
 
 #: docs/app/content/guide/publications.mdx
 msgid ""
@@ -13255,9 +13439,16 @@ msgstr ""
 "page par page, par exemple à partir du <2/> d’une route ou du frontmatter "
 "d’une page :"
 
+#~ #@ obsolete-since: 2026-12-19
+#~ #: docs/app/content/guide/layout-and-navigation.mdx
+#~ msgid "The sidebar items of the current section."
+#~ msgstr "Éléments de navigation de la section courante."
+
 #: docs/app/content/guide/layout-and-navigation.mdx
-msgid "The sidebar items of the current section."
-msgstr "Éléments de navigation de la section courante."
+msgid "The sidebar items of the current section. For bare pages, see below."
+msgstr ""
+"Entrées de la barre latérale de la section courante. Pour les pages sans "
+"mise en page documentaire, voir ci-dessous."
 
 #: docs/app/content/guide/layout-and-navigation.mdx
 msgid "The site config from <0/>, such as <1/>, <2/>, and <3/>."
@@ -13832,6 +14023,20 @@ msgstr ""
 msgid "To copy it into an independent project:"
 msgstr "Pour le copier dans un projet indépendant :"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"To keep those cards, add the home page to the section's <0/>. The section then"
+" applies to the home page, which loads its generated sidebar again, as in Ardo"
+" 6. That restores both values: <1/> returns the generated items, and <2/> "
+"names the section. Bare pages still show no sidebar:"
+msgstr ""
+"Pour garder ces cartes, ajoutez la page d’accueil au <0/> de la section. La "
+"section s’applique alors à la page d’accueil, qui charge de nouveau sa "
+"barre latérale générée, comme avec Ardo 6. Les deux valeurs sont ainsi "
+"rétablies : <1/> renvoie les entrées générées, et <2/> désigne la "
+"section. Les pages sans mise en page documentaire n’affichent toujours pas "
+"de barre latérale :"
+
 #: docs/app/content/guide/theming.mdx
 msgid ""
 "To replace the header, sidebar, or footer with your own React components, see "
@@ -13881,6 +14086,21 @@ msgstr ""
 "valeurs du premier niveau priment champ par champ ; les presets nommés "
 "fusionnent et un preset explicite du premier niveau l’emporte."
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Top-level API declarations whose page name normalizes to <0/> or <1/> now get "
+"their own page with an <2/> suffix. An interface named <3/> moves to <4/>, and"
+" a function named <5/> to <6/>. In Ardo 6 they took over the URL of their "
+"category page. Namespaces keep their names, so a namespace named <7/> stays at"
+" <8/>. Update links that point to the moved pages."
+msgstr ""
+"Les déclarations d’API de premier niveau dont le nom de page normalisé "
+"donne <0/> ou <1/> ont désormais leur propre page avec le suffixe <2/>. Une "
+"interface nommée <3/> passe à <4/>, et une fonction nommée <5/> à <6/>. "
+"Avec Ardo 6, elles prenaient l’URL de leur page de catégorie. Les "
+"namespaces gardent leur nom : un namespace nommé <7/> reste à <8/>. Mettez "
+"à jour les liens vers les pages déplacées."
+
 #~ #@ obsolete-since: 2026-12-10
 #~ #: docs/app/content/guide/releases/index.mdx
 #~ msgid "Tracking issue"
@@ -13889,6 +14109,10 @@ msgstr ""
 #: docs/app/content/guide/configuration.mdx
 msgid "trailingSlash"
 msgstr "trailingSlash"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Translate the new labels"
+msgstr "Traduire les nouveaux libellés"
 
 #: docs/app/content/guide/components.mdx
 msgid "Translate the slider's spoken name and value through <0/>'s <1/>."
@@ -13933,6 +14157,25 @@ msgstr ""
 #: docs/app/content/guide/getting-started.mdx
 msgid "Turns minification of the build output on or off"
 msgstr "Active ou désactive la minification de la sortie du build"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Two route files whose URLs are the same after Unicode normalization and case "
+"folding now fail the build. <0/> next to <1/> collides, and so does <2/> next "
+"to <3/>, because case folding turns <4/> into <5/>. Ardo 6 built both URLs, "
+"but a case-insensitive file system or host keeps only one of the pages. The "
+"error starts with <6/> and lists both files with their URLs. Rename or move "
+"one of the files so each page has a clearly distinct path, and update links to"
+" it."
+msgstr ""
+"Deux fichiers de route dont les URL sont identiques après normalisation "
+"Unicode et repliement de casse font désormais échouer le build. <0/> à "
+"côté de <1/> entre en collision, tout comme <2/> à côté de <3/>, car le "
+"repliement de casse transforme <4/> en <5/>. Ardo 6 construisait les deux URL,"
+" mais un système de fichiers ou un hébergeur insensible à la casse ne garde"
+" qu’une des pages. L’erreur commence par <6/> et liste les deux fichiers "
+"avec leurs URL. Renommez ou déplacez l’un des fichiers pour que chaque page"
+" ait un chemin nettement distinct, et mettez à jour les liens vers lui."
 
 #: docs/app/content/guide/releases/index.mdx
 msgid ""
@@ -14069,6 +14312,10 @@ msgstr ""
 msgid "Update layout ids and scroll code"
 msgstr ""
 "Mettre à jour les identifiants de mise en page et le code de défilement"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Update links to API pages named <0/> or <1/>"
+msgstr "Mettre à jour les liens vers les pages d’API nommées <0/> ou <1/>"
 
 #: docs/app/content/guide/releases/migrate-from-typedoc.mdx
 msgid "Update Programmatic Hosts and Setup"
@@ -14836,6 +15083,21 @@ msgid ""
 msgstr ""
 "Lorsque <0/> désigne un fichier unique, Ardo l’écrit sous <1/> ou <2/>. "
 "Ainsi, <3/> devient la route <4/>."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"When a <0/> page or post uses an SVG beside it, such as <1/>, Ardo's image "
+"pipeline publishes the file, and the build now fails if the SVG could run "
+"script. That covers a <2/> or <3/> element, an <4/> event handler, a <5/> URL,"
+" and an <6/> declaration. Ardo 6 published these files as they were. SVGs in "
+"<7/> aren't checked. The error names the image and the reason:"
+msgstr ""
+"Lorsqu’une page ou un article <0/> utilise un SVG placé à côté, comme "
+"<1/>, le pipeline d’images d’Ardo publie le fichier, et le build échoue "
+"désormais si le SVG peut exécuter du script. Cela couvre un élément <2/> "
+"ou <3/>, un gestionnaire d’événement <4/>, une URL <5/> et une "
+"déclaration <6/>. Ardo 6 publiait ces fichiers tels quels. Les SVG de <7/> ne"
+" sont pas vérifiés. L’erreur indique l’image et la raison :"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""

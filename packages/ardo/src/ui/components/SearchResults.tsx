@@ -3,6 +3,8 @@ import { ArdoLink } from "../../runtime/page"
 
 import type { ArdoLabels } from "../labels"
 
+import { defaultPartialResults, defaultRetryPartial } from "../default-search-labels"
+
 import { ArdoOwlMark } from "../OwlMark"
 import { getSearchTextParts, type SearchMatch } from "./search-result-text"
 import { SHOW_MORE_OPTION } from "./search-state"
@@ -114,7 +116,7 @@ function getStatusText({
   if (status === "loading") return labels.loading
   if (status === "error") return labels.loadError
   if (results.length === 0) return labels.noResults(query)
-  return partial ? `${count}. ${labels.partialResults}` : count
+  return partial ? `${count}. ${labels.partialResults ?? defaultPartialResults}` : count
 }
 
 function SearchNoResults({
@@ -149,9 +151,9 @@ function SearchPartialNotice({
 }) {
   return (
     <div className={styles.searchPartial}>
-      <span>{labels.partialResults}</span>
+      <span>{labels.partialResults ?? defaultPartialResults}</span>
       <button type="button" className={styles.searchRetry} onClick={onRetry}>
-        {reload ? labels.retry : labels.retryPartial}
+        {reload ? labels.retry : (labels.retryPartial ?? defaultRetryPartial)}
       </button>
     </div>
   )

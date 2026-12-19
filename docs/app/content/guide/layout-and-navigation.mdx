@@ -691,13 +691,28 @@ Your components read Ardo's state through hooks from `ardo/runtime`:
 | --------------------- | -------------------------------------------------------------------------------------------------------- |
 | `useArdoConfig()`     | The site config from `ardo.config.ts`, such as `title`, `description`, and `base`.                       |
 | `useArdoSiteConfig()` | The `editLink`, `lastUpdated`, `labels`, `logo`, and `tocLabel` settings passed to `ArdoRoot`.           |
-| `useArdoSidebar()`    | The sidebar items of the current section.                                                                |
+| `useArdoSidebar()`    | The sidebar items of the current section. For bare pages, see below.                                     |
 | `useArdoPageData()`   | Inside Markdown and MDX page content: the page's title, frontmatter, table of contents, and source path. |
 | `useArdoTOC()`        | The current page's table of contents, or an empty list.                                                  |
 | `useArdoPath()`       | The current page path without the base path.                                                             |
 | `useArdoPage()`       | The current page: path, base path, route `handle`, and the `frontmatter` of a Markdown or MDX route.     |
 | `useArdoLocale()`     | The active locale, including during server rendering.                                                    |
 | `useArdoContext()`    | The config, sidebar, and current page together.                                                          |
+
+On a bare page that no sidebar section matches, such as the default home page, `useArdoSidebar()` reads no generated sidebar, so the page doesn't load one. It returns the first section's own links if the page is one of them, and an empty list otherwise. To build home page navigation from a section's generated links, add the home page to the section's `match`:
+
+```tsx title="JSX excerpt"
+<ArdoSidebarSection
+  id="guide"
+  label="Guide"
+  to="/guide/getting-started"
+  match={(pathname) => pathname === "/" || pathname === "/guide" || pathname.startsWith("/guide/")}
+>
+  <ArdoGeneratedSidebar section="guide" />
+</ArdoSidebarSection>
+```
+
+The home page then loads that section's generated sidebar, and `useArdoSidebar()` returns its items. Bare pages still show no sidebar.
 
 A custom edit link for a site that uses a string pattern:
 
