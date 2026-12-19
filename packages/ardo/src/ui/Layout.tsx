@@ -6,7 +6,11 @@ import { ArdoContext, useArdoLabels } from "../runtime/hooks"
 import { type ArdoTextDirection, resolveTextDirection } from "../shared/text-direction"
 import { ARDO_FAVICON_DATA_URL } from "./favicon"
 import { InlineScript } from "./inline-script"
-import { ArdoLayoutVariantContext, ArdoMobileSidebarContext } from "./layout-context"
+import {
+  ArdoLayoutScrollModeContext,
+  ArdoLayoutVariantContext,
+  ArdoMobileSidebarContext,
+} from "./layout-context"
 import * as styles from "./Layout.css"
 import { ARDO_MAIN_ELEMENT_ID } from "./layout-ids"
 import {
@@ -167,7 +171,8 @@ export type ArdoLayoutProps = {
   children: ReactNode
   /**
    * Floating chrome after the content, such as `<ArdoBackToTop />`. It renders as a direct child
-   * of the layout frame, so the page rail leaves room for it.
+   * of the layout frame, after the scroller that holds `<main>` and the footer: it stays out of
+   * both landmarks, comes last in the tab order, and the page rail leaves room for it.
    */
   backToTop?: ReactNode
   /** Render a plain main element with document scrolling for bare routes. */
@@ -277,7 +282,7 @@ export function ArdoLayout({
             </div>
           )}
         </div>
-        {backToTop}
+        <ArdoLayoutScrollModeContext value={scrollMode}>{backToTop}</ArdoLayoutScrollModeContext>
       </div>
     </ArdoLayoutVariantContext>
   )

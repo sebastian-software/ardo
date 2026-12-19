@@ -10,6 +10,17 @@ export function getMainScroller(): HTMLElement | null {
   return document.querySelector<HTMLElement>(`.${ARDO_MAIN_SCROLLER_CLASS}`)
 }
 
+/**
+ * The shell's scroller while it scrolls in place of the document, as on wide viewports. `null` on
+ * phones, with `scrollMode="document"`, and on bare and custom layouts: the document scrolls there.
+ */
+export function getActiveMainScroller(): HTMLElement | null {
+  const scroller = getMainScroller()
+  if (scroller == null) return null
+  const { overflowY } = getComputedStyle(scroller)
+  return overflowY === "auto" || overflowY === "scroll" ? scroller : null
+}
+
 const ARROW_STEP = 40
 // Browsers keep a little of the previous page in view when paging.
 const PAGE_FRACTION = 0.875
