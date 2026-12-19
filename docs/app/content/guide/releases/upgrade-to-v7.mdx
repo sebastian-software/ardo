@@ -114,20 +114,20 @@ The footer now follows `<main>` instead of sitting inside it, so it stays a top-
 
 `ardo build` stops on these problems, which Ardo 6 let through.
 
-### Rename routes that differ only in letter case
+### Rename routes whose URLs collide
 
-Two route files whose URLs differ only in letter case, such as `Guide.md` and `guide/index.md`, now fail the build. Ardo 6 built both `/Guide` and `/guide`, but a case-insensitive file system or host keeps only one of the pages. The error starts with `[ardo] Multiple route files resolve to the same URL` and lists both files with their URLs. Rename or move one of the files so the URLs differ by more than letter case, and update links to it.
+Two route files whose URLs are the same after Unicode normalization and case folding now fail the build. `Guide.md` next to `guide/index.md` collides, and so does `straße.md` next to `strasse.md`, because case folding turns `ß` into `ss`. Ardo 6 built both URLs, but a case-insensitive file system or host keeps only one of the pages. The error starts with `[ardo] Multiple route files resolve to the same URL` and lists both files with their URLs. Rename or move one of the files so each page has a clearly distinct path, and update links to it.
 
 ### Move the output folder out of the public and routes folders
 
-The build now stops with an `Invalid config` error when [`outDir`](/en/guide/configuration#outdir), or one of the `client` and `server` build folders, is the public folder or the routes folder, sits inside one, or contains one. With Ardo 6, each build then copied the previous output into the next, or emptied a source folder. The check ignores letter case and follows linked folders, so `outDir: "Public"` and a link to `public` count too. The error names both folders:
+The build now stops with an `Invalid config` error when [`outDir`](/en/guide/configuration#outdir), or one of the `client` and `server` build folders, is the public folder or the routes folder, sits inside one, or contains one. With Ardo 6, each build then copied the previous output into the next, or emptied a source folder. The check ignores letter case and follows linked folders, so `outDir: "Public"` and a link to `public` count too. It also covers the output folder of every other Vite environment: with the default `outDir`, `environments.custom.build.outDir: "public/extra"` built with Ardo 6 and fails now. The error names both folders:
 
 ```txt
 [ardo] Invalid config:
 - outDir "public/site" (/project/public/site) is inside the public folder (/project/public), so each build would pick up the previous build's output or empty that folder. Choose an outDir outside it, such as "build", and keep the build folders out of it.
 ```
 
-Set `outDir` to a folder next to them, such as the default `build`, and point the deploy step at its `client/` folder.
+Set `outDir` to a folder next to them, such as the default `build`, and point the deploy step at its `client/` folder. Check the `build.outDir` of custom environments in `vite.config.ts` too.
 
 ### Fix SVGs that could run script in `.md` pages
 
@@ -147,13 +147,13 @@ See [Images](/en/guide/images) for the full rule.
 
 ### Update links to API pages named `index` or `home`
 
-Top-level API exports named `index` or `home` now get their own page with an `-export` suffix, such as `functions/index-export`. In Ardo 6 they took over the URL of their category page. Update links that point to these exports.
+Top-level API declarations whose page name normalizes to `index` or `home` now get their own page with an `-export` suffix. An interface named `Index` moves to `interfaces/index-export`, and a function named `home` to `functions/home-export`. In Ardo 6 they took over the URL of their category page. Namespaces keep their names, so a namespace named `index` stays at `namespaces/index`. Update links that point to the moved pages.
 
 ## Rebuild home page navigation from the sidebar
 
-On a bare page that no sidebar section matches, such as the default home page, `useArdoSidebar()` no longer reads generated sidebars. It returns the first section's own links if the page is one of them, and an empty list otherwise. Ardo 6 returned all of the first section's items, generated ones included, so a home page that builds navigation cards from the hook now renders none.
+On a bare page that no sidebar section matches, such as the default home page, `useArdoSidebar()` no longer reads generated sidebars. It returns the first section's own links if the page is one of them, and an empty list otherwise. Ardo 6 returned all of the first section's items, generated ones included, so a home page that builds navigation cards from the hook now renders none. `useArdoContext().sidebarSection` changes the same way: on such a page outside the first section's own links, it's now `undefined`, where Ardo 6 gave the first section.
 
-To keep those cards, add the home page to the section's `match`. The section then applies to the home page, which loads its generated sidebar again, as in Ardo 6. Bare pages still show no sidebar:
+To keep those cards, add the home page to the section's `match`. The section then applies to the home page, which loads its generated sidebar again, as in Ardo 6. That restores both values: `useArdoSidebar()` returns the generated items, and `sidebarSection` names the section. Bare pages still show no sidebar:
 
 ```tsx title="JSX excerpt"
 <ArdoSidebarSection
