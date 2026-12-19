@@ -6,7 +6,7 @@ order: 1
 
 # Upgrade to Ardo 7
 
-Ardo 7 changes how a project imports Ardo and how it names link targets. The build and the route tree work as in Ardo 6, and no project files are removed. The typechecker finds most of the renamed imports, types, and props, but not every leftover `link`. Links in MDX and frontmatter, path-match strings, untyped object literals, and spread props need a manual pass; see [Verify the upgrade](#verify-the-upgrade).
+Ardo 7 changes how a project imports Ardo and how it names link targets. No project files are removed, but the build now rejects some routes, output folders, and SVG images that Ardo 6 accepted; see [Fix the stricter build checks](#fix-the-stricter-build-checks). The typechecker finds most of the renamed imports, types, and props, but not every leftover `link`. Links in MDX and frontmatter, path-match strings, untyped object literals, and spread props need a manual pass; see [Verify the upgrade](#verify-the-upgrade).
 
 If the project still uses Ardo 5, first follow [Upgrade to Ardo 6](/en/guide/releases/upgrade-to-v6).
 
@@ -107,6 +107,56 @@ Ardo's layout ids now contain an underscore, which heading slugs never do. A hea
 ```
 
 The footer now follows `<main>` instead of sitting inside it, so it stays a top-level landmark. On wide frames in the default viewport scroll mode, a `.ardo-main-scroll` element around `<main>` and the footer scrolls, not `<main>`. Point custom code that reads or sets the scroll position, or listens for `scroll` events, at `document.querySelector(".ardo-main-scroll")`. Below `64rem` and with `scrollMode="document"`, the document scrolls as before. `ArdoFooter` no longer sets `role="contentinfo"`, and a custom `<footer>` passed to the layout is a landmark without it.
+
+`ArdoRoot` now renders a back-to-top button in the bottom inline-end corner once the reader scrolls past the first screen. If the site already places a widget there, such as a chat button, pass `backToTop={false}` to `ArdoRoot` to leave the button out, or move it with a `className` on `ArdoBackToTop`; see [Back to Top](/en/guide/layout-and-navigation#back-to-top).
+
+## Fix the stricter build checks
+
+`ardo build` stops on these problems, which Ardo 6 let through.
+
+### Rename routes that differ only in letter case
+
+Two route files whose URLs differ only in letter case, such as `Guide.md` and `guide/index.md`, now fail the build. Ardo 6 built both `/Guide` and `/guide`, but a case-insensitive file system or host keeps only one of the pages. The error starts with `[ardo] Multiple route files resolve to the same URL` and lists both files with their URLs. Rename or move one of the files so the URLs differ by more than letter case, and update links to it.
+
+### Move the output folder out of the public and routes folders
+
+The build now stops with an `Invalid config` error when [`outDir`](/en/guide/configuration#outdir), or one of the `client` and `server` build folders, is the public folder or the routes folder, sits inside one, or contains one. With Ardo 6, each build then copied the previous output into the next, or emptied a source folder. The check ignores letter case and follows linked folders, so `outDir: "Public"` and a link to `public` count too. The error names both folders:
+
+```txt
+[ardo] Invalid config:
+- outDir "public/site" (/project/public/site) is inside the public folder (/project/public), so each build would pick up the previous build's output or empty that folder. Choose an outDir outside it, such as "build", and keep the build folders out of it.
+```
+
+Set `outDir` to a folder next to them, such as the default `build`, and point the deploy step at its `client/` folder.
+
+### Remove script from SVGs in `.md` pages
+
+When a `.md` page or post publishes an SVG through Ardo's image pipeline, such as `./diagram.svg` beside the page, the build fails if the SVG could run script. The error starts with `SVG images in .md routes must not be able to run script` and names the reason, such as a `<script>` element or an `on…` attribute. Remove that content from the SVG, or use the image from an `.mdx` route. See [Images](/en/guide/images) for the full rule.
+
+### Update links to API pages named `index` or `home`
+
+Top-level API exports named `index` or `home` now get their own page with an `-export` suffix, such as `functions/index-export`. In Ardo 6 they took over the URL of their category page. Update links that point to these exports.
+
+## Rebuild home page navigation from the sidebar
+
+On a bare page that no sidebar section matches, such as the default home page, `useArdoSidebar()` no longer reads generated sidebars. It returns the first section's own links if the page is one of them, and an empty list otherwise. Ardo 6 returned all of the first section's items, generated ones included, so a home page that builds navigation cards from the hook now renders none.
+
+To keep those cards, add the home page to the section's `match`. The section then applies to the home page, which loads its generated sidebar again, as in Ardo 6. Bare pages still show no sidebar:
+
+```tsx title="JSX excerpt"
+<ArdoSidebarSection
+  id="guide"
+  label="Guide"
+  to="/guide/getting-started"
+  match={(pathname) => pathname === "/" || pathname === "/guide" || pathname.startsWith("/guide/")}
+>
+  <ArdoGeneratedSidebar section="guide" />
+</ArdoSidebarSection>
+```
+
+## Translate the new labels
+
+`ArdoLabels` has three new optional keys: `layout.backToTop`, `search.partialResults`, and `search.retryPartial`. A complete label set written for Ardo 6 still typechecks, and these strings stay in English until you add them.
 
 ## Verify the upgrade
 
