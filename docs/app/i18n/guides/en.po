@@ -5831,6 +5831,14 @@ msgstr "Development and delivery"
 msgid "Development Issues"
 msgstr "Development Issues"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Diagram exports often trip the check: draw.io and Mermaid CLI write labels as "
+"HTML inside <0/> by default. Fix each image in one of three ways:"
+msgstr ""
+"Diagram exports often trip the check: draw.io and Mermaid CLI write labels as "
+"HTML inside <0/> by default. Fix each image in one of three ways:"
+
 #: docs/app/content/guide/markdown.mdx
 msgid ""
 "Diagrams follow the light and dark color mode. An invalid diagram stays a code"
@@ -6405,6 +6413,16 @@ msgstr "Export"
 msgid "Export <0/> from <1/> to pass options to <2/>:"
 msgstr "Export <0/> from <1/> to pass options to <2/>:"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Export it again without HTML labels. In draw.io, turn off <0>Formatted "
+"Text</0> for the labels; in Mermaid CLI, pass a config file that sets <1/> to "
+"<2/>."
+msgstr ""
+"Export it again without HTML labels. In draw.io, turn off <0>Formatted "
+"Text</0> for the labels; in Mermaid CLI, pass a config file that sets <1/> to "
+"<2/>."
+
 #: docs/app/content/guide/components.mdx
 msgid ""
 "Export your data before replacing a directory that contains work you need."
@@ -6618,6 +6636,10 @@ msgid ""
 msgstr ""
 "Fix common setup, build, styling, content, and deployment problems in Ardo "
 "projects."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "Fix SVGs that could run script in <0/> pages"
+msgstr "Fix SVGs that could run script in <0/> pages"
 
 #: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid "Fix the stricter build checks"
@@ -8835,6 +8857,12 @@ msgstr ""
 msgid "Move the output folder out of the public and routes folders"
 msgstr "Move the output folder out of the public and routes folders"
 
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Move the SVG to <0/> and link to its URL. Ardo serves files there as they are."
+msgstr ""
+"Move the SVG to <0/> and link to its URL. Ardo serves files there as they are."
+
 #: docs/app/content/guide/releases/upgrade-to-v6.mdx
 msgid "Move the theme into <0/>"
 msgstr "Move the theme into <0/>"
@@ -10454,9 +10482,10 @@ msgstr ""
 "during startup. Use <1/> to author options and <2/> from <3/> to read "
 "configuration in components."
 
-#: docs/app/content/guide/releases/upgrade-to-v7.mdx
-msgid "Remove script from SVGs in <0/> pages"
-msgstr "Remove script from SVGs in <0/> pages"
+#~ #@ obsolete-since: 2026-12-19
+#~ #: docs/app/content/guide/releases/upgrade-to-v7.mdx
+#~ msgid "Remove script from SVGs in <0/> pages"
+#~ msgstr "Remove script from SVGs in <0/> pages"
 
 #: docs/app/content/guide/api-documentation.mdx
 msgid "Remove secrets and private examples before publishing."
@@ -10505,6 +10534,16 @@ msgstr "Rename content types"
 #: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid "Rename routes that differ only in letter case"
 msgstr "Rename routes that differ only in letter case"
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid ""
+"Rename the page from <0/> to <1/>. Ardo trusts <2/> routes and doesn't check "
+"their images. MDX reads <3/> and <4/> as code, so make sure the page still "
+"builds."
+msgstr ""
+"Rename the page from <0/> to <1/>. Ardo trusts <2/> routes and doesn't check "
+"their images. MDX reads <3/> and <4/> as code, so make sure the page still "
+"builds."
 
 #: docs/app/content/guide/configuration.mdx
 msgid ""
@@ -11017,6 +11056,10 @@ msgid ""
 msgstr ""
 "See <0>Ferriki's standard assets</0> for supported languages and themes. An "
 "unknown language produces a warning and renders as plain text."
+
+#: docs/app/content/guide/releases/upgrade-to-v7.mdx
+msgid "See <0>Images</0> for the full rule."
+msgstr "See <0>Images</0> for the full rule."
 
 #: docs/app/content/guide/components.mdx
 msgid ""
@@ -14766,19 +14809,34 @@ msgstr ""
 "When <0/> points to a single file, Ardo writes it as <1/> or <2/>, so <3/> "
 "becomes the <4/> route."
 
+#~ #@ obsolete-since: 2026-12-19
+#~ #: docs/app/content/guide/releases/upgrade-to-v7.mdx
+#~ msgid ""
+#~ "When a <0/> page or post publishes an SVG through Ardo's image pipeline, such "
+#~ "as <1/> beside the page, the build fails if the SVG could run script. The "
+#~ "error starts with <2/> and names the reason, such as a <3/> element or an <4/>"
+#~ " attribute. Remove that content from the SVG, or use the image from an <5/> "
+#~ "route. See <6>Images</6> for the full rule."
+#~ msgstr ""
+#~ "When a <0/> page or post publishes an SVG through Ardo's image pipeline, such "
+#~ "as <1/> beside the page, the build fails if the SVG could run script. The "
+#~ "error starts with <2/> and names the reason, such as a <3/> element or an <4/>"
+#~ " attribute. Remove that content from the SVG, or use the image from an <5/> "
+#~ "route. See <6>Images</6> for the full rule."
+
 #: docs/app/content/guide/releases/upgrade-to-v7.mdx
 msgid ""
-"When a <0/> page or post publishes an SVG through Ardo's image pipeline, such "
-"as <1/> beside the page, the build fails if the SVG could run script. The "
-"error starts with <2/> and names the reason, such as a <3/> element or an <4/>"
-" attribute. Remove that content from the SVG, or use the image from an <5/> "
-"route. See <6>Images</6> for the full rule."
+"When a <0/> page or post uses an SVG beside it, such as <1/>, Ardo's image "
+"pipeline publishes the file, and the build now fails if the SVG could run "
+"script. That covers a <2/> or <3/> element, an <4/> event handler, a <5/> URL,"
+" and an <6/> declaration. Ardo 6 published these files as they were. SVGs in "
+"<7/> aren't checked. The error names the image and the reason:"
 msgstr ""
-"When a <0/> page or post publishes an SVG through Ardo's image pipeline, such "
-"as <1/> beside the page, the build fails if the SVG could run script. The "
-"error starts with <2/> and names the reason, such as a <3/> element or an <4/>"
-" attribute. Remove that content from the SVG, or use the image from an <5/> "
-"route. See <6>Images</6> for the full rule."
+"When a <0/> page or post uses an SVG beside it, such as <1/>, Ardo's image "
+"pipeline publishes the file, and the build now fails if the SVG could run "
+"script. That covers a <2/> or <3/> element, an <4/> event handler, a <5/> URL,"
+" and an <6/> declaration. Ardo 6 published these files as they were. SVGs in "
+"<7/> aren't checked. The error names the image and the reason:"
 
 #: docs/app/content/guide/frontmatter.mdx
 msgid ""

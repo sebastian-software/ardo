@@ -129,9 +129,21 @@ The build now stops with an `Invalid config` error when [`outDir`](/en/guide/con
 
 Set `outDir` to a folder next to them, such as the default `build`, and point the deploy step at its `client/` folder.
 
-### Remove script from SVGs in `.md` pages
+### Fix SVGs that could run script in `.md` pages
 
-When a `.md` page or post publishes an SVG through Ardo's image pipeline, such as `./diagram.svg` beside the page, the build fails if the SVG could run script. The error starts with `SVG images in .md routes must not be able to run script` and names the reason, such as a `<script>` element or an `on…` attribute. Remove that content from the SVG, or use the image from an `.mdx` route. See [Images](/en/guide/images) for the full rule.
+When a `.md` page or post uses an SVG beside it, such as `./diagram.svg`, Ardo's image pipeline publishes the file, and the build now fails if the SVG could run script. That covers a `<foreignObject>` or `<script>` element, an `on…` event handler, a `javascript:` URL, and an `<!ENTITY>` declaration. Ardo 6 published these files as they were. SVGs in `public/` aren't checked. The error names the image and the reason:
+
+```txt
+Cannot prepare image ./diagram.svg. … SVG images in .md routes must not be able to run script, but it contains a <foreignObject> element. Remove it, or reference the image from a trusted .mdx route.
+```
+
+Diagram exports often trip the check: draw.io and Mermaid CLI write labels as HTML inside `<foreignObject>` by default. Fix each image in one of three ways:
+
+- Export it again without HTML labels. In draw.io, turn off **Formatted Text** for the labels; in Mermaid CLI, pass a config file that sets `flowchart.htmlLabels` to `false`.
+- Move the SVG to `public/` and link to its URL. Ardo serves files there as they are.
+- Rename the page from `.md` to `.mdx`. Ardo trusts `.mdx` routes and doesn't check their images. MDX reads `{` and `<` as code, so make sure the page still builds.
+
+See [Images](/en/guide/images) for the full rule.
 
 ### Update links to API pages named `index` or `home`
 
