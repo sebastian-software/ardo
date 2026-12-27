@@ -77,6 +77,14 @@ export type ImagesConfig = {
   widths?: number[]
   presets?: Record<string, ImagePreset>
   provider?: ImageProvider
+  /** Experimental local JPEG → WebP adapter from ferrisma/responsive. */
+  ferrisma?: (
+    source: Uint8Array,
+    request: { crop: ImageCropRectangle; widths: number[]; formats: ["webp"] }
+  ) => Promise<{
+    crop: ImageCropRectangle
+    variants: Array<{ width: number; height: number; format: string; data: Uint8Array }>
+  }>
   /** Generate small inline previews for still local raster images. */
   placeholder?: boolean
 }
