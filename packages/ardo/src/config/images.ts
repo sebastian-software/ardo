@@ -14,6 +14,10 @@ export function validateImagesConfig(images: ImagesConfig | undefined, errors: s
       images.widths.some((width) => !Number.isInteger(width) || width <= 0 || width > 8192))
   )
     errors.push("images.widths must be positive integers no greater than 8192.")
+  if (images.ferrisma !== undefined && typeof images.ferrisma !== "function")
+    errors.push("images.ferrisma needs a render function.")
+  if (images.ferrisma != null && images.provider != null)
+    errors.push("images.ferrisma cannot be used with images.provider.")
   if (images.placeholder !== undefined && typeof images.placeholder !== "boolean")
     errors.push("images.placeholder must be true or false.")
   if (
@@ -30,6 +34,11 @@ export function resolveImagesConfig(
   images: ImagesConfig | undefined,
   legacy?: ImagesConfig
 ): ImagesConfig | undefined {
+  if (
+    (images?.provider ?? legacy?.provider) != null &&
+    (images?.ferrisma ?? legacy?.ferrisma) != null
+  )
+    throw new Error("images.ferrisma cannot be used with images.provider.")
   if (images === undefined) return legacy
   return {
     ...legacy,

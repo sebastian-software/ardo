@@ -113,6 +113,7 @@ const imagesKeys = {
   widths: true,
   presets: true,
   provider: true,
+  ferrisma: true,
   placeholder: true,
 } satisfies KeyList<ImagesConfig>
 // Ardo's own options plus the Ferromark options it passes through.

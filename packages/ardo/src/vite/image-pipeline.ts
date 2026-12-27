@@ -10,7 +10,7 @@ import type {
   PostImageInput,
   ImagesConfig,
 } from "../images/types"
-import { cachedRasterImage } from "./image-cache"
+import { renderFerrismaFamily, prepareRaster } from "./image-ferrisma"
 import { locatedSource } from "./image-metadata"
 import { originalPostImage, resolveLocalImageFile, splitImageUrl } from "./image-source"
 import { renderProviderImage } from "./image-provider"
@@ -81,8 +81,8 @@ export async function prepareImage(input: ImageInput): Promise<PostImage> {
       return await prepareProviderSource({ source, metadata, file }, context)
     return input.originalOnly || metadata.format === "svg" || (metadata.pages ?? 1) > 1
       ? await passthroughImage({ source, metadata, file }, context)
-      : await cachedRasterImage(source, context, (assets) =>
-          rasterImage(source, { ...context, assets })
+      : await prepareRaster({ source, format: metadata.format }, context, (assets, ferrisma) =>
+          rasterImage(source, { ...context, assets }, ferrisma)
         )
   } catch (error) {
     throw new Error(
@@ -150,13 +150,24 @@ async function passthroughImage(
   return originalPostImage(context, { src: src + context.urlSuffix, width, height })
 }
 
-async function rasterImage(source: Buffer, context: ImageContext): Promise<PostImage> {
+async function rasterImage(
+  source: Buffer,
+  context: ImageContext,
+  ferrisma?: ImagesConfig["ferrisma"]
+): Promise<PostImage> {
   const raster = await readRaster(source)
-  const { width, height } = raster.info
-  const plan = createImagePlan(context, { width, height })
+  const plan = createImagePlan(context, raster.info)
   const families: ImageCropFamily[] = []
   for (const family of plan.families)
-    families.push(await renderFamily({ raster, ...family }, context))
+    families.push(
+      ferrisma == null
+        ? await renderFamily({ raster, ...family }, context)
+        : await renderFerrismaFamily(
+            ferrisma,
+            { ...family, source, raster, preview: context.config?.placeholder },
+            (bytes) => storeImage(bytes, context, "webp")
+          )
+    )
   return {
     alt: context.image.alt,
     caption: context.image.caption,

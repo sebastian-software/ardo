@@ -61,6 +61,38 @@ Set `images: { placeholder: true }` to show a small preview while a prepared loc
 
 The preview is embedded in the HTML. The browser discovers the real image and its responsive sources as usual. On a lazy image, the transition to the full image respects the reader's reduced-motion preference. Remote images, SVGs, and animated images keep their existing behavior.
 
+## Experimental Ferrisma rendering
+
+To try local JPEG-to-WebP rendering, install the `bindings/node` package from
+a matching [Ferrisma checkout](https://github.com/sebastian-software/ferrisma)
+with the responsive worker and Node adapter. Build the binary there with
+`cargo +stable build -p ferrisma-responsive`. Set `FERRISMA_BIN` to the absolute
+path of the executable in `target/debug/` for both development and builds.
+The worker is a separate local prerequisite.
+
+```ts
+import { defineArdoConfig } from "ardo/config"
+import { renderResponsive } from "ferrisma/responsive"
+
+export default defineArdoConfig({
+  title: "Example project",
+  images: { widths: [384, 768, 1280], ferrisma: renderResponsive },
+})
+```
+
+Ardo plans each crop after applying EXIF orientation. Ferrisma receives the
+original bytes, exact upright rectangle and capped widths. Only responsive
+renditions of local still JPEGs switch to WebP. Sharp still reads metadata and
+pixels, prepares previews and JPEG fallbacks and handles other raster formats.
+Remote images and unchanged originals keep their usual behavior. Choose either
+`images.provider` or `images.ferrisma`.
+
+Set `FERRISMA_CACHE_DIR` to a private directory outside the site to reuse worker
+variants across builds. The pilot bypasses Ardo's sharp result cache for these
+JPEGs. Stay within the worker limits of 12 widths per crop, 32 MiB of source
+data and 24 megapixels. A failed conversion or mismatched output stops the
+build. Remove the option and its import to restore the default AVIF path.
+
 ## Delivery providers
 
 Sharp remains the default: responsive AVIF files and one JPEG fallback. A provider replaces raster encoding with URLs while Ardo still owns crop planning, presets, HTML, feeds, and social metadata. Development uses local Sharp output so unpublished originals remain viewable.
